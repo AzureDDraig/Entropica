@@ -5,6 +5,9 @@ import ddraig.net.entropica.config.EntropicaConfig;
 import ddraig.net.entropica.worldgen.structure.AmberWillowBathhouseStructure;
 import ddraig.net.entropica.worldgen.structure.AuroralWellspringStructure;
 import ddraig.net.entropica.worldgen.structure.RadiantSpringPavilionStructure;
+import ddraig.net.entropica.worldgen.structure.biome22.VaporVeilPavilionStructure;
+import ddraig.net.entropica.worldgen.structure.biome23.BorealPeatShielingStructure;
+import ddraig.net.entropica.worldgen.structure.biome24.GalvanicFaradayRelayStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -53,6 +56,12 @@ public final class EntropicaBiomeEnvironmentHandler {
      * sanctuary regeneration, or custom server hazards activate (prevents 1-block corner flickering).
      */
     public static final float BUFF_PRESENCE_THRESHOLD = 0.35F;
+
+    /** Biome #35 ({@code 3.35 Aura Alpine}) Zephyr Peaks elevation threshold granting {@code Jump Boost I}. */
+    public static final double AURA_ALPINE_ZEPHYR_PEAK_MIN_Y = 145.0D;
+
+    /** Biome #35 ({@code 3.35 Aura Alpine}) high-summit thin-air elevation threshold for mild {@code Slowness I}. */
+    public static final double AURA_ALPINE_THIN_AIR_MIN_Y = 168.0D;
 
     /**
      * World-aligned 4x4 uniform cubic B-spline lattice spacing (6 blocks -> exact 9-block transition radius
@@ -110,6 +119,9 @@ public final class EntropicaBiomeEnvironmentHandler {
                 AuroralWellspringStructure.tickWellspringThermalEffects(serverPlayer);
                 RadiantSpringPavilionStructure.tickSpringPavilionEffects(serverPlayer);
                 AmberWillowBathhouseStructure.tickBathhouseThermalEffects(serverPlayer);
+                VaporVeilPavilionStructure.tickPavilionThermalEffects(serverPlayer);
+                BorealPeatShielingStructure.tickShielingWardEffects(serverPlayer);
+                GalvanicFaradayRelayStructure.tickFaradayRelayEffects(serverPlayer);
             }
         }
 

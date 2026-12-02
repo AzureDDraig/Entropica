@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_blight_thorn_log"
+  ],
+  "result": {
+    "id": "entropica:blight_thorn_planks",
+    "count": 4
+  }
+}

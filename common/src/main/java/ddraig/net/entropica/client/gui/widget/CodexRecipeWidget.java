@@ -200,41 +200,53 @@ public final class CodexRecipeWidget {
         g.fill(x, y, x + width, y + 18, 0xF0131D38);
         g.fill(x, y + 17, x + width, y + 18, 0xFFD4AF37);
 
-        // Title & Recipe Switcher (< 1/N >)
+        // Title & Recipe Switcher (< 1/N >) — auto-scaled so it never clips on narrow pages
         String header = "§6🛠 " + recipe.kind().label;
-        g.drawString(font, header, x + 6, y + 5, 0xFFFFD700, false);
+        int reservedRight = activeRecipes.size() > 1 ? 62 : 6;
+        int availHdrW = Math.max(40, width - reservedRight - 8);
+        float hdrScale = Math.min(0.88F, availHdrW / (float) Math.max(1, font.width(header)));
+        hdrScale = Math.max(0.62F, hdrScale);
+        ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.drawScaledString(
+                g, font,
+                ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.fitTextToWidth(font, header, availHdrW, hdrScale),
+                x + 5, y + 5, hdrScale, 0xFFFFD700, false
+        );
 
         if (activeRecipes.size() > 1) {
             String counter = (currentIndex + 1) + "/" + activeRecipes.size();
-            int cw = font.width(counter);
-            int rightEdge = x + width - 6;
+            int cw = Math.round(font.width(counter) * 0.80F);
+            int rightEdge = x + width - 4;
 
-            this.lastNextBtnX = rightEdge - 14;
+            this.lastNextBtnX = rightEdge - 13;
             this.lastNextBtnY = y + 3;
-            this.lastPrevBtnX = this.lastNextBtnX - cw - 18;
+            this.lastPrevBtnX = this.lastNextBtnX - cw - 17;
             this.lastPrevBtnY = y + 3;
 
-            boolean prevHov = isInside(mouseX, mouseY, lastPrevBtnX, lastPrevBtnY, 14, 12);
-            boolean nextHov = isInside(mouseX, mouseY, lastNextBtnX, lastNextBtnY, 14, 12);
+            boolean prevHov = isInside(mouseX, mouseY, lastPrevBtnX, lastPrevBtnY, 13, 12);
+            boolean nextHov = isInside(mouseX, mouseY, lastNextBtnX, lastNextBtnY, 13, 12);
 
-            g.fill(lastPrevBtnX, lastPrevBtnY, lastPrevBtnX + 14, lastPrevBtnY + 12, prevHov ? 0xFF2B4268 : 0xFF18243E);
-            g.drawString(font, "<", lastPrevBtnX + 4, lastPrevBtnY + 2, prevHov ? 0xFF00E5FF : 0xFFCBD5E1, false);
+            g.fill(lastPrevBtnX, lastPrevBtnY, lastPrevBtnX + 13, lastPrevBtnY + 12, prevHov ? 0xFF2B4268 : 0xFF18243E);
+            ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.drawScaledCenteredString(
+                    g, font, "<", lastPrevBtnX + 6.5F, lastPrevBtnY + 2.5F, 0.80F, prevHov ? 0xFF00E5FF : 0xFFCBD5E1, false);
 
-            g.drawString(font, counter, lastPrevBtnX + 16, y + 5, 0xFF94A3B8, false);
+            ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.drawScaledString(
+                    g, font, counter, lastPrevBtnX + 15, y + 5.5F, 0.80F, 0xFF94A3B8, false);
 
-            g.fill(lastNextBtnX, lastNextBtnY, lastNextBtnX + 14, lastNextBtnY + 12, nextHov ? 0xFF2B4268 : 0xFF18243E);
-            g.drawString(font, ">", lastNextBtnX + 5, lastNextBtnY + 2, nextHov ? 0xFF00E5FF : 0xFFCBD5E1, false);
+            g.fill(lastNextBtnX, lastNextBtnY, lastNextBtnX + 13, lastNextBtnY + 12, nextHov ? 0xFF2B4268 : 0xFF18243E);
+            ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.drawScaledCenteredString(
+                    g, font, ">", lastNextBtnX + 6.5F, lastNextBtnY + 2.5F, 0.80F, nextHov ? 0xFF00E5FF : 0xFFCBD5E1, false);
         }
 
         int bodyY = y + 23;
         long cycleTick = (System.currentTimeMillis() / 1400L);
 
+        int innerAvailW = Math.max(105, width - 14);
         switch (recipe.kind()) {
-            case CRAFTING_3X3, SHAPELESS -> renderGridRecipe(g, font, x + 10, bodyY, 3, 3, 19, recipe, cycleTick, mouseX, mouseY);
-            case SMELTING -> renderSmeltingRecipe(g, font, x + 14, bodyY + 6, recipe, cycleTick, mouseX, mouseY);
-            case SYNTHESIZER_5X5 -> renderGridRecipe(g, font, x + 8, bodyY - 1, 5, 5, 17, recipe, cycleTick, mouseX, mouseY);
-            case EIDOLIC_LATHE -> renderLatheRecipe(g, font, x + 8, bodyY, recipe, cycleTick, mouseX, mouseY);
-            case MAGIC_CIRCLE -> renderMagicCircleRecipe(g, font, x + 8, bodyY, width - 16, recipe, cycleTick, mouseX, mouseY);
+            case CRAFTING_3X3, SHAPELESS -> renderGridRecipe(g, font, x + 8, bodyY, 3, 3, Math.min(19, (innerAvailW - 42) / 3), recipe, cycleTick, mouseX, mouseY);
+            case SMELTING -> renderSmeltingRecipe(g, font, x + 12, bodyY + 6, recipe, cycleTick, mouseX, mouseY);
+            case SYNTHESIZER_5X5 -> renderGridRecipe(g, font, x + 6, bodyY - 1, 5, 5, Math.min(17, Math.max(15, (innerAvailW - 38) / 5)), recipe, cycleTick, mouseX, mouseY);
+            case EIDOLIC_LATHE -> renderLatheRecipe(g, font, x + 6, bodyY, innerAvailW, recipe, cycleTick, mouseX, mouseY);
+            case MAGIC_CIRCLE -> renderMagicCircleRecipe(g, font, x + 6, bodyY, innerAvailW, recipe, cycleTick, mouseX, mouseY);
         }
     }
 
@@ -325,24 +337,28 @@ public final class CodexRecipeWidget {
         drawItemSlot(g, font, startX + 56, startY - 1, 22, recipe.result(), true, mouseX, mouseY);
     }
 
-    private void renderLatheRecipe(GuiGraphics g, Font font, int startX, int startY,
+    private void renderLatheRecipe(GuiGraphics g, Font font, int startX, int startY, int availW,
                                    CodexDisplayRecipe recipe, long cycleTick, int mouseX, int mouseY) {
         String[] labels = {"Shape", "Core", "Orbis", "Metal"};
+        int stepX = Math.max(19, Math.min(23, (availW - 38) / 4));
         for (int i = 0; i < Math.min(4, recipe.slots().size()); i++) {
-            int sx = startX + i * 24;
+            int sx = startX + i * stepX;
             ItemStack st = pickCycledStack(recipe.slots().get(i), cycleTick + i);
             drawItemSlot(g, font, sx, startY + 2, 18, st, false, mouseX, mouseY);
-            g.drawString(font, "§8" + labels[i], sx, startY + 23, 0xFF94A3B8, false);
+            ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.drawScaledString(
+                    g, font, "§8" + labels[i], sx, startY + 22, 0.70F, 0xFF94A3B8, false);
         }
 
-        g.drawString(font, "§b→", startX + 100, startY + 7, 0xFF38BDF8, false);
-        drawItemSlot(g, font, startX + 114, startY, 22, recipe.result(), true, mouseX, mouseY);
+        int arrowX = startX + 4 * stepX + 2;
+        g.drawString(font, "§b→", arrowX, startY + 7, 0xFF38BDF8, false);
+        drawItemSlot(g, font, arrowX + 11, startY, 22, recipe.result(), true, mouseX, mouseY);
 
         if (!recipe.extraRunes().isEmpty()) {
-            g.drawString(font, "§7Modifiers:", startX, startY + 40, 0xFF94A3B8, false);
+            ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.drawScaledString(
+                    g, font, "§7Mods:", startX, startY + 39, 0.75F, 0xFF94A3B8, false);
             for (int m = 0; m < Math.min(4, recipe.extraRunes().size()); m++) {
                 ItemStack mod = pickCycledStack(recipe.extraRunes().get(m), cycleTick + m);
-                drawItemSlot(g, font, startX + 54 + m * 20, startY + 35, 18, mod, false, mouseX, mouseY);
+                drawItemSlot(g, font, startX + 32 + m * 19, startY + 34, 18, mod, false, mouseX, mouseY);
             }
         }
     }
@@ -373,10 +389,10 @@ public final class CodexRecipeWidget {
 
         if (!recipe.essenceNotes().isEmpty()) {
             String essStr = "§7Materia: §e" + String.join("§7, §e", recipe.essenceNotes());
-            if (font.width(essStr) > availW) {
-                essStr = essStr.substring(0, Math.min(essStr.length(), 38)) + "...";
-            }
-            g.drawString(font, essStr, startX, runeY + 21, 0xFFFDE047, false);
+            float sc = Math.min(0.78F, Math.max(0.56F, availW / (float) Math.max(1, font.width(essStr))));
+            String fit = ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.fitTextToWidth(font, essStr, availW, sc);
+            ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer.drawScaledString(
+                    g, font, fit, startX, runeY + 21, sc, 0xFFFDE047, false);
         }
     }
 

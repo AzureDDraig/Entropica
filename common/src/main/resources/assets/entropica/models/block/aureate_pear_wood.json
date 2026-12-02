@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "entropica:block/aureate_pear_log",
+    "side": "entropica:block/aureate_pear_log"
+  }
+}

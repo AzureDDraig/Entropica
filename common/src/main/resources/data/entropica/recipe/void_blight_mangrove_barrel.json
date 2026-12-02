@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:void_blight_mangrove_planks"
-    },
-    "S": {
-      "item": "entropica:void_blight_mangrove_slab"
-    }
+    "P": "entropica:void_blight_mangrove_planks",
+    "S": "entropica:void_blight_mangrove_slab"
   },
   "pattern": [
     "PSP",

@@ -1,0 +1,7 @@
+{
+  "type": "entropica:zephyr_ash_wind_ring_pavilion",
+  "biomes": "#entropica:has_structure/zephyr_ash_wind_ring_pavilion",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

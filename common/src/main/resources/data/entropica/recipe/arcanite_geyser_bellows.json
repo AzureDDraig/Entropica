@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " IA",
+    "WPA",
+    "WP "
+  ],
+  "key": {
+    "P": "entropica:vapor_mist_pelt",
+    "A": "entropica:arcanite_ingot",
+    "I": "minecraft:iron_ingot",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "entropica:arcanite_geyser_bellows",
+    "count": 1
+  }
+}

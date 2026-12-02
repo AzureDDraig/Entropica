@@ -1,0 +1,10 @@
+{
+  "parent": "entropica:block/celestial_orrery_lantern",
+  "textures": {
+    "slate": "entropica:block/wind_sheared_fulgurite",
+    "gold": "entropica:block/storm_ridge_lantern_trim",
+    "chain": "minecraft:block/iron_chain",
+    "core": "entropica:block/storm_ridge_lantern_core",
+    "particle": "entropica:block/storm_ridge_lantern_core"
+  }
+}

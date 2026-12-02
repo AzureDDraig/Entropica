@@ -7,9 +7,9 @@
     "GGG"
   ],
   "key": {
-    "G": { "item": "minecraft:glass_pane" },
-    "I": { "item": "minecraft:iron_ingot" },
-    "C": { "item": "entropica:astral_crystal" }
+    "G": "minecraft:glass_pane",
+    "I": "minecraft:iron_ingot",
+    "C": "entropica:astral_crystal"
   },
   "result": {
     "id": "entropica:pure_optic_fiber",

@@ -32,50 +32,20 @@ public class FulguriteCryoRelayStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int oceanFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        // Require solid inland snow/ice plains above sea level (reject lakes/rivers)
-        if (oceanFloorY < 62 || surfaceY - oceanFloorY > 2) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestDryLandSite(
+                context, 7, 7, 62, 224, 60, 3, 3, 15);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int[][] sampleCorners = {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}};
-        int minCornerY = oceanFloorY;
-        int maxCornerY = oceanFloorY;
-        for (int[] corner : sampleCorners) {
-            int cx = centerX + corner[0];
-            int cz = centerZ + corner[1];
-            int cornerSurface = context.chunkGenerator().getFirstOccupiedHeight(
-                    cx, cz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-            int cornerFloor = context.chunkGenerator().getFirstOccupiedHeight(
-                    cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-            if (cornerFloor < 62 || cornerSurface - cornerFloor > 2) {
-                return Optional.empty();
-            }
-            minCornerY = Math.min(minCornerY, cornerFloor);
-            maxCornerY = Math.max(maxCornerY, cornerFloor);
-        }
-
-        // Keep the 17x17 Faraday plinth & moat seated cleanly on flat wind-swept plains
-        if (maxCornerY - minCornerY > 10) {
-            return Optional.empty();
-        }
-
-        int baseY = Mth.clamp(Math.min(surfaceY, (minCornerY + maxCornerY) / 2), 63, 180);
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int baseY = Mth.clamp(Math.min(site.surfaceCenter(), (site.minFloor() + site.maxFloor()) / 2), 63, 210);
         if (baseY + 20 >= context.heightAccessor().getMaxY() || baseY - 7 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new FulguriteCryoRelayPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new FulguriteCryoRelayPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

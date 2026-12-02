@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " P ",
+    "VCV"
+  ],
+  "key": {
+    "P": "minecraft:stone_pressure_plate",
+    "V": "entropica:void_stone",
+    "C": "entropica:void_crystal_shard"
+  },
+  "result": {
+    "id": "entropica:void_gravity_trap",
+    "count": 2
+  }
+}

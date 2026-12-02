@@ -46,7 +46,7 @@ public enum EntropicaBiome {
     LUMINOUS_CRAGS(27, "3.27", "luminous_crags", "Luminous Crags", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Vitae + Aegis", "Rare"),
     STORM_SWEPT_RIDGES(28, "3.28", "storm_swept_ridges", "Storm-Swept Ridges", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Storm + Aegis", "Uncommon"),
     SPORE_WOOD_ALPINE(29, "3.29", "spore_wood_alpine", "Spore-Wood Alpine", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Spore + Taiga", "Uncommon"),
-    MIRAGE_CRAGS(30, "3.30", "mirage_crags", "Mirage Crags", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Mirage + Aegis", "Rare"),
+    MIRAGE_CRAGS(30, "3.30", "mirage_crags", "Mirage Peaks", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Mirage + Taiga", "Rare"),
     AMBER_PINE_VALE(31, "3.31", "amber_pine_vale", "Amber Pine-Vale", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Oasis + Taiga", "Uncommon"),
     DUST_SCOURED_ALPINE(32, "3.32", "dust_scoured_alpine", "Dust-Scoured Alpine", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Dust + Aegis", "Uncommon"),
     BLOOD_STONE_RIDGES(33, "3.33", "blood_stone_ridges", "Blood-Stone Ridges", ClimateZone.COLD_ALPINE_BOREAL, "Overworld", "Blood + Aegis", "Rare"),

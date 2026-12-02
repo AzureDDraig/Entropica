@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "amber_chunk",
+  "ingredients": [
+    "entropica:fossilized_amber_inclusion"
+  ],
+  "result": {
+    "id": "entropica:amber_chunk",
+    "count": 2
+  }
+}

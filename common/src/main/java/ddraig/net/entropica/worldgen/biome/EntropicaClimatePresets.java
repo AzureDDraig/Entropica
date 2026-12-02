@@ -46,9 +46,9 @@ public final class EntropicaClimatePresets {
     public static final Climate.Parameter EROSION_PLAINS = Climate.Parameter.span(0.05F, 0.45F);
     public static final Climate.Parameter EROSION_FLATS = Climate.Parameter.span(0.45F, 1.0F);
 
-    // --- Depth Bands (0.0 = surface, >0.2 = underground caves) ---
-    public static final Climate.Parameter DEPTH_SURFACE = Climate.Parameter.span(-0.05F, 0.12F);
-    public static final Climate.Parameter DEPTH_SURFACE_AND_FLOOR = Climate.Parameter.span(-0.10F, 0.18F);
+    // --- Depth Bands (<0.0 = air/sky above surface up to Y=320, 0.0 = surface, >0.35 = deep underground caves) ---
+    public static final Climate.Parameter DEPTH_SURFACE = Climate.Parameter.span(-2.50F, 0.20F);
+    public static final Climate.Parameter DEPTH_SURFACE_AND_FLOOR = Climate.Parameter.span(-2.50F, 0.32F);
     public static final Climate.Parameter DEPTH_SHALLOW_CAVE = Climate.Parameter.span(0.20F, 0.55F);
     public static final Climate.Parameter DEPTH_DEEP_CAVE = Climate.Parameter.span(0.55F, 1.10F);
     public static final Climate.Parameter DEPTH_ALL_CAVES = Climate.Parameter.span(0.20F, 1.10F);

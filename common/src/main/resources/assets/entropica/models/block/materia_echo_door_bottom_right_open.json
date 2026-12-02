@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "entropica:block/materia_echo_door_bottom",
+    "top": "entropica:block/materia_echo_door_top"
+  }
+}

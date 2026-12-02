@@ -82,10 +82,10 @@ public class VoidArachneEntity extends Monster {
             SynchedEntityData.defineId(VoidArachneEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_SILK_NET = 4;
-    private static final byte EVENT_FANG_BITE = 61;
-    private static final byte EVENT_BLINK_OUT = 62;
-    private static final byte EVENT_BLINK_IN = 63;
-    private static final byte EVENT_HURT_SHIELD = 64;
+    private static final byte EVENT_FANG_BITE = 71;
+    private static final byte EVENT_BLINK_OUT = 72;
+    private static final byte EVENT_BLINK_IN = 73;
+    private static final byte EVENT_HURT_SHIELD = 74;
 
     private static final int SILK_NET_DURATION_TICKS = 31;  // 1.55s animation
     private static final int SILK_NET_RELEASE_TICK = 16;

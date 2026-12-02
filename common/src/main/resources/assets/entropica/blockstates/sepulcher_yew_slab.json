@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/sepulcher_yew_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/sepulcher_yew_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/sepulcher_yew_planks"
+    }
+  }
+}

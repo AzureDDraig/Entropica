@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/canyon_mesquite_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/canyon_mesquite_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/canyon_mesquite_planks"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "entropica:canyon_mesquite_planks"
+  ],
+  "result": {
+    "count": 1,
+    "id": "entropica:canyon_mesquite_button"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sun_well_megalith_ring",
+  "biomes": "#entropica:has_structure/sun_well_megalith_ring",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

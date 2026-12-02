@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:aureate_pear_planks"
+  },
+  "result": {
+    "count": 1,
+    "id": "entropica:aureate_pear_pressure_plate"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AI ",
+    "NFR",
+    " S "
+  ],
+  "key": {
+    "A": "entropica:arcanite_ingot",
+    "I": "minecraft:iron_ingot",
+    "N": "entropica:silver_needles",
+    "F": "entropica:thick_tundra_fur",
+    "R": "entropica:tough_fiber_rope",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "entropica:boreal_timber_hatchet",
+    "count": 1
+  }
+}

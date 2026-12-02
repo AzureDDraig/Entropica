@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:warm_amber_spring_bathhouse",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 31033102,
+    "spacing": 16,
+    "separation": 6
+  }
+}

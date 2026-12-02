@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "entropica:astral_crystal_block"
-    }
+    "entropica:astral_crystal_block"
   ],
   "result": {
     "id": "entropica:astral_crystal",

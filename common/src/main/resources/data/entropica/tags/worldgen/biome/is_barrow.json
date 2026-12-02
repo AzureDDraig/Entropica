@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "entropica:barrow_mound_tundra"
+    "entropica:barrow_mound_tundra",
+    "entropica:frost_tomb_barrow"
   ]
 }

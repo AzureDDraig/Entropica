@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "entropica:block/mirage_strata_stone",
+    "side": "entropica:block/mirage_strata_stone",
+    "top": "entropica:block/mirage_strata_stone"
+  }
+}

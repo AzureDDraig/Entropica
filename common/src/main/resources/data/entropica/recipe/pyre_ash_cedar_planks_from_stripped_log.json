@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_pyre_ash_cedar_log"
+  ],
+  "result": {
+    "id": "entropica:pyre_ash_cedar_planks",
+    "count": 4
+  }
+}

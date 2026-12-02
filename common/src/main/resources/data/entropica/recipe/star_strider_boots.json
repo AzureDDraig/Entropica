@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "C C",
+    "P P"
+  ],
+  "key": {
+    "S": "entropica:stardust_fragment",
+    "C": "entropica:starlight_cloth",
+    "P": "entropica:astral_pine_planks"
+  },
+  "result": {
+    "id": "entropica:star_strider_boots",
+    "count": 1
+  }
+}

@@ -2,6 +2,7 @@ package ddraig.net.entropica.entity.veil_fox;
 
 import com.mojang.serialization.Codec;
 import ddraig.net.entropica.api.EssenceType;
+import ddraig.net.entropica.entity.ai.PackChorusMelodies;
 import ddraig.net.entropica.item.EssenceItem;
 import ddraig.net.entropica.registry.ModEntityTypes;
 import ddraig.net.entropica.registry.ModItems;
@@ -52,6 +53,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
@@ -75,6 +78,7 @@ public class VeilFoxEntity extends TamableAnimal {
     private static final EntityDataAccessor<Integer> INTELLIGENCE = SynchedEntityData.defineId(VeilFoxEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TRICKSTER = SynchedEntityData.defineId(VeilFoxEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> IS_AGGRESSIVE = SynchedEntityData.defineId(VeilFoxEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> HEARD_MUSIC = SynchedEntityData.defineId(VeilFoxEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int blinkCooldown = 0;
     private int chainBlinksRemaining = 0;
@@ -96,6 +100,7 @@ public class VeilFoxEntity extends TamableAnimal {
     public boolean isPlayingTagWithOwner = false;
 
     public String forcedPackGame = "";
+    public int forcedMelody = -1;
 
     public boolean isPlayingPackGame = false;
 
@@ -138,6 +143,7 @@ public class VeilFoxEntity extends TamableAnimal {
         builder.define(INTELLIGENCE, 5);
         builder.define(TRICKSTER, 0);
         builder.define(IS_AGGRESSIVE, false);
+        builder.define(HEARD_MUSIC, false);
     }
 
     public EssenceType getEssenceType() { try { return EssenceType.valueOf(this.entityData.get(ESSENCE_TYPE)); } catch (IllegalArgumentException e) { return EssenceType.VOID; } }
@@ -158,6 +164,8 @@ public class VeilFoxEntity extends TamableAnimal {
     public void setTrickster(int t) { this.entityData.set(TRICKSTER, Mth.clamp(t, 0, 31)); }
     public boolean isAggressive() { return this.entityData.get(IS_AGGRESSIVE); }
     public void setAggressive(boolean a) { this.entityData.set(IS_AGGRESSIVE, a); }
+    public boolean hasHeardMusic() { return this.entityData.get(HEARD_MUSIC); }
+    public void setHeardMusic(boolean m) { this.entityData.set(HEARD_MUSIC, m); }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
@@ -169,6 +177,7 @@ public class VeilFoxEntity extends TamableAnimal {
         output.store("Intelligence", Codec.INT, this.getIntelligence());
         output.store("Trickster", Codec.INT, this.getTrickster());
         output.store("IsAggressive", Codec.BOOL, this.isAggressive());
+        output.store("HeardMusic", Codec.BOOL, this.hasHeardMusic());
         if (!this.voidPocket.isEmpty()) {
             output.store("VoidPocket", ItemStack.OPTIONAL_CODEC, this.voidPocket);
         }
@@ -184,6 +193,7 @@ public class VeilFoxEntity extends TamableAnimal {
         this.setIntelligence(input.read("Intelligence", Codec.INT).orElse(5));
         this.setTrickster(input.read("Trickster", Codec.INT).orElse(0));
         this.setAggressive(input.read("IsAggressive", Codec.BOOL).orElse(false));
+        this.setHeardMusic(input.read("HeardMusic", Codec.BOOL).orElse(false));
         this.voidPocket = input.read("VoidPocket", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
@@ -231,6 +241,7 @@ public class VeilFoxEntity extends TamableAnimal {
         this.goalSelector.addGoal(21, new ArcaneKingOfTheHillGoal());
         this.goalSelector.addGoal(22, new VoidLeapfrogGoal());
         this.goalSelector.addGoal(23, new AmbushPracticeGoal());
+        this.goalSelector.addGoal(24, new HarmonicHowlingGoal());
         this.goalSelector.addGoal(25, new EssenceSharingGoal());
         this.goalSelector.addGoal(26, new NightGatheringGoal());
 
@@ -302,6 +313,10 @@ public class VeilFoxEntity extends TamableAnimal {
 
             if (this.isPassenger() && this.getVehicle() instanceof Player p) {
                 p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, false, false, true));
+            }
+
+            if (this.tickCount % 40 == 0 && !this.hasHeardMusic() && this.isJukeboxPlayingNearby()) {
+                this.setHeardMusic(true);
             }
 
             if (this.tickCount % 100 == 0) {
@@ -488,7 +503,9 @@ public class VeilFoxEntity extends TamableAnimal {
         ItemStack itemstack = player.getItemInHand(hand);
 
         if (this.level().isClientSide()) {
-            boolean isTamingItem = itemstack.is(ModItems.VEIL_SHARD.get()) || itemstack.getItem() instanceof EssenceItem;
+            boolean isMiragePollen = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getKey(itemstack.getItem()).getPath().equals("mirage_pollen");
+            boolean isTamingItem = itemstack.is(ModItems.VEIL_SHARD.get()) || itemstack.getItem() instanceof EssenceItem || isMiragePollen;
             boolean interacts = (this.isTame() && this.isOwnedBy(player)) || isTamingItem;
             return interacts ? InteractionResult.CONSUME : super.mobInteract(player, hand);
         }
@@ -526,6 +543,28 @@ public class VeilFoxEntity extends TamableAnimal {
                     return InteractionResult.SUCCESS;
                 }
             } else {
+                // Feeding Mirage Pollen calms wild Veil Foxes so they stop darting/blinking away
+                if (net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(itemstack.getItem()).getPath().equals("mirage_pollen")) {
+                    if (!player.getAbilities().instabuild) {
+                        itemstack.shrink(1);
+                    }
+                    this.setAggressive(false);
+                    this.setTarget(null);
+                    this.navigation.stop();
+                    this.blinkCooldown = Math.max(this.blinkCooldown, 400);
+                    this.chainBlinksRemaining = 0;
+                    this.setTrickster(Math.max(0, this.getTrickster() - 6));
+                    this.setWildFriendliness(this.getWildFriendliness() + 40);
+                    this.setTamingPhase(Math.min(5, this.getTamingPhase() + 2));
+                    this.playSound(SoundEvents.FOX_SNIFF, 1.0F, 1.2F);
+                    if (this.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                                this.getX(), this.getY() + 0.6D, this.getZ(),
+                                6, 0.3D, 0.25D, 0.3D, 0.02D);
+                    }
+                    return InteractionResult.SUCCESS;
+                }
                 if (this.getTamingPhase() >= 5) {
                     boolean isTamingItem = itemstack.is(ModItems.VEIL_SHARD.get()) || itemstack.is(ModItems.WEAK_ESSENCE.get()) || itemstack.is(ModItems.AVERAGE_ESSENCE.get()) || itemstack.is(ModItems.STRONG_ESSENCE.get());
                     if (isTamingItem) {
@@ -932,6 +971,207 @@ public class VeilFoxEntity extends TamableAnimal {
                 victim.setSleeping(false);
                 victim.teleportRandomly(6, true, false);
                 victim = null;
+            }
+        }
+    }
+
+    public boolean isJukeboxPlayingNearby() {
+        BlockPos.MutableBlockPos mPos = new BlockPos.MutableBlockPos();
+        for (int x = -10; x <= 10; x++) {
+            for (int y = -5; y <= 5; y++) {
+                for (int z = -10; z <= 10; z++) {
+                    mPos.set(this.getBlockX() + x, this.getBlockY() + y, this.getBlockZ() + z);
+                    var st = this.level().getBlockState(mPos);
+                    if (st.is(Blocks.JUKEBOX) && st.getValue(JukeboxBlock.HAS_RECORD)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    class HarmonicHowlingGoal extends Goal {
+        private int howlTimer = 0;
+        private int currentMelodyId = -1;
+        private int noteIndex = 0;
+        private int noteDelay = 10;
+        private int songTick = 0;
+        private int cooldown = 0;
+        private List<VeilFoxEntity> participants;
+
+        public HarmonicHowlingGoal() { this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK)); }
+
+        @Override
+        public boolean canUse() {
+            if (cooldown > 0) {
+                cooldown--;
+            }
+            boolean forced = VeilFoxEntity.this.forcedPackGame.equals("howling");
+            boolean namedEasterEgg = PackChorusMelodies.resolveNameTagSecretMelody(VeilFoxEntity.this.getCustomName()) != -1;
+            if (!forced) {
+                if (cooldown > 0 || VeilFoxEntity.this.isSleeping() || VeilFoxEntity.this.isPlayingPackGame
+                        || VeilFoxEntity.this.isPlayingTagWithOwner || VeilFoxEntity.this.getTarget() != null) {
+                    return false;
+                }
+                boolean jukeboxActive = VeilFoxEntity.this.tickCount % 20 == 0 && VeilFoxEntity.this.isJukeboxPlayingNearby();
+                if (jukeboxActive) {
+                    VeilFoxEntity.this.setHeardMusic(true);
+                }
+                boolean knowsMusic = VeilFoxEntity.this.hasHeardMusic() || namedEasterEgg;
+                if (VeilFoxEntity.this.isTame()) {
+                    if (VeilFoxEntity.this.isOrderedToSit() || VeilFoxEntity.this.getFriendliness() < 90) {
+                        return false;
+                    }
+                    boolean isNight = !VeilFoxEntity.this.level().dimensionType().hasFixedTime()
+                            && (VeilFoxEntity.this.level().getDayTime() % 24000L >= 13000L);
+                    if (!jukeboxActive && (!isNight || !knowsMusic || VeilFoxEntity.this.getRandom().nextInt(300) != 0)) {
+                        return false;
+                    }
+                    if (jukeboxActive && VeilFoxEntity.this.getRandom().nextInt(12) != 0) {
+                        return false;
+                    }
+                } else {
+                    boolean isNight = !VeilFoxEntity.this.level().dimensionType().hasFixedTime()
+                            && (VeilFoxEntity.this.level().getDayTime() % 24000L >= 13000L);
+                    if (!jukeboxActive) {
+                        if (!isNight || VeilFoxEntity.this.getWildFriendliness() <= 100) {
+                            return false;
+                        }
+                        int chance = knowsMusic ? 220 : 380;
+                        if (VeilFoxEntity.this.getRandom().nextInt(chance) != 0) {
+                            return false;
+                        }
+                    } else if (VeilFoxEntity.this.getRandom().nextInt(12) != 0) {
+                        return false;
+                    }
+                }
+            }
+
+            participants = VeilFoxEntity.this.level().getEntitiesOfClass(
+                    VeilFoxEntity.class,
+                    VeilFoxEntity.this.getBoundingBox().inflate(16.0D),
+                    f -> f != VeilFoxEntity.this && f.isAlive() && !f.isSleeping() && !f.isPlayingPackGame && f.getTarget() == null
+            );
+            return !participants.isEmpty() || forced || VeilFoxEntity.this.hasHeardMusic() || namedEasterEgg;
+        }
+
+        @Override
+        public void start() {
+            VeilFoxEntity.this.getNavigation().stop();
+            VeilFoxEntity.this.isPlayingPackGame = true;
+            if (participants != null) {
+                for (VeilFoxEntity f : participants) {
+                    f.isPlayingPackGame = true;
+                    f.getNavigation().stop();
+                    if ("howling".equals(f.forcedPackGame)) {
+                        f.forcedPackGame = "";
+                        f.forcedMelody = -1;
+                    }
+                }
+            }
+
+            noteIndex = 0;
+            songTick = 0;
+
+            boolean forced = VeilFoxEntity.this.forcedPackGame.equals("howling");
+            currentMelodyId = PackChorusMelodies.selectMelody(
+                    VeilFoxEntity.this.getRandom(),
+                    forced,
+                    VeilFoxEntity.this.forcedMelody,
+                    VeilFoxEntity.this.hasHeardMusic(),
+                    VeilFoxEntity.this.getIntelligence(),
+                    VeilFoxEntity.this.getTrickster(),
+                    VeilFoxEntity.this,
+                    participants
+            );
+            if (forced) {
+                VeilFoxEntity.this.forcedPackGame = "";
+                VeilFoxEntity.this.forcedMelody = -1;
+            }
+
+            PackChorusMelodies.MelodyDef def = PackChorusMelodies.getMelody(currentMelodyId);
+            if (def != null) {
+                noteDelay = def.stepTicks();
+                howlTimer = def.totalDurationTicks();
+            } else {
+                noteDelay = 30;
+                howlTimer = 150;
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return howlTimer > 0 && VeilFoxEntity.this.getTarget() == null && !VeilFoxEntity.this.isSleeping();
+        }
+
+        @Override
+        public void tick() {
+            howlTimer--;
+
+            if (songTick % noteDelay == 0) {
+                float pitch = 1.0f;
+                boolean play = false;
+
+                PackChorusMelodies.MelodyDef def = PackChorusMelodies.getMelody(currentMelodyId);
+                if (def == null) {
+                    pitch = 0.5f + (VeilFoxEntity.this.getRandom().nextFloat() * 1.5f);
+                    play = true;
+                    if (songTick > 100) howlTimer = 0;
+                } else if (noteIndex < def.notes().length) {
+                    int semitone = def.notes()[noteIndex];
+                    if (semitone != PackChorusMelodies.REST) {
+                        pitch = PackChorusMelodies.computeNotePitch(def, semitone, 0.0F);
+                        play = true;
+                    }
+                    noteIndex++;
+                } else {
+                    howlTimer = 0;
+                }
+
+                if (play) {
+                    pitch = Mth.clamp(pitch, 0.5f, 2.0f);
+                    VeilFoxEntity.this.getLookControl().setLookAt(
+                            VeilFoxEntity.this.getX() + VeilFoxEntity.this.getLookAngle().x,
+                            VeilFoxEntity.this.getY() + 2.5D,
+                            VeilFoxEntity.this.getZ() + VeilFoxEntity.this.getLookAngle().z,
+                            20.0F, 30.0F);
+                    VeilFoxEntity.this.playSound(ModSounds.VEIL_FOX_CHORUS.get(), 1.0f, pitch);
+                    if (VeilFoxEntity.this.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.NOTE, VeilFoxEntity.this.getX(), VeilFoxEntity.this.getY() + 1.0D, VeilFoxEntity.this.getZ(), 1, 0.2, 0.2, 0.2, (pitch - 0.5f) / 1.5f);
+                        PackChorusMelodies.spawnSecretAccentParticle(sl, currentMelodyId, VeilFoxEntity.this.getX(), VeilFoxEntity.this.getY() + 1.15D, VeilFoxEntity.this.getZ(), noteIndex);
+                    }
+
+                    if (participants != null) {
+                        for (VeilFoxEntity f : participants) {
+                            if (f.isAlive()) {
+                                f.getLookControl().setLookAt(
+                                        f.getX() + f.getLookAngle().x,
+                                        f.getY() + 2.5D,
+                                        f.getZ() + f.getLookAngle().z,
+                                        20.0F, 30.0F);
+                                float chorusPitch = Mth.clamp(pitch + (f.getRandom().nextFloat() * 0.04f - 0.02f), 0.5f, 2.0f);
+                                f.playSound(ModSounds.VEIL_FOX_CHORUS.get(), 0.8f, chorusPitch);
+                                if (f.level() instanceof ServerLevel sl) {
+                                    sl.sendParticles(ParticleTypes.NOTE, f.getX(), f.getY() + 1.0D, f.getZ(), 1, 0.2, 0.2, 0.2, (chorusPitch - 0.5f) / 1.5f);
+                                    PackChorusMelodies.spawnSecretAccentParticle(sl, currentMelodyId, f.getX(), f.getY() + 1.15D, f.getZ(), noteIndex);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            songTick++;
+        }
+
+        @Override
+        public void stop() {
+            VeilFoxEntity.this.isPlayingPackGame = false;
+            cooldown = 200;
+            if (participants != null) {
+                for (VeilFoxEntity f : participants) {
+                    f.isPlayingPackGame = false;
+                }
             }
         }
     }

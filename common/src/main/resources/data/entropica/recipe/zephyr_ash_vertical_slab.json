@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P",
+    "P",
+    "P"
+  ],
+  "key": {
+    "P": "entropica:zephyr_ash_planks"
+  },
+  "result": {
+    "count": 6,
+    "id": "entropica:zephyr_ash_vertical_slab"
+  }
+}

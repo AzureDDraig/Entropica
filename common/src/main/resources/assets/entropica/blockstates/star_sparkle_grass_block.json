@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/star_sparkle_grass_block"
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_1"
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_2"
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_3"
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/star_sparkle_grass_block_3",
+        "y": 270
+      }
+    ]
+  }
+}

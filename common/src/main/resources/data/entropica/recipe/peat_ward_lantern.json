@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NHN",
+    "PTP",
+    "N N"
+  ],
+  "key": {
+    "N": "entropica:viscanite_nugget",
+    "H": "entropica:boreal_heather",
+    "P": "entropica:rotten_peat",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "entropica:peat_ward_lantern",
+    "count": 1
+  }
+}

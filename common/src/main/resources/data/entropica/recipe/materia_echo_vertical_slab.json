@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P",
+    "P",
+    "P"
+  ],
+  "key": {
+    "P": "entropica:materia_echo_planks"
+  },
+  "result": {
+    "id": "entropica:materia_echo_vertical_slab",
+    "count": 6
+  }
+}

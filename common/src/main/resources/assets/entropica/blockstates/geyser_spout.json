@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "erupting=false": {
+      "model": "entropica:block/geyser_spout"
+    },
+    "erupting=true": {
+      "model": "entropica:block/geyser_spout"
+    }
+  }
+}

@@ -86,9 +86,9 @@ public class MudLurkerSalamanderEntity extends PathfinderMob {
     public static final int EXIT_WATER_DURATION_TICKS = 22;   // 1.10s in mud_lurker_salamander.bbmodel
 
     private static final byte EVENT_LAND_ATTACK = 4;
-    private static final byte EVENT_SWIM_ATTACK = 61;
-    private static final byte EVENT_ENTER_WATER = 62;
-    private static final byte EVENT_EXIT_WATER = 63;
+    private static final byte EVENT_SWIM_ATTACK = 71;
+    private static final byte EVENT_ENTER_WATER = 72;
+    private static final byte EVENT_EXIT_WATER = 73;
 
     private static final ResourceLocation WATERPROOF_SALAMANDER_SKIN_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "waterproof_salamander_skin");
@@ -134,7 +134,8 @@ public class MudLurkerSalamanderEntity extends PathfinderMob {
                 .add(Attributes.ATTACK_DAMAGE, 6.0D)
                 .add(Attributes.ARMOR, 4.0D)
                 .add(Attributes.STEP_HEIGHT, 1.0D)
-                .add(Attributes.FOLLOW_RANGE, 20.0D);
+                .add(Attributes.FOLLOW_RANGE, 20.0D)
+                .add(Attributes.TEMPT_RANGE, 10.0D);
     }
 
     @Override

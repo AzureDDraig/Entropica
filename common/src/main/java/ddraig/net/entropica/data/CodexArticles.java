@@ -55,8 +55,8 @@ public class CodexArticles {
         AND_GATE("AND Gate", "Outputs only when both input channels are active."),
         OR_GATE("OR Gate", "Outputs when either input channel is active."),
         NOT_GATE("NOT Gate", "Inverts input signal (Active -> Inactive)."),
-        EXTRACTION("Extraction", "Pulls Materia from adjacent block entities."),
-        DELAY("Delay", "Applies a configurable tick delay (1-20 ticks) to signal transmission."),
+        EXTRACTION("Extraction", "Pulls Materia from adjacent containers and machines."),
+        DELAY("Delay", "Applies a configurable delay (0.05 to 1.0 seconds) to signal transmission."),
         OUTPUT("Output", "Delivers Materia to ritual bowls or machine ports."),
         ESSENCE_BANK("Essence Bank", "Centralized essence storage junction."),
         RUNE("Rune Slot", "Intermediary slot holding Elder Futhark active runes.");
@@ -132,67 +132,67 @@ public class CodexArticles {
     // ==========================================
 
     public static final String MAGIC_CIRCLES_ARTICLE =
-            "## MAGIC CIRCLES SPECIFICATIONS\n" +
+            "## MAGIC CIRCLES GUIDE\n" +
             "**Category**: MAGIC -> RUNIC SYMBOLISM & RITUALS -> Magic Circles\n\n" +
-            "Magic Circles are spatial ritual structures constructed on solid surfaces using Scribed Chalk. " +
-            "They channel ambient elemental Essences and high-pressure liquid Materia into powerful transmutations.\n\n" +
+            "Magic Circles are ritual rings drawn on solid floors using Scribed Chalk. " +
+            "They channel ambient elemental Essences and pressurized liquid Materia into powerful transmutations.\n\n" +
 
-            "### 1. Chalk Tiers & Perimeter Node Dynamics\n" +
-            "- **Tier 1 (Regular Chalk)**: Base tier (`circuit = false`). 3x3 footprint. Perimeter nodes rotate at **0.8x** speed.\n" +
-            "- **Tier 2 (Conductive Chalk)**: Arcanite-infused (`circuit = false`). 3x3 footprint. Perimeter nodes rotate at **0.6x** speed.\n" +
-            "- **Tier 3 (Resonant Chalk)**: Viscanite-infused (`circuit = false`). 5x5 footprint. Perimeter nodes rotate at **0.5x** speed.\n" +
-            "- **Tier 4 (Eidolic Chalk)**: Eidolite-infused (`circuit = false`). 5x5 footprint. Perimeter nodes rotate at **0.4x** speed with max capacity.\n\n" +
-            "*Node Mechanics*: 4 perimeter cardinal nodes spin smoothly in 3D around the ritual center. " +
-            "Dynamic click redirection allows technomancers to click anywhere along the outer boundary to redirect inputs straight into the central focus.\n\n" +
+            "### 1. Chalk Tiers & Outer Ring Nodes\n" +
+            "- **Tier 1 (Regular Chalk)**: Base ritual chalk. 3x3 ring. Outer nodes orbit at **0.8x** speed.\n" +
+            "- **Tier 2 (Conductive Chalk)**: Arcanite-infused chalk. 3x3 ring. Outer nodes orbit at **0.6x** speed.\n" +
+            "- **Tier 3 (Resonant Chalk)**: Viscanite-infused chalk. 5x5 ring. Outer nodes orbit at **0.5x** speed.\n" +
+            "- **Tier 4 (Eidolic Chalk)**: Eidolite-infused chalk. 5x5 ring. Outer nodes orbit at **0.4x** speed with maximum capacity.\n\n" +
+            "*Ring Mechanics*: Four outer nodes spin smoothly in 3D around the ritual center. " +
+            "Clicking anywhere along the chalk ring automatically feeds held items straight into the central focus.\n\n" +
 
             "### 2. Blood Sacrifice via Sacrificial Knife\n" +
-            "- **Tool**: [[Sacrificial Knife]] (`entropica:sacrificial_knife`).\n" +
-            "- **Mechanic**: Slaying or sacrificing a living entity near an active output node doubles ritual transmutation speed for **30 seconds**.\n" +
-            "- **Overclock & Survival**: Self-inflicted magic damage yields direct blood essence. If player perishes during sacrifice, a Materia-Infused Zombie spawns with Strength I and Resistance II.\n\n" +
+            "- **Tool**: [[Sacrificial Knife]].\n" +
+            "- **Mechanic**: Slaying or sacrificing a living creature near an active ritual ring doubles ritual speed for **30 seconds**.\n" +
+            "- **Self-Sacrifice**: Sacrificing your own health yields direct Blood Essence. If a caster perishes during a blood sacrifice, a Materia-Infused Zombie rises with Strength I and Resistance II.\n\n" +
 
             "### 3. Elder Futhark Active Runes\n" +
-            "Slot Elder Futhark runes into ritual perimeter slots to alter transmutation parameters:\n" +
-            "- **ᚢ Uruz**: Grants **2x Transmutation Yield** (doubles output count & fluid volumes).\n" +
-            "- **ᚦ Thurisaz**: Grants **Instant Finish** / Overclock (completes ritual cycle in 1 tick).\n" +
-            "- **ᛉ Algiz**: Wards the ritual boundary, pushing aggressive mobs back.\n" +
-            "- **ᚱ Raidho**: Triples circuit transfer velocity into input pedestals.";
+            "Place Elder Futhark runes into the outer ring slots to customize the ritual:\n" +
+            "- **ᚢ Uruz**: Grants **2x Transmutation Yield** (doubles output items & fluid amounts).\n" +
+            "- **ᚦ Thurisaz**: Grants **Instant Finish** (completes the ritual cycle immediately).\n" +
+            "- **ᛉ Algiz**: Wards the ritual ring, pushing hostile monsters back.\n" +
+            "- **ᚱ Raidho**: Triples Materia flow speed along connected chalk lines.";
 
     public static final String MAGIC_CIRCUITS_ARTICLE =
-            "## MAGIC CIRCUITS SPECIFICATIONS\n" +
+            "## MAGIC CIRCUITS GUIDE\n" +
             "**Category**: MAGIC -> RUNIC SYMBOLISM & RITUALS -> Magic Circuits\n\n" +
-            "Magic Circuits function as precision electrical conductors for liquid Materia, pneumatic fumes, and Runic signals (`circuit = true`). " +
-            "They interconnect workstations, multiblock structures, and magic circle output nodes.\n\n" +
+            "Magic Circuits act as surface chalk lines that carry liquid Materia, pneumatic fumes, and runic signals " +
+            "between workstations, multiblock structures, and Magic Circles.\n\n" +
 
-            "### 1. Advanced Chalk Conductors\n" +
-            "- **Tier 1 (Basic Conductor)**: Base signal & Materia transport wire.\n" +
-            "- **Tier 2 (Conductive Wire Chalk)**: High-capacity low-resistance Materia circuit conductor.\n" +
-            "- **Tier 3 (Resonant Filament Chalk)**: Vibration-free kinetic signal & Materia line.\n" +
-            "- **Tier 4 (Eidolic Superconductor Chalk)**: Lossless superconductor circuit for maximum throughput.\n\n" +
+            "### 1. Chalk Circuit Lines\n" +
+            "- **Tier 1 (Basic Conductor)**: Standard signal & Materia chalk line.\n" +
+            "- **Tier 2 (Conductive Wire Chalk)**: High-capacity, low-loss Materia circuit line.\n" +
+            "- **Tier 3 (Resonant Filament Chalk)**: Steady kinetic signal & Materia line.\n" +
+            "- **Tier 4 (Eidolic Superconductor Chalk)**: Lossless superconductor line for maximum flow.\n\n" +
 
-            "### 2. 16 Logic Node Types\n" +
-            "1. **DEFAULT**: Standard junction node.\n" +
-            "2. **INPUT**: Accepts external Materia or signal inputs.\n" +
-            "3. **SOURCE**: Emits continuous Materia/essence pulse.\n" +
-            "4. **COLLECTION**: Gathers excess Materia from surrounding circuit lines.\n" +
-            "5. **AMPLIFIER**: Boosts signal strength and Materia pressure by +50%.\n" +
-            "6. **CAPACITOR**: Stores up to 1000mB Materia buffer for pulse discharge.\n" +
-            "7. **RESONATOR**: Harmonizes frequency across circuit channels.\n" +
-            "8. **DIODE**: Enforces strict one-way Materia flow.\n" +
-            "9. **AND_GATE**: Outputs only when both input channels are active.\n" +
-            "10. **OR_GATE**: Outputs when either input channel is active.\n" +
-            "11. **NOT_GATE**: Inverts input signal (Active -> Inactive).\n" +
-            "12. **EXTRACTION**: Pulls Materia from adjacent block entities.\n" +
-            "13. **DELAY**: Applies configurable tick delay (1-20 ticks) to signal transmission.\n" +
-            "14. **OUTPUT**: Delivers Materia to ritual bowls or machine ports.\n" +
-            "15. **ESSENCE_BANK**: Centralized essence storage junction.\n" +
-            "16. **RUNE**: Intermediary slot holding Elder Futhark active runes.\n\n" +
+            "### 2. 16 Circuit Node Roles\n" +
+            "1. **Default**: Standard line junction.\n" +
+            "2. **Input**: Accepts external Materia or signal inputs.\n" +
+            "3. **Source**: Emits a steady Materia pulse.\n" +
+            "4. **Collection**: Gathers spare Materia from surrounding lines.\n" +
+            "5. **Amplifier**: Boosts signal strength and Materia pressure by +50%.\n" +
+            "6. **Capacitor**: Stores up to 1,000 mB of Materia for burst release.\n" +
+            "7. **Resonator**: Balances flow across connected branches.\n" +
+            "8. **Diode**: Allows Materia to flow in one direction only.\n" +
+            "9. **AND Gate**: Outputs only when both incoming lines are active.\n" +
+            "10. **OR Gate**: Outputs when either incoming line is active.\n" +
+            "11. **NOT Gate**: Flips an incoming signal (Active becomes Inactive).\n" +
+            "12. **Extraction**: Pulls Materia from adjacent containers and machines.\n" +
+            "13. **Delay**: Adds an adjustable pause (0.05 to 1.0 seconds) before passing a signal.\n" +
+            "14. **Output**: Delivers Materia into ritual bowls or machine ports.\n" +
+            "15. **Essence Bank**: Shared Materia buffer junction.\n" +
+            "16. **Rune Slot**: Holds an active Elder Futhark rune along the circuit.\n\n" +
 
-            "### 3. 8-Way Directional Overrides\n" +
-            "Crouch-clicking a circuit node within a 45° sector toggles connection modes:\n" +
-            "- **Default (Auto)**: Automatically connects to valid neighboring chalk nodes.\n" +
-            "- **Forced Connect**: Forces connection regardless of auto-detection rules.\n" +
-            "- **Forced Disconnect**: Disconnects connection, isolating signal line.\n\n" +
+            "### 3. 8-Way Connection Control\n" +
+            "Sneak + Right-Click near the edge of a chalk node (in any of the 8 compass directions) to cycle that side's link:\n" +
+            "- **Default (Auto)**: Connects automatically to neighboring chalk lines.\n" +
+            "- **Forced Connect**: Locks a connection open.\n" +
+            "- **Forced Disconnect**: Cuts the link on that side to keep parallel lines separate.\n\n" +
 
-            "### 4. Auto Outer Shell Drawing\n" +
-            "Magic Circle output nodes automatically draw a protective outer shell around connected circuit paths, preventing leakage and backflow.";
+            "### 4. Protective Outer Border\n" +
+            "Connected circuit paths automatically form a sealed chalk border to prevent Materia leaks and backflow.";
 }

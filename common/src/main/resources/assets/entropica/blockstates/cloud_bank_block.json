@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "entropica:block/cloud_bank_block"
+    }
+  }
+}

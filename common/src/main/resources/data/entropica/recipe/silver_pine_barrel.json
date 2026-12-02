@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:silver_pine_planks"
-    },
-    "S": {
-      "item": "entropica:silver_pine_slab"
-    }
+    "P": "entropica:silver_pine_planks",
+    "S": "entropica:silver_pine_slab"
   },
   "pattern": [
     "PSP",

@@ -40,40 +40,20 @@ public class GeothermalVaporousGrottoStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int centerFloor = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int centerSurface = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int minFloor = Math.min(centerFloor, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
-        int maxFloor = Math.max(centerFloor, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-
-        // Reject deep ocean floors (< 53) or extreme vertical cliff faces (> 18 block drop across 16x16)
-        if (minFloor < 53 || maxFloor < 60 || maxFloor - minFloor > 18) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestCoastalOrMarineSite(
+                context, 8, 8, 48, 175, 185, 22, 30, 0);
+        if (siteOpt.isEmpty() || siteOpt.get().maxFloor() < 56) {
             return Optional.empty();
         }
-
-        int baseY = Mth.clamp(Math.max(63, Math.min(centerSurface, (minFloor + maxFloor) / 2)), 63, 160);
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int baseY = Mth.clamp(Math.max(63, Math.min(site.surfaceCenter(), (site.minFloor() + site.maxFloor()) / 2)), 63, 170);
         if (baseY + 16 >= context.heightAccessor().getMaxY() || baseY - 5 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new GeothermalVaporousGrottoPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new GeothermalVaporousGrottoPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

@@ -83,9 +83,9 @@ public class ObsidianGolemEntity extends Monster {
             SynchedEntityData.defineId(ObsidianGolemEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_QUAD_SLAM = 4;
-    private static final byte EVENT_SPATIAL_WAVE = 61;
-    private static final byte EVENT_SHIELD_BLOCK = 62;
-    private static final byte EVENT_HURT_FLINCH = 63;
+    private static final byte EVENT_SPATIAL_WAVE = 71;
+    private static final byte EVENT_SHIELD_BLOCK = 72;
+    private static final byte EVENT_HURT_FLINCH = 73;
 
     private static final int QUAD_SLAM_DURATION_TICKS = 36;    // 1.80s attack
     private static final int SPATIAL_WAVE_DURATION_TICKS = 36; // 1.80s spatial_wave

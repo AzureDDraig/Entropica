@@ -1,0 +1,7 @@
+{
+  "type": "entropica:mycologist_timber_longhouse",
+  "biomes": "#entropica:has_structure/mycologist_timber_longhouse",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

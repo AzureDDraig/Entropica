@@ -1,5 +1,6 @@
 package ddraig.net.entropica.block.entity;
 
+import ddraig.net.entropica.api.EssenceType;
 import ddraig.net.entropica.config.EntropicaConfig;
 import ddraig.net.entropica.recipe.DilutedEssenceRecipe;
 import ddraig.net.entropica.recipe.FluidCraftingInput;
@@ -22,15 +23,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class DilutedEssenceFluidBlockEntity extends BlockEntity {
 
     private int charge = 0;
     private int tintColor = 0xFFB200FF;
+    @Nullable
+    private EssenceType essenceType = null;
     private final java.util.Map<ItemEntity, Integer> fluidTimes = new java.util.WeakHashMap<>();
 
     public DilutedEssenceFluidBlockEntity(BlockPos pos, BlockState state) {
@@ -62,6 +67,22 @@ public class DilutedEssenceFluidBlockEntity extends BlockEntity {
         }
     }
 
+    @Nullable
+    public EssenceType getEssenceType() {
+        return essenceType;
+    }
+
+    public void setEssenceType(@Nullable EssenceType type) {
+        this.essenceType = type;
+        if (type != null) {
+            this.tintColor = 0xFF000000 | (type.getColorInt() & 0xFFFFFF);
+        }
+        this.setChanged();
+        if (this.level != null && !this.level.isClientSide()) {
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+        }
+    }
+
     public void tick() {
         if (this.level == null || this.level.isClientSide()) return;
 
@@ -77,7 +98,7 @@ public class DilutedEssenceFluidBlockEntity extends BlockEntity {
         List<ItemStack> stacks = items.stream().map(ItemEntity::getItem).filter(s -> !s.isEmpty()).toList();
         if (stacks.isEmpty()) return;
 
-        FluidCraftingInput input = new FluidCraftingInput(stacks);
+        FluidCraftingInput input = new FluidCraftingInput(stacks, this.essenceType);
 
         Optional<RecipeHolder<DilutedEssenceRecipe>> recipeOpt = serverLevel.getServer().getRecipeManager()
                 .getRecipeFor(ModRecipes.DILUTED_ESSENCE_FLUID_TYPE.get(), input, serverLevel);
@@ -169,6 +190,9 @@ public class DilutedEssenceFluidBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("TintColor", this.tintColor);
+        if (this.essenceType != null) {
+            tag.putString("EssenceType", this.essenceType.getSerializedName());
+        }
         return tag;
     }
 
@@ -182,6 +206,9 @@ public class DilutedEssenceFluidBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.putInt("Charge", this.charge);
         output.putInt("TintColor", this.tintColor);
+        if (this.essenceType != null) {
+            output.putString("EssenceType", this.essenceType.getSerializedName());
+        }
     }
 
     @Override
@@ -189,5 +216,15 @@ public class DilutedEssenceFluidBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         this.charge = input.getIntOr("Charge", 0);
         this.tintColor = input.getIntOr("TintColor", 0xFFB200FF);
+        String rawType = input.getStringOr("EssenceType", "");
+        if (!rawType.isEmpty()) {
+            try {
+                this.essenceType = EssenceType.valueOf(rawType.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+                this.essenceType = null;
+            }
+        } else {
+            this.essenceType = null;
+        }
     }
 }

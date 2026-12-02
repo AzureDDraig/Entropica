@@ -48,39 +48,63 @@ public class AuroralWellspringStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
+        int midX = chunkPos.getMiddleBlockX();
+        int midZ = chunkPos.getMiddleBlockZ();
+        int maxY = context.heightAccessor().getMaxY();
 
-        int oceanFloorCenter = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        int bestX = 0, bestY = Integer.MIN_VALUE, bestZ = 0, bestRelief = Integer.MAX_VALUE;
+        for (int i = 0; i < StructureSiteFinder.SPIRAL_22.length; i++) {
+            int cx = midX + StructureSiteFinder.SPIRAL_22[i][0];
+            int cz = midZ + StructureSiteFinder.SPIRAL_22[i][1];
 
-        int minFloor = Math.min(oceanFloorCenter, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
-        int maxFloor = Math.max(oceanFloorCenter, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
+            int oceanFloorCenter = context.chunkGenerator().getFirstOccupiedHeight(
+                    cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+            int hNW = context.chunkGenerator().getFirstOccupiedHeight(
+                    cx - 8, cz - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+            int hNE = context.chunkGenerator().getFirstOccupiedHeight(
+                    cx + 8, cz - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+            int hSW = context.chunkGenerator().getFirstOccupiedHeight(
+                    cx - 8, cz + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+            int hSE = context.chunkGenerator().getFirstOccupiedHeight(
+                    cx + 8, cz + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
 
-        // Shallow archipelago seabed/islets (Y=48..69 -> sea-level Y=63) OR flat inland plains (e.g. 2.10 Radiant Glaze-Plains)
-        int anchorY;
-        if (minFloor >= 48 && maxFloor <= 69) {
-            if (SEA_LEVEL_ANCHOR_Y + 14 >= context.heightAccessor().getMaxY()) {
-                return Optional.empty();
+            int minFloor = Math.min(oceanFloorCenter, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
+            int maxFloor = Math.max(oceanFloorCenter, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
+            int relief = maxFloor - minFloor;
+
+            int candidateY;
+            if (minFloor >= 44 && maxFloor <= 70) {
+                if (SEA_LEVEL_ANCHOR_Y + 14 >= maxY) {
+                    continue;
+                }
+                candidateY = SEA_LEVEL_ANCHOR_Y;
+            } else if (minFloor > 60 && relief <= 16 && maxFloor + 14 < maxY) {
+                candidateY = (minFloor + oceanFloorCenter) / 2;
+            } else {
+                continue;
             }
-            anchorY = SEA_LEVEL_ANCHOR_Y;
-        } else if (minFloor > 69 && maxFloor - minFloor <= 5 && maxFloor + 14 < context.heightAccessor().getMaxY()) {
-            anchorY = oceanFloorCenter;
-        } else {
-            return Optional.empty();
+
+            if (!StructureSiteFinder.isValidStructureBiome(context, cx, candidateY, cz)) {
+                continue;
+            }
+            if (relief < bestRelief) {
+                bestRelief = relief;
+                bestX = cx;
+                bestY = candidateY;
+                bestZ = cz;
+                if (relief <= 3) {
+                    break;
+                }
+            }
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, anchorY, centerZ);
+        if (bestY == Integer.MIN_VALUE) {
+            return Optional.empty();
+        }
+        final int fx = bestX, fy = bestY, fz = bestZ;
+        BlockPos anchorPos = new BlockPos(fx, fy, fz);
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new AuroralWellspringPiece(centerX, anchorY, centerZ))));
+                builder.addPiece(new AuroralWellspringPiece(fx, fy, fz))));
     }
 
     @Override

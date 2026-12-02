@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:sanguine_pine_watch_lodge",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 33033301,
+    "spacing": 28,
+    "separation": 11
+  }
+}

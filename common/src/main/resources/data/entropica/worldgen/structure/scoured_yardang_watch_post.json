@@ -1,0 +1,7 @@
+{
+  "type": "entropica:scoured_yardang_watch_post",
+  "biomes": "#entropica:has_structure/scoured_yardang_watch_post",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

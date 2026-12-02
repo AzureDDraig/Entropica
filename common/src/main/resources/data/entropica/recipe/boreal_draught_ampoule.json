@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:silver_needles",
+    "entropica:thick_tundra_fur",
+    "minecraft:sweet_berries"
+  ],
+  "result": {
+    "id": "entropica:boreal_draught_ampoule",
+    "count": 1
+  }
+}

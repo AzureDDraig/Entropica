@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GCG"
+  ],
+  "key": {
+    "G": "minecraft:gravel",
+    "C": "entropica:coarse_gravel"
+  },
+  "result": {
+    "id": "entropica:loose_scree_slab",
+    "count": 6
+  }
+}

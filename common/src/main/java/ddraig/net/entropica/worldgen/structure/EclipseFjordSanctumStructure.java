@@ -32,44 +32,20 @@ public class EclipseFjordSanctumStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int oceanFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        // Require solid dry cliff terrace/ledge above sea level
-        if (oceanFloorY < 63 || surfaceY - oceanFloorY > 3) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestDryLandSite(
+                context, 6, 7, 63, 210, 58, 3, 4, 24);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 6, centerZ - 7, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 6, centerZ - 7, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 6, centerZ + 7, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 6, centerZ + 7, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int minCornerY = Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE));
-        int maxCornerY = Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE));
-
-        if (minCornerY < 60 || maxCornerY - minCornerY > 22) {
-            return Optional.empty();
-        }
-
-        int baseY = Mth.clamp(Math.min(surfaceY, (minCornerY + maxCornerY) / 2), 64, 128);
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int baseY = Mth.clamp(Math.min(site.surfaceCenter(), (site.minFloor() + site.maxFloor()) / 2), 64, 196);
         if (baseY + 12 >= context.heightAccessor().getMaxY() || baseY - 6 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new EclipseFjordSanctumPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new EclipseFjordSanctumPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

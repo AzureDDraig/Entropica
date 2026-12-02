@@ -32,6 +32,17 @@ public final class BiomeAtmosphereProfile {
     private final int phenomenonSecondaryRgb;
     private final float phenomenonIntensity;
 
+    // --- Declarative Celestial Eclipse & Clear-Sky Sun-Hiding Settings ---
+    private final BiomeEclipseMode eclipseMode;
+    private final int eclipseCoronaPrimaryRgb;
+    private final int eclipseCoronaSecondaryRgb;
+    private final int eclipseUmbralCoreRgb;
+    private final float eclipseIntensity;
+    private final BiomeSunMode sunMode;
+    private final float sunHideStrength;
+    private final boolean suppressSunriseSunsetGlare;
+    private final boolean clearSkyClarityBoost;
+
     // --- Client Wind-Drifted Ambient Particles ---
     private final int ambientParticlesPerTick;
     private final int particleColorRgb;
@@ -52,6 +63,17 @@ public final class BiomeAtmosphereProfile {
     private final float volumetricMistDensity;
     private final boolean volumetricMistEmissive;
     private final float volumetricMistDriftSpeed;
+    private final float volumetricMistMaxSurfaceY;
+
+    // --- Overhead Volumetric Thunderclouds & Metal-Seeking Lightning ---
+    private final boolean volumetricThunderclouds;
+    private final int thundercloudDayRgb;
+    private final int thundercloudNightRgb;
+    private final int thundercloudFlashPrimaryRgb;
+    private final int thundercloudFlashSecondaryRgb;
+    private final float thundercloudElevationBlocks;
+    private final float thundercloudThicknessBlocks;
+    private final float thundercloudDensity;
 
     // --- Water-Surface Optical Reflections & Sub-Surface Parallax ---
     private final WaterOpticalMode waterOpticalMode;
@@ -84,6 +106,32 @@ public final class BiomeAtmosphereProfile {
         this.phenomenonSecondaryRgb = b.phenomenonSecondaryRgb;
         this.phenomenonIntensity = b.phenomenonIntensity;
 
+        if (b.eclipseMode != BiomeEclipseMode.NONE && b.eclipseIntensity > 0.0F) {
+            this.eclipseMode = b.eclipseMode;
+            this.eclipseCoronaPrimaryRgb = b.eclipseCoronaPrimaryRgb;
+            this.eclipseCoronaSecondaryRgb = b.eclipseCoronaSecondaryRgb;
+            this.eclipseUmbralCoreRgb = b.eclipseUmbralCoreRgb;
+            this.eclipseIntensity = b.eclipseIntensity;
+        } else if (b.skyPhenomenon == SkyPhenomenonType.ECLIPSE_CORONA && b.phenomenonIntensity > 0.0F) {
+            // Automatic seamless upgrade for legacy ECLIPSE_CORONA profiles without double-drawing
+            this.eclipseMode = BiomeEclipseMode.ZENITH_RITUAL_CORONA;
+            this.eclipseCoronaPrimaryRgb = b.phenomenonPrimaryRgb;
+            this.eclipseCoronaSecondaryRgb = b.phenomenonSecondaryRgb;
+            this.eclipseUmbralCoreRgb = 0x090A14;
+            this.eclipseIntensity = b.phenomenonIntensity;
+        } else {
+            this.eclipseMode = BiomeEclipseMode.NONE;
+            this.eclipseCoronaPrimaryRgb = b.eclipseCoronaPrimaryRgb;
+            this.eclipseCoronaSecondaryRgb = b.eclipseCoronaSecondaryRgb;
+            this.eclipseUmbralCoreRgb = b.eclipseUmbralCoreRgb;
+            this.eclipseIntensity = 0.0F;
+        }
+
+        this.sunMode = b.sunMode;
+        this.sunHideStrength = b.sunMode == BiomeSunMode.NORMAL ? 0.0F : b.sunHideStrength;
+        this.suppressSunriseSunsetGlare = b.sunMode != BiomeSunMode.NORMAL && b.suppressSunriseSunsetGlare;
+        this.clearSkyClarityBoost = b.clearSkyClarityBoost;
+
         this.ambientParticlesPerTick = b.ambientParticlesPerTick;
         this.particleColorRgb = b.particleColorRgb;
         this.particleScale = b.particleScale;
@@ -102,6 +150,16 @@ public final class BiomeAtmosphereProfile {
         this.volumetricMistDensity = b.volumetricMistDensity;
         this.volumetricMistEmissive = b.volumetricMistEmissive;
         this.volumetricMistDriftSpeed = b.volumetricMistDriftSpeed;
+        this.volumetricMistMaxSurfaceY = b.volumetricMistMaxSurfaceY;
+
+        this.volumetricThunderclouds = b.volumetricThunderclouds;
+        this.thundercloudDayRgb = b.thundercloudDayRgb;
+        this.thundercloudNightRgb = b.thundercloudNightRgb;
+        this.thundercloudFlashPrimaryRgb = b.thundercloudFlashPrimaryRgb;
+        this.thundercloudFlashSecondaryRgb = b.thundercloudFlashSecondaryRgb;
+        this.thundercloudElevationBlocks = b.thundercloudElevationBlocks;
+        this.thundercloudThicknessBlocks = b.thundercloudThicknessBlocks;
+        this.thundercloudDensity = b.thundercloudDensity;
 
         this.waterOpticalMode = b.waterOpticalMode;
         this.waterPrimaryRgb = b.waterPrimaryRgb;
@@ -132,6 +190,19 @@ public final class BiomeAtmosphereProfile {
     public int getPhenomenonSecondaryRgb() { return phenomenonSecondaryRgb; }
     public float getPhenomenonIntensity() { return phenomenonIntensity; }
 
+    public BiomeEclipseMode getEclipseMode() { return eclipseMode; }
+    public boolean hasEclipseEffect() { return eclipseMode != BiomeEclipseMode.NONE && eclipseIntensity > 0.0F; }
+    public int getEclipseCoronaPrimaryRgb() { return eclipseCoronaPrimaryRgb; }
+    public int getEclipseCoronaSecondaryRgb() { return eclipseCoronaSecondaryRgb; }
+    public int getEclipseUmbralCoreRgb() { return eclipseUmbralCoreRgb; }
+    public float getEclipseIntensity() { return eclipseIntensity; }
+
+    public BiomeSunMode getSunMode() { return sunMode; }
+    public boolean hasCustomSunVisibility() { return sunMode != BiomeSunMode.NORMAL && sunHideStrength > 0.0F; }
+    public float getSunHideStrength() { return sunHideStrength; }
+    public boolean isSuppressSunriseSunsetGlare() { return suppressSunriseSunsetGlare; }
+    public boolean isClearSkyClarityBoost() { return clearSkyClarityBoost; }
+
     public int getAmbientParticlesPerTick() { return ambientParticlesPerTick; }
     public int getParticleColorRgb() { return particleColorRgb; }
     public float getParticleScale() { return particleScale; }
@@ -150,6 +221,16 @@ public final class BiomeAtmosphereProfile {
     public float getVolumetricMistDensity() { return volumetricMistDensity; }
     public boolean isVolumetricMistEmissive() { return volumetricMistEmissive; }
     public float getVolumetricMistDriftSpeed() { return volumetricMistDriftSpeed; }
+    public float getVolumetricMistMaxSurfaceY() { return volumetricMistMaxSurfaceY; }
+
+    public boolean hasVolumetricThunderclouds() { return volumetricThunderclouds; }
+    public int getThundercloudDayRgb() { return thundercloudDayRgb; }
+    public int getThundercloudNightRgb() { return thundercloudNightRgb; }
+    public int getThundercloudFlashPrimaryRgb() { return thundercloudFlashPrimaryRgb; }
+    public int getThundercloudFlashSecondaryRgb() { return thundercloudFlashSecondaryRgb; }
+    public float getThundercloudElevationBlocks() { return thundercloudElevationBlocks; }
+    public float getThundercloudThicknessBlocks() { return thundercloudThicknessBlocks; }
+    public float getThundercloudDensity() { return thundercloudDensity; }
 
     public WaterOpticalMode getWaterOpticalMode() { return waterOpticalMode; }
     public int getWaterPrimaryRgb() { return waterPrimaryRgb; }
@@ -184,6 +265,16 @@ public final class BiomeAtmosphereProfile {
         private int phenomenonSecondaryRgb = 0xA5F3FC;
         private float phenomenonIntensity = 0.65F;
 
+        private BiomeEclipseMode eclipseMode = BiomeEclipseMode.NONE;
+        private int eclipseCoronaPrimaryRgb = 0x6366F1;
+        private int eclipseCoronaSecondaryRgb = 0xBAE6FD;
+        private int eclipseUmbralCoreRgb = 0x090612;
+        private float eclipseIntensity = 0.0F;
+        private BiomeSunMode sunMode = BiomeSunMode.NORMAL;
+        private float sunHideStrength = 0.0F;
+        private boolean suppressSunriseSunsetGlare = false;
+        private boolean clearSkyClarityBoost = false;
+
         private int ambientParticlesPerTick = 0;
         private int particleColorRgb = 0xDCF0FF;
         private float particleScale = 0.7F;
@@ -202,6 +293,16 @@ public final class BiomeAtmosphereProfile {
         private float volumetricMistDensity = 0.0F;
         private boolean volumetricMistEmissive = false;
         private float volumetricMistDriftSpeed = 1.0F;
+        private float volumetricMistMaxSurfaceY = Float.MAX_VALUE;
+
+        private boolean volumetricThunderclouds = false;
+        private int thundercloudDayRgb = 0x3D414C;
+        private int thundercloudNightRgb = 0x1D212B;
+        private int thundercloudFlashPrimaryRgb = 0x38BDF8;
+        private int thundercloudFlashSecondaryRgb = 0xFDE047;
+        private float thundercloudElevationBlocks = 30.0F;
+        private float thundercloudThicknessBlocks = 14.0F;
+        private float thundercloudDensity = 0.0F;
 
         private WaterOpticalMode waterOpticalMode = WaterOpticalMode.NONE;
         private int waterPrimaryRgb = 0xFFFFFF;
@@ -237,6 +338,13 @@ public final class BiomeAtmosphereProfile {
             return this;
         }
 
+        public Builder customFog(float startBlocks, float endBlocks, float blendStrength,
+                                 float bonusBlocksWhenHoldingLight, int dayFogTintRgb, int nightFogColorRgb) {
+            return this.fogDistance(startBlocks, endBlocks, blendStrength)
+                    .lightHeldFogRelief(bonusBlocksWhenHoldingLight)
+                    .fogColors(dayFogTintRgb, nightFogColorRgb);
+        }
+
         public Builder nightSkyColor(int rgb) {
             this.nightSkyColorRgb = rgb & 0xFFFFFF;
             return this;
@@ -260,6 +368,36 @@ public final class BiomeAtmosphereProfile {
             return this;
         }
 
+        public Builder eclipseEffect(
+                BiomeEclipseMode mode,
+                int coronaPrimaryRgb,
+                int coronaSecondaryRgb,
+                int umbralCoreRgb,
+                float intensity) {
+            this.eclipseMode = Objects.requireNonNull(mode, "mode");
+            this.eclipseCoronaPrimaryRgb = coronaPrimaryRgb & 0xFFFFFF;
+            this.eclipseCoronaSecondaryRgb = coronaSecondaryRgb & 0xFFFFFF;
+            this.eclipseUmbralCoreRgb = umbralCoreRgb & 0xFFFFFF;
+            this.eclipseIntensity = mode == BiomeEclipseMode.NONE
+                    ? 0.0F
+                    : Math.max(0.0F, Math.min(1.0F, intensity));
+            return this;
+        }
+
+        public Builder sunVisibility(
+                BiomeSunMode mode,
+                float sunHideStrength,
+                boolean suppressSunriseSunsetGlare,
+                boolean clearSkyClarityBoost) {
+            this.sunMode = Objects.requireNonNull(mode, "mode");
+            this.sunHideStrength = mode == BiomeSunMode.NORMAL
+                    ? 0.0F
+                    : Math.max(0.0F, Math.min(1.0F, sunHideStrength));
+            this.suppressSunriseSunsetGlare = mode != BiomeSunMode.NORMAL && suppressSunriseSunsetGlare;
+            this.clearSkyClarityBoost = clearSkyClarityBoost;
+            return this;
+        }
+
         public Builder driftingParticles(int countPerTick, int colorRgb, float scale, int lifetimeTicks,
                                          float windVx, float windVy, float windVz) {
             this.ambientParticlesPerTick = Math.max(0, countPerTick);
@@ -270,6 +408,11 @@ public final class BiomeAtmosphereProfile {
             this.particleWindVy = windVy;
             this.particleWindVz = windVz;
             return this;
+        }
+
+        public Builder ambientParticles(int countPerTick, int colorRgb, float scale, int lifetimeTicks,
+                                        float windVx, float windVy, float windVz) {
+            return this.driftingParticles(countPerTick, colorRgb, scale, lifetimeTicks, windVx, windVy, windVz);
         }
 
         public Builder waterSurfaceSteam(int columnsPerTick, int steamColorRgb) {
@@ -288,6 +431,30 @@ public final class BiomeAtmosphereProfile {
             this.volumetricMistDensity = Math.max(0.0F, Math.min(1.0F, density));
             this.volumetricMistEmissive = emissiveGlow;
             this.volumetricMistDriftSpeed = Math.max(0.0F, driftSpeed);
+            return this;
+        }
+
+        public Builder volumetricMistMaxSurfaceY(float maxSurfaceY) {
+            this.volumetricMistMaxSurfaceY = maxSurfaceY;
+            return this;
+        }
+
+        public Builder volumetricThunderclouds(
+                int dayCloudRgb,
+                int nightCloudRgb,
+                int flashPrimaryRgb,
+                int flashSecondaryRgb,
+                float elevationAboveSurfaceBlocks,
+                float thicknessBlocks,
+                float density) {
+            this.volumetricThunderclouds = density > 0.0F && thicknessBlocks > 0.0F;
+            this.thundercloudDayRgb = dayCloudRgb & 0xFFFFFF;
+            this.thundercloudNightRgb = nightCloudRgb & 0xFFFFFF;
+            this.thundercloudFlashPrimaryRgb = flashPrimaryRgb & 0xFFFFFF;
+            this.thundercloudFlashSecondaryRgb = flashSecondaryRgb & 0xFFFFFF;
+            this.thundercloudElevationBlocks = Math.max(12.0F, elevationAboveSurfaceBlocks);
+            this.thundercloudThicknessBlocks = Math.max(4.0F, thicknessBlocks);
+            this.thundercloudDensity = Math.max(0.0F, Math.min(1.0F, density));
             return this;
         }
 

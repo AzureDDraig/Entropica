@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "P P",
+    "W W",
+    "SCS"
+  ],
+  "key": {
+    "P": "entropica:patina_aegis_plate",
+    "W": "entropica:wind_sheared_fulgurite",
+    "S": "entropica:fulgurite_shard",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "entropica:gale_anchor_crampons",
+    "count": 1
+  }
+}

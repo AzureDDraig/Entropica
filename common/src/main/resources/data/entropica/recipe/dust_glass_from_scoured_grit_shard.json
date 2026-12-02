@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dust_glass",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": "entropica:scoured_grit_shard"
+  },
+  "result": {
+    "id": "entropica:dust_glass",
+    "count": 2
+  }
+}

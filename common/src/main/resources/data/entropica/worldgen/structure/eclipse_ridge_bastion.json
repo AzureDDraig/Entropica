@@ -1,0 +1,7 @@
+{
+  "type": "entropica:eclipse_ridge_bastion",
+  "biomes": "#entropica:has_structure/eclipse_ridge_bastion",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_trapdoor",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:blood_root_iron_oak_planks"
+  },
+  "result": {
+    "id": "entropica:blood_root_iron_oak_trapdoor",
+    "count": 2
+  }
+}

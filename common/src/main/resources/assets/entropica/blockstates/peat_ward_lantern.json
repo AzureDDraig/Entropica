@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "entropica:block/peat_ward_lantern"
+    },
+    "hanging=true": {
+      "model": "entropica:block/peat_ward_lantern_hanging"
+    }
+  }
+}

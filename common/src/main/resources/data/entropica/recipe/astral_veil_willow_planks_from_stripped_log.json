@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_astral_veil_willow_log"
+  ],
+  "result": {
+    "id": "entropica:astral_veil_willow_planks",
+    "count": 4
+  }
+}

@@ -381,9 +381,9 @@ public class ModItems {
     // --- Block Items ---
     public static final RegistrySupplier<BlockItem> GRAVITATIONAL_ANCHOR_ITEM = ITEMS.registerItem("gravitational_anchor", properties -> new BlockItem(ModBlocks.GRAVITATIONAL_ANCHOR.get(), properties));
     public static final RegistrySupplier<BlockItem> GRAV_LIFT_PROJECTOR_ITEM = ITEMS.registerItem("grav_lift_projector", properties -> new BlockItem(ModBlocks.GRAV_LIFT_PROJECTOR.get(), properties));
-    public static final RegistrySupplier<BlockItem> TIDAL_PULSE_RESONATOR_ITEM = ITEMS.registerItem("tidal_pulse_resonator", properties -> new BlockItem(ModBlocks.TIDAL_PULSE_RESONATOR.get(), properties));
-    public static final RegistrySupplier<BlockItem> GRAVITY_CENTER_ITEM = ITEMS.registerItem("gravity_center", properties -> new BlockItem(ModBlocks.GRAVITY_CENTER.get(), properties));
-    public static final RegistrySupplier<BlockItem> CREATIVE_GRAVITY_CENTER_ITEM = ITEMS.registerItem("creative_gravity_center", properties -> new BlockItem(ModBlocks.CREATIVE_GRAVITY_CENTER.get(), properties));
+    public static final RegistrySupplier<BlockItem> TIDAL_PULSE_RESONATOR_ITEM = ITEMS.registerItem("tidal_pulse_resonator", properties -> new BlockItem(ModBlocks.TIDAL_PULSE_RESONATOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GRAVITY_CENTER_ITEM = ITEMS.registerItem("gravity_center", properties -> new BlockItem(ModBlocks.GRAVITY_CENTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CREATIVE_GRAVITY_CENTER_ITEM = ITEMS.registerItem("creative_gravity_center", properties -> new BlockItem(ModBlocks.CREATIVE_GRAVITY_CENTER.get(), properties.useBlockDescriptionPrefix()));
     public static final RegistrySupplier<BlockItem> GRAVITON_BOUNCEPAD_ITEM = ITEMS.registerItem("graviton_bouncepad", properties -> new BlockItem(ModBlocks.GRAVITON_BOUNCEPAD.get(), properties));
     public static final RegistrySupplier<BlockItem> ENTROPIC_ORE_ITEM = ITEMS.registerItem("entropic_ore", properties -> new BlockItem(ModBlocks.ENTROPIC_ORE.get(), properties));
     public static final RegistrySupplier<BlockItem> MATERIA_BLESSING_ITEM = ITEMS.registerItem("materia_blessing", properties -> new BlockItem(ModBlocks.MATERIA_BLESSING.get(), properties));
@@ -562,19 +562,19 @@ public class ModItems {
 
     
     // --- Astral-Veil Willow & Void-Blight Mangrove BlockItems ---
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_LOG_ITEM = ITEMS.registerItem("astral_veil_willow_log", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_VEIL_WILLOW_LOG_ITEM = ITEMS.registerItem("stripped_astral_veil_willow_log", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_VEIL_WILLOW_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_PLANKS_ITEM = ITEMS.registerItem("astral_veil_willow_planks", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_PLANKS.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_LEAVES_ITEM = ITEMS.registerItem("astral_veil_willow_leaves", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_LEAVES.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_SAPLING_ITEM = ITEMS.registerItem("astral_veil_willow_sapling", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_SAPLING.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_VINES_ITEM = ITEMS.registerItem("astral_veil_willow_vines", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_VINES.get(), properties));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_LOG_ITEM = ITEMS.registerItem("astral_veil_willow_log", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_VEIL_WILLOW_LOG_ITEM = ITEMS.registerItem("stripped_astral_veil_willow_log", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_VEIL_WILLOW_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_PLANKS_ITEM = ITEMS.registerItem("astral_veil_willow_planks", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_LEAVES_ITEM = ITEMS.registerItem("astral_veil_willow_leaves", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_SAPLING_ITEM = ITEMS.registerItem("astral_veil_willow_sapling", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_VINES_ITEM = ITEMS.registerItem("astral_veil_willow_vines", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_VINES.get(), properties.useBlockDescriptionPrefix()));
 
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_LOG_ITEM = ITEMS.registerItem("void_blight_mangrove_log", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_VOID_BLIGHT_MANGROVE_LOG_ITEM = ITEMS.registerItem("stripped_void_blight_mangrove_log", properties -> new BlockItem(ModBlocks.STRIPPED_VOID_BLIGHT_MANGROVE_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_PLANKS_ITEM = ITEMS.registerItem("void_blight_mangrove_planks", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_PLANKS.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_LEAVES_ITEM = ITEMS.registerItem("void_blight_mangrove_leaves", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_LEAVES.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_ROOT_ITEM = ITEMS.registerItem("void_blight_mangrove_root", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_ROOT.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_SAPLING_ITEM = ITEMS.registerItem("void_blight_mangrove_sapling", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_SAPLING.get(), properties));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_LOG_ITEM = ITEMS.registerItem("void_blight_mangrove_log", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_VOID_BLIGHT_MANGROVE_LOG_ITEM = ITEMS.registerItem("stripped_void_blight_mangrove_log", properties -> new BlockItem(ModBlocks.STRIPPED_VOID_BLIGHT_MANGROVE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_PLANKS_ITEM = ITEMS.registerItem("void_blight_mangrove_planks", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_LEAVES_ITEM = ITEMS.registerItem("void_blight_mangrove_leaves", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_ROOT_ITEM = ITEMS.registerItem("void_blight_mangrove_root", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_ROOT.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_SAPLING_ITEM = ITEMS.registerItem("void_blight_mangrove_sapling", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
     public static final RegistrySupplier<Item> VOID_BLIGHT_POD = ITEMS.registerItem("void_blight_pod", properties -> new Item(properties.food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6f).build())));
 
     // --- Nether Flora BlockItems ---
@@ -586,48 +586,48 @@ public class ModItems {
     public static final RegistrySupplier<BlockItem> MAGMA_GRIP_TENDRILS_ITEM = ITEMS.registerItem("magma_grip_tendrils", properties -> new BlockItem(ModBlocks.MAGMA_GRIP_TENDRILS.get(), properties));
 
     // --- Flora & Wood BlockItems ---
-    public static final RegistrySupplier<BlockItem> RUBBER_LOG_ITEM = ITEMS.registerItem("rubber_log", properties -> new BlockItem(ModBlocks.RUBBER_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_WOOD_ITEM = ITEMS.registerItem("rubber_wood", properties -> new BlockItem(ModBlocks.RUBBER_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_RUBBER_LOG_ITEM = ITEMS.registerItem("stripped_rubber_log", properties -> new BlockItem(ModBlocks.STRIPPED_RUBBER_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_RUBBER_WOOD_ITEM = ITEMS.registerItem("stripped_rubber_wood", properties -> new BlockItem(ModBlocks.STRIPPED_RUBBER_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_PLANKS_ITEM = ITEMS.registerItem("rubber_planks", properties -> new BlockItem(ModBlocks.RUBBER_PLANKS.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_LEAVES_ITEM = ITEMS.registerItem("rubber_leaves", properties -> new BlockItem(ModBlocks.RUBBER_LEAVES.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_SAPLING_ITEM = ITEMS.registerItem("rubber_sapling", properties -> new BlockItem(ModBlocks.RUBBER_SAPLING.get(), properties));
-    public static final RegistrySupplier<BlockItem> SHIMMERPETAL_ITEM = ITEMS.registerItem("shimmerpetal", properties -> new BlockItem(ModBlocks.SHIMMERPETAL.get(), properties));
+    public static final RegistrySupplier<BlockItem> RUBBER_LOG_ITEM = ITEMS.registerItem("rubber_log", properties -> new BlockItem(ModBlocks.RUBBER_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_WOOD_ITEM = ITEMS.registerItem("rubber_wood", properties -> new BlockItem(ModBlocks.RUBBER_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_RUBBER_LOG_ITEM = ITEMS.registerItem("stripped_rubber_log", properties -> new BlockItem(ModBlocks.STRIPPED_RUBBER_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_RUBBER_WOOD_ITEM = ITEMS.registerItem("stripped_rubber_wood", properties -> new BlockItem(ModBlocks.STRIPPED_RUBBER_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_PLANKS_ITEM = ITEMS.registerItem("rubber_planks", properties -> new BlockItem(ModBlocks.RUBBER_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_LEAVES_ITEM = ITEMS.registerItem("rubber_leaves", properties -> new BlockItem(ModBlocks.RUBBER_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_SAPLING_ITEM = ITEMS.registerItem("rubber_sapling", properties -> new BlockItem(ModBlocks.RUBBER_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SHIMMERPETAL_ITEM = ITEMS.registerItem("shimmerpetal", properties -> new BlockItem(ModBlocks.SHIMMERPETAL.get(), properties.useBlockDescriptionPrefix()));
 
     // --- Silver Pine Wood Set & Rimebloom Items ---
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_LOG_ITEM = ITEMS.registerItem("silver_pine_log", properties -> new BlockItem(ModBlocks.SILVER_PINE_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_WOOD_ITEM = ITEMS.registerItem("silver_pine_wood", properties -> new BlockItem(ModBlocks.SILVER_PINE_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_SILVER_PINE_LOG_ITEM = ITEMS.registerItem("stripped_silver_pine_log", properties -> new BlockItem(ModBlocks.STRIPPED_SILVER_PINE_LOG.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_SILVER_PINE_WOOD_ITEM = ITEMS.registerItem("stripped_silver_pine_wood", properties -> new BlockItem(ModBlocks.STRIPPED_SILVER_PINE_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_PLANKS_ITEM = ITEMS.registerItem("silver_pine_planks", properties -> new BlockItem(ModBlocks.SILVER_PINE_PLANKS.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_LEAVES_ITEM = ITEMS.registerItem("silver_pine_leaves", properties -> new BlockItem(ModBlocks.SILVER_PINE_LEAVES.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_SAPLING_ITEM = ITEMS.registerItem("silver_pine_sapling", properties -> new BlockItem(ModBlocks.SILVER_PINE_SAPLING.get(), properties));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_LOG_ITEM = ITEMS.registerItem("silver_pine_log", properties -> new BlockItem(ModBlocks.SILVER_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_WOOD_ITEM = ITEMS.registerItem("silver_pine_wood", properties -> new BlockItem(ModBlocks.SILVER_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SILVER_PINE_LOG_ITEM = ITEMS.registerItem("stripped_silver_pine_log", properties -> new BlockItem(ModBlocks.STRIPPED_SILVER_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SILVER_PINE_WOOD_ITEM = ITEMS.registerItem("stripped_silver_pine_wood", properties -> new BlockItem(ModBlocks.STRIPPED_SILVER_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_PLANKS_ITEM = ITEMS.registerItem("silver_pine_planks", properties -> new BlockItem(ModBlocks.SILVER_PINE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_LEAVES_ITEM = ITEMS.registerItem("silver_pine_leaves", properties -> new BlockItem(ModBlocks.SILVER_PINE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_SAPLING_ITEM = ITEMS.registerItem("silver_pine_sapling", properties -> new BlockItem(ModBlocks.SILVER_PINE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
     
     // --- Ores & Crystals BlockItems ---
-    public static final RegistrySupplier<BlockItem> VORPALITE_ORE_ITEM = ITEMS.registerItem("vorpalite_ore", properties -> new BlockItem(ModBlocks.VORPALITE_ORE.get(), properties));
-    public static final RegistrySupplier<BlockItem> SORROWSTONE_ORE_ITEM = ITEMS.registerItem("sorrowstone_ore", properties -> new BlockItem(ModBlocks.SORROWSTONE_ORE.get(), properties));
-    public static final RegistrySupplier<BlockItem> UMBRALITE_ORE_ITEM = ITEMS.registerItem("umbralite_ore", properties -> new BlockItem(ModBlocks.UMBRALITE_ORE.get(), properties));
-    public static final RegistrySupplier<BlockItem> SMALL_AETERIUM_BUD_ITEM = ITEMS.registerItem("small_aeterium_bud", properties -> new BlockItem(ModBlocks.SMALL_AETERIUM_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> MEDIUM_AETERIUM_BUD_ITEM = ITEMS.registerItem("medium_aeterium_bud", properties -> new BlockItem(ModBlocks.MEDIUM_AETERIUM_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> LARGE_AETERIUM_BUD_ITEM = ITEMS.registerItem("large_aeterium_bud", properties -> new BlockItem(ModBlocks.LARGE_AETERIUM_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> AETERIUM_CLUSTER_ITEM = ITEMS.registerItem("aeterium_cluster", properties -> new BlockItem(ModBlocks.AETERIUM_CLUSTER.get(), properties));
-    public static final RegistrySupplier<BlockItem> BUDDING_AETERIUM_ITEM = ITEMS.registerItem("budding_aeterium", properties -> new BlockItem(ModBlocks.BUDDING_AETERIUM.get(), properties));
-    public static final RegistrySupplier<BlockItem> AETERIUM_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("aeterium_crystal_block", properties -> new BlockItem(ModBlocks.AETERIUM_CRYSTAL_BLOCK.get(), properties));
-    public static final RegistrySupplier<BlockItem> SMALL_IGNISITE_BUD_ITEM = ITEMS.registerItem("small_ignisite_bud", properties -> new BlockItem(ModBlocks.SMALL_IGNISITE_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> MEDIUM_IGNISITE_BUD_ITEM = ITEMS.registerItem("medium_ignisite_bud", properties -> new BlockItem(ModBlocks.MEDIUM_IGNISITE_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> LARGE_IGNISITE_BUD_ITEM = ITEMS.registerItem("large_ignisite_bud", properties -> new BlockItem(ModBlocks.LARGE_IGNISITE_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> IGNISITE_CLUSTER_ITEM = ITEMS.registerItem("ignisite_cluster", properties -> new BlockItem(ModBlocks.IGNISITE_CLUSTER.get(), properties));
-    public static final RegistrySupplier<BlockItem> BUDDING_IGNISITE_ITEM = ITEMS.registerItem("budding_ignisite", properties -> new BlockItem(ModBlocks.BUDDING_IGNISITE.get(), properties));
-    public static final RegistrySupplier<BlockItem> IGNISITE_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("ignisite_crystal_block", properties -> new BlockItem(ModBlocks.IGNISITE_CRYSTAL_BLOCK.get(), properties));
-    public static final RegistrySupplier<BlockItem> SMALL_MORTISITE_BUD_ITEM = ITEMS.registerItem("small_mortisite_bud", properties -> new BlockItem(ModBlocks.SMALL_MORTISITE_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> MEDIUM_MORTISITE_BUD_ITEM = ITEMS.registerItem("medium_mortisite_bud", properties -> new BlockItem(ModBlocks.MEDIUM_MORTISITE_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> LARGE_MORTISITE_BUD_ITEM = ITEMS.registerItem("large_mortisite_bud", properties -> new BlockItem(ModBlocks.LARGE_MORTISITE_BUD.get(), properties));
-    public static final RegistrySupplier<BlockItem> MORTISITE_CLUSTER_ITEM = ITEMS.registerItem("mortisite_cluster", properties -> new BlockItem(ModBlocks.MORTISITE_CLUSTER.get(), properties));
-    public static final RegistrySupplier<BlockItem> BUDDING_MORTISITE_ITEM = ITEMS.registerItem("budding_mortisite", properties -> new BlockItem(ModBlocks.BUDDING_MORTISITE.get(), properties));
-    public static final RegistrySupplier<BlockItem> MORTISITE_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("mortisite_crystal_block", properties -> new BlockItem(ModBlocks.MORTISITE_CRYSTAL_BLOCK.get(), properties));
-    public static final RegistrySupplier<BlockItem> ESSENCE_REPULSION_WARD_ITEM = ITEMS.registerItem("essence_repulsion_ward", properties -> new BlockItem(ModBlocks.ESSENCE_REPULSION_WARD.get(), properties));
-    public static final RegistrySupplier<BlockItem> RIMEBLOOM_ITEM = ITEMS.registerItem("rimebloom", properties -> new BlockItem(ModBlocks.RIMEBLOOM.get(), properties));
+    public static final RegistrySupplier<BlockItem> VORPALITE_ORE_ITEM = ITEMS.registerItem("vorpalite_ore", properties -> new BlockItem(ModBlocks.VORPALITE_ORE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SORROWSTONE_ORE_ITEM = ITEMS.registerItem("sorrowstone_ore", properties -> new BlockItem(ModBlocks.SORROWSTONE_ORE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> UMBRALITE_ORE_ITEM = ITEMS.registerItem("umbralite_ore", properties -> new BlockItem(ModBlocks.UMBRALITE_ORE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SMALL_AETERIUM_BUD_ITEM = ITEMS.registerItem("small_aeterium_bud", properties -> new BlockItem(ModBlocks.SMALL_AETERIUM_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MEDIUM_AETERIUM_BUD_ITEM = ITEMS.registerItem("medium_aeterium_bud", properties -> new BlockItem(ModBlocks.MEDIUM_AETERIUM_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LARGE_AETERIUM_BUD_ITEM = ITEMS.registerItem("large_aeterium_bud", properties -> new BlockItem(ModBlocks.LARGE_AETERIUM_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AETERIUM_CLUSTER_ITEM = ITEMS.registerItem("aeterium_cluster", properties -> new BlockItem(ModBlocks.AETERIUM_CLUSTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BUDDING_AETERIUM_ITEM = ITEMS.registerItem("budding_aeterium", properties -> new BlockItem(ModBlocks.BUDDING_AETERIUM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AETERIUM_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("aeterium_crystal_block", properties -> new BlockItem(ModBlocks.AETERIUM_CRYSTAL_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SMALL_IGNISITE_BUD_ITEM = ITEMS.registerItem("small_ignisite_bud", properties -> new BlockItem(ModBlocks.SMALL_IGNISITE_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MEDIUM_IGNISITE_BUD_ITEM = ITEMS.registerItem("medium_ignisite_bud", properties -> new BlockItem(ModBlocks.MEDIUM_IGNISITE_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LARGE_IGNISITE_BUD_ITEM = ITEMS.registerItem("large_ignisite_bud", properties -> new BlockItem(ModBlocks.LARGE_IGNISITE_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> IGNISITE_CLUSTER_ITEM = ITEMS.registerItem("ignisite_cluster", properties -> new BlockItem(ModBlocks.IGNISITE_CLUSTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BUDDING_IGNISITE_ITEM = ITEMS.registerItem("budding_ignisite", properties -> new BlockItem(ModBlocks.BUDDING_IGNISITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> IGNISITE_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("ignisite_crystal_block", properties -> new BlockItem(ModBlocks.IGNISITE_CRYSTAL_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SMALL_MORTISITE_BUD_ITEM = ITEMS.registerItem("small_mortisite_bud", properties -> new BlockItem(ModBlocks.SMALL_MORTISITE_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MEDIUM_MORTISITE_BUD_ITEM = ITEMS.registerItem("medium_mortisite_bud", properties -> new BlockItem(ModBlocks.MEDIUM_MORTISITE_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LARGE_MORTISITE_BUD_ITEM = ITEMS.registerItem("large_mortisite_bud", properties -> new BlockItem(ModBlocks.LARGE_MORTISITE_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MORTISITE_CLUSTER_ITEM = ITEMS.registerItem("mortisite_cluster", properties -> new BlockItem(ModBlocks.MORTISITE_CLUSTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BUDDING_MORTISITE_ITEM = ITEMS.registerItem("budding_mortisite", properties -> new BlockItem(ModBlocks.BUDDING_MORTISITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MORTISITE_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("mortisite_crystal_block", properties -> new BlockItem(ModBlocks.MORTISITE_CRYSTAL_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ESSENCE_REPULSION_WARD_ITEM = ITEMS.registerItem("essence_repulsion_ward", properties -> new BlockItem(ModBlocks.ESSENCE_REPULSION_WARD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RIMEBLOOM_ITEM = ITEMS.registerItem("rimebloom", properties -> new BlockItem(ModBlocks.RIMEBLOOM.get(), properties.useBlockDescriptionPrefix()));
     public static final RegistrySupplier<BlockItem> AEGIS_ROSE_ITEM = ITEMS.registerItem("aegis_rose", properties -> new BlockItem(ModBlocks.AEGIS_ROSE.get(), properties));
     public static final RegistrySupplier<BlockItem> AMBER_NECTAR_BLOSSOM_ITEM = ITEMS.registerItem("amber_nectar_blossom", properties -> new BlockItem(ModBlocks.AMBER_NECTAR_BLOSSOM.get(), properties));
     public static final RegistrySupplier<BlockItem> SOUL_FLAME_ORCHID_ITEM = ITEMS.registerItem("soul_flame_orchid", properties -> new BlockItem(ModBlocks.SOUL_FLAME_ORCHID.get(), properties));
@@ -696,6 +696,7 @@ public class ModItems {
 
     public static final RegistrySupplier<BlockItem> AURA_DRIFT_SEDGE_ITEM = ITEMS.registerItem("aura_drift_sedge", properties -> new BlockItem(ModBlocks.AURA_DRIFT_SEDGE.get(), properties));
     public static final RegistrySupplier<Item> AURA_DRIFT_FIBER = ITEMS.registerItem("aura_drift_fiber", Item::new);
+    public static final RegistrySupplier<BlockItem> STATIC_SPEAR_GRASS_ITEM = ITEMS.registerItem("static_spear_grass", properties -> new BlockItem(ModBlocks.STATIC_SPEAR_GRASS.get(), properties.useBlockDescriptionPrefix()));
 
     public static final RegistrySupplier<BlockItem> SPECTRAL_LANTERN_FLOWER_ITEM = ITEMS.registerItem("spectral_lantern_flower", properties -> new BlockItem(ModBlocks.SPECTRAL_LANTERN_FLOWER.get(), properties));
     public static final RegistrySupplier<Item> SPECTRAL_LANTERN_POD = ITEMS.registerItem("spectral_lantern_pod", Item::new);
@@ -709,7 +710,7 @@ public class ModItems {
     public static final RegistrySupplier<BlockItem> VOID_STALKER_ORCHID_ITEM = ITEMS.registerItem("void_stalker_orchid", properties -> new BlockItem(ModBlocks.VOID_STALKER_ORCHID.get(), properties));
     public static final RegistrySupplier<Item> VOID_STALKER_PETAL = ITEMS.registerItem("void_stalker_petal", Item::new);
 
-    public static final RegistrySupplier<BlockItem> STARDUST_ALOE_ITEM = ITEMS.registerItem("stardust_aloe", properties -> new BlockItem(ModBlocks.STARDUST_ALOE.get(), properties));
+    public static final RegistrySupplier<BlockItem> STARDUST_ALOE_ITEM = ITEMS.registerItem("stardust_aloe", properties -> new BlockItem(ModBlocks.STARDUST_ALOE.get(), properties.useBlockDescriptionPrefix()));
     public static final RegistrySupplier<Item> STARDUST_ALOE_LEAF = ITEMS.registerItem("stardust_aloe_leaf", Item::new);
 
     public static final RegistrySupplier<BlockItem> SANGUINE_LILY_ITEM = ITEMS.registerItem("sanguine_lily", properties -> new BlockItem(ModBlocks.SANGUINE_LILY.get(), properties));
@@ -859,11 +860,11 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
     public static final RegistrySupplier<ddraig.net.entropica.item.ArcaneStencilItem> ARCANE_STENCIL = ITEMS.registerItem("arcane_stencil", ddraig.net.entropica.item.ArcaneStencilItem::new);
 
     // --- SCRIBING ENGINE & RESEARCH MACHINE ITEMS ---
-    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> VISCANITE_SYNTHESIZER_ITEM = ITEMS.registerItem("viscanite_synthesizer", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.VISCANITE_SYNTHESIZER.get(), properties));
-    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> SCRIBING_CONTROLLER_ITEM = ITEMS.registerItem("scribing_controller", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SCRIBING_CONTROLLER.get(), properties));
-    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> VISCANITE_PISTON_PRESS_ITEM = ITEMS.registerItem("viscanite_piston_press", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.VISCANITE_PISTON_PRESS.get(), properties));
-    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> DRAFTING_TABLE_ITEM = ITEMS.registerItem("drafting_table", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.DRAFTING_TABLE.get(), properties));
-    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> RESEARCH_BENCH_ITEM = ITEMS.registerItem("research_bench", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RESEARCH_BENCH.get(), properties));
+    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> VISCANITE_SYNTHESIZER_ITEM = ITEMS.registerItem("viscanite_synthesizer", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.VISCANITE_SYNTHESIZER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> SCRIBING_CONTROLLER_ITEM = ITEMS.registerItem("scribing_controller", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SCRIBING_CONTROLLER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> VISCANITE_PISTON_PRESS_ITEM = ITEMS.registerItem("viscanite_piston_press", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.VISCANITE_PISTON_PRESS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> DRAFTING_TABLE_ITEM = ITEMS.registerItem("drafting_table", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.DRAFTING_TABLE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<net.minecraft.world.item.BlockItem> RESEARCH_BENCH_ITEM = ITEMS.registerItem("research_bench", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RESEARCH_BENCH.get(), properties.useBlockDescriptionPrefix()));
 
     // --- CRAFTING INGREDIENTS ---
     public static final RegistrySupplier<Item> SPECTRAL_GLYPH_PLATE = ITEMS.registerItem("spectral_glyph_plate", Item::new);
@@ -983,65 +984,65 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
     );
 
     // --- 5 Wood Suite Expansion Items ---
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_WOOD_ITEM = ITEMS.registerItem("astral_veil_willow_wood", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_VEIL_WILLOW_WOOD_ITEM = ITEMS.registerItem("stripped_astral_veil_willow_wood", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_VEIL_WILLOW_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_STAIRS_ITEM = ITEMS.registerItem("astral_veil_willow_stairs", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_STAIRS.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_SLAB_ITEM = ITEMS.registerItem("astral_veil_willow_slab", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_VERTICAL_SLAB_ITEM = ITEMS.registerItem("astral_veil_willow_vertical_slab", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_VERTICAL_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_FENCE_ITEM = ITEMS.registerItem("astral_veil_willow_fence", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_FENCE.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_FENCE_GATE_ITEM = ITEMS.registerItem("astral_veil_willow_fence_gate", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_FENCE_GATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_BUTTON_ITEM = ITEMS.registerItem("astral_veil_willow_button", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_BUTTON.get(), properties));
-    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_PRESSURE_PLATE_ITEM = ITEMS.registerItem("astral_veil_willow_pressure_plate", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_PRESSURE_PLATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_WOOD_ITEM = ITEMS.registerItem("void_blight_mangrove_wood", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> STRIPPED_VOID_BLIGHT_MANGROVE_WOOD_ITEM = ITEMS.registerItem("stripped_void_blight_mangrove_wood", properties -> new BlockItem(ModBlocks.STRIPPED_VOID_BLIGHT_MANGROVE_WOOD.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_STAIRS_ITEM = ITEMS.registerItem("void_blight_mangrove_stairs", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_STAIRS.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_SLAB_ITEM = ITEMS.registerItem("void_blight_mangrove_slab", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("void_blight_mangrove_vertical_slab", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_VERTICAL_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_FENCE_ITEM = ITEMS.registerItem("void_blight_mangrove_fence", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_FENCE.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_FENCE_GATE_ITEM = ITEMS.registerItem("void_blight_mangrove_fence_gate", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_FENCE_GATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_BUTTON_ITEM = ITEMS.registerItem("void_blight_mangrove_button", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_BUTTON.get(), properties));
-    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("void_blight_mangrove_pressure_plate", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_PRESSURE_PLATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_STAIRS_ITEM = ITEMS.registerItem("rubber_stairs", properties -> new BlockItem(ModBlocks.RUBBER_STAIRS.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_SLAB_ITEM = ITEMS.registerItem("rubber_slab", properties -> new BlockItem(ModBlocks.RUBBER_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_VERTICAL_SLAB_ITEM = ITEMS.registerItem("rubber_vertical_slab", properties -> new BlockItem(ModBlocks.RUBBER_VERTICAL_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_FENCE_ITEM = ITEMS.registerItem("rubber_fence", properties -> new BlockItem(ModBlocks.RUBBER_FENCE.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_FENCE_GATE_ITEM = ITEMS.registerItem("rubber_fence_gate", properties -> new BlockItem(ModBlocks.RUBBER_FENCE_GATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_BUTTON_ITEM = ITEMS.registerItem("rubber_button", properties -> new BlockItem(ModBlocks.RUBBER_BUTTON.get(), properties));
-    public static final RegistrySupplier<BlockItem> RUBBER_PRESSURE_PLATE_ITEM = ITEMS.registerItem("rubber_pressure_plate", properties -> new BlockItem(ModBlocks.RUBBER_PRESSURE_PLATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_STAIRS_ITEM = ITEMS.registerItem("silver_pine_stairs", properties -> new BlockItem(ModBlocks.SILVER_PINE_STAIRS.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_SLAB_ITEM = ITEMS.registerItem("silver_pine_slab", properties -> new BlockItem(ModBlocks.SILVER_PINE_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("silver_pine_vertical_slab", properties -> new BlockItem(ModBlocks.SILVER_PINE_VERTICAL_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_FENCE_ITEM = ITEMS.registerItem("silver_pine_fence", properties -> new BlockItem(ModBlocks.SILVER_PINE_FENCE.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_FENCE_GATE_ITEM = ITEMS.registerItem("silver_pine_fence_gate", properties -> new BlockItem(ModBlocks.SILVER_PINE_FENCE_GATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_BUTTON_ITEM = ITEMS.registerItem("silver_pine_button", properties -> new BlockItem(ModBlocks.SILVER_PINE_BUTTON.get(), properties));
-    public static final RegistrySupplier<BlockItem> SILVER_PINE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("silver_pine_pressure_plate", properties -> new BlockItem(ModBlocks.SILVER_PINE_PRESSURE_PLATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> AMBER_STAIRS_ITEM = ITEMS.registerItem("amber_stairs", properties -> new BlockItem(ModBlocks.AMBER_STAIRS.get(), properties));
-    public static final RegistrySupplier<BlockItem> AMBER_SLAB_ITEM = ITEMS.registerItem("amber_slab", properties -> new BlockItem(ModBlocks.AMBER_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> AMBER_VERTICAL_SLAB_ITEM = ITEMS.registerItem("amber_vertical_slab", properties -> new BlockItem(ModBlocks.AMBER_VERTICAL_SLAB.get(), properties));
-    public static final RegistrySupplier<BlockItem> AMBER_FENCE_ITEM = ITEMS.registerItem("amber_fence", properties -> new BlockItem(ModBlocks.AMBER_FENCE.get(), properties));
-    public static final RegistrySupplier<BlockItem> AMBER_FENCE_GATE_ITEM = ITEMS.registerItem("amber_fence_gate", properties -> new BlockItem(ModBlocks.AMBER_FENCE_GATE.get(), properties));
-    public static final RegistrySupplier<BlockItem> AMBER_BUTTON_ITEM = ITEMS.registerItem("amber_button", properties -> new BlockItem(ModBlocks.AMBER_BUTTON.get(), properties));
-    public static final RegistrySupplier<BlockItem> AMBER_PRESSURE_PLATE_ITEM = ITEMS.registerItem("amber_pressure_plate", properties -> new BlockItem(ModBlocks.AMBER_PRESSURE_PLATE.get(), properties));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_WOOD_ITEM = ITEMS.registerItem("astral_veil_willow_wood", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_VEIL_WILLOW_WOOD_ITEM = ITEMS.registerItem("stripped_astral_veil_willow_wood", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_VEIL_WILLOW_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_STAIRS_ITEM = ITEMS.registerItem("astral_veil_willow_stairs", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_SLAB_ITEM = ITEMS.registerItem("astral_veil_willow_slab", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_VERTICAL_SLAB_ITEM = ITEMS.registerItem("astral_veil_willow_vertical_slab", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_FENCE_ITEM = ITEMS.registerItem("astral_veil_willow_fence", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_FENCE_GATE_ITEM = ITEMS.registerItem("astral_veil_willow_fence_gate", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_BUTTON_ITEM = ITEMS.registerItem("astral_veil_willow_button", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_PRESSURE_PLATE_ITEM = ITEMS.registerItem("astral_veil_willow_pressure_plate", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_WOOD_ITEM = ITEMS.registerItem("void_blight_mangrove_wood", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_VOID_BLIGHT_MANGROVE_WOOD_ITEM = ITEMS.registerItem("stripped_void_blight_mangrove_wood", properties -> new BlockItem(ModBlocks.STRIPPED_VOID_BLIGHT_MANGROVE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_STAIRS_ITEM = ITEMS.registerItem("void_blight_mangrove_stairs", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_SLAB_ITEM = ITEMS.registerItem("void_blight_mangrove_slab", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("void_blight_mangrove_vertical_slab", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_FENCE_ITEM = ITEMS.registerItem("void_blight_mangrove_fence", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_FENCE_GATE_ITEM = ITEMS.registerItem("void_blight_mangrove_fence_gate", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_BUTTON_ITEM = ITEMS.registerItem("void_blight_mangrove_button", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("void_blight_mangrove_pressure_plate", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_STAIRS_ITEM = ITEMS.registerItem("rubber_stairs", properties -> new BlockItem(ModBlocks.RUBBER_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_SLAB_ITEM = ITEMS.registerItem("rubber_slab", properties -> new BlockItem(ModBlocks.RUBBER_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_VERTICAL_SLAB_ITEM = ITEMS.registerItem("rubber_vertical_slab", properties -> new BlockItem(ModBlocks.RUBBER_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_FENCE_ITEM = ITEMS.registerItem("rubber_fence", properties -> new BlockItem(ModBlocks.RUBBER_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_FENCE_GATE_ITEM = ITEMS.registerItem("rubber_fence_gate", properties -> new BlockItem(ModBlocks.RUBBER_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_BUTTON_ITEM = ITEMS.registerItem("rubber_button", properties -> new BlockItem(ModBlocks.RUBBER_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_PRESSURE_PLATE_ITEM = ITEMS.registerItem("rubber_pressure_plate", properties -> new BlockItem(ModBlocks.RUBBER_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_STAIRS_ITEM = ITEMS.registerItem("silver_pine_stairs", properties -> new BlockItem(ModBlocks.SILVER_PINE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_SLAB_ITEM = ITEMS.registerItem("silver_pine_slab", properties -> new BlockItem(ModBlocks.SILVER_PINE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("silver_pine_vertical_slab", properties -> new BlockItem(ModBlocks.SILVER_PINE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_FENCE_ITEM = ITEMS.registerItem("silver_pine_fence", properties -> new BlockItem(ModBlocks.SILVER_PINE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_FENCE_GATE_ITEM = ITEMS.registerItem("silver_pine_fence_gate", properties -> new BlockItem(ModBlocks.SILVER_PINE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_BUTTON_ITEM = ITEMS.registerItem("silver_pine_button", properties -> new BlockItem(ModBlocks.SILVER_PINE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("silver_pine_pressure_plate", properties -> new BlockItem(ModBlocks.SILVER_PINE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_STAIRS_ITEM = ITEMS.registerItem("amber_stairs", properties -> new BlockItem(ModBlocks.AMBER_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_SLAB_ITEM = ITEMS.registerItem("amber_slab", properties -> new BlockItem(ModBlocks.AMBER_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_VERTICAL_SLAB_ITEM = ITEMS.registerItem("amber_vertical_slab", properties -> new BlockItem(ModBlocks.AMBER_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_FENCE_ITEM = ITEMS.registerItem("amber_fence", properties -> new BlockItem(ModBlocks.AMBER_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_FENCE_GATE_ITEM = ITEMS.registerItem("amber_fence_gate", properties -> new BlockItem(ModBlocks.AMBER_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_BUTTON_ITEM = ITEMS.registerItem("amber_button", properties -> new BlockItem(ModBlocks.AMBER_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PRESSURE_PLATE_ITEM = ITEMS.registerItem("amber_pressure_plate", properties -> new BlockItem(ModBlocks.AMBER_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
 
     // --- 4 Tree Families BlockItems (56 Items) ---
     
     // --- Materia-Echo Tree Items ---
     public static final RegistrySupplier<Item> ECHO_FRUIT = ITEMS.registerItem("echo_fruit", properties -> new ddraig.net.entropica.item.EchoFruitItem(properties));
     public static final RegistrySupplier<Item> MATERIA_ECHO_BARK = ITEMS.registerItem("materia_echo_bark", Item::new);
-    public static final RegistrySupplier<Item> MATERIA_ECHO_LOG = ITEMS.register("materia_echo_log", name -> new BlockItem(ModBlocks.MATERIA_ECHO_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_MATERIA_ECHO_LOG = ITEMS.register("stripped_materia_echo_log", name -> new BlockItem(ModBlocks.STRIPPED_MATERIA_ECHO_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_WOOD = ITEMS.register("materia_echo_wood", name -> new BlockItem(ModBlocks.MATERIA_ECHO_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_MATERIA_ECHO_WOOD = ITEMS.register("stripped_materia_echo_wood", name -> new BlockItem(ModBlocks.STRIPPED_MATERIA_ECHO_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_PLANKS = ITEMS.register("materia_echo_planks", name -> new BlockItem(ModBlocks.MATERIA_ECHO_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_LEAVES = ITEMS.register("materia_echo_leaves", name -> new BlockItem(ModBlocks.MATERIA_ECHO_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_SAPLING = ITEMS.register("materia_echo_sapling", name -> new BlockItem(ModBlocks.MATERIA_ECHO_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_STAIRS = ITEMS.register("materia_echo_stairs", name -> new BlockItem(ModBlocks.MATERIA_ECHO_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_SLAB = ITEMS.register("materia_echo_slab", name -> new BlockItem(ModBlocks.MATERIA_ECHO_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_VERTICAL_SLAB = ITEMS.register("materia_echo_vertical_slab", name -> new BlockItem(ModBlocks.MATERIA_ECHO_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_FENCE = ITEMS.register("materia_echo_fence", name -> new BlockItem(ModBlocks.MATERIA_ECHO_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_FENCE_GATE = ITEMS.register("materia_echo_fence_gate", name -> new BlockItem(ModBlocks.MATERIA_ECHO_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_BUTTON = ITEMS.register("materia_echo_button", name -> new BlockItem(ModBlocks.MATERIA_ECHO_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_PRESSURE_PLATE = ITEMS.register("materia_echo_pressure_plate", name -> new BlockItem(ModBlocks.MATERIA_ECHO_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_LOG = ITEMS.register("materia_echo_log", name -> new BlockItem(ModBlocks.MATERIA_ECHO_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_MATERIA_ECHO_LOG = ITEMS.register("stripped_materia_echo_log", name -> new BlockItem(ModBlocks.STRIPPED_MATERIA_ECHO_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_WOOD = ITEMS.register("materia_echo_wood", name -> new BlockItem(ModBlocks.MATERIA_ECHO_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_MATERIA_ECHO_WOOD = ITEMS.register("stripped_materia_echo_wood", name -> new BlockItem(ModBlocks.STRIPPED_MATERIA_ECHO_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_PLANKS = ITEMS.register("materia_echo_planks", name -> new BlockItem(ModBlocks.MATERIA_ECHO_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_LEAVES = ITEMS.register("materia_echo_leaves", name -> new BlockItem(ModBlocks.MATERIA_ECHO_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_SAPLING = ITEMS.register("materia_echo_sapling", name -> new BlockItem(ModBlocks.MATERIA_ECHO_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_STAIRS = ITEMS.register("materia_echo_stairs", name -> new BlockItem(ModBlocks.MATERIA_ECHO_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_SLAB = ITEMS.register("materia_echo_slab", name -> new BlockItem(ModBlocks.MATERIA_ECHO_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_VERTICAL_SLAB = ITEMS.register("materia_echo_vertical_slab", name -> new BlockItem(ModBlocks.MATERIA_ECHO_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_FENCE = ITEMS.register("materia_echo_fence", name -> new BlockItem(ModBlocks.MATERIA_ECHO_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_FENCE_GATE = ITEMS.register("materia_echo_fence_gate", name -> new BlockItem(ModBlocks.MATERIA_ECHO_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_BUTTON = ITEMS.register("materia_echo_button", name -> new BlockItem(ModBlocks.MATERIA_ECHO_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_PRESSURE_PLATE = ITEMS.register("materia_echo_pressure_plate", name -> new BlockItem(ModBlocks.MATERIA_ECHO_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
 
     // --- Tree Stripping Items ---
     public static final RegistrySupplier<Item> CINDER_ASH_FLAKES = ITEMS.registerItem("cinder_ash_flakes", Item::new);
@@ -1052,62 +1053,62 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
     public static final RegistrySupplier<Item> ASTRAL_WILLOW_FIBRE = ITEMS.registerItem("astral_willow_fibre", Item::new);
     public static final RegistrySupplier<Item> BLIGHTED_BARK_FLAKES = ITEMS.registerItem("blighted_bark_flakes", Item::new);
 
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_LOG = ITEMS.register("pyre_ash_cedar_log", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_PYRE_ASH_CEDAR_LOG = ITEMS.register("stripped_pyre_ash_cedar_log", name -> new BlockItem(ModBlocks.STRIPPED_PYRE_ASH_CEDAR_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_WOOD = ITEMS.register("pyre_ash_cedar_wood", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_PYRE_ASH_CEDAR_WOOD = ITEMS.register("stripped_pyre_ash_cedar_wood", name -> new BlockItem(ModBlocks.STRIPPED_PYRE_ASH_CEDAR_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_PLANKS = ITEMS.register("pyre_ash_cedar_planks", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_LEAVES = ITEMS.register("pyre_ash_cedar_leaves", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_SAPLING = ITEMS.register("pyre_ash_cedar_sapling", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_STAIRS = ITEMS.register("pyre_ash_cedar_stairs", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_SLAB = ITEMS.register("pyre_ash_cedar_slab", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_VERTICAL_SLAB = ITEMS.register("pyre_ash_cedar_vertical_slab", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_FENCE = ITEMS.register("pyre_ash_cedar_fence", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_FENCE_GATE = ITEMS.register("pyre_ash_cedar_fence_gate", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_BUTTON = ITEMS.register("pyre_ash_cedar_button", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_PRESSURE_PLATE = ITEMS.register("pyre_ash_cedar_pressure_plate", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_LOG = ITEMS.register("abyssal_spore_cypress_log", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_ABYSSAL_SPORE_CYPRESS_LOG = ITEMS.register("stripped_abyssal_spore_cypress_log", name -> new BlockItem(ModBlocks.STRIPPED_ABYSSAL_SPORE_CYPRESS_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_WOOD = ITEMS.register("abyssal_spore_cypress_wood", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_ABYSSAL_SPORE_CYPRESS_WOOD = ITEMS.register("stripped_abyssal_spore_cypress_wood", name -> new BlockItem(ModBlocks.STRIPPED_ABYSSAL_SPORE_CYPRESS_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_PLANKS = ITEMS.register("abyssal_spore_cypress_planks", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_LEAVES = ITEMS.register("abyssal_spore_cypress_leaves", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_SAPLING = ITEMS.register("abyssal_spore_cypress_sapling", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_STAIRS = ITEMS.register("abyssal_spore_cypress_stairs", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_SLAB = ITEMS.register("abyssal_spore_cypress_slab", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_VERTICAL_SLAB = ITEMS.register("abyssal_spore_cypress_vertical_slab", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_FENCE = ITEMS.register("abyssal_spore_cypress_fence", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_FENCE_GATE = ITEMS.register("abyssal_spore_cypress_fence_gate", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_BUTTON = ITEMS.register("abyssal_spore_cypress_button", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_PRESSURE_PLATE = ITEMS.register("abyssal_spore_cypress_pressure_plate", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_LOG = ITEMS.register("starlight_aether_birch_log", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_STARLIGHT_AETHER_BIRCH_LOG = ITEMS.register("stripped_starlight_aether_birch_log", name -> new BlockItem(ModBlocks.STRIPPED_STARLIGHT_AETHER_BIRCH_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_WOOD = ITEMS.register("starlight_aether_birch_wood", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_STARLIGHT_AETHER_BIRCH_WOOD = ITEMS.register("stripped_starlight_aether_birch_wood", name -> new BlockItem(ModBlocks.STRIPPED_STARLIGHT_AETHER_BIRCH_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_PLANKS = ITEMS.register("starlight_aether_birch_planks", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_LEAVES = ITEMS.register("starlight_aether_birch_leaves", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_SAPLING = ITEMS.register("starlight_aether_birch_sapling", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_STAIRS = ITEMS.register("starlight_aether_birch_stairs", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_SLAB = ITEMS.register("starlight_aether_birch_slab", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_VERTICAL_SLAB = ITEMS.register("starlight_aether_birch_vertical_slab", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_FENCE = ITEMS.register("starlight_aether_birch_fence", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_FENCE_GATE = ITEMS.register("starlight_aether_birch_fence_gate", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_BUTTON = ITEMS.register("starlight_aether_birch_button", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_PRESSURE_PLATE = ITEMS.register("starlight_aether_birch_pressure_plate", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_LOG = ITEMS.register("blood_root_iron_oak_log", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_BLOOD_ROOT_IRON_OAK_LOG = ITEMS.register("stripped_blood_root_iron_oak_log", name -> new BlockItem(ModBlocks.STRIPPED_BLOOD_ROOT_IRON_OAK_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_WOOD = ITEMS.register("blood_root_iron_oak_wood", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> STRIPPED_BLOOD_ROOT_IRON_OAK_WOOD = ITEMS.register("stripped_blood_root_iron_oak_wood", name -> new BlockItem(ModBlocks.STRIPPED_BLOOD_ROOT_IRON_OAK_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_PLANKS = ITEMS.register("blood_root_iron_oak_planks", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_LEAVES = ITEMS.register("blood_root_iron_oak_leaves", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_SAPLING = ITEMS.register("blood_root_iron_oak_sapling", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_STAIRS = ITEMS.register("blood_root_iron_oak_stairs", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_SLAB = ITEMS.register("blood_root_iron_oak_slab", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_VERTICAL_SLAB = ITEMS.register("blood_root_iron_oak_vertical_slab", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_FENCE = ITEMS.register("blood_root_iron_oak_fence", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_FENCE_GATE = ITEMS.register("blood_root_iron_oak_fence_gate", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_BUTTON = ITEMS.register("blood_root_iron_oak_button", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_PRESSURE_PLATE = ITEMS.register("blood_root_iron_oak_pressure_plate", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_LOG = ITEMS.register("pyre_ash_cedar_log", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_PYRE_ASH_CEDAR_LOG = ITEMS.register("stripped_pyre_ash_cedar_log", name -> new BlockItem(ModBlocks.STRIPPED_PYRE_ASH_CEDAR_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_WOOD = ITEMS.register("pyre_ash_cedar_wood", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_PYRE_ASH_CEDAR_WOOD = ITEMS.register("stripped_pyre_ash_cedar_wood", name -> new BlockItem(ModBlocks.STRIPPED_PYRE_ASH_CEDAR_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_PLANKS = ITEMS.register("pyre_ash_cedar_planks", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_LEAVES = ITEMS.register("pyre_ash_cedar_leaves", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_SAPLING = ITEMS.register("pyre_ash_cedar_sapling", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_STAIRS = ITEMS.register("pyre_ash_cedar_stairs", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_SLAB = ITEMS.register("pyre_ash_cedar_slab", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_VERTICAL_SLAB = ITEMS.register("pyre_ash_cedar_vertical_slab", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_FENCE = ITEMS.register("pyre_ash_cedar_fence", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_FENCE_GATE = ITEMS.register("pyre_ash_cedar_fence_gate", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_BUTTON = ITEMS.register("pyre_ash_cedar_button", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_PRESSURE_PLATE = ITEMS.register("pyre_ash_cedar_pressure_plate", name -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_LOG = ITEMS.register("abyssal_spore_cypress_log", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_ABYSSAL_SPORE_CYPRESS_LOG = ITEMS.register("stripped_abyssal_spore_cypress_log", name -> new BlockItem(ModBlocks.STRIPPED_ABYSSAL_SPORE_CYPRESS_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_WOOD = ITEMS.register("abyssal_spore_cypress_wood", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_ABYSSAL_SPORE_CYPRESS_WOOD = ITEMS.register("stripped_abyssal_spore_cypress_wood", name -> new BlockItem(ModBlocks.STRIPPED_ABYSSAL_SPORE_CYPRESS_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_PLANKS = ITEMS.register("abyssal_spore_cypress_planks", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_LEAVES = ITEMS.register("abyssal_spore_cypress_leaves", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_SAPLING = ITEMS.register("abyssal_spore_cypress_sapling", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_STAIRS = ITEMS.register("abyssal_spore_cypress_stairs", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_SLAB = ITEMS.register("abyssal_spore_cypress_slab", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_VERTICAL_SLAB = ITEMS.register("abyssal_spore_cypress_vertical_slab", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_FENCE = ITEMS.register("abyssal_spore_cypress_fence", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_FENCE_GATE = ITEMS.register("abyssal_spore_cypress_fence_gate", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_BUTTON = ITEMS.register("abyssal_spore_cypress_button", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_PRESSURE_PLATE = ITEMS.register("abyssal_spore_cypress_pressure_plate", name -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_LOG = ITEMS.register("starlight_aether_birch_log", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_STARLIGHT_AETHER_BIRCH_LOG = ITEMS.register("stripped_starlight_aether_birch_log", name -> new BlockItem(ModBlocks.STRIPPED_STARLIGHT_AETHER_BIRCH_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_WOOD = ITEMS.register("starlight_aether_birch_wood", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_STARLIGHT_AETHER_BIRCH_WOOD = ITEMS.register("stripped_starlight_aether_birch_wood", name -> new BlockItem(ModBlocks.STRIPPED_STARLIGHT_AETHER_BIRCH_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_PLANKS = ITEMS.register("starlight_aether_birch_planks", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_LEAVES = ITEMS.register("starlight_aether_birch_leaves", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_SAPLING = ITEMS.register("starlight_aether_birch_sapling", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_STAIRS = ITEMS.register("starlight_aether_birch_stairs", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_SLAB = ITEMS.register("starlight_aether_birch_slab", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_VERTICAL_SLAB = ITEMS.register("starlight_aether_birch_vertical_slab", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_FENCE = ITEMS.register("starlight_aether_birch_fence", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_FENCE_GATE = ITEMS.register("starlight_aether_birch_fence_gate", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_BUTTON = ITEMS.register("starlight_aether_birch_button", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_PRESSURE_PLATE = ITEMS.register("starlight_aether_birch_pressure_plate", name -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_LOG = ITEMS.register("blood_root_iron_oak_log", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_BLOOD_ROOT_IRON_OAK_LOG = ITEMS.register("stripped_blood_root_iron_oak_log", name -> new BlockItem(ModBlocks.STRIPPED_BLOOD_ROOT_IRON_OAK_LOG.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_WOOD = ITEMS.register("blood_root_iron_oak_wood", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STRIPPED_BLOOD_ROOT_IRON_OAK_WOOD = ITEMS.register("stripped_blood_root_iron_oak_wood", name -> new BlockItem(ModBlocks.STRIPPED_BLOOD_ROOT_IRON_OAK_WOOD.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_PLANKS = ITEMS.register("blood_root_iron_oak_planks", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_PLANKS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_LEAVES = ITEMS.register("blood_root_iron_oak_leaves", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_LEAVES.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_SAPLING = ITEMS.register("blood_root_iron_oak_sapling", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_SAPLING.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_STAIRS = ITEMS.register("blood_root_iron_oak_stairs", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_STAIRS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_SLAB = ITEMS.register("blood_root_iron_oak_slab", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_VERTICAL_SLAB = ITEMS.register("blood_root_iron_oak_vertical_slab", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_VERTICAL_SLAB.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_FENCE = ITEMS.register("blood_root_iron_oak_fence", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_FENCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_FENCE_GATE = ITEMS.register("blood_root_iron_oak_fence_gate", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_FENCE_GATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_BUTTON = ITEMS.register("blood_root_iron_oak_button", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_BUTTON.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_PRESSURE_PLATE = ITEMS.register("blood_root_iron_oak_pressure_plate", name -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_PRESSURE_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix()));
 
     public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_CHEST_ITEM = ITEMS.registerItem("pyre_ash_cedar_chest",
             props -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_CHEST.get(), props));
@@ -1134,80 +1135,80 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
             props -> new BlockItem(ModBlocks.RUBBER_CHEST.get(), props));
 
     public static final RegistrySupplier<Item> SILVER_PINE_CHEST_ITEM = ITEMS.registerItem("silver_pine_chest",
-            props -> new BlockItem(ModBlocks.SILVER_PINE_CHEST.get(), props));
+            props -> new BlockItem(ModBlocks.SILVER_PINE_CHEST.get(), props.useBlockDescriptionPrefix()));
 
     public static final RegistrySupplier<Item> MATERIA_ECHO_CHEST_ITEM = ITEMS.registerItem("materia_echo_chest",
             props -> new BlockItem(ModBlocks.MATERIA_ECHO_CHEST.get(), props));
 
     // --- WOODEN BARRELS ---
-    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_BARREL = ITEMS.registerItem("pyre_ash_cedar_barrel", props -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_BARREL.get(), props));
-    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_BARREL = ITEMS.registerItem("abyssal_spore_cypress_barrel", props -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_BARREL.get(), props));
-    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_BARREL = ITEMS.registerItem("starlight_aether_birch_barrel", props -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_BARREL.get(), props));
-    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_BARREL = ITEMS.registerItem("blood_root_iron_oak_barrel", props -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_BARREL.get(), props));
-    public static final RegistrySupplier<Item> ASTRAL_VEIL_WILLOW_BARREL = ITEMS.registerItem("astral_veil_willow_barrel", props -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_BARREL.get(), props));
-    public static final RegistrySupplier<Item> VOID_BLIGHT_MANGROVE_BARREL = ITEMS.registerItem("void_blight_mangrove_barrel", props -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_BARREL.get(), props));
-    public static final RegistrySupplier<Item> AMBER_BARREL = ITEMS.registerItem("amber_barrel", props -> new BlockItem(ModBlocks.AMBER_BARREL.get(), props));
-    public static final RegistrySupplier<Item> RUBBER_BARREL = ITEMS.registerItem("rubber_barrel", props -> new BlockItem(ModBlocks.RUBBER_BARREL.get(), props));
-    public static final RegistrySupplier<Item> SILVER_PINE_BARREL = ITEMS.registerItem("silver_pine_barrel", props -> new BlockItem(ModBlocks.SILVER_PINE_BARREL.get(), props));
-    public static final RegistrySupplier<Item> MATERIA_ECHO_BARREL = ITEMS.registerItem("materia_echo_barrel", props -> new BlockItem(ModBlocks.MATERIA_ECHO_BARREL.get(), props));
+    public static final RegistrySupplier<Item> PYRE_ASH_CEDAR_BARREL = ITEMS.registerItem("pyre_ash_cedar_barrel", props -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ABYSSAL_SPORE_CYPRESS_BARREL = ITEMS.registerItem("abyssal_spore_cypress_barrel", props -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_AETHER_BIRCH_BARREL = ITEMS.registerItem("starlight_aether_birch_barrel", props -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLOOD_ROOT_IRON_OAK_BARREL = ITEMS.registerItem("blood_root_iron_oak_barrel", props -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_VEIL_WILLOW_BARREL = ITEMS.registerItem("astral_veil_willow_barrel", props -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> VOID_BLIGHT_MANGROVE_BARREL = ITEMS.registerItem("void_blight_mangrove_barrel", props -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> AMBER_BARREL = ITEMS.registerItem("amber_barrel", props -> new BlockItem(ModBlocks.AMBER_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> RUBBER_BARREL = ITEMS.registerItem("rubber_barrel", props -> new BlockItem(ModBlocks.RUBBER_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> SILVER_PINE_BARREL = ITEMS.registerItem("silver_pine_barrel", props -> new BlockItem(ModBlocks.SILVER_PINE_BARREL.get(), props.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_ECHO_BARREL = ITEMS.registerItem("materia_echo_barrel", props -> new BlockItem(ModBlocks.MATERIA_ECHO_BARREL.get(), props.useBlockDescriptionPrefix()));
 
 
     // ==========================================
     // ASTRAL MATERIA & CELESTIAL SUITE ITEMS
     // ==========================================
     // BlockItems
-    public static final RegistrySupplier<Item> ASTRAL_MARBLE_ITEM = ITEMS.registerItem("astral_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_MARBLE_BRICKS_ITEM = ITEMS.registerItem("astral_marble_bricks", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_BRICKS.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_MARBLE_SLAB_ITEM = ITEMS.registerItem("astral_marble_slab", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_SLAB.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_MARBLE_STAIRS_ITEM = ITEMS.registerItem("astral_marble_stairs", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_STAIRS.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_MARBLE_WALL_ITEM = ITEMS.registerItem("astral_marble_wall", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_WALL.get(), properties));
-    public static final RegistrySupplier<Item> SOOTY_MARBLE_ITEM = ITEMS.registerItem("sooty_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SOOTY_MARBLE.get(), properties));
-    public static final RegistrySupplier<Item> RUNED_ASTRAL_MARBLE_ITEM = ITEMS.registerItem("runed_astral_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RUNED_ASTRAL_MARBLE.get(), properties));
-    public static final RegistrySupplier<Item> ENGRAVED_ASTRAL_SLATE_ITEM = ITEMS.registerItem("engraved_astral_slate", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ENGRAVED_ASTRAL_SLATE.get(), properties));
-    public static final RegistrySupplier<Item> CHISELED_ASTRAL_MARBLE_ITEM = ITEMS.registerItem("chiseled_astral_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CHISELED_ASTRAL_MARBLE.get(), properties));
-    public static final RegistrySupplier<Item> STARLIGHT_PILLAR_ITEM = ITEMS.registerItem("starlight_pillar", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STARLIGHT_PILLAR.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_MIRROR_BLOCK_ITEM = ITEMS.registerItem("astral_mirror_block", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MIRROR_BLOCK.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_IMPACTITE_ITEM = ITEMS.registerItem("astral_impactite", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_IMPACTITE.get(), properties));
-    public static final RegistrySupplier<Item> BUDDING_ASTRAL_IMPACTITE_ITEM = ITEMS.registerItem("budding_astral_impactite", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.BUDDING_ASTRAL_IMPACTITE.get(), properties));
-    public static final RegistrySupplier<Item> SMALL_ASTRAL_CRYSTAL_BUD_ITEM = ITEMS.registerItem("small_astral_crystal_bud", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SMALL_ASTRAL_CRYSTAL_BUD.get(), properties));
-    public static final RegistrySupplier<Item> MEDIUM_ASTRAL_CRYSTAL_BUD_ITEM = ITEMS.registerItem("medium_astral_crystal_bud", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.MEDIUM_ASTRAL_CRYSTAL_BUD.get(), properties));
-    public static final RegistrySupplier<Item> LARGE_ASTRAL_CRYSTAL_BUD_ITEM = ITEMS.registerItem("large_astral_crystal_bud", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.LARGE_ASTRAL_CRYSTAL_BUD.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_CRYSTAL_CLUSTER_ITEM = ITEMS.registerItem("astral_crystal_cluster", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_CRYSTAL_CLUSTER.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("astral_crystal_block", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_CRYSTAL_BLOCK.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_ALTAR_CORE_ITEM = ITEMS.registerItem("astral_altar_core", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_ALTAR_CORE.get(), properties));
-    public static final RegistrySupplier<Item> RESONANCE_PYLON_ITEM = ITEMS.registerItem("resonance_pylon", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RESONANCE_PYLON.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_PEDESTAL_ITEM = ITEMS.registerItem("astral_pedestal", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_PEDESTAL.get(), properties));
-    public static final RegistrySupplier<Item> FOCAL_LENS_MOUNT_ITEM = ITEMS.registerItem("focal_lens_mount", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.FOCAL_LENS_MOUNT.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_INFUSION_PEDESTAL_ITEM = ITEMS.registerItem("astral_infusion_pedestal", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_INFUSION_PEDESTAL.get(), properties));
-    public static final RegistrySupplier<Item> ASTRAL_COLLECTOR_ITEM = ITEMS.registerItem("astral_collector", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_COLLECTOR.get(), properties));
-    public static final RegistrySupplier<Item> CELESTIAL_BEACON_CONTROLLER_ITEM = ITEMS.registerItem("celestial_beacon_controller", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CELESTIAL_BEACON_CONTROLLER.get(), properties));
-    public static final RegistrySupplier<Item> DORMANT_CRYSTAL_RELIC_ITEM = ITEMS.registerItem("dormant_crystal_relic", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.DORMANT_CRYSTAL_RELIC.get(), properties));
-    public static final RegistrySupplier<Item> STATIONARY_BRASS_TELESCOPE_ITEM = ITEMS.registerItem("stationary_brass_telescope", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STATIONARY_BRASS_TELESCOPE.get(), properties));
-    public static final RegistrySupplier<Item> CELESTIAL_ARMILLARY_CONTROLLER_ITEM = ITEMS.registerItem("celestial_armillary_controller", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CELESTIAL_ARMILLARY_CONTROLLER.get(), properties));
-    public static final RegistrySupplier<Item> STONE_HOPPER_BASIN_ITEM = ITEMS.registerItem("stone_hopper_basin", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STONE_HOPPER_BASIN.get(), properties));
-    public static final RegistrySupplier<Item> REFRACTIVE_ASTRAL_LENS_ITEM = ITEMS.registerItem("refractive_astral_lens", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.REFRACTIVE_ASTRAL_LENS.get(), properties));
-    public static final RegistrySupplier<Item> SECONDARY_ASTRAL_LENS_ITEM = ITEMS.registerItem("secondary_astral_lens", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SECONDARY_ASTRAL_LENS.get(), properties));
-    public static final RegistrySupplier<Item> BEAM_SPLITTER_PRISM_ITEM = ITEMS.registerItem("beam_splitter_prism", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.BEAM_SPLITTER_PRISM.get(), properties));
-    public static final RegistrySupplier<Item> PURE_OPTIC_FIBER_ITEM = ITEMS.registerItem("pure_optic_fiber", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.PURE_OPTIC_FIBER.get(), properties));
-    public static final RegistrySupplier<Item> OPTICAL_TRANSMITTER_PORT_ITEM = ITEMS.registerItem("optical_transmitter_port", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTICAL_TRANSMITTER_PORT.get(), properties));
-    public static final RegistrySupplier<Item> OPTICAL_RECEIVER_PORT_ITEM = ITEMS.registerItem("optical_receiver_port", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTICAL_RECEIVER_PORT.get(), properties));
-    public static final RegistrySupplier<Item> OPTICAL_BOOSTER_AMPLIFIER_ITEM = ITEMS.registerItem("optical_booster_amplifier", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTICAL_BOOSTER_AMPLIFIER.get(), properties));
-    public static final RegistrySupplier<Item> MATERIA_FLUX_DISTRIBUTOR_ITEM = ITEMS.registerItem("materia_flux_distributor", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.MATERIA_FLUX_DISTRIBUTOR.get(), properties));
-    public static final RegistrySupplier<Item> OPTIC_RECEIVER_ITEM = ITEMS.registerItem("optic_receiver", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTIC_RECEIVER.get(), properties));
-    public static final RegistrySupplier<Item> OPTIC_TRANSMITTER_ITEM = ITEMS.registerItem("optic_transmitter", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTIC_TRANSMITTER.get(), properties));
-    public static final RegistrySupplier<Item> CAGED_OPTIC_BULB_ITEM = ITEMS.registerItem("caged_optic_bulb", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CAGED_OPTIC_BULB.get(), properties));
-    public static final RegistrySupplier<Item> IRON_LAMP_POST_ITEM = ITEMS.registerItem("iron_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.IRON_LAMP_POST.get(), properties));
-    public static final RegistrySupplier<Item> BRASS_LAMP_POST_ITEM = ITEMS.registerItem("brass_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.BRASS_LAMP_POST.get(), properties));
-    public static final RegistrySupplier<Item> STEEL_LAMP_POST_ITEM = ITEMS.registerItem("steel_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STEEL_LAMP_POST.get(), properties));
-    public static final RegistrySupplier<Item> GLASS_LAMP_POST_ITEM = ITEMS.registerItem("glass_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.GLASS_LAMP_POST.get(), properties));
-    public static final RegistrySupplier<Item> RESONANCE_STARLIGHT_FOUNTAIN_ITEM = ITEMS.registerItem("resonance_starlight_fountain", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RESONANCE_STARLIGHT_FOUNTAIN.get(), properties));
-    public static final RegistrySupplier<Item> LUMINOUS_TRELLIS_ARBOR_ITEM = ITEMS.registerItem("luminous_trellis_arbor", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.LUMINOUS_TRELLIS_ARBOR.get(), properties));
-    public static final RegistrySupplier<Item> ATTUNED_DISPLAY_VITRINE_ITEM = ITEMS.registerItem("attuned_display_vitrine", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ATTUNED_DISPLAY_VITRINE.get(), properties));
-    public static final RegistrySupplier<Item> CELESTIAL_GRANDFATHER_CLOCK_ITEM = ITEMS.registerItem("celestial_grandfather_clock", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.CELESTIAL_GRANDFATHER_CLOCK.get(), properties));
-    public static final RegistrySupplier<Item> ILLUMINATED_BALUSTRADE_ITEM = ITEMS.registerItem("illuminated_balustrade", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ILLUMINATED_BALUSTRADE.get(), properties));
-    public static final RegistrySupplier<Item> STARLIGHT_CARPET_ITEM = ITEMS.registerItem("starlight_carpet", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STARLIGHT_CARPET.get(), properties));
-    public static final RegistrySupplier<Item> GLOWPEG_ITEM = ITEMS.registerItem("glowpeg", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.GLOWPEG.get(), properties));
-    public static final RegistrySupplier<Item> SOUL_GLOWPEG_ITEM = ITEMS.registerItem("soul_glowpeg", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SOUL_GLOWPEG.get(), properties));
+    public static final RegistrySupplier<Item> ASTRAL_MARBLE_ITEM = ITEMS.registerItem("astral_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_MARBLE_BRICKS_ITEM = ITEMS.registerItem("astral_marble_bricks", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_BRICKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_MARBLE_SLAB_ITEM = ITEMS.registerItem("astral_marble_slab", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_MARBLE_STAIRS_ITEM = ITEMS.registerItem("astral_marble_stairs", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_MARBLE_WALL_ITEM = ITEMS.registerItem("astral_marble_wall", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MARBLE_WALL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> SOOTY_MARBLE_ITEM = ITEMS.registerItem("sooty_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SOOTY_MARBLE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> RUNED_ASTRAL_MARBLE_ITEM = ITEMS.registerItem("runed_astral_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RUNED_ASTRAL_MARBLE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ENGRAVED_ASTRAL_SLATE_ITEM = ITEMS.registerItem("engraved_astral_slate", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ENGRAVED_ASTRAL_SLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> CHISELED_ASTRAL_MARBLE_ITEM = ITEMS.registerItem("chiseled_astral_marble", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CHISELED_ASTRAL_MARBLE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_PILLAR_ITEM = ITEMS.registerItem("starlight_pillar", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STARLIGHT_PILLAR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_MIRROR_BLOCK_ITEM = ITEMS.registerItem("astral_mirror_block", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_MIRROR_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_IMPACTITE_ITEM = ITEMS.registerItem("astral_impactite", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_IMPACTITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BUDDING_ASTRAL_IMPACTITE_ITEM = ITEMS.registerItem("budding_astral_impactite", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.BUDDING_ASTRAL_IMPACTITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> SMALL_ASTRAL_CRYSTAL_BUD_ITEM = ITEMS.registerItem("small_astral_crystal_bud", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SMALL_ASTRAL_CRYSTAL_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MEDIUM_ASTRAL_CRYSTAL_BUD_ITEM = ITEMS.registerItem("medium_astral_crystal_bud", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.MEDIUM_ASTRAL_CRYSTAL_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> LARGE_ASTRAL_CRYSTAL_BUD_ITEM = ITEMS.registerItem("large_astral_crystal_bud", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.LARGE_ASTRAL_CRYSTAL_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_CRYSTAL_CLUSTER_ITEM = ITEMS.registerItem("astral_crystal_cluster", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_CRYSTAL_CLUSTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_CRYSTAL_BLOCK_ITEM = ITEMS.registerItem("astral_crystal_block", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_CRYSTAL_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_ALTAR_CORE_ITEM = ITEMS.registerItem("astral_altar_core", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_ALTAR_CORE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> RESONANCE_PYLON_ITEM = ITEMS.registerItem("resonance_pylon", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RESONANCE_PYLON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_PEDESTAL_ITEM = ITEMS.registerItem("astral_pedestal", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_PEDESTAL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> FOCAL_LENS_MOUNT_ITEM = ITEMS.registerItem("focal_lens_mount", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.FOCAL_LENS_MOUNT.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_INFUSION_PEDESTAL_ITEM = ITEMS.registerItem("astral_infusion_pedestal", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_INFUSION_PEDESTAL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ASTRAL_COLLECTOR_ITEM = ITEMS.registerItem("astral_collector", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ASTRAL_COLLECTOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> CELESTIAL_BEACON_CONTROLLER_ITEM = ITEMS.registerItem("celestial_beacon_controller", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CELESTIAL_BEACON_CONTROLLER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> DORMANT_CRYSTAL_RELIC_ITEM = ITEMS.registerItem("dormant_crystal_relic", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.DORMANT_CRYSTAL_RELIC.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STATIONARY_BRASS_TELESCOPE_ITEM = ITEMS.registerItem("stationary_brass_telescope", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STATIONARY_BRASS_TELESCOPE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> CELESTIAL_ARMILLARY_CONTROLLER_ITEM = ITEMS.registerItem("celestial_armillary_controller", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CELESTIAL_ARMILLARY_CONTROLLER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STONE_HOPPER_BASIN_ITEM = ITEMS.registerItem("stone_hopper_basin", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STONE_HOPPER_BASIN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> REFRACTIVE_ASTRAL_LENS_ITEM = ITEMS.registerItem("refractive_astral_lens", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.REFRACTIVE_ASTRAL_LENS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> SECONDARY_ASTRAL_LENS_ITEM = ITEMS.registerItem("secondary_astral_lens", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SECONDARY_ASTRAL_LENS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BEAM_SPLITTER_PRISM_ITEM = ITEMS.registerItem("beam_splitter_prism", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.BEAM_SPLITTER_PRISM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> PURE_OPTIC_FIBER_ITEM = ITEMS.registerItem("pure_optic_fiber", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.PURE_OPTIC_FIBER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> OPTICAL_TRANSMITTER_PORT_ITEM = ITEMS.registerItem("optical_transmitter_port", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTICAL_TRANSMITTER_PORT.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> OPTICAL_RECEIVER_PORT_ITEM = ITEMS.registerItem("optical_receiver_port", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTICAL_RECEIVER_PORT.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> OPTICAL_BOOSTER_AMPLIFIER_ITEM = ITEMS.registerItem("optical_booster_amplifier", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTICAL_BOOSTER_AMPLIFIER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MATERIA_FLUX_DISTRIBUTOR_ITEM = ITEMS.registerItem("materia_flux_distributor", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.MATERIA_FLUX_DISTRIBUTOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> OPTIC_RECEIVER_ITEM = ITEMS.registerItem("optic_receiver", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTIC_RECEIVER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> OPTIC_TRANSMITTER_ITEM = ITEMS.registerItem("optic_transmitter", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.OPTIC_TRANSMITTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> CAGED_OPTIC_BULB_ITEM = ITEMS.registerItem("caged_optic_bulb", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.CAGED_OPTIC_BULB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> IRON_LAMP_POST_ITEM = ITEMS.registerItem("iron_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.IRON_LAMP_POST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BRASS_LAMP_POST_ITEM = ITEMS.registerItem("brass_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.BRASS_LAMP_POST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STEEL_LAMP_POST_ITEM = ITEMS.registerItem("steel_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STEEL_LAMP_POST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> GLASS_LAMP_POST_ITEM = ITEMS.registerItem("glass_lamp_post", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.GLASS_LAMP_POST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> RESONANCE_STARLIGHT_FOUNTAIN_ITEM = ITEMS.registerItem("resonance_starlight_fountain", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.RESONANCE_STARLIGHT_FOUNTAIN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> LUMINOUS_TRELLIS_ARBOR_ITEM = ITEMS.registerItem("luminous_trellis_arbor", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.LUMINOUS_TRELLIS_ARBOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ATTUNED_DISPLAY_VITRINE_ITEM = ITEMS.registerItem("attuned_display_vitrine", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ATTUNED_DISPLAY_VITRINE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> CELESTIAL_GRANDFATHER_CLOCK_ITEM = ITEMS.registerItem("celestial_grandfather_clock", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.CELESTIAL_GRANDFATHER_CLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ILLUMINATED_BALUSTRADE_ITEM = ITEMS.registerItem("illuminated_balustrade", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.ILLUMINATED_BALUSTRADE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> STARLIGHT_CARPET_ITEM = ITEMS.registerItem("starlight_carpet", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.STARLIGHT_CARPET.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> GLOWPEG_ITEM = ITEMS.registerItem("glowpeg", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.GLOWPEG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> SOUL_GLOWPEG_ITEM = ITEMS.registerItem("soul_glowpeg", properties -> new net.minecraft.world.item.BlockItem(ModBlocks.SOUL_GLOWPEG.get(), properties.useBlockDescriptionPrefix()));
 
     // Standalone Instruments, Scribing & Baubles
     public static final RegistrySupplier<Item> LOOKING_GLASS = ITEMS.registerItem("looking_glass", properties -> new ddraig.net.entropica.item.LookingGlassItem(properties.stacksTo(1)));
@@ -1957,6 +1958,752 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
     // Biome 17 Fauna Spawn Egg
     public static final RegistrySupplier<Item> STARLIGHT_NAUTILUS_SPAWN_EGG = ITEMS.registerItem("starlight_nautilus_spawn_egg",
             properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.STARLIGHT_NAUTILUS, properties));
+
+    // ==========================================
+    // BIOME 18: 2.18 AURA-GLAZED PEAK ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> CLOUD_BANK_BLOCK_ITEM = ITEMS.registerItem("cloud_bank_block",
+            properties -> new BlockItem(ModBlocks.CLOUD_BANK_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> AURA_DRAUGHT_AMPOULE = ITEMS.registerItem("aura_draught_ampoule",
+            ddraig.net.entropica.item.biome18.AuraDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> AURA_GLAZED_PINION = ITEMS.registerItem("aura_glazed_pinion", Item::new);
+    public static final RegistrySupplier<Item> ZEPHYR_ALPENSTOCK = ITEMS.registerItem("zephyr_alpenstock",
+            ddraig.net.entropica.item.biome18.ZephyrAlpenstockItem::new);
+    public static final RegistrySupplier<Item> CLOUD_STEP_CRAMPONS = ITEMS.registerItem("cloud_step_crampons",
+            ddraig.net.entropica.item.biome18.CloudStepCramponsItem::new);
+    public static final RegistrySupplier<Item> CLOUD_PLUME_JACKALOPE_SPAWN_EGG = ITEMS.registerItem("cloud_plume_jackalope_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.CLOUD_PLUME_JACKALOPE, properties));
+
+    // ==========================================
+    // BIOME 19: 3.19 SILVER-PINE TAIGA ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> SILVER_NEEDLE_CARPET_ITEM = ITEMS.registerItem("silver_needle_carpet",
+            properties -> new BlockItem(ModBlocks.SILVER_NEEDLE_CARPET.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_LANTERN_ITEM = ITEMS.registerItem("silver_pine_lantern",
+            properties -> new BlockItem(ModBlocks.SILVER_PINE_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_WINTERGREEN_ITEM = ITEMS.registerItem("silver_wintergreen",
+            properties -> new BlockItem(ModBlocks.SILVER_WINTERGREEN.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> SILVER_NEEDLES = ITEMS.registerItem("silver_needles", Item::new);
+    public static final RegistrySupplier<Item> THICK_TUNDRA_FUR = ITEMS.registerItem("thick_tundra_fur", Item::new);
+    public static final RegistrySupplier<Item> BOREAL_TIMBER_HATCHET = ITEMS.registerItem("boreal_timber_hatchet",
+            ddraig.net.entropica.item.biome19.BorealTimberHatchetItem::new);
+    public static final RegistrySupplier<Item> BOREAL_DRAUGHT_AMPOULE = ITEMS.registerItem("boreal_draught_ampoule",
+            ddraig.net.entropica.item.biome19.BorealDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> ARCTIC_LYNX_SPAWN_EGG = ITEMS.registerItem("arctic_lynx_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.ARCTIC_LYNX, properties));
+
+    // ==========================================
+    // BIOME 20: 3.20 CRAGGED SCREE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> LOOSE_SCREE_SLAB_ITEM = ITEMS.registerItem("loose_scree_slab",
+            properties -> new BlockItem(ModBlocks.LOOSE_SCREE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> QUARTZ_RUBBLE_ITEM = ITEMS.registerItem("quartz_rubble",
+            properties -> new BlockItem(ModBlocks.QUARTZ_RUBBLE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AEGIS_SCREE_LANTERN_ITEM = ITEMS.registerItem("aegis_scree_lantern",
+            properties -> new BlockItem(ModBlocks.AEGIS_SCREE_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> QUARTZ_SAXIFRAGE_ITEM = ITEMS.registerItem("quartz_saxifrage",
+            properties -> new BlockItem(ModBlocks.QUARTZ_SAXIFRAGE.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> RUNIC_AEGIS_SHELL_SHARD = ITEMS.registerItem("runic_aegis_shell_shard", Item::new);
+    public static final RegistrySupplier<Item> RUNIC_SCREE_MATTOCK = ITEMS.registerItem("runic_scree_mattock",
+            ddraig.net.entropica.item.biome20.RunicScreeMattockItem::new);
+    public static final RegistrySupplier<Item> BASTION_DRAUGHT_AMPOULE = ITEMS.registerItem("bastion_draught_ampoule",
+            ddraig.net.entropica.item.biome20.BastionDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> AEGIS_TORTOISE_SPAWN_EGG = ITEMS.registerItem("aegis_tortoise_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.AEGIS_TORTOISE, properties));
+
+    // ==========================================
+    // BIOME 21: 3.21 SHADED RIDGE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> VOID_QUARTZ_BLOCK_ITEM = ITEMS.registerItem("void_quartz_block",
+            properties -> new BlockItem(ModBlocks.VOID_QUARTZ_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BUDDING_VOID_QUARTZ_ITEM = ITEMS.registerItem("budding_void_quartz",
+            properties -> new BlockItem(ModBlocks.BUDDING_VOID_QUARTZ.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SMALL_VOID_QUARTZ_BUD_ITEM = ITEMS.registerItem("small_void_quartz_bud",
+            properties -> new BlockItem(ModBlocks.SMALL_VOID_QUARTZ_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MEDIUM_VOID_QUARTZ_BUD_ITEM = ITEMS.registerItem("medium_void_quartz_bud",
+            properties -> new BlockItem(ModBlocks.MEDIUM_VOID_QUARTZ_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LARGE_VOID_QUARTZ_BUD_ITEM = ITEMS.registerItem("large_void_quartz_bud",
+            properties -> new BlockItem(ModBlocks.LARGE_VOID_QUARTZ_BUD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_QUARTZ_CLUSTER_ITEM = ITEMS.registerItem("void_quartz_cluster",
+            properties -> new BlockItem(ModBlocks.VOID_QUARTZ_CLUSTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_RIDGE_LANTERN_ITEM = ITEMS.registerItem("eclipse_ridge_lantern",
+            properties -> new BlockItem(ModBlocks.ECLIPSE_RIDGE_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> PENUMBRA_BELLWORT_ITEM = ITEMS.registerItem("penumbra_bellwort",
+            properties -> new BlockItem(ModBlocks.PENUMBRA_BELLWORT.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> PENUMBRA_DRAUGHT_AMPOULE = ITEMS.registerItem("penumbra_draught_ampoule",
+            ddraig.net.entropica.item.biome21.PenumbraDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> ECLIPSE_IBEX_HORN = ITEMS.registerItem("eclipse_ibex_horn",
+            ddraig.net.entropica.item.biome21.EclipseIbexHornItem::new);
+    public static final RegistrySupplier<Item> ECLIPSE_CLIMBERS_PICK = ITEMS.registerItem("eclipse_climbers_pick",
+            ddraig.net.entropica.item.biome21.EclipseClimbersPickItem::new);
+    public static final RegistrySupplier<Item> ECLIPSE_IBEX_SPAWN_EGG = ITEMS.registerItem("eclipse_ibex_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.ECLIPSE_IBEX, properties));
+
+    // ==========================================
+    // BIOME 22: 3.22 VAPOROUS ALPINE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> GEYSER_SINTER_ITEM = ITEMS.registerItem("geyser_sinter",
+            properties -> new BlockItem(ModBlocks.GEYSER_SINTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GEYSER_SPOUT_ITEM = ITEMS.registerItem("geyser_spout",
+            properties -> new BlockItem(ModBlocks.GEYSER_SPOUT.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ALPINE_VAPOR_LANTERN_ITEM = ITEMS.registerItem("alpine_vapor_lantern",
+            properties -> new BlockItem(ModBlocks.ALPINE_VAPOR_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ALPINE_MIST_BELL_ITEM = ITEMS.registerItem("alpine_mist_bell",
+            properties -> new BlockItem(ModBlocks.ALPINE_MIST_BELL.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> VAPOR_MIST_PELT = ITEMS.registerItem("vapor_mist_pelt",
+            ddraig.net.entropica.item.biome22.VaporMistPeltItem::new);
+    public static final RegistrySupplier<Item> VAPOR_DRAUGHT_AMPOULE = ITEMS.registerItem("vapor_draught_ampoule",
+            ddraig.net.entropica.item.biome22.VaporDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> ARCANITE_GEYSER_BELLOWS = ITEMS.registerItem("arcanite_geyser_bellows",
+            properties -> new ddraig.net.entropica.item.biome22.GeyserDraftBellowsItem(
+                    properties, ddraig.net.entropica.item.biome22.GeyserDraftBellowsItem.BellowsTier.ARCANITE));
+    public static final RegistrySupplier<Item> RESONITE_GEYSER_BELLOWS = ITEMS.registerItem("resonite_geyser_bellows",
+            properties -> new ddraig.net.entropica.item.biome22.GeyserDraftBellowsItem(
+                    properties, ddraig.net.entropica.item.biome22.GeyserDraftBellowsItem.BellowsTier.RESONITE));
+    public static final RegistrySupplier<Item> VISCANITE_GEYSER_BELLOWS = ITEMS.registerItem("viscanite_geyser_bellows",
+            properties -> new ddraig.net.entropica.item.biome22.GeyserDraftBellowsItem(
+                    properties, ddraig.net.entropica.item.biome22.GeyserDraftBellowsItem.BellowsTier.VISCANITE));
+    public static final RegistrySupplier<Item> VAPOR_MIST_WOLF_SPAWN_EGG = ITEMS.registerItem("vapor_mist_wolf_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.VAPOR_MIST_WOLF, properties));
+
+    // ==========================================
+    // BIOME 23: 3.23 BOREAL HEATH ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ROTTEN_PEAT_ITEM = ITEMS.registerItem("rotten_peat",
+            properties -> new BlockItem(ModBlocks.ROTTEN_PEAT.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BOREAL_HEATHER_ITEM = ITEMS.registerItem("boreal_heather",
+            properties -> new BlockItem(ModBlocks.BOREAL_HEATHER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> PEAT_WARD_LANTERN_ITEM = ITEMS.registerItem("peat_ward_lantern",
+            properties -> new BlockItem(ModBlocks.PEAT_WARD_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> MIRE_WARD_DRAUGHT_AMPOULE = ITEMS.registerItem("mire_ward_draught_ampoule",
+            ddraig.net.entropica.item.biome23.MireWardDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> BOREAL_MIRE_BADGER_SPAWN_EGG = ITEMS.registerItem("boreal_mire_badger_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.BOREAL_MIRE_BADGER, properties));
+
+    // ==========================================
+    // BIOME 25: 3.25 FROST-TOMB BARROW ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> FROST_BARROW_PILLAR_ITEM = ITEMS.registerItem("frost_barrow_pillar",
+            properties -> new BlockItem(ModBlocks.FROST_BARROW_PILLAR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CHISELED_FROST_BARROW_STONE_ITEM = ITEMS.registerItem("chiseled_frost_barrow_stone",
+            properties -> new BlockItem(ModBlocks.CHISELED_FROST_BARROW_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> FROST_BREATH_TRAP_ITEM = ITEMS.registerItem("frost_breath_trap",
+            properties -> new BlockItem(ModBlocks.FROST_BREATH_TRAP.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_BURIAL_URN_ITEM = ITEMS.registerItem("barrow_burial_urn",
+            properties -> new BlockItem(ModBlocks.BARROW_BURIAL_URN.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // BIOME 26: 3.26 VOID-CRACKED ALPINE ITEMS & GEAR
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> VOID_STONE_PILLAR_ITEM = ITEMS.registerItem("void_stone_pillar",
+            properties -> new BlockItem(ModBlocks.VOID_STONE_PILLAR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CHISELED_VOID_STONE_ITEM = ITEMS.registerItem("chiseled_void_stone",
+            properties -> new BlockItem(ModBlocks.CHISELED_VOID_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_GRAVITY_TRAP_ITEM = ITEMS.registerItem("void_gravity_trap",
+            properties -> new BlockItem(ModBlocks.VOID_GRAVITY_TRAP.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> FISSURED_VOID_ROCK_ITEM = ITEMS.registerItem("fissured_void_rock",
+            properties -> new BlockItem(ModBlocks.FISSURED_VOID_ROCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_WEAVER_VINE_ITEM = ITEMS.registerItem("void_weaver_vine",
+            properties -> new BlockItem(ModBlocks.VOID_WEAVER_VINE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> NULL_FIELD_BRAMBLE_ITEM = ITEMS.registerItem("null_field_bramble",
+            properties -> new BlockItem(ModBlocks.NULL_FIELD_BRAMBLE.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> VOID_ROOT_CORD = ITEMS.registerItem("void_root_cord", Item::new);
+    public static final RegistrySupplier<Item> VOID_WARPED_WINGS = ITEMS.registerItem("void_warped_wings",
+            ddraig.net.entropica.item.biome26.VoidWarpedWingsItem::new);
+    public static final RegistrySupplier<Item> RIFT_BOOTS = ITEMS.registerItem("rift_boots",
+            ddraig.net.entropica.item.biome26.RiftStepBootsItem::new);
+    public static final RegistrySupplier<Item> NULL_DRAUGHT_AMPOULE = ITEMS.registerItem("null_draught_ampoule",
+            ddraig.net.entropica.item.biome26.NullDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> VOID_ROOT_MAW_LIZARD_SPAWN_EGG = ITEMS.registerItem("void_root_maw_lizard_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.VOID_ROOT_MAW_LIZARD, properties));
+
+    // ==========================================
+    // BIOME 27: 3.27 LUMINOUS CRAGS ITEMS & GEAR
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> AUREATE_CALCITE_ITEM = ITEMS.registerItem("aureate_calcite",
+            properties -> new BlockItem(ModBlocks.AUREATE_CALCITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GOLD_VEINED_AEGIS_CRYSTAL_ITEM = ITEMS.registerItem("gold_veined_aegis_crystal",
+            properties -> new BlockItem(ModBlocks.GOLD_VEINED_AEGIS_CRYSTAL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GOLD_VEINED_AEGIS_CLUSTER_ITEM = ITEMS.registerItem("gold_veined_aegis_cluster",
+            properties -> new BlockItem(ModBlocks.GOLD_VEINED_AEGIS_CLUSTER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> KINTSUGI_SAPPHIRE_ORE_ITEM = ITEMS.registerItem("kintsugi_sapphire_ore",
+            properties -> new BlockItem(ModBlocks.KINTSUGI_SAPPHIRE_ORE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> KINTSUGI_SAPPHIRE_BLOCK_ITEM = ITEMS.registerItem("kintsugi_sapphire_block",
+            properties -> new BlockItem(ModBlocks.KINTSUGI_SAPPHIRE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LUMINOUS_CRAG_LANTERN_ITEM = ITEMS.registerItem("luminous_crag_lantern",
+            properties -> new BlockItem(ModBlocks.LUMINOUS_CRAG_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> KINTSUGI_SAPPHIRE = ITEMS.registerItem("kintsugi_sapphire", Item::new);
+    public static final RegistrySupplier<Item> GILDED_AEGIS_PLATE = ITEMS.registerItem("gilded_aegis_plate", Item::new);
+    public static final RegistrySupplier<Item> HEART_ROOT_DRAUGHT_AMPOULE = ITEMS.registerItem("heart_root_draught_ampoule",
+            ddraig.net.entropica.item.biome27.HeartRootDraughtAmpouleItem::new);
+
+    public static final RegistrySupplier<Item> KINTSUGI_SAPPHIRE_SWORD = ITEMS.registerItem("kintsugi_sapphire_sword",
+            properties -> new ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem(
+                    properties.sword(ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem.MATERIAL, 3.0F, -2.4F)));
+    public static final RegistrySupplier<Item> KINTSUGI_SAPPHIRE_PICKAXE = ITEMS.registerItem("kintsugi_sapphire_pickaxe",
+            properties -> new ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem(
+                    properties.pickaxe(ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem.MATERIAL, 1.0F, -2.8F)));
+    public static final RegistrySupplier<Item> KINTSUGI_SAPPHIRE_AXE = ITEMS.registerItem("kintsugi_sapphire_axe",
+            properties -> new ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem(
+                    properties.axe(ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem.MATERIAL, 5.0F, -3.0F)));
+    public static final RegistrySupplier<Item> KINTSUGI_SAPPHIRE_SHOVEL = ITEMS.registerItem("kintsugi_sapphire_shovel",
+            properties -> new ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem(
+                    properties.shovel(ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem.MATERIAL, 1.5F, -3.0F)));
+    public static final RegistrySupplier<Item> KINTSUGI_SAPPHIRE_HOE = ITEMS.registerItem("kintsugi_sapphire_hoe",
+            properties -> new ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem(
+                    properties.hoe(ddraig.net.entropica.item.biome27.KintsugiSapphireToolItem.MATERIAL, -3.0F, 0.0F)));
+
+    public static final RegistrySupplier<Item> SUN_WARDED_BUCKLER = ITEMS.registerItem("sun_warded_buckler",
+            ddraig.net.entropica.item.biome27.SunWardedBucklerItem::new);
+
+    // ==========================================
+    // BIOME 28: 3.28 STORM-SWEPT RIDGES ITEMS & GEAR
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> WIND_SHEARED_FULGURITE_ITEM = ITEMS.registerItem("wind_sheared_fulgurite",
+            properties -> new BlockItem(ModBlocks.WIND_SHEARED_FULGURITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CHARGED_FULGURITE_ITEM = ITEMS.registerItem("charged_fulgurite",
+            properties -> new BlockItem(ModBlocks.CHARGED_FULGURITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STORM_RIDGE_LANTERN_ITEM = ITEMS.registerItem("storm_ridge_lantern",
+            properties -> new BlockItem(ModBlocks.STORM_RIDGE_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> FULGURITE_BRAMBLE_ITEM = ITEMS.registerItem("fulgurite_bramble",
+            properties -> new BlockItem(ModBlocks.FULGURITE_BRAMBLE.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> FULGURITE_SHARD = ITEMS.registerItem("fulgurite_shard", Item::new);
+    public static final RegistrySupplier<Item> TEMPEST_WARD_DRAUGHT_AMPOULE = ITEMS.registerItem("tempest_ward_draught_ampoule",
+            ddraig.net.entropica.item.biome28.TempestWardDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> GALE_ANCHOR_CRAMPONS = ITEMS.registerItem("gale_anchor_crampons",
+            ddraig.net.entropica.item.biome28.GaleAnchorCramponsItem::new);
+    public static final RegistrySupplier<Item> FULGURITE_STORM_MACE = ITEMS.registerItem("fulgurite_storm_mace",
+            ddraig.net.entropica.item.biome28.FulguriteStormMaceItem::new);
+
+    // ==========================================
+    // BIOME 29: 3.29 SPORE-WOOD ALPINE ITEMS & GEAR
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> MYCELIAL_TAIGA_LOAM_ITEM = ITEMS.registerItem("mycelial_taiga_loam",
+            properties -> new BlockItem(ModBlocks.MYCELIAL_TAIGA_LOAM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GOLDEN_SPORE_POLYPORE_ITEM = ITEMS.registerItem("golden_spore_polypore",
+            properties -> new BlockItem(ModBlocks.GOLDEN_SPORE_POLYPORE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GOLDEN_SPORE_POLYPORE_SLAB_ITEM = ITEMS.registerItem("golden_spore_polypore_slab",
+            properties -> new BlockItem(ModBlocks.GOLDEN_SPORE_POLYPORE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SPORE_WARDEN_LANTERN_ITEM = ITEMS.registerItem("spore_warden_lantern",
+            properties -> new BlockItem(ModBlocks.SPORE_WARDEN_LANTERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> YELLOW_SPORE_POD_ITEM = ITEMS.registerItem("yellow_spore_pod",
+            properties -> new BlockItem(ModBlocks.YELLOW_SPORE_POD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GOLDEN_PINE_BEARD_ITEM = ITEMS.registerItem("golden_pine_beard",
+            properties -> new BlockItem(ModBlocks.GOLDEN_PINE_BEARD.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> GOLDEN_SPORE_SAC = ITEMS.registerItem("golden_spore_sac", Item::new);
+    public static final RegistrySupplier<Item> SPORE_PINE_DRAUGHT_AMPOULE = ITEMS.registerItem("spore_pine_draught_ampoule",
+            ddraig.net.entropica.item.biome29.SporePineDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> SPORE_STALKER_MOCCASINS = ITEMS.registerItem("spore_stalker_moccasins",
+            ddraig.net.entropica.item.biome29.SporeStalkerMoccasinsItem::new);
+    public static final RegistrySupplier<Item> MYCELIAL_SPORE_CROOK = ITEMS.registerItem("mycelial_spore_crook",
+            ddraig.net.entropica.item.biome29.MycelialSporeCrookItem::new);
+
+    // ==========================================
+    // BIOME 30: 3.30 MIRAGE PEAKS ITEMS & GEAR (0 AEGIS, 0 SEDGE)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> VITREOUS_STONE_ITEM = ITEMS.registerItem("vitreous_stone",
+            properties -> new BlockItem(ModBlocks.VITREOUS_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MIRAGE_STRATA_STONE_ITEM = ITEMS.registerItem("mirage_strata_stone",
+            properties -> new BlockItem(ModBlocks.MIRAGE_STRATA_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MIRAGE_STRATA_SLAB_ITEM = ITEMS.registerItem("mirage_strata_slab",
+            properties -> new BlockItem(ModBlocks.MIRAGE_STRATA_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SHIMMERING_MIRAGE_BLOSSOM_ITEM = ITEMS.registerItem("shimmering_mirage_blossom",
+            properties -> new BlockItem(ModBlocks.SHIMMERING_MIRAGE_BLOSSOM.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> VITREOUS_GLASS_SHARD = ITEMS.registerItem("vitreous_glass_shard", Item::new);
+    public static final RegistrySupplier<Item> MIRAGE_POLLEN = ITEMS.registerItem("mirage_pollen", Item::new);
+    public static final RegistrySupplier<Item> MIRAGE_CLARITY_AMPOULE = ITEMS.registerItem("mirage_clarity_ampoule",
+            ddraig.net.entropica.item.biome30.MirageClarityAmpouleItem::new);
+    public static final RegistrySupplier<Item> MIRAGE_STEP_BOOTS = ITEMS.registerItem("mirage_step_boots",
+            ddraig.net.entropica.item.biome30.MirageStepBootsItem::new);
+    public static final RegistrySupplier<Item> REFRACTIVE_SUN_SPEAR = ITEMS.registerItem("refractive_sun_spear",
+            ddraig.net.entropica.item.biome30.RefractiveSunSpearItem::new);
+
+    // ==========================================
+    // ARID SPELLCRAFT: PETRIFIED WOOD ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> PETRIFIED_LOG_ITEM = ITEMS.registerItem("petrified_log", properties -> new BlockItem(ModBlocks.PETRIFIED_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> PETRIFIED_WOOD_ITEM = ITEMS.registerItem("petrified_wood", properties -> new BlockItem(ModBlocks.PETRIFIED_WOOD.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #1/18: AMBER-RESIN PINE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_LOG_ITEM = ITEMS.registerItem("amber_pine_log", properties -> new BlockItem(ModBlocks.AMBER_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_AMBER_PINE_LOG_ITEM = ITEMS.registerItem("stripped_amber_pine_log", properties -> new BlockItem(ModBlocks.STRIPPED_AMBER_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_WOOD_ITEM = ITEMS.registerItem("amber_pine_wood", properties -> new BlockItem(ModBlocks.AMBER_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_AMBER_PINE_WOOD_ITEM = ITEMS.registerItem("stripped_amber_pine_wood", properties -> new BlockItem(ModBlocks.STRIPPED_AMBER_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_PLANKS_ITEM = ITEMS.registerItem("amber_pine_planks", properties -> new BlockItem(ModBlocks.AMBER_PINE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_STAIRS_ITEM = ITEMS.registerItem("amber_pine_stairs", properties -> new BlockItem(ModBlocks.AMBER_PINE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_SLAB_ITEM = ITEMS.registerItem("amber_pine_slab", properties -> new BlockItem(ModBlocks.AMBER_PINE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("amber_pine_vertical_slab", properties -> new BlockItem(ModBlocks.AMBER_PINE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_FENCE_ITEM = ITEMS.registerItem("amber_pine_fence", properties -> new BlockItem(ModBlocks.AMBER_PINE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_FENCE_GATE_ITEM = ITEMS.registerItem("amber_pine_fence_gate", properties -> new BlockItem(ModBlocks.AMBER_PINE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_DOOR_ITEM = ITEMS.registerItem("amber_pine_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.AMBER_PINE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_TRAPDOOR_ITEM = ITEMS.registerItem("amber_pine_trapdoor", properties -> new BlockItem(ModBlocks.AMBER_PINE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_BUTTON_ITEM = ITEMS.registerItem("amber_pine_button", properties -> new BlockItem(ModBlocks.AMBER_PINE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("amber_pine_pressure_plate", properties -> new BlockItem(ModBlocks.AMBER_PINE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_CHEST_ITEM = ITEMS.registerItem("amber_pine_chest", properties -> new BlockItem(ModBlocks.AMBER_PINE_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_BARREL_ITEM = ITEMS.registerItem("amber_pine_barrel", properties -> new BlockItem(ModBlocks.AMBER_PINE_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_LEAVES_ITEM = ITEMS.registerItem("amber_pine_leaves", properties -> new BlockItem(ModBlocks.AMBER_PINE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_PINE_SAPLING_ITEM = ITEMS.registerItem("amber_pine_sapling", properties -> new BlockItem(ModBlocks.AMBER_PINE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #2/18: BARROW BLACK-PINE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_LOG_ITEM = ITEMS.registerItem("barrow_pine_log", properties -> new BlockItem(ModBlocks.BARROW_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_BARROW_PINE_LOG_ITEM = ITEMS.registerItem("stripped_barrow_pine_log", properties -> new BlockItem(ModBlocks.STRIPPED_BARROW_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_WOOD_ITEM = ITEMS.registerItem("barrow_pine_wood", properties -> new BlockItem(ModBlocks.BARROW_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_BARROW_PINE_WOOD_ITEM = ITEMS.registerItem("stripped_barrow_pine_wood", properties -> new BlockItem(ModBlocks.STRIPPED_BARROW_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_PLANKS_ITEM = ITEMS.registerItem("barrow_pine_planks", properties -> new BlockItem(ModBlocks.BARROW_PINE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_STAIRS_ITEM = ITEMS.registerItem("barrow_pine_stairs", properties -> new BlockItem(ModBlocks.BARROW_PINE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_SLAB_ITEM = ITEMS.registerItem("barrow_pine_slab", properties -> new BlockItem(ModBlocks.BARROW_PINE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("barrow_pine_vertical_slab", properties -> new BlockItem(ModBlocks.BARROW_PINE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_FENCE_ITEM = ITEMS.registerItem("barrow_pine_fence", properties -> new BlockItem(ModBlocks.BARROW_PINE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_FENCE_GATE_ITEM = ITEMS.registerItem("barrow_pine_fence_gate", properties -> new BlockItem(ModBlocks.BARROW_PINE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_DOOR_ITEM = ITEMS.registerItem("barrow_pine_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.BARROW_PINE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_TRAPDOOR_ITEM = ITEMS.registerItem("barrow_pine_trapdoor", properties -> new BlockItem(ModBlocks.BARROW_PINE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_BUTTON_ITEM = ITEMS.registerItem("barrow_pine_button", properties -> new BlockItem(ModBlocks.BARROW_PINE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("barrow_pine_pressure_plate", properties -> new BlockItem(ModBlocks.BARROW_PINE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_CHEST_ITEM = ITEMS.registerItem("barrow_pine_chest", properties -> new BlockItem(ModBlocks.BARROW_PINE_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_BARREL_ITEM = ITEMS.registerItem("barrow_pine_barrel", properties -> new BlockItem(ModBlocks.BARROW_PINE_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_LEAVES_ITEM = ITEMS.registerItem("barrow_pine_leaves", properties -> new BlockItem(ModBlocks.BARROW_PINE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BARROW_PINE_SAPLING_ITEM = ITEMS.registerItem("barrow_pine_sapling", properties -> new BlockItem(ModBlocks.BARROW_PINE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #3/18: BRISTLECONE CRAG-PINE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_LOG_ITEM = ITEMS.registerItem("bristlecone_pine_log", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_BRISTLECONE_PINE_LOG_ITEM = ITEMS.registerItem("stripped_bristlecone_pine_log", properties -> new BlockItem(ModBlocks.STRIPPED_BRISTLECONE_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_WOOD_ITEM = ITEMS.registerItem("bristlecone_pine_wood", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_BRISTLECONE_PINE_WOOD_ITEM = ITEMS.registerItem("stripped_bristlecone_pine_wood", properties -> new BlockItem(ModBlocks.STRIPPED_BRISTLECONE_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_PLANKS_ITEM = ITEMS.registerItem("bristlecone_pine_planks", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_STAIRS_ITEM = ITEMS.registerItem("bristlecone_pine_stairs", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_SLAB_ITEM = ITEMS.registerItem("bristlecone_pine_slab", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("bristlecone_pine_vertical_slab", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_FENCE_ITEM = ITEMS.registerItem("bristlecone_pine_fence", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_FENCE_GATE_ITEM = ITEMS.registerItem("bristlecone_pine_fence_gate", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_DOOR_ITEM = ITEMS.registerItem("bristlecone_pine_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.BRISTLECONE_PINE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_TRAPDOOR_ITEM = ITEMS.registerItem("bristlecone_pine_trapdoor", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_BUTTON_ITEM = ITEMS.registerItem("bristlecone_pine_button", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("bristlecone_pine_pressure_plate", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_CHEST_ITEM = ITEMS.registerItem("bristlecone_pine_chest", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_BARREL_ITEM = ITEMS.registerItem("bristlecone_pine_barrel", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_LEAVES_ITEM = ITEMS.registerItem("bristlecone_pine_leaves", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BRISTLECONE_PINE_SAPLING_ITEM = ITEMS.registerItem("bristlecone_pine_sapling", properties -> new BlockItem(ModBlocks.BRISTLECONE_PINE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #4/18: ASTRAL STAR-PINE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_LOG_ITEM = ITEMS.registerItem("astral_pine_log", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_PINE_LOG_ITEM = ITEMS.registerItem("stripped_astral_pine_log", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_WOOD_ITEM = ITEMS.registerItem("astral_pine_wood", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_PINE_WOOD_ITEM = ITEMS.registerItem("stripped_astral_pine_wood", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_PLANKS_ITEM = ITEMS.registerItem("astral_pine_planks", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_STAIRS_ITEM = ITEMS.registerItem("astral_pine_stairs", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_SLAB_ITEM = ITEMS.registerItem("astral_pine_slab", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("astral_pine_vertical_slab", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_FENCE_ITEM = ITEMS.registerItem("astral_pine_fence", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_FENCE_GATE_ITEM = ITEMS.registerItem("astral_pine_fence_gate", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_DOOR_ITEM = ITEMS.registerItem("astral_pine_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.ASTRAL_PINE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_TRAPDOOR_ITEM = ITEMS.registerItem("astral_pine_trapdoor", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_BUTTON_ITEM = ITEMS.registerItem("astral_pine_button", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("astral_pine_pressure_plate", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_CHEST_ITEM = ITEMS.registerItem("astral_pine_chest", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_BARREL_ITEM = ITEMS.registerItem("astral_pine_barrel", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_LEAVES_ITEM = ITEMS.registerItem("astral_pine_leaves", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_PINE_SAPLING_ITEM = ITEMS.registerItem("astral_pine_sapling", properties -> new BlockItem(ModBlocks.ASTRAL_PINE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #5/18: SANGUINE RED-PINE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_LOG_ITEM = ITEMS.registerItem("sanguine_pine_log", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SANGUINE_PINE_LOG_ITEM = ITEMS.registerItem("stripped_sanguine_pine_log", properties -> new BlockItem(ModBlocks.STRIPPED_SANGUINE_PINE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_WOOD_ITEM = ITEMS.registerItem("sanguine_pine_wood", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SANGUINE_PINE_WOOD_ITEM = ITEMS.registerItem("stripped_sanguine_pine_wood", properties -> new BlockItem(ModBlocks.STRIPPED_SANGUINE_PINE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_PLANKS_ITEM = ITEMS.registerItem("sanguine_pine_planks", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_STAIRS_ITEM = ITEMS.registerItem("sanguine_pine_stairs", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_SLAB_ITEM = ITEMS.registerItem("sanguine_pine_slab", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("sanguine_pine_vertical_slab", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_FENCE_ITEM = ITEMS.registerItem("sanguine_pine_fence", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_FENCE_GATE_ITEM = ITEMS.registerItem("sanguine_pine_fence_gate", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_DOOR_ITEM = ITEMS.registerItem("sanguine_pine_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.SANGUINE_PINE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_TRAPDOOR_ITEM = ITEMS.registerItem("sanguine_pine_trapdoor", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_BUTTON_ITEM = ITEMS.registerItem("sanguine_pine_button", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("sanguine_pine_pressure_plate", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_CHEST_ITEM = ITEMS.registerItem("sanguine_pine_chest", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_BARREL_ITEM = ITEMS.registerItem("sanguine_pine_barrel", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_LEAVES_ITEM = ITEMS.registerItem("sanguine_pine_leaves", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_PINE_SAPLING_ITEM = ITEMS.registerItem("sanguine_pine_sapling", properties -> new BlockItem(ModBlocks.SANGUINE_PINE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #6/18: VERDANT CANOPY-PARASOL ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> VERDANT_PARASOL_STEM_ITEM = ITEMS.registerItem("verdant_parasol_stem", properties -> new BlockItem(ModBlocks.VERDANT_PARASOL_STEM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VERDANT_PARASOL_HYPHAE_ITEM = ITEMS.registerItem("verdant_parasol_hyphae", properties -> new BlockItem(ModBlocks.VERDANT_PARASOL_HYPHAE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VERDANT_PARASOL_CAP_BLOCK_ITEM = ITEMS.registerItem("verdant_parasol_cap_block", properties -> new BlockItem(ModBlocks.VERDANT_PARASOL_CAP_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VERDANT_PARASOL_PORE_BLOCK_ITEM = ITEMS.registerItem("verdant_parasol_pore_block", properties -> new BlockItem(ModBlocks.VERDANT_PARASOL_PORE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VERDANT_PARASOL_GILL_BLOCK_ITEM = ITEMS.registerItem("verdant_parasol_gill_block", properties -> new BlockItem(ModBlocks.VERDANT_PARASOL_GILL_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VERDANT_PARASOL_MUSHROOM_ITEM = ITEMS.registerItem("verdant_parasol_mushroom", properties -> new BlockItem(ModBlocks.VERDANT_PARASOL_MUSHROOM.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #7/18: ABYSSAL LANTERN-CAP ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ABYSSAL_LANTERN_CAP_STEM_ITEM = ITEMS.registerItem("abyssal_lantern_cap_stem", properties -> new BlockItem(ModBlocks.ABYSSAL_LANTERN_CAP_STEM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_LANTERN_CAP_HYPHAE_ITEM = ITEMS.registerItem("abyssal_lantern_cap_hyphae", properties -> new BlockItem(ModBlocks.ABYSSAL_LANTERN_CAP_HYPHAE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_LANTERN_CAP_BLOCK_ITEM = ITEMS.registerItem("abyssal_lantern_cap_block", properties -> new BlockItem(ModBlocks.ABYSSAL_LANTERN_CAP_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_LANTERN_CAP_PORE_BLOCK_ITEM = ITEMS.registerItem("abyssal_lantern_cap_pore_block", properties -> new BlockItem(ModBlocks.ABYSSAL_LANTERN_CAP_PORE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_LANTERN_CAP_GILL_BLOCK_ITEM = ITEMS.registerItem("abyssal_lantern_cap_gill_block", properties -> new BlockItem(ModBlocks.ABYSSAL_LANTERN_CAP_GILL_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_LANTERN_CAP_MUSHROOM_ITEM = ITEMS.registerItem("abyssal_lantern_cap_mushroom", properties -> new BlockItem(ModBlocks.ABYSSAL_LANTERN_CAP_MUSHROOM.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #8/18: OCHRE DUNE-BOLETE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> OCHRE_BOLETE_STEM_ITEM = ITEMS.registerItem("ochre_bolete_stem", properties -> new BlockItem(ModBlocks.OCHRE_BOLETE_STEM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OCHRE_BOLETE_HYPHAE_ITEM = ITEMS.registerItem("ochre_bolete_hyphae", properties -> new BlockItem(ModBlocks.OCHRE_BOLETE_HYPHAE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OCHRE_BOLETE_CAP_BLOCK_ITEM = ITEMS.registerItem("ochre_bolete_cap_block", properties -> new BlockItem(ModBlocks.OCHRE_BOLETE_CAP_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OCHRE_BOLETE_PORE_BLOCK_ITEM = ITEMS.registerItem("ochre_bolete_pore_block", properties -> new BlockItem(ModBlocks.OCHRE_BOLETE_PORE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OCHRE_BOLETE_TUBE_BLOCK_ITEM = ITEMS.registerItem("ochre_bolete_tube_block", properties -> new BlockItem(ModBlocks.OCHRE_BOLETE_TUBE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OCHRE_BOLETE_MUSHROOM_ITEM = ITEMS.registerItem("ochre_bolete_mushroom", properties -> new BlockItem(ModBlocks.OCHRE_BOLETE_MUSHROOM.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #9/18: AUREATE BLOSSOM-PEAR ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_LOG_ITEM = ITEMS.registerItem("aureate_pear_log", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_AUREATE_PEAR_LOG_ITEM = ITEMS.registerItem("stripped_aureate_pear_log", properties -> new BlockItem(ModBlocks.STRIPPED_AUREATE_PEAR_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_WOOD_ITEM = ITEMS.registerItem("aureate_pear_wood", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_AUREATE_PEAR_WOOD_ITEM = ITEMS.registerItem("stripped_aureate_pear_wood", properties -> new BlockItem(ModBlocks.STRIPPED_AUREATE_PEAR_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_PLANKS_ITEM = ITEMS.registerItem("aureate_pear_planks", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_STAIRS_ITEM = ITEMS.registerItem("aureate_pear_stairs", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_SLAB_ITEM = ITEMS.registerItem("aureate_pear_slab", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_VERTICAL_SLAB_ITEM = ITEMS.registerItem("aureate_pear_vertical_slab", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_FENCE_ITEM = ITEMS.registerItem("aureate_pear_fence", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_FENCE_GATE_ITEM = ITEMS.registerItem("aureate_pear_fence_gate", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_DOOR_ITEM = ITEMS.registerItem("aureate_pear_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.AUREATE_PEAR_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_TRAPDOOR_ITEM = ITEMS.registerItem("aureate_pear_trapdoor", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_BUTTON_ITEM = ITEMS.registerItem("aureate_pear_button", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_PRESSURE_PLATE_ITEM = ITEMS.registerItem("aureate_pear_pressure_plate", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_CHEST_ITEM = ITEMS.registerItem("aureate_pear_chest", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_BARREL_ITEM = ITEMS.registerItem("aureate_pear_barrel", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_LEAVES_ITEM = ITEMS.registerItem("aureate_pear_leaves", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_PEAR_SAPLING_ITEM = ITEMS.registerItem("aureate_pear_sapling", properties -> new BlockItem(ModBlocks.AUREATE_PEAR_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #10/18: BLIGHT-THORN HAWTHORN ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_LOG_ITEM = ITEMS.registerItem("blight_thorn_log", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_BLIGHT_THORN_LOG_ITEM = ITEMS.registerItem("stripped_blight_thorn_log", properties -> new BlockItem(ModBlocks.STRIPPED_BLIGHT_THORN_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_WOOD_ITEM = ITEMS.registerItem("blight_thorn_wood", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_BLIGHT_THORN_WOOD_ITEM = ITEMS.registerItem("stripped_blight_thorn_wood", properties -> new BlockItem(ModBlocks.STRIPPED_BLIGHT_THORN_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_PLANKS_ITEM = ITEMS.registerItem("blight_thorn_planks", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_STAIRS_ITEM = ITEMS.registerItem("blight_thorn_stairs", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_SLAB_ITEM = ITEMS.registerItem("blight_thorn_slab", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_VERTICAL_SLAB_ITEM = ITEMS.registerItem("blight_thorn_vertical_slab", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_FENCE_ITEM = ITEMS.registerItem("blight_thorn_fence", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_FENCE_GATE_ITEM = ITEMS.registerItem("blight_thorn_fence_gate", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_DOOR_ITEM = ITEMS.registerItem("blight_thorn_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.BLIGHT_THORN_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_TRAPDOOR_ITEM = ITEMS.registerItem("blight_thorn_trapdoor", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_BUTTON_ITEM = ITEMS.registerItem("blight_thorn_button", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_PRESSURE_PLATE_ITEM = ITEMS.registerItem("blight_thorn_pressure_plate", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_CHEST_ITEM = ITEMS.registerItem("blight_thorn_chest", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_BARREL_ITEM = ITEMS.registerItem("blight_thorn_barrel", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_LEAVES_ITEM = ITEMS.registerItem("blight_thorn_leaves", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_THORN_SAPLING_ITEM = ITEMS.registerItem("blight_thorn_sapling", properties -> new BlockItem(ModBlocks.BLIGHT_THORN_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #11/18: SEPULCHER WEEPING-YEW ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_LOG_ITEM = ITEMS.registerItem("sepulcher_yew_log", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SEPULCHER_YEW_LOG_ITEM = ITEMS.registerItem("stripped_sepulcher_yew_log", properties -> new BlockItem(ModBlocks.STRIPPED_SEPULCHER_YEW_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_WOOD_ITEM = ITEMS.registerItem("sepulcher_yew_wood", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SEPULCHER_YEW_WOOD_ITEM = ITEMS.registerItem("stripped_sepulcher_yew_wood", properties -> new BlockItem(ModBlocks.STRIPPED_SEPULCHER_YEW_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_PLANKS_ITEM = ITEMS.registerItem("sepulcher_yew_planks", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_STAIRS_ITEM = ITEMS.registerItem("sepulcher_yew_stairs", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_SLAB_ITEM = ITEMS.registerItem("sepulcher_yew_slab", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_VERTICAL_SLAB_ITEM = ITEMS.registerItem("sepulcher_yew_vertical_slab", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_FENCE_ITEM = ITEMS.registerItem("sepulcher_yew_fence", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_FENCE_GATE_ITEM = ITEMS.registerItem("sepulcher_yew_fence_gate", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_DOOR_ITEM = ITEMS.registerItem("sepulcher_yew_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.SEPULCHER_YEW_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_TRAPDOOR_ITEM = ITEMS.registerItem("sepulcher_yew_trapdoor", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_BUTTON_ITEM = ITEMS.registerItem("sepulcher_yew_button", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_PRESSURE_PLATE_ITEM = ITEMS.registerItem("sepulcher_yew_pressure_plate", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_CHEST_ITEM = ITEMS.registerItem("sepulcher_yew_chest", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_BARREL_ITEM = ITEMS.registerItem("sepulcher_yew_barrel", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_LEAVES_ITEM = ITEMS.registerItem("sepulcher_yew_leaves", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_YEW_SAPLING_ITEM = ITEMS.registerItem("sepulcher_yew_sapling", properties -> new BlockItem(ModBlocks.SEPULCHER_YEW_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #12/18: AURORAL PRISM-MAPLE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_LOG_ITEM = ITEMS.registerItem("auroral_maple_log", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_AURORAL_MAPLE_LOG_ITEM = ITEMS.registerItem("stripped_auroral_maple_log", properties -> new BlockItem(ModBlocks.STRIPPED_AURORAL_MAPLE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_WOOD_ITEM = ITEMS.registerItem("auroral_maple_wood", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_AURORAL_MAPLE_WOOD_ITEM = ITEMS.registerItem("stripped_auroral_maple_wood", properties -> new BlockItem(ModBlocks.STRIPPED_AURORAL_MAPLE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_PLANKS_ITEM = ITEMS.registerItem("auroral_maple_planks", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_STAIRS_ITEM = ITEMS.registerItem("auroral_maple_stairs", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_SLAB_ITEM = ITEMS.registerItem("auroral_maple_slab", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("auroral_maple_vertical_slab", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_FENCE_ITEM = ITEMS.registerItem("auroral_maple_fence", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_FENCE_GATE_ITEM = ITEMS.registerItem("auroral_maple_fence_gate", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_DOOR_ITEM = ITEMS.registerItem("auroral_maple_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.AURORAL_MAPLE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_TRAPDOOR_ITEM = ITEMS.registerItem("auroral_maple_trapdoor", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_BUTTON_ITEM = ITEMS.registerItem("auroral_maple_button", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("auroral_maple_pressure_plate", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_CHEST_ITEM = ITEMS.registerItem("auroral_maple_chest", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_BARREL_ITEM = ITEMS.registerItem("auroral_maple_barrel", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_LEAVES_ITEM = ITEMS.registerItem("auroral_maple_leaves", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURORAL_MAPLE_SAPLING_ITEM = ITEMS.registerItem("auroral_maple_sapling", properties -> new BlockItem(ModBlocks.AURORAL_MAPLE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #13/18: ECLIPSE EBONY ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_LOG_ITEM = ITEMS.registerItem("eclipse_ebony_log", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ECLIPSE_EBONY_LOG_ITEM = ITEMS.registerItem("stripped_eclipse_ebony_log", properties -> new BlockItem(ModBlocks.STRIPPED_ECLIPSE_EBONY_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_WOOD_ITEM = ITEMS.registerItem("eclipse_ebony_wood", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ECLIPSE_EBONY_WOOD_ITEM = ITEMS.registerItem("stripped_eclipse_ebony_wood", properties -> new BlockItem(ModBlocks.STRIPPED_ECLIPSE_EBONY_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_PLANKS_ITEM = ITEMS.registerItem("eclipse_ebony_planks", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_STAIRS_ITEM = ITEMS.registerItem("eclipse_ebony_stairs", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_SLAB_ITEM = ITEMS.registerItem("eclipse_ebony_slab", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_VERTICAL_SLAB_ITEM = ITEMS.registerItem("eclipse_ebony_vertical_slab", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_FENCE_ITEM = ITEMS.registerItem("eclipse_ebony_fence", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_FENCE_GATE_ITEM = ITEMS.registerItem("eclipse_ebony_fence_gate", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_DOOR_ITEM = ITEMS.registerItem("eclipse_ebony_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.ECLIPSE_EBONY_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_TRAPDOOR_ITEM = ITEMS.registerItem("eclipse_ebony_trapdoor", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_BUTTON_ITEM = ITEMS.registerItem("eclipse_ebony_button", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_PRESSURE_PLATE_ITEM = ITEMS.registerItem("eclipse_ebony_pressure_plate", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_CHEST_ITEM = ITEMS.registerItem("eclipse_ebony_chest", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_BARREL_ITEM = ITEMS.registerItem("eclipse_ebony_barrel", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_LEAVES_ITEM = ITEMS.registerItem("eclipse_ebony_leaves", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECLIPSE_EBONY_SAPLING_ITEM = ITEMS.registerItem("eclipse_ebony_sapling", properties -> new BlockItem(ModBlocks.ECLIPSE_EBONY_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #14/18: ZEPHYR WHISPER-ASH ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_LOG_ITEM = ITEMS.registerItem("zephyr_ash_log", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ZEPHYR_ASH_LOG_ITEM = ITEMS.registerItem("stripped_zephyr_ash_log", properties -> new BlockItem(ModBlocks.STRIPPED_ZEPHYR_ASH_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_WOOD_ITEM = ITEMS.registerItem("zephyr_ash_wood", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ZEPHYR_ASH_WOOD_ITEM = ITEMS.registerItem("stripped_zephyr_ash_wood", properties -> new BlockItem(ModBlocks.STRIPPED_ZEPHYR_ASH_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_PLANKS_ITEM = ITEMS.registerItem("zephyr_ash_planks", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_STAIRS_ITEM = ITEMS.registerItem("zephyr_ash_stairs", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_SLAB_ITEM = ITEMS.registerItem("zephyr_ash_slab", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_VERTICAL_SLAB_ITEM = ITEMS.registerItem("zephyr_ash_vertical_slab", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_FENCE_ITEM = ITEMS.registerItem("zephyr_ash_fence", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_FENCE_GATE_ITEM = ITEMS.registerItem("zephyr_ash_fence_gate", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_DOOR_ITEM = ITEMS.registerItem("zephyr_ash_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.ZEPHYR_ASH_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_TRAPDOOR_ITEM = ITEMS.registerItem("zephyr_ash_trapdoor", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_BUTTON_ITEM = ITEMS.registerItem("zephyr_ash_button", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_PRESSURE_PLATE_ITEM = ITEMS.registerItem("zephyr_ash_pressure_plate", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_CHEST_ITEM = ITEMS.registerItem("zephyr_ash_chest", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_BARREL_ITEM = ITEMS.registerItem("zephyr_ash_barrel", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_LEAVES_ITEM = ITEMS.registerItem("zephyr_ash_leaves", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_ASH_SAPLING_ITEM = ITEMS.registerItem("zephyr_ash_sapling", properties -> new BlockItem(ModBlocks.ZEPHYR_ASH_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #15/18: LAGOON BANYAN ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_LOG_ITEM = ITEMS.registerItem("lagoon_banyan_log", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_LAGOON_BANYAN_LOG_ITEM = ITEMS.registerItem("stripped_lagoon_banyan_log", properties -> new BlockItem(ModBlocks.STRIPPED_LAGOON_BANYAN_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_WOOD_ITEM = ITEMS.registerItem("lagoon_banyan_wood", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_LAGOON_BANYAN_WOOD_ITEM = ITEMS.registerItem("stripped_lagoon_banyan_wood", properties -> new BlockItem(ModBlocks.STRIPPED_LAGOON_BANYAN_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_PLANKS_ITEM = ITEMS.registerItem("lagoon_banyan_planks", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_STAIRS_ITEM = ITEMS.registerItem("lagoon_banyan_stairs", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_SLAB_ITEM = ITEMS.registerItem("lagoon_banyan_slab", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_VERTICAL_SLAB_ITEM = ITEMS.registerItem("lagoon_banyan_vertical_slab", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_FENCE_ITEM = ITEMS.registerItem("lagoon_banyan_fence", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_FENCE_GATE_ITEM = ITEMS.registerItem("lagoon_banyan_fence_gate", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_DOOR_ITEM = ITEMS.registerItem("lagoon_banyan_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.LAGOON_BANYAN_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_TRAPDOOR_ITEM = ITEMS.registerItem("lagoon_banyan_trapdoor", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_BUTTON_ITEM = ITEMS.registerItem("lagoon_banyan_button", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_PRESSURE_PLATE_ITEM = ITEMS.registerItem("lagoon_banyan_pressure_plate", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_CHEST_ITEM = ITEMS.registerItem("lagoon_banyan_chest", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_BARREL_ITEM = ITEMS.registerItem("lagoon_banyan_barrel", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_LEAVES_ITEM = ITEMS.registerItem("lagoon_banyan_leaves", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_BANYAN_SAPLING_ITEM = ITEMS.registerItem("lagoon_banyan_sapling", properties -> new BlockItem(ModBlocks.LAGOON_BANYAN_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #16/18: OASIS FAN-PALM ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_LOG_ITEM = ITEMS.registerItem("oasis_palm_log", properties -> new BlockItem(ModBlocks.OASIS_PALM_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_OASIS_PALM_LOG_ITEM = ITEMS.registerItem("stripped_oasis_palm_log", properties -> new BlockItem(ModBlocks.STRIPPED_OASIS_PALM_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_WOOD_ITEM = ITEMS.registerItem("oasis_palm_wood", properties -> new BlockItem(ModBlocks.OASIS_PALM_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_OASIS_PALM_WOOD_ITEM = ITEMS.registerItem("stripped_oasis_palm_wood", properties -> new BlockItem(ModBlocks.STRIPPED_OASIS_PALM_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_PLANKS_ITEM = ITEMS.registerItem("oasis_palm_planks", properties -> new BlockItem(ModBlocks.OASIS_PALM_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_STAIRS_ITEM = ITEMS.registerItem("oasis_palm_stairs", properties -> new BlockItem(ModBlocks.OASIS_PALM_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_SLAB_ITEM = ITEMS.registerItem("oasis_palm_slab", properties -> new BlockItem(ModBlocks.OASIS_PALM_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_VERTICAL_SLAB_ITEM = ITEMS.registerItem("oasis_palm_vertical_slab", properties -> new BlockItem(ModBlocks.OASIS_PALM_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_FENCE_ITEM = ITEMS.registerItem("oasis_palm_fence", properties -> new BlockItem(ModBlocks.OASIS_PALM_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_FENCE_GATE_ITEM = ITEMS.registerItem("oasis_palm_fence_gate", properties -> new BlockItem(ModBlocks.OASIS_PALM_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_DOOR_ITEM = ITEMS.registerItem("oasis_palm_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.OASIS_PALM_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_TRAPDOOR_ITEM = ITEMS.registerItem("oasis_palm_trapdoor", properties -> new BlockItem(ModBlocks.OASIS_PALM_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_BUTTON_ITEM = ITEMS.registerItem("oasis_palm_button", properties -> new BlockItem(ModBlocks.OASIS_PALM_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_PRESSURE_PLATE_ITEM = ITEMS.registerItem("oasis_palm_pressure_plate", properties -> new BlockItem(ModBlocks.OASIS_PALM_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_CHEST_ITEM = ITEMS.registerItem("oasis_palm_chest", properties -> new BlockItem(ModBlocks.OASIS_PALM_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_BARREL_ITEM = ITEMS.registerItem("oasis_palm_barrel", properties -> new BlockItem(ModBlocks.OASIS_PALM_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_LEAVES_ITEM = ITEMS.registerItem("oasis_palm_leaves", properties -> new BlockItem(ModBlocks.OASIS_PALM_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OASIS_PALM_SAPLING_ITEM = ITEMS.registerItem("oasis_palm_sapling", properties -> new BlockItem(ModBlocks.OASIS_PALM_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #17/18: CANYON MESQUITE ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_LOG_ITEM = ITEMS.registerItem("canyon_mesquite_log", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_CANYON_MESQUITE_LOG_ITEM = ITEMS.registerItem("stripped_canyon_mesquite_log", properties -> new BlockItem(ModBlocks.STRIPPED_CANYON_MESQUITE_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_WOOD_ITEM = ITEMS.registerItem("canyon_mesquite_wood", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_CANYON_MESQUITE_WOOD_ITEM = ITEMS.registerItem("stripped_canyon_mesquite_wood", properties -> new BlockItem(ModBlocks.STRIPPED_CANYON_MESQUITE_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_PLANKS_ITEM = ITEMS.registerItem("canyon_mesquite_planks", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_STAIRS_ITEM = ITEMS.registerItem("canyon_mesquite_stairs", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_SLAB_ITEM = ITEMS.registerItem("canyon_mesquite_slab", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_VERTICAL_SLAB_ITEM = ITEMS.registerItem("canyon_mesquite_vertical_slab", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_FENCE_ITEM = ITEMS.registerItem("canyon_mesquite_fence", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_FENCE_GATE_ITEM = ITEMS.registerItem("canyon_mesquite_fence_gate", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_DOOR_ITEM = ITEMS.registerItem("canyon_mesquite_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.CANYON_MESQUITE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_TRAPDOOR_ITEM = ITEMS.registerItem("canyon_mesquite_trapdoor", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_BUTTON_ITEM = ITEMS.registerItem("canyon_mesquite_button", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_PRESSURE_PLATE_ITEM = ITEMS.registerItem("canyon_mesquite_pressure_plate", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_CHEST_ITEM = ITEMS.registerItem("canyon_mesquite_chest", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_BARREL_ITEM = ITEMS.registerItem("canyon_mesquite_barrel", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_LEAVES_ITEM = ITEMS.registerItem("canyon_mesquite_leaves", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANYON_MESQUITE_SAPLING_ITEM = ITEMS.registerItem("canyon_mesquite_sapling", properties -> new BlockItem(ModBlocks.CANYON_MESQUITE_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #18/18: SOULFIRE CHAR-ASH ITEMS (FIREPROOF NETHER WOOD)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_LOG_ITEM = ITEMS.registerItem("soulfire_ash_log", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_LOG.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SOULFIRE_ASH_LOG_ITEM = ITEMS.registerItem("stripped_soulfire_ash_log", properties -> new BlockItem(ModBlocks.STRIPPED_SOULFIRE_ASH_LOG.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_WOOD_ITEM = ITEMS.registerItem("soulfire_ash_wood", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_WOOD.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_SOULFIRE_ASH_WOOD_ITEM = ITEMS.registerItem("stripped_soulfire_ash_wood", properties -> new BlockItem(ModBlocks.STRIPPED_SOULFIRE_ASH_WOOD.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_PLANKS_ITEM = ITEMS.registerItem("soulfire_ash_planks", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_PLANKS.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_STAIRS_ITEM = ITEMS.registerItem("soulfire_ash_stairs", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_STAIRS.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_SLAB_ITEM = ITEMS.registerItem("soulfire_ash_slab", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_SLAB.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_VERTICAL_SLAB_ITEM = ITEMS.registerItem("soulfire_ash_vertical_slab", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_VERTICAL_SLAB.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_FENCE_ITEM = ITEMS.registerItem("soulfire_ash_fence", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_FENCE.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_FENCE_GATE_ITEM = ITEMS.registerItem("soulfire_ash_fence_gate", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_FENCE_GATE.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_DOOR_ITEM = ITEMS.registerItem("soulfire_ash_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.SOULFIRE_ASH_DOOR.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_TRAPDOOR_ITEM = ITEMS.registerItem("soulfire_ash_trapdoor", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_TRAPDOOR.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_BUTTON_ITEM = ITEMS.registerItem("soulfire_ash_button", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_BUTTON.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_PRESSURE_PLATE_ITEM = ITEMS.registerItem("soulfire_ash_pressure_plate", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_PRESSURE_PLATE.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_CHEST_ITEM = ITEMS.registerItem("soulfire_ash_chest", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_CHEST.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_BARREL_ITEM = ITEMS.registerItem("soulfire_ash_barrel", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_BARREL.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_LEAVES_ITEM = ITEMS.registerItem("soulfire_ash_leaves", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_LEAVES.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SOULFIRE_ASH_SAPLING_ITEM = ITEMS.registerItem("soulfire_ash_sapling", properties -> new BlockItem(ModBlocks.SOULFIRE_ASH_SAPLING.get(), properties.fireResistant().useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // BIOME 31: 3.31 AMBER PINE-VALE ITEMS & GEAR (PURE OASIS + TAIGA)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> RESINOUS_PINE_DUFF_ITEM = ITEMS.registerItem("resinous_pine_duff",
+            properties -> new BlockItem(ModBlocks.RESINOUS_PINE_DUFF.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEEPING_PINE_PITCH_ITEM = ITEMS.registerItem("seeping_pine_pitch",
+            properties -> new BlockItem(ModBlocks.SEEPING_PINE_PITCH.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_SUNDEW_ITEM = ITEMS.registerItem("amber_sundew",
+            properties -> new BlockItem(ModBlocks.AMBER_SUNDEW.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> FOSSILIZED_AMBER_INCLUSION = ITEMS.registerItem("fossilized_amber_inclusion",
+            ddraig.net.entropica.item.biome31.FossilizedAmberInclusionItem::new);
+    public static final RegistrySupplier<Item> PINE_ROSIN_BEAD = ITEMS.registerItem("pine_rosin_bead",
+            ddraig.net.entropica.item.biome31.PineRosinBeadItem::new);
+    public static final RegistrySupplier<Item> AMBER_VALE_DRAUGHT_AMPOULE = ITEMS.registerItem("amber_vale_draught_ampoule",
+            ddraig.net.entropica.item.biome31.AmberValeDraughtAmpouleItem::new);
+    public static final RegistrySupplier<Item> RESIN_TREAD_BOOTS = ITEMS.registerItem("resin_tread_boots",
+            ddraig.net.entropica.item.biome31.ResinTreadBootsItem::new);
+    public static final RegistrySupplier<Item> STICKY_PITCH_BOLA = ITEMS.registerItem("sticky_pitch_bola",
+            ddraig.net.entropica.item.biome31.StickyPitchBolaItem::new);
+
+    // ==========================================
+    // BIOME 32: 3.32 DUST-SCOURED ALPINE ITEMS (PURE DUST + AEGIS, 0 BOOTS/POTIONS/DRAUGHT)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> WIND_SCOURED_LOESS_ITEM = ITEMS.registerItem("wind_scoured_loess",
+            properties -> new BlockItem(ModBlocks.WIND_SCOURED_LOESS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABRASIVE_GRIT_DRIFT_ITEM = ITEMS.registerItem("abrasive_grit_drift",
+            properties -> new BlockItem(ModBlocks.ABRASIVE_GRIT_DRIFT.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> SCOURED_GRIT_SHARD = ITEMS.registerItem("scoured_grit_shard",
+            ddraig.net.entropica.item.biome32.ScouredGritShardItem::new);
+    public static final RegistrySupplier<Item> SCOURING_GRIT_POT = ITEMS.registerItem("scouring_grit_pot",
+            ddraig.net.entropica.item.biome32.ScouringGritPotItem::new);
+
+    // ==========================================
+    // BIOME 33: 3.33 BLOOD-STONE RIDGES & SHARED SANGUINE FLORA ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> SANGUINE_STONE_ITEM = ITEMS.registerItem("sanguine_stone",
+            properties -> new BlockItem(ModBlocks.SANGUINE_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CRIMSON_RIDGE_MOSS_ITEM = ITEMS.registerItem("crimson_ridge_moss",
+            properties -> new BlockItem(ModBlocks.CRIMSON_RIDGE_MOSS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> TALL_SANGUINE_LILY_ITEM = ITEMS.registerItem("tall_sanguine_lily",
+            properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.TALL_SANGUINE_LILY.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_CHALICE_BLOOM_ITEM = ITEMS.registerItem("sanguine_chalice_bloom",
+            properties -> new BlockItem(ModBlocks.SANGUINE_CHALICE_BLOOM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CRIMSON_VEIN_FERN_ITEM = ITEMS.registerItem("crimson_vein_fern",
+            properties -> new BlockItem(ModBlocks.CRIMSON_VEIN_FERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_CLIFF_TENDRIL_ITEM = ITEMS.registerItem("sanguine_cliff_tendril",
+            properties -> new BlockItem(ModBlocks.SANGUINE_CLIFF_TENDRIL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> HEMATITE_SPURGE_ITEM = ITEMS.registerItem("hematite_spurge",
+            properties -> new BlockItem(ModBlocks.HEMATITE_SPURGE.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> SANGUINE_HEMATITE_SHARD = ITEMS.registerItem("sanguine_hematite_shard",
+            ddraig.net.entropica.item.biome33.SanguineHematiteShardItem::new);
+    public static final RegistrySupplier<Item> HEMATITE_RIDGE_SPIKE = ITEMS.registerItem("hematite_ridge_spike",
+            ddraig.net.entropica.item.biome33.HematiteRidgeSpikeItem::new);
+
+    // ==========================================
+    // BIOME 34: 3.34 ASTRAL VALLEYS & SHARED ASTRAL/TAIGA FLORA ITEMS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> STAR_SPARKLE_GRASS_BLOCK_ITEM = ITEMS.registerItem("star_sparkle_grass_block",
+            properties -> new BlockItem(ModBlocks.STAR_SPARKLE_GRASS_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STARLIT_TAIGA_LOAM_ITEM = ITEMS.registerItem("starlit_taiga_loam",
+            properties -> new BlockItem(ModBlocks.STARLIT_TAIGA_LOAM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_LUPINE_ITEM = ITEMS.registerItem("astral_lupine",
+            properties -> new BlockItem(ModBlocks.ASTRAL_LUPINE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_STAR_FERN_ITEM = ITEMS.registerItem("silver_star_fern",
+            properties -> new BlockItem(ModBlocks.SILVER_STAR_FERN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STAR_DEW_BEARD_MOSS_ITEM = ITEMS.registerItem("star_dew_beard_moss",
+            properties -> new BlockItem(ModBlocks.STAR_DEW_BEARD_MOSS.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> STAR_STRIDER_BOOTS = ITEMS.registerItem("star_strider_boots",
+            ddraig.net.entropica.item.biome34.StarStriderBootsItem::new);
+    public static final RegistrySupplier<Item> STARDUST_FLARE_DART = ITEMS.registerItem("stardust_flare_dart",
+            ddraig.net.entropica.item.biome34.StardustFlareDartItem::new);
+
+    // ==========================================
+    // CLASSIC 10 WOOD SUITES COMPLETION: DOORS & TRAPDOORS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> RUBBER_DOOR_ITEM = ITEMS.registerItem("rubber_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.RUBBER_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RUBBER_TRAPDOOR_ITEM = ITEMS.registerItem("rubber_trapdoor", properties -> new BlockItem(ModBlocks.RUBBER_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_DOOR_ITEM = ITEMS.registerItem("astral_veil_willow_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_VEIL_WILLOW_TRAPDOOR_ITEM = ITEMS.registerItem("astral_veil_willow_trapdoor", properties -> new BlockItem(ModBlocks.ASTRAL_VEIL_WILLOW_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_DOOR_ITEM = ITEMS.registerItem("void_blight_mangrove_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VOID_BLIGHT_MANGROVE_TRAPDOOR_ITEM = ITEMS.registerItem("void_blight_mangrove_trapdoor", properties -> new BlockItem(ModBlocks.VOID_BLIGHT_MANGROVE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_DOOR_ITEM = ITEMS.registerItem("silver_pine_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.SILVER_PINE_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SILVER_PINE_TRAPDOOR_ITEM = ITEMS.registerItem("silver_pine_trapdoor", properties -> new BlockItem(ModBlocks.SILVER_PINE_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_DOOR_ITEM = ITEMS.registerItem("amber_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.AMBER_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_TRAPDOOR_ITEM = ITEMS.registerItem("amber_trapdoor", properties -> new BlockItem(ModBlocks.AMBER_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> PYRE_ASH_CEDAR_DOOR_ITEM = ITEMS.registerItem("pyre_ash_cedar_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.PYRE_ASH_CEDAR_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> PYRE_ASH_CEDAR_TRAPDOOR_ITEM = ITEMS.registerItem("pyre_ash_cedar_trapdoor", properties -> new BlockItem(ModBlocks.PYRE_ASH_CEDAR_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_SPORE_CYPRESS_DOOR_ITEM = ITEMS.registerItem("abyssal_spore_cypress_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_SPORE_CYPRESS_TRAPDOOR_ITEM = ITEMS.registerItem("abyssal_spore_cypress_trapdoor", properties -> new BlockItem(ModBlocks.ABYSSAL_SPORE_CYPRESS_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STARLIGHT_AETHER_BIRCH_DOOR_ITEM = ITEMS.registerItem("starlight_aether_birch_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STARLIGHT_AETHER_BIRCH_TRAPDOOR_ITEM = ITEMS.registerItem("starlight_aether_birch_trapdoor", properties -> new BlockItem(ModBlocks.STARLIGHT_AETHER_BIRCH_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLOOD_ROOT_IRON_OAK_DOOR_ITEM = ITEMS.registerItem("blood_root_iron_oak_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLOOD_ROOT_IRON_OAK_TRAPDOOR_ITEM = ITEMS.registerItem("blood_root_iron_oak_trapdoor", properties -> new BlockItem(ModBlocks.BLOOD_ROOT_IRON_OAK_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MATERIA_ECHO_DOOR_ITEM = ITEMS.registerItem("materia_echo_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.MATERIA_ECHO_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MATERIA_ECHO_TRAPDOOR_ITEM = ITEMS.registerItem("materia_echo_trapdoor", properties -> new BlockItem(ModBlocks.MATERIA_ECHO_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // BIOME 35: 3.35 AURA ALPINE FLORA & ZEPHYR GALE-DISC (0 TURF, 0 BOOTS, 0 NEW AMPOULE)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ALPINE_EDELWEISS_ITEM = ITEMS.registerItem("alpine_edelweiss",
+            properties -> new BlockItem(ModBlocks.ALPINE_EDELWEISS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AURA_WIND_BELL_ITEM = ITEMS.registerItem("aura_wind_bell",
+            properties -> new BlockItem(ModBlocks.AURA_WIND_BELL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ZEPHYR_RIBBON_VINE_ITEM = ITEMS.registerItem("zephyr_ribbon_vine",
+            properties -> new BlockItem(ModBlocks.ZEPHYR_RIBBON_VINE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> ZEPHYR_GALE_DISC = ITEMS.registerItem("zephyr_gale_disc",
+            ddraig.net.entropica.item.biome35.ZephyrGaleDiscItem::new);
 
     public static RegistrySupplier<Item> getCelestialJournal(int volume) {
         return switch (volume) {

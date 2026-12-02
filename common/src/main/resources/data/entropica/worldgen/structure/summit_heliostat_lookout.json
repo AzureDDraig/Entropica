@@ -1,0 +1,7 @@
+{
+  "type": "entropica:summit_heliostat_lookout",
+  "biomes": "#entropica:has_structure/summit_heliostat_lookout",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

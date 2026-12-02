@@ -349,13 +349,29 @@ public class ModBlockEntities {
                             ModBlocks.AMBER_CHEST.get(),
                             ModBlocks.RUBBER_CHEST.get(),
                             ModBlocks.SILVER_PINE_CHEST.get(),
-                            ModBlocks.MATERIA_ECHO_CHEST.get()
+                            ModBlocks.MATERIA_ECHO_CHEST.get(),
+                            ModBlocks.AMBER_PINE_CHEST.get(),
+                            ModBlocks.BARROW_PINE_CHEST.get(),
+                            ModBlocks.BRISTLECONE_PINE_CHEST.get(),
+                            ModBlocks.ASTRAL_PINE_CHEST.get(),
+                            ModBlocks.SANGUINE_PINE_CHEST.get(),
+                            ModBlocks.AUREATE_PEAR_CHEST.get(),
+                            ModBlocks.BLIGHT_THORN_CHEST.get(),
+                            ModBlocks.SEPULCHER_YEW_CHEST.get(),
+                            ModBlocks.AURORAL_MAPLE_CHEST.get(),
+                            ModBlocks.ECLIPSE_EBONY_CHEST.get(),
+                            ModBlocks.ZEPHYR_ASH_CHEST.get(),
+                            ModBlocks.LAGOON_BANYAN_CHEST.get(),
+                            ModBlocks.OASIS_PALM_CHEST.get(),
+                            ModBlocks.CANYON_MESQUITE_CHEST.get(),
+                            ModBlocks.SOULFIRE_ASH_CHEST.get()
                     ));
 
     // --- WOODEN BARRELS ---
     public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.ModBarrelBlockEntity>> MOD_BARREL =
             BLOCK_ENTITIES.register("mod_barrel", () ->
                     BlockEntityHelper.create(ddraig.net.entropica.block.entity.ModBarrelBlockEntity::new,
+                            ModBlocks.VITAE_BARREL.get(),
                             ModBlocks.PYRE_ASH_CEDAR_BARREL.get(),
                             ModBlocks.ABYSSAL_SPORE_CYPRESS_BARREL.get(),
                             ModBlocks.STARLIGHT_AETHER_BIRCH_BARREL.get(),
@@ -365,7 +381,22 @@ public class ModBlockEntities {
                             ModBlocks.AMBER_BARREL.get(),
                             ModBlocks.RUBBER_BARREL.get(),
                             ModBlocks.SILVER_PINE_BARREL.get(),
-                            ModBlocks.MATERIA_ECHO_BARREL.get()
+                            ModBlocks.MATERIA_ECHO_BARREL.get(),
+                            ModBlocks.AMBER_PINE_BARREL.get(),
+                            ModBlocks.BARROW_PINE_BARREL.get(),
+                            ModBlocks.BRISTLECONE_PINE_BARREL.get(),
+                            ModBlocks.ASTRAL_PINE_BARREL.get(),
+                            ModBlocks.SANGUINE_PINE_BARREL.get(),
+                            ModBlocks.AUREATE_PEAR_BARREL.get(),
+                            ModBlocks.BLIGHT_THORN_BARREL.get(),
+                            ModBlocks.SEPULCHER_YEW_BARREL.get(),
+                            ModBlocks.AURORAL_MAPLE_BARREL.get(),
+                            ModBlocks.ECLIPSE_EBONY_BARREL.get(),
+                            ModBlocks.ZEPHYR_ASH_BARREL.get(),
+                            ModBlocks.LAGOON_BANYAN_BARREL.get(),
+                            ModBlocks.OASIS_PALM_BARREL.get(),
+                            ModBlocks.CANYON_MESQUITE_BARREL.get(),
+                            ModBlocks.SOULFIRE_ASH_BARREL.get()
                     ));
 
     // --- ASTRONOMY WORKSTATIONS ---

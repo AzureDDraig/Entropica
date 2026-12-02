@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "group": "amber_resin_block",
+  "ingredient": "entropica:seeping_pine_pitch",
+  "result": {
+    "id": "entropica:amber_resin_block"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

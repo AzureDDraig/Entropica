@@ -24,7 +24,6 @@ import ddraig.net.entropica.spell.fuel.SpellCostBreakdown;
 import ddraig.net.entropica.spell.fuel.SpellFuelCalculator;
 import ddraig.net.entropica.spell.mutation.SpellMutationUnlockMode;
 import ddraig.net.entropica.spell.research.SpellResearchManager;
-import ddraig.net.entropica.spell.test.SpellEngineVerificationSuite;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -444,16 +443,34 @@ public final class SpellCommands {
     }
 
     private static int runVerificationSuite(CommandSourceStack source) {
-        SpellEngineVerificationSuite.VerificationReport report = SpellEngineVerificationSuite.runAllChecks();
-        source.sendSuccess(() -> Component.literal("§6=== Spellcrafting Engine Verification Suite ==="), false);
-        for (String line : report.lines()) {
-            boolean pass = line.startsWith("PASS:");
-            source.sendSuccess(() -> Component.literal((pass ? "  §a✔ " : "  §c✘ ") + line), false);
+        try {
+            Class<?> suiteCls = Class.forName("ddraig.net.entropica.spell.test.SpellEngineVerificationSuite");
+            Object report = suiteCls.getMethod("runAllChecks").invoke(null);
+            Class<?> reportCls = report.getClass();
+            int passed = (int) reportCls.getMethod("passed").invoke(report);
+            int failed = (int) reportCls.getMethod("failed").invoke(report);
+            boolean allPassed = (boolean) reportCls.getMethod("allPassed").invoke(report);
+            @SuppressWarnings("unchecked")
+            List<String> lines = (List<String>) reportCls.getMethod("lines").invoke(report);
+
+            source.sendSuccess(() -> Component.literal("§6=== Spellcrafting Engine Verification Suite ==="), false);
+            for (String line : lines) {
+                boolean pass = line.startsWith("PASS:");
+                source.sendSuccess(() -> Component.literal((pass ? "  §a✔ " : "  §c✘ ") + line), false);
+            }
+            source.sendSuccess(() -> Component.literal(
+                    (allPassed ? "§a[ALL PASSED] " : "§c[FAILURES DETECTED] ")
+                            + "§fPassed: §a" + passed + " §7| Failed: §c" + failed), false);
+            return allPassed ? 1 : 0;
+        } catch (ClassNotFoundException e) {
+            source.sendSuccess(() -> Component.literal(
+                    "§6[Spellcrafting] §7Verification suite is omitted from production builds."), false);
+            return 1;
+        } catch (ReflectiveOperationException e) {
+            source.sendFailure(Component.literal(
+                    "§cFailed to run Spellcrafting verification checks: " + e.getMessage()));
+            return 0;
         }
-        source.sendSuccess(() -> Component.literal(
-                (report.allPassed() ? "§a[ALL PASSED] " : "§c[FAILURES DETECTED] ")
-                        + "§fPassed: §a" + report.passed() + " §7| Failed: §c" + report.failed()), false);
-        return report.allPassed() ? 1 : 0;
     }
 
     private static SpellPrefix parsePrefix(String raw) {

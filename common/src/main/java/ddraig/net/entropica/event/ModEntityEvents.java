@@ -2,10 +2,16 @@ package ddraig.net.entropica.event;
 
 import ddraig.net.entropica.block.biome2.AuroralLanternBlock;
 import ddraig.net.entropica.entity.SpellEidolonEntity;
+import ddraig.net.entropica.entity.aegis_tortoise.AegisTortoiseEntity;
+import ddraig.net.entropica.entity.arctic_lynx.ArcticLynxEntity;
+import ddraig.net.entropica.entity.eclipse_ibex.EclipseIbexEntity;
+import ddraig.net.entropica.entity.vapor_mist_wolf.VaporMistWolfEntity;
+import ddraig.net.entropica.entity.boreal_mire_badger.BorealMireBadgerEntity;
 import ddraig.net.entropica.entity.ashen_stalker.AshenStalkerEntity;
 import ddraig.net.entropica.entity.aurora_jelly.AuroraJellyEntity;
 import ddraig.net.entropica.entity.barrow_crypt_glow_owl.BarrowCryptGlowOwlEntity;
 import ddraig.net.entropica.entity.barrow_hound.BarrowHoundEntity;
+import ddraig.net.entropica.entity.cloud_plume_jackalope.CloudPlumeJackalopeEntity;
 import ddraig.net.entropica.entity.cryo_stalker.CryoStalkerEntity;
 import ddraig.net.entropica.entity.cryo_static_hedgehog.CryoStaticHedgehogEntity;
 import ddraig.net.entropica.entity.crystalline_qilin.CrystallineQilinEntity;
@@ -97,18 +103,30 @@ public class ModEntityEvents {
                 || belowState.is(Blocks.ANDESITE)
                 || belowState.is(Blocks.GRANITE)
                 || belowState.is(Blocks.DEEPSLATE)
+                || belowState.is(Blocks.COBBLED_DEEPSLATE)
                 || belowState.is(Blocks.BASALT)
                 || belowState.is(Blocks.SMOOTH_BASALT)
                 || belowState.is(Blocks.POLISHED_BASALT)
+                || belowState.is(Blocks.BLACKSTONE)
                 || belowState.is(Blocks.MAGMA_BLOCK)
                 || belowState.is(Blocks.SNOW_BLOCK)
                 || belowState.is(Blocks.SNOW)
+                || belowState.is(Blocks.POWDER_SNOW)
+                || belowState.is(Blocks.CALCITE)
                 || belowState.is(Blocks.ICE)
                 || belowState.is(Blocks.PACKED_ICE)
                 || belowState.is(Blocks.BLUE_ICE)
                 || belowState.is(Blocks.GRASS_BLOCK)
                 || belowState.is(Blocks.DIRT)
                 || belowState.is(Blocks.COARSE_DIRT)
+                || belowState.is(Blocks.PODZOL)
+                || belowState.is(Blocks.TUFF)
+                || belowState.is(Blocks.COPPER_ORE)
+                || belowState.is(Blocks.DEEPSLATE_COPPER_ORE)
+                || belowState.is(Blocks.RAW_COPPER_BLOCK)
+                || belowState.is(Blocks.EXPOSED_COPPER)
+                || belowState.is(Blocks.WEATHERED_COPPER)
+                || belowState.is(Blocks.OXIDIZED_COPPER)
                 || belowState.is(Blocks.MYCELIUM)
                 || belowState.is(Blocks.MOSS_BLOCK)
                 || belowState.is(Blocks.MUD)
@@ -150,6 +168,25 @@ public class ModEntityEvents {
                 || "red_clay_sand".equals(path)
                 || "starlight_ice".equals(path)
                 || "astral_impactite".equals(path)
+                || "cloud_bank_block".equals(path)
+                || "silver_needle_carpet".equals(path)
+                || "loose_scree_slab".equals(path)
+                || "quartz_rubble".equals(path)
+                || "aegis_plated_stone".equals(path)
+                || "void_quartz_block".equals(path)
+                || "budding_void_quartz".equals(path)
+                || "chiseled_eclipse_basalt".equals(path)
+                || "runed_basalt_pillar".equals(path)
+                || "geyser_sinter".equals(path)
+                || "geyser_spout".equals(path)
+                || "rotten_peat".equals(path)
+                || "fissured_void_rock".equals(path)
+                || "aureate_calcite".equals(path)
+                || "vitae_spring_stone".equals(path)
+                || "gold_veined_aegis_crystal".equals(path)
+                || belowState.is(Blocks.CALCITE)
+                || belowState.is(Blocks.DIORITE)
+                || belowState.is(Blocks.TUFF)
                 || belowState.is(BlockTags.ANIMALS_SPAWNABLE_ON)
                 || (ModBlocks.COARSE_GRAVEL.isPresent() && belowState.is(ModBlocks.COARSE_GRAVEL.get()))
                 || (ModBlocks.GLIMMER_ICE.isPresent() && belowState.is(ModBlocks.GLIMMER_ICE.get()))
@@ -177,6 +214,21 @@ public class ModEntityEvents {
                 || "zephyr_glass_grass".equals(path)
                 || "frozen_spore_moss_carpet".equals(path)
                 || "rime_star_tussock".equals(path)
+                || "aura_drift_sedge".equals(path)
+                || "silver_needle_carpet".equals(path)
+                || "silver_wintergreen".equals(path)
+                || "quartz_saxifrage".equals(path)
+                || "shielding_bramble".equals(path)
+                || "penumbra_bellwort".equals(path)
+                || "alpine_mist_bell".equals(path)
+                || "boreal_heather".equals(path)
+                || "null_field_bramble".equals(path)
+                || "void_stalker_orchid".equals(path)
+                || "tall_void_stalker_orchid".equals(path)
+                || "necrotic_slime_patch".equals(path)
+                || "aegis_spire_orchid".equals(path)
+                || "small_void_quartz_bud".equals(path)
+                || state.is(Blocks.MOSS_CARPET)
                 || (ModBlocks.AURORAL_FEATHER_MOSS.isPresent() && state.is(ModBlocks.AURORAL_FEATHER_MOSS.get()))
                 || (ModBlocks.BLUE_FROZEN_MOSS_CARPET.isPresent() && state.is(ModBlocks.BLUE_FROZEN_MOSS_CARPET.get()))
                 || (ModBlocks.SHADOWED_ECLIPSE_MOSS.isPresent() && state.is(ModBlocks.SHADOWED_ECLIPSE_MOSS.get()));
@@ -372,6 +424,27 @@ public class ModEntityEvents {
 
         // Biome 17 (2.17 Astral Skerries) — Flying Starlight Nautilus
         EntityAttributeRegistry.register(ModEntityTypes.STARLIGHT_NAUTILUS, StarlightNautilusEntity::createAttributes);
+
+        // Biome 18 (2.18 Aura-Glazed Peak) — Cloud-Plume Jackalope
+        EntityAttributeRegistry.register(ModEntityTypes.CLOUD_PLUME_JACKALOPE, CloudPlumeJackalopeEntity::createAttributes);
+
+        // Biome 19 (3.19 Silver-Pine Taiga) Fauna 21 — Arctic Lynx
+        EntityAttributeRegistry.register(ModEntityTypes.ARCTIC_LYNX, ArcticLynxEntity::createAttributes);
+
+        // Biome 20 (3.20 Cragged Scree) Fauna 3 — Aegis Tortoise
+        EntityAttributeRegistry.register(ModEntityTypes.AEGIS_TORTOISE, AegisTortoiseEntity::createAttributes);
+
+        // Biome 21 (3.21 Shaded Ridge) — Eclipse Crag-Ibex
+        EntityAttributeRegistry.register(ModEntityTypes.ECLIPSE_IBEX, EclipseIbexEntity::createAttributes);
+
+        // Biome 22 (3.22 Vaporous Alpine) Fauna 18 — Vapor-Mist Wolf
+        EntityAttributeRegistry.register(ModEntityTypes.VAPOR_MIST_WOLF, VaporMistWolfEntity::createAttributes);
+
+        // Biome 23 (3.23 Boreal Heath) — Boreal Mire-Badger
+        EntityAttributeRegistry.register(ModEntityTypes.BOREAL_MIRE_BADGER, BorealMireBadgerEntity::createAttributes);
+
+        // Biome 26 (3.26 Void-Cracked Alpine) Fauna 30 — Void-Root Maw-Lizard
+        EntityAttributeRegistry.register(ModEntityTypes.VOID_ROOT_MAW_LIZARD, ddraig.net.entropica.entity.void_root_maw_lizard.VoidRootMawLizardEntity::createAttributes);
 
         // Fauna Bestiary Pass: Attributes
         EntityAttributeRegistry.register(ModEntityTypes.SANDSTONE_GOLEM, SandstoneGolemEntity::createAttributes);
@@ -684,6 +757,48 @@ public class ModEntityEvents {
                 SpawnPlacementTypes.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 StarlightNautilusEntity::checkStarlightNautilusSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.CLOUD_PLUME_JACKALOPE,
+                GLACIAL_SURFACE_PLACEMENT,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                CloudPlumeJackalopeEntity::checkJackalopeSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.ARCTIC_LYNX,
+                GLACIAL_SURFACE_PLACEMENT,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ArcticLynxEntity::checkArcticLynxSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.AEGIS_TORTOISE,
+                GLACIAL_SURFACE_PLACEMENT,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                AegisTortoiseEntity::checkAegisTortoiseSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.ECLIPSE_IBEX,
+                GLACIAL_SURFACE_PLACEMENT,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                EclipseIbexEntity::checkEclipseIbexSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.VAPOR_MIST_WOLF,
+                GLACIAL_SURFACE_PLACEMENT,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                VaporMistWolfEntity::checkVaporMistWolfSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.BOREAL_MIRE_BADGER,
+                GLACIAL_SURFACE_PLACEMENT,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BorealMireBadgerEntity::checkBorealMireBadgerSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.VOID_ROOT_MAW_LIZARD,
+                GLACIAL_SURFACE_PLACEMENT,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.void_root_maw_lizard.VoidRootMawLizardEntity::checkMawLizardSpawnRules
         );
 
         // Auroral Lantern 16-block Hostile Mob Spawn Suppression Ward

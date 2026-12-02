@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/aureate_pear_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/aureate_pear_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/aureate_pear_planks"
+    }
+  }
+}

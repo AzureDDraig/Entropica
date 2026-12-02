@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:golden_bastion_vaults",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 27032702,
+    "spacing": 18,
+    "separation": 8
+  }
+}

@@ -7,7 +7,10 @@
     "PAP"
   ],
   "key": {
-    "B": "entropica:brass_ingot",
+    "B": [
+      "minecraft:copper_ingot",
+      "minecraft:gold_ingot"
+    ],
     "C": "entropica:astral_crystal",
     "P": "entropica:arcanite_plating",
     "A": "entropica:gravitational_anchor"

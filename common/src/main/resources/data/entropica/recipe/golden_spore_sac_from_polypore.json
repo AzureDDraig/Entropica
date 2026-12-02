@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:golden_spore_polypore"
+  ],
+  "result": {
+    "id": "entropica:golden_spore_sac",
+    "count": 4
+  }
+}

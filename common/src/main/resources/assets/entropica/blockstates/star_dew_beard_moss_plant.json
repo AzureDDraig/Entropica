@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "entropica:block/star_dew_beard_moss_plant"
+    },
+    "berries=true": {
+      "model": "entropica:block/star_dew_beard_moss_plant_lit"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/golden_spore_polypore_slab"
+    },
+    "type=double": {
+      "model": "entropica:block/golden_spore_polypore"
+    },
+    "type=top": {
+      "model": "entropica:block/golden_spore_polypore_slab_top"
+    }
+  }
+}

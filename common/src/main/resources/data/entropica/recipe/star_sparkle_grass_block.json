@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:starlit_taiga_loam",
+    "entropica:stardust_fragment",
+    "entropica:auroral_feather_moss"
+  ],
+  "result": {
+    "id": "entropica:star_sparkle_grass_block",
+    "count": 2
+  }
+}

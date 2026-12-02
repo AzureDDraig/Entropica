@@ -67,6 +67,10 @@ public class AmberWeepingStagEntity extends Animal {
             Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "oasis_floes")
     );
+    public static final ResourceKey<Biome> LUMINOUS_CRAGS = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "luminous_crags")
+    );
     private static final ResourceLocation LIQUID_VITAE_RESIN_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "liquid_vitae_resin");
 
@@ -151,7 +155,9 @@ public class AmberWeepingStagEntity extends Animal {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnGroupData) {
         Holder<Biome> biomeHolder = level.getBiome(this.blockPosition());
-        if (biomeHolder.is(RADIANT_GLAZE_PLAINS)) {
+        if (biomeHolder.is(LUMINOUS_CRAGS)) {
+            this.setVariant(this.random.nextFloat() < 0.85F ? AmberStagVariant.SOLAR : AmberStagVariant.AMBER);
+        } else if (biomeHolder.is(RADIANT_GLAZE_PLAINS)) {
             this.setVariant(this.random.nextBoolean() ? AmberStagVariant.SOLAR : AmberStagVariant.FROST);
         } else if (biomeHolder.is(OASIS_FLOES)) {
             this.setVariant(this.random.nextFloat() < 0.70F ? AmberStagVariant.AMBER : AmberStagVariant.FROST);
@@ -190,12 +196,18 @@ public class AmberWeepingStagEntity extends Animal {
                 || below.is(Blocks.ICE)
                 || below.is(Blocks.PACKED_ICE)
                 || below.is(Blocks.BLUE_ICE)
+                || below.is(Blocks.CALCITE)
+                || below.is(Blocks.STONE)
+                || below.is(Blocks.DIORITE)
+                || below.is(Blocks.TUFF)
                 || below.is(BlockTags.ANIMALS_SPAWNABLE_ON)
                 || "radiant_snow_block".equals(path)
                 || "vitae_spring_stone".equals(path)
                 || "steaming_spring_stone".equals(path)
                 || "radiant_glaze_ice".equals(path)
-                || "amber_resin_block".equals(path);
+                || "amber_resin_block".equals(path)
+                || "aureate_calcite".equals(path)
+                || "aegis_plated_stone".equals(path);
     }
 
     public static boolean checkAmberWeepingStagSpawnRules(

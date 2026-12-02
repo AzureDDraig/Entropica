@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "entropica:amber_pine_door",
+    "entropica:barrow_pine_door",
+    "entropica:bristlecone_pine_door",
+    "entropica:astral_pine_door",
+    "entropica:sanguine_pine_door",
+    "entropica:aureate_pear_door",
+    "entropica:blight_thorn_door",
+    "entropica:sepulcher_yew_door",
+    "entropica:auroral_maple_door",
+    "entropica:eclipse_ebony_door",
+    "entropica:zephyr_ash_door",
+    "entropica:lagoon_banyan_door",
+    "entropica:oasis_palm_door",
+    "entropica:canyon_mesquite_door",
+    "entropica:soulfire_ash_door",
+    "entropica:rubber_door",
+    "entropica:astral_veil_willow_door",
+    "entropica:void_blight_mangrove_door",
+    "entropica:silver_pine_door",
+    "entropica:amber_door",
+    "entropica:pyre_ash_cedar_door",
+    "entropica:abyssal_spore_cypress_door",
+    "entropica:starlight_aether_birch_door",
+    "entropica:blood_root_iron_oak_door",
+    "entropica:materia_echo_door"
+  ]
+}

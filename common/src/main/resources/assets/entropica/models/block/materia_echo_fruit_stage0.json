@@ -1,7 +1,247 @@
 {
-  "parent": "minecraft:block/cross",
+  "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "cross": "entropica:block/echo_fruit"
-  }
+    "particle": "entropica:block/materia_echo_fruit_pod",
+    "calyx": "entropica:block/materia_echo_fruit_calyx",
+    "pod": "entropica:block/materia_echo_fruit_pod"
+  },
+  "elements": [
+    {
+      "from": [
+        0.8,
+        0.0,
+        8
+      ],
+      "to": [
+        15.2,
+        16,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": true
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16.0
+          ],
+          "texture": "#calyx"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16.0
+          ],
+          "texture": "#calyx"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0.0,
+        0.8
+      ],
+      "to": [
+        8,
+        16,
+        15.2
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": true
+      },
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16.0
+          ],
+          "texture": "#calyx"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16.0
+          ],
+          "texture": "#calyx"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        11.0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        13.8,
+        9.5
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            4,
+            11,
+            9
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            5,
+            4,
+            11,
+            9
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            5,
+            4,
+            11,
+            9
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            5,
+            4,
+            11,
+            9
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            6,
+            3,
+            10,
+            7
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            6,
+            7,
+            10,
+            11
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        7.2,
+        10.0,
+        7.2
+      ],
+      "to": [
+        8.8,
+        11.0,
+        8.8
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            9,
+            10,
+            11
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            10,
+            11
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            10,
+            11
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            10,
+            11
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            6,
+            9,
+            10,
+            11
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            10,
+            11
+          ],
+          "texture": "#pod",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
 }

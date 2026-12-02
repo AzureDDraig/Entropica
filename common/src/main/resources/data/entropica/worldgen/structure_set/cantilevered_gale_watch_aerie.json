@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:cantilevered_gale_watch_aerie",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 28032803,
+    "spacing": 17,
+    "separation": 6
+  }
+}

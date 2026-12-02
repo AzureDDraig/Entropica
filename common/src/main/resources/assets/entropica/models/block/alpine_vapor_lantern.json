@@ -1,0 +1,11 @@
+{
+  "parent": "entropica:block/wind_baffle_lantern",
+  "textures": {
+    "tuff_bricks": "entropica:block/geyser_sinter",
+    "cut_copper": "entropica:block/alpine_vapor_lantern_iron_louver",
+    "copper": "entropica:block/alpine_vapor_lantern_iron_louver",
+    "gold": "entropica:block/alpine_vapor_lantern_iron_trim",
+    "core": "entropica:block/alpine_vapor_lantern_core",
+    "particle": "entropica:block/alpine_vapor_lantern_core"
+  }
+}

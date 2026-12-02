@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_soulfire_ash_log"
+  ],
+  "result": {
+    "id": "entropica:soulfire_ash_planks",
+    "count": 4
+  }
+}

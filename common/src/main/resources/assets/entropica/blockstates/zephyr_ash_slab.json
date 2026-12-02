@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/zephyr_ash_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/zephyr_ash_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/zephyr_ash_planks"
+    }
+  }
+}

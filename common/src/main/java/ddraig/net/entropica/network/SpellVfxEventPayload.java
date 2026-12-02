@@ -40,6 +40,12 @@ public record SpellVfxEventPayload(
     public static final byte VFX_GEYSER_PLUME = 12;
     public static final byte VFX_VACUUM_SPHERE = 13;
     public static final byte VFX_SKYFALL_PSEUDOBLOCK = 14;
+    /**
+     * Ornate 3D spellcasting circle &amp; filigree rosette: {@code start} = circle center in world space,
+     * {@code endOrDir} = unit normal/aim axis, {@code radiusOrScale} = outer radius in blocks,
+     * {@code durationTicks} = lifetime, {@code tier} = {@code 1..10}.
+     */
+    public static final byte VFX_CAST_CIRCLE = 15;
 
     public static final Type<SpellVfxEventPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "spell_vfx_event"));

@@ -44,6 +44,24 @@ public abstract class EntityMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void entropica$onProjectileTick(CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
+        if (entity instanceof net.minecraft.world.entity.LightningBolt bolt
+                && bolt.tickCount == 1
+                && entity.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            net.minecraft.core.BlockPos strikePos = bolt.blockPosition().below();
+            if (sl.getBiome(strikePos).is(ddraig.net.entropica.config.EntropicaBiome.STORM_SWEPT_RIDGES.resourceKey())
+                    || ddraig.net.entropica.block.biome28.WindShearedFulguriteBlock.isConvertibleByLightning(sl.getBlockState(strikePos))) {
+                ddraig.net.entropica.block.biome28.WindShearedFulguriteBlock.tryChargeBlockFromLightning(sl, strikePos);
+            }
+        }
+        if (entity instanceof net.minecraft.world.entity.item.ItemEntity itemEntity
+                && itemEntity.isInWater()
+                && ddraig.net.entropica.registry.ModBlocks.ZEPHYR_ICE.isBound()
+                && itemEntity.getItem().is(ddraig.net.entropica.registry.ModBlocks.ZEPHYR_ICE.get().asItem())) {
+            Vec3 dm = itemEntity.getDeltaMovement();
+            if (dm.y < 0.09D) {
+                itemEntity.setDeltaMovement(dm.x * 0.96D, Math.min(0.10D, dm.y + 0.045D), dm.z * 0.96D);
+            }
+        }
         if (entity instanceof Projectile projectile) {
             Vec3 deltaMovement = projectile.getDeltaMovement();
             if (deltaMovement.lengthSqr() > 1e-7) {

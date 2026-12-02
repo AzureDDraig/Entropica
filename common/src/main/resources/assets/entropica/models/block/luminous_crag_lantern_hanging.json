@@ -1,0 +1,12 @@
+{
+  "parent": "entropica:block/mirage_prism_lantern_hanging",
+  "textures": {
+    "sandstone": "entropica:block/aureate_calcite",
+    "sandstone_top": "entropica:block/aureate_calcite",
+    "cut_copper": "entropica:block/luminous_crag_lantern_gold",
+    "copper": "entropica:block/luminous_crag_lantern_gold",
+    "gold": "entropica:block/kintsugi_sapphire_block",
+    "core": "entropica:block/luminous_crag_lantern_core",
+    "particle": "entropica:block/luminous_crag_lantern_core"
+  }
+}

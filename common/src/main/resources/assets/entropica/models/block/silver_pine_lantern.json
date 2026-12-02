@@ -1,0 +1,10 @@
+{
+  "parent": "entropica:block/crimson_tide_lantern",
+  "textures": {
+    "deepslate_tiles": "entropica:block/silver_pine_planks",
+    "cut_copper": "entropica:block/silver_pine_lantern_arcanite",
+    "chain": "minecraft:block/iron_chain",
+    "core": "entropica:block/silver_pine_lantern_core",
+    "particle": "entropica:block/silver_pine_lantern_core"
+  }
+}

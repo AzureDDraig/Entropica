@@ -1,9 +1,11 @@
 package ddraig.net.entropica.block.biome1;
 
 import com.mojang.serialization.MapCodec;
+import ddraig.net.entropica.effect.BastionPoiseEffect;
 import ddraig.net.entropica.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -52,8 +54,35 @@ public class ShieldingBrambleBlock extends Block {
                 || belowState.is(BlockTags.ICE)
                 || belowState.is(Blocks.SNOW_BLOCK)
                 || belowState.is(Blocks.POWDER_SNOW)
+                || belowState.is(Blocks.GRAVEL)
                 || belowState.is(this)
-                || (ModBlocks.RUNIC_BLUE_ICE.isBound() && belowState.is(ModBlocks.RUNIC_BLUE_ICE.get()));
+                || (ModBlocks.RUNIC_BLUE_ICE.isBound() && belowState.is(ModBlocks.RUNIC_BLUE_ICE.get()))
+                || (ModBlocks.COARSE_GRAVEL.isBound() && belowState.is(ModBlocks.COARSE_GRAVEL.get()))
+                || (ModBlocks.QUARTZ_RUBBLE.isBound() && belowState.is(ModBlocks.QUARTZ_RUBBLE.get()))
+                || (ModBlocks.LOOSE_SCREE_SLAB.isBound() && belowState.is(ModBlocks.LOOSE_SCREE_SLAB.get()));
+    }
+
+    /**
+     * Returns true if any Shielding Bramble lies within 2 blocks of {@code slabPos},
+     * reinforcing Loose Scree Slabs on steep Cragged Scree slides so they never collapse underfoot.
+     */
+    public static boolean reinforcesScreeAt(LevelReader level, BlockPos slabPos) {
+        if (level == null || slabPos == null || !ModBlocks.SHIELDING_BRAMBLE.isBound()) {
+            return false;
+        }
+        Block bramble = ModBlocks.SHIELDING_BRAMBLE.get();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    cursor.set(slabPos.getX() + dx, slabPos.getY() + dy, slabPos.getZ() + dz);
+                    if (level.getBlockState(cursor).is(bramble)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     @Override
@@ -70,6 +99,10 @@ public class ShieldingBrambleBlock extends Block {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isInside) {
         super.entityInside(state, level, pos, entity, effectApplier, isInside);
         if (!(entity instanceof LivingEntity living) || living.isSteppingCarefully()) {
+            return;
+        }
+        if ("aegis_tortoise".equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath())
+                || BastionPoiseEffect.hasBastionPoise(living)) {
             return;
         }
 

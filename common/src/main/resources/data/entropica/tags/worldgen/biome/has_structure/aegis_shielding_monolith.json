@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "entropica:crystalline_pack_ice"
+    "entropica:crystalline_pack_ice",
+    "entropica:void_cracked_alpine"
   ]
 }

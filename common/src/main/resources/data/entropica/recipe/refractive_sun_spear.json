@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  V",
+    "MP ",
+    "S  "
+  ],
+  "key": {
+    "V": "entropica:vitreous_glass_shard",
+    "M": "entropica:mirage_pollen",
+    "P": "entropica:silver_pine_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "entropica:refractive_sun_spear",
+    "count": 4
+  }
+}

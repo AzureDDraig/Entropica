@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "WIW",
+    "IFI",
+    "WCW"
+  ],
+  "key": {
+    "W": "entropica:wind_sheared_fulgurite",
+    "I": "minecraft:iron_ingot",
+    "F": "entropica:charged_fulgurite",
+    "C": "entropica:fulgurite_shard"
+  },
+  "result": {
+    "id": "entropica:storm_ridge_lantern",
+    "count": 2
+  }
+}

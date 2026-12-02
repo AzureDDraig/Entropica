@@ -42,50 +42,20 @@ public class AegisShieldingMonolithStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int oceanFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        // Reject water/ocean columns; require solid inland snow/ice valley ground above sea level
-        if (oceanFloorY < 62 || surfaceY - oceanFloorY > 2) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestDryLandSite(
+                context, 6, 6, 62, 248, 60, 3, 3, 20);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int[][] sampleCorners = {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}};
-        int minCornerY = oceanFloorY;
-        int maxCornerY = oceanFloorY;
-        for (int[] corner : sampleCorners) {
-            int cx = centerX + corner[0];
-            int cz = centerZ + corner[1];
-            int cornerSurface = context.chunkGenerator().getFirstOccupiedHeight(
-                    cx, cz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-            int cornerFloor = context.chunkGenerator().getFirstOccupiedHeight(
-                    cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-            if (cornerFloor < 62 || cornerSurface - cornerFloor > 2) {
-                return Optional.empty();
-            }
-            minCornerY = Math.min(minCornerY, cornerFloor);
-            maxCornerY = Math.max(maxCornerY, cornerFloor);
-        }
-
-        // Reject overly jagged cliff drops so the 15x15 dais seats cleanly into rolling snowfields
-        if (maxCornerY - minCornerY > 14) {
-            return Optional.empty();
-        }
-
-        int baseY = Mth.clamp(Math.min(surfaceY, (minCornerY + maxCornerY) / 2), 63, 180);
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int baseY = Mth.clamp(Math.min(site.surfaceCenter(), (site.minFloor() + site.maxFloor()) / 2), 63, 244);
         if (baseY + 18 >= context.heightAccessor().getMaxY() || baseY - 8 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new AegisShieldingMonolithPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new AegisShieldingMonolithPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

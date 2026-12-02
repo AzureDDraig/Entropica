@@ -3,31 +3,17 @@
   "category": "misc",
   "key": {
     "P": [
-      {
-        "item": "entropica:resonite_plate"
-      },
-      {
-        "item": "entropica:arcanite_plate"
-      },
-      {
-        "item": "entropica:arcanite_plating"
-      }
+      "entropica:resonite_plate",
+      "entropica:arcanite_plate",
+      "entropica:arcanite_plating"
     ],
     "S": [
-      {
-        "item": "minecraft:piston"
-      },
-      {
-        "item": "entropica:resonite_piston"
-      }
+      "minecraft:piston",
+      "entropica:resonite_piston"
     ],
     "G": [
-      {
-        "item": "entropica:gravitational_anchor"
-      },
-      {
-        "item": "entropica:gravity_center"
-      }
+      "entropica:gravitational_anchor",
+      "entropica:gravity_center"
     ]
   },
   "pattern": [

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "deflated=false": {
+      "model": "entropica:block/yellow_spore_pod"
+    },
+    "deflated=true": {
+      "model": "entropica:block/yellow_spore_pod_deflated"
+    }
+  }
+}

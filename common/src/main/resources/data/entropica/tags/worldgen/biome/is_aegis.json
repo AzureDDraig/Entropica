@@ -2,6 +2,15 @@
   "replace": false,
   "values": [
     "entropica:blue_glacier_shelf",
-    "entropica:crystalline_pack_ice"
+    "entropica:crystalline_pack_ice",
+    "entropica:cragged_scree",
+    "entropica:shaded_ridge",
+    "entropica:lightning_peak",
+    "entropica:void_cracked_alpine",
+    "entropica:luminous_crags",
+    "entropica:storm_swept_ridges",
+    "entropica:dust_scoured_alpine",
+    "entropica:blood_stone_ridges",
+    "entropica:aura_alpine"
   ]
 }

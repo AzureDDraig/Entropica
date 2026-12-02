@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/auroral_maple_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/auroral_maple_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/auroral_maple_planks"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "entropica:block/silver_needle_carpet"
+  }
+}

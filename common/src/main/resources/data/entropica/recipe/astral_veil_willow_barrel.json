@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:astral_veil_willow_planks"
-    },
-    "S": {
-      "item": "entropica:astral_veil_willow_slab"
-    }
+    "P": "entropica:astral_veil_willow_planks",
+    "S": "entropica:astral_veil_willow_slab"
   },
   "pattern": [
     "PSP",

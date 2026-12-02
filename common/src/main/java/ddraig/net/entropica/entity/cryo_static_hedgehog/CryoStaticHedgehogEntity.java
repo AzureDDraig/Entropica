@@ -171,7 +171,25 @@ public class CryoStaticHedgehogEntity extends PathfinderMob {
                 || state.is(Blocks.PACKED_ICE)
                 || state.is(Blocks.BLUE_ICE)
                 || state.is(Blocks.GRASS_BLOCK)
-                || state.is(Blocks.COARSE_DIRT)) {
+                || state.is(Blocks.COARSE_DIRT)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.TUFF)
+                || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.COPPER_ORE)
+                || state.is(Blocks.DEEPSLATE_COPPER_ORE)
+                || state.is(Blocks.RAW_COPPER_BLOCK)
+                || state.is(Blocks.EXPOSED_COPPER)
+                || state.is(Blocks.WEATHERED_COPPER)
+                || state.is(Blocks.OXIDIZED_COPPER)) {
+            return true;
+        }
+        String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if ("fulgurite_block".equals(path)
+                || "coarse_gravel".equals(path)
+                || "quartz_rubble".equals(path)
+                || "loose_scree_slab".equals(path)
+                || "aegis_plated_stone".equals(path)) {
             return true;
         }
         Optional<Block> fulguriteIce = BuiltInRegistries.BLOCK.getOptional(FULGURITE_ICE_ID);
@@ -197,7 +215,8 @@ public class CryoStaticHedgehogEntity extends PathfinderMob {
                             || path.contains("fjord")
                             || path.contains("polar")
                             || path.contains("snow")
-                            || "shaded_ridge".equals(path);
+                            || "shaded_ridge".equals(path)
+                            || "lightning_peak".equals(path);
                 })
                 .orElse(false);
     }

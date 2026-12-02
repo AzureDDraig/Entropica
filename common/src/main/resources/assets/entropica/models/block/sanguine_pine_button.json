@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "entropica:block/sanguine_pine_planks"
+  }
+}

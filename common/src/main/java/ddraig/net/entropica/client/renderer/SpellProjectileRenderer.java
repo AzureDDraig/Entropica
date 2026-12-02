@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -28,13 +29,63 @@ import java.util.List;
  * Replaces flat item-sprite rendering with multi-layered 3D crystalline lances,
  * gravitational-lensed black hole singularities, spinning prismatic chakrams,
  * celestial armillary stars, crackling voltaic javelins, double-helix pods,
- * and smooth 3D velocity-aligned plasma ribbon trails across all 58+ Materia types.
+ * pixel-art multi-style Materia ribbon trails, and ornate arcane filigree collars
+ * across both player spell bolts and all 92 Grot ranged spell bolts.
  */
 public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntity, SpellProjectileRenderer.SpellProjectileRenderState> {
 
-    private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final int FULL_LIGHT = 15728880;
     private static final int NO_OVERLAY = OverlayTexture.NO_OVERLAY;
+    private static final Vec3 LOCAL_FORWARD_Z = new Vec3(0.0D, 0.0D, 1.0D);
+
+    private static final class HeadUvState {
+        float uScroll = 0.0F;
+        boolean clampU = false;
+        float vMin = 0.16F;
+        float vMax = 0.84F;
+    }
+
+    private static final ThreadLocal<HeadUvState> HEAD_UV = ThreadLocal.withInitial(HeadUvState::new);
+
+    /**
+     * Resolves the dedicated pixel-art VFX mask texture for a spell or Grot projectile head.
+     * Pure headless-safe lookup with zero OpenGL state dependencies.
+     */
+    public static ResourceLocation resolveProjectileHeadTexture(@Nullable EssenceType essence, byte archetype) {
+        if (archetype == SpellParticleHelper.ARCHETYPE_WIND_SLASH
+                || archetype == SpellParticleHelper.ARCHETYPE_PRISMATIC_CHAKRAM) {
+            return SpellVfxRenderTypes.SLASH_CRESCENT_TEXTURE;
+        }
+        if (archetype == SpellParticleHelper.ARCHETYPE_VOLTAIC_JAVELIN
+                || archetype == SpellParticleHelper.ARCHETYPE_BALL_LIGHTNING
+                || essence == EssenceType.LIGHTNING
+                || essence == EssenceType.STATIC) {
+            return SpellVfxRenderTypes.VOLTAIC_CORE_TEXTURE;
+        }
+        return switch (archetype) {
+            case SpellParticleHelper.ARCHETYPE_DUST_DEVIL,
+                 SpellParticleHelper.ARCHETYPE_SQUALL_VORTEX,
+                 SpellParticleHelper.ARCHETYPE_NETHERFIRE_COMET,
+                 SpellParticleHelper.ARCHETYPE_MOLTEN_METEOR,
+                 SpellParticleHelper.ARCHETYPE_HYDRO_ORB,
+                 SpellParticleHelper.ARCHETYPE_CHOKING_DUST_POD,
+                 SpellParticleHelper.ARCHETYPE_FUNGAL_PUFFBALL -> SpellVfxRenderTypes.VORTEX_PLUME_TEXTURE;
+            case SpellParticleHelper.ARCHETYPE_CRYSTALLINE_LANCE,
+                 SpellParticleHelper.ARCHETYPE_GLACIAL_SHARD,
+                 SpellParticleHelper.ARCHETYPE_GLACIAL_ICE_LANCE,
+                 SpellParticleHelper.ARCHETYPE_QUAKE_SPIRE,
+                 SpellParticleHelper.ARCHETYPE_FROST_RESIN_SPIKE -> SpellVfxRenderTypes.WARD_HEX_TEXTURE;
+            default -> SpellVfxRenderTypes.BEAM_STREAK_TEXTURE;
+        };
+    }
+
+    private static boolean isVoltaicRibbonTrail(@Nullable EssenceType essence, byte archetype) {
+        return essence == EssenceType.LIGHTNING
+                || essence == EssenceType.STATIC
+                || essence == EssenceType.STORM
+                || archetype == SpellParticleHelper.ARCHETYPE_VOLTAIC_JAVELIN
+                || archetype == SpellParticleHelper.ARCHETYPE_BALL_LIGHTNING;
+    }
 
     public static class SpellProjectileRenderState extends EntityRenderState {
         public float ageTicks;
@@ -117,12 +168,25 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         float ag = ((state.accentRgb >> 8) & 0xFF) / 255.0F;
         float ab = (state.accentRgb & 0xFF) / 255.0F;
 
-        // 1. World-aligned 3D tapered plasma ribbon wake (before rotating local head!)
+        final EssenceType essenceSnap = state.essence;
+        final byte archSnap = state.archetype;
+        final float ageSnap = state.ageTicks;
+        final int tierSnap = state.tier;
+        final byte flagsSnap = state.flags;
+        final int seedSnap = state.entitySeed;
+
+        // 1. World-aligned 3D multi-style pixel-art ribbon wake (before rotating local head!)
         if (state.relativeTrail.size() >= 2) {
             List<Vec3> trailSnap = new ArrayList<>(state.relativeTrail);
-            final byte archSnap = state.archetype;
-            collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(WHITE_TEXTURE), (pose, vc) -> {
-                renderRibbonTrail(pose.pose(), vc, trailSnap, scale, state.essence, archSnap, state.ageTicks, pr, pg, pb, ar, ag, ab);
+            final boolean voltaicTrail = isVoltaicRibbonTrail(essenceSnap, archSnap);
+            final ResourceLocation trailTex = voltaicTrail
+                    ? SpellVfxRenderTypes.VOLTAIC_CORE_TEXTURE
+                    : SpellVfxRenderTypes.RIBBON_VARIANTS_TEXTURE;
+            final RenderType trailRenderType = SpellVfxRenderTypes.spellEnergyForEssence(essenceSnap, trailTex);
+            final int ribbonRow = voltaicTrail ? 0 : Mth.clamp(SpellVfxRenderTypes.resolveRibbonVariantRow(essenceSnap), 0, 3);
+            collector.submitCustomGeometry(poseStack, trailRenderType, (pose, vc) -> {
+                renderRibbonTrail(pose.pose(), vc, trailSnap, scale, essenceSnap, archSnap,
+                        voltaicTrail, ribbonRow, seedSnap, ageSnap, pr, pg, pb, ar, ag, ab);
             });
         }
 
@@ -130,22 +194,30 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         poseStack.pushPose();
         poseStack.translate(0.0F, state.halfHeight, 0.0F);
 
-        // Singularity archetype renders true astrophysical black hole + Materia accretion halo!
-        if (state.archetype == SpellParticleHelper.ARCHETYPE_SINGULARITY_ORB) {
+        // Singularity archetype renders true astrophysical black hole + counter-rotating accretion disc, astrolabe halo & glints!
+        if (archSnap == SpellParticleHelper.ARCHETYPE_SINGULARITY_ORB) {
             GravitationalLensingRenderer.renderBlackHole(
                     poseStack,
                     collector,
                     0.13F * scale,
-                    state.ageTicks * 1.6F,
+                    ageSnap * 1.6F,
                     FULL_LIGHT,
                     NO_OVERLAY
             );
-            collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(WHITE_TEXTURE), (pose, vc) -> {
-                Matrix4f mat = pose.pose();
-                float rot = state.ageTicks * 0.14F;
-                Vec3 ux = new Vec3(Mth.cos(rot), 0.25D, Mth.sin(rot)).normalize();
-                Vec3 uz = new Vec3(-Mth.sin(rot), 0.25D, Mth.cos(rot)).normalize();
-                renderLocalRing(mat, vc, Vec3.ZERO, ux, uz, 0.26F * scale, 0.38F * scale, 22, pr, pg, pb, 0.78F);
+            RenderType shockType = SpellVfxRenderTypes.spellEnergyForEssence(
+                    essenceSnap, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE);
+            collector.submitCustomGeometry(poseStack, shockType, (pose, vc) -> {
+                renderSingularityAccretionDisc(pose.pose(), vc, scale, ageSnap, pr, pg, pb, ar, ag, ab);
+            });
+            RenderType astrolabeType = SpellVfxRenderTypes.spellEnergyForEssence(
+                    essenceSnap, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE);
+            collector.submitCustomGeometry(poseStack, astrolabeType, (pose, vc) -> {
+                renderSingularityAstrolabeHalo(pose.pose(), vc, scale, ageSnap, tierSnap, pr, pg, pb, ar, ag, ab);
+            });
+            RenderType sparkType = SpellVfxRenderTypes.spellEnergyForEssence(
+                    essenceSnap, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE);
+            collector.submitCustomGeometry(poseStack, sparkType, (pose, vc) -> {
+                renderSingularityOrbitingGlints(pose.pose(), vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
             });
             poseStack.popPose();
             return;
@@ -158,147 +230,158 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         poseStack.mulPose(Axis.YP.rotation(yawRad));
         poseStack.mulPose(Axis.XP.rotation(pitchRad));
 
-        collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(WHITE_TEXTURE), (pose, vc) -> {
+        // 3. Main 3D Textured Projectile Head Pass (interior v = 0.16..0.84, axial u scroll = -ageTicks * 0.14F)
+        final ResourceLocation headTex = resolveProjectileHeadTexture(essenceSnap, archSnap);
+        final RenderType headRenderType = SpellVfxRenderTypes.spellTranslucent(headTex);
+        final boolean clampHeadU = (headTex == SpellVfxRenderTypes.SLASH_CRESCENT_TEXTURE);
+
+        collector.submitCustomGeometry(poseStack, headRenderType, (pose, vc) -> {
+            HeadUvState huv = HEAD_UV.get();
+            huv.uScroll = -ageSnap * 0.14F;
+            huv.clampU = clampHeadU;
+            huv.vMin = 0.16F;
+            huv.vMax = 0.84F;
+
             Matrix4f mat = pose.pose();
-            switch (state.archetype) {
+            switch (archSnap) {
                 case SpellParticleHelper.ARCHETYPE_CRYSTALLINE_LANCE ->
-                        renderCrystallineLance(mat, vc, scale, state.ageTicks, pr, pg, pb, ar, ag, ab);
+                        renderCrystallineLance(mat, vc, scale, ageSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_PRISMATIC_CHAKRAM ->
-                        renderPrismaticChakram(mat, vc, scale, state.ageTicks);
+                        renderPrismaticChakram(mat, vc, scale, ageSnap);
                 case SpellParticleHelper.ARCHETYPE_SOLAR_CROWN ->
-                        renderSolarCrown(mat, vc, scale, state.ageTicks, pr, pg, pb, ar, ag, ab);
+                        renderSolarCrown(mat, vc, scale, ageSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_MOLTEN_METEOR ->
-                        renderMoltenMeteor(mat, vc, scale, state.ageTicks, pr, pg, pb, ar, ag, ab);
+                        renderMoltenMeteor(mat, vc, scale, ageSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_BIO_HELIX -> {
-                    if (state.essence == EssenceType.BLOOD) {
-                        renderSanguineCoagulationNeedle(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                    if (essenceSnap == EssenceType.BLOOD) {
+                        renderSanguineCoagulationNeedle(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                     } else {
-                        renderBioHelix(mat, vc, scale, state.ageTicks, pr, pg, pb, ar, ag, ab);
+                        renderBioHelix(mat, vc, scale, ageSnap, pr, pg, pb, ar, ag, ab);
                     }
                 }
                 case SpellParticleHelper.ARCHETYPE_VOLTAIC_JAVELIN ->
-                        renderVoltaicJavelin(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderVoltaicJavelin(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_WIND_SPIRAL -> {
-                    renderWindSpiral(mat, vc, scale, state.ageTicks, pr, pg, pb, ar, ag, ab);
-                    if (state.essence == EssenceType.AURA) {
-                        renderSpiritualGaleLotusCollar(mat, vc, scale, state.ageTicks);
+                    renderWindSpiral(mat, vc, scale, ageSnap, pr, pg, pb, ar, ag, ab);
+                    if (essenceSnap == EssenceType.AURA) {
+                        renderSpiritualGaleLotusCollar(mat, vc, scale, ageSnap);
                     }
                 }
                 case SpellParticleHelper.ARCHETYPE_WIND_SLASH ->
-                        renderFlyingWindSlash(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderFlyingWindSlash(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_HYDRO_ORB ->
-                        renderHydroOrb(mat, vc, scale, state.ageTicks, state.entitySeed,
-                                (state.flags & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
+                        renderHydroOrb(mat, vc, scale, ageSnap, seedSnap,
+                                (flagsSnap & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_BRIAR_SEED ->
-                        renderBriarSeed(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderBriarSeed(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_QUAKE_SPIRE ->
-                        renderQuakeSpire(mat, vc, scale, state.ageTicks, state.entitySeed,
-                                (state.flags & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
+                        renderQuakeSpire(mat, vc, scale, ageSnap, seedSnap,
+                                (flagsSnap & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_GLACIAL_SHARD ->
-                        renderGlacialShard(mat, vc, scale, state.ageTicks, state.entitySeed,
-                                (state.flags & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
+                        renderGlacialShard(mat, vc, scale, ageSnap, seedSnap,
+                                (flagsSnap & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_NETHERFIRE_COMET ->
-                        renderNetherfireComet(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderNetherfireComet(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_DAWN_STAR ->
-                        renderDawnStar(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderDawnStar(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_UMBRAL_SNARE ->
-                        renderShadowSnareMissile(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderShadowSnareMissile(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_UNDEAD_SKULL ->
-                        renderUndeadSkullMissile(mat, vc, scale, state.ageTicks, state.entitySeed,
-                                (state.flags & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
+                        renderUndeadSkullMissile(mat, vc, scale, ageSnap, seedSnap,
+                                (flagsSnap & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_DUST_DEVIL ->
-                        renderDustDevilMissile(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderDustDevilMissile(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_BALL_LIGHTNING ->
-                        renderBallLightningOrb(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderBallLightningOrb(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_SQUALL_VORTEX ->
-                        renderSquallVortexSlug(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderSquallVortexSlug(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_GLACIAL_ICE_LANCE ->
-                        renderGlacialIceLance(mat, vc, scale, state.ageTicks, state.entitySeed,
-                                (state.flags & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
+                        renderGlacialIceLance(mat, vc, scale, ageSnap, seedSnap,
+                                (flagsSnap & SpellProjectileEntity.VFLAG_HEAVY_FLUID) != 0, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_OVERGROWTH_BRIAR_POD ->
-                        renderOvergrowthBriarPod(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderOvergrowthBriarPod(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_CHOKING_DUST_POD ->
-                        renderChokingDustPod(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderChokingDustPod(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_FUNGAL_PUFFBALL ->
-                        renderFungalPuffball(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderFungalPuffball(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_FROST_RESIN_SPIKE ->
-                        renderFrostResinSpike(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderFrostResinSpike(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_OASIS_SUCCULENT_SEED ->
-                        renderOasisSucculentSeed(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderOasisSucculentSeed(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_VITAE_HELIX ->
-                        renderVitaeDoubleHelix(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderVitaeDoubleHelix(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_AMBER_BUBBLE_ORB ->
-                        renderAmberStasisBubbleOrb(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderAmberStasisBubbleOrb(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_PENUMBRA_CRESCENT_SCYTHE ->
-                        renderPenumbraCrescentScythe(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderPenumbraCrescentScythe(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_NECRO_SPORE_POD ->
-                        renderNecroSporePod(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderNecroSporePod(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_CELESTIAL_COMET ->
-                        renderCelestialCometMissile(mat, vc, scale, state.ageTicks, state.entitySeed, pr, pg, pb, ar, ag, ab);
+                        renderCelestialCometMissile(mat, vc, scale, ageSnap, seedSnap, pr, pg, pb, ar, ag, ab);
                 case SpellParticleHelper.ARCHETYPE_SOULFLAME_SKULL ->
-                        renderSoulflameSkullMissile(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderSoulflameSkullMissile(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_STEAM_GEYSER_ORB ->
-                        renderSteamGeyserOrb(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderSteamGeyserOrb(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_WHITE_HOLE_ORB ->
-                        renderWhiteHoleSingularityOrb(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderWhiteHoleSingularityOrb(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_BLACK_HOLE_ORB ->
-                        renderBlackHoleSingularityOrb(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderBlackHoleSingularityOrb(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_SOLAR_HORIZON_JAVELIN ->
-                        renderSolarHorizonJavelin(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderSolarHorizonJavelin(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_ABYSSAL_DEPTH_CHARGE_ORB ->
-                        renderAbyssalDepthChargeOrb(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderAbyssalDepthChargeOrb(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_GILDED_PAVISE_SHIELD ->
-                        renderGildedPaviseShieldSlug(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderGildedPaviseShieldSlug(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_AURORA_RIBBON_LANCE ->
-                        renderAuroraRibbonLance(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderAuroraRibbonLance(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_MIRAGE_SAND_JAVELIN ->
-                        renderMirageSandJavelin(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderMirageSandJavelin(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_WRAITH_SKULL ->
-                        renderWraithSkullMissile(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderWraithSkullMissile(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_TOMBSTONE_BOULDER ->
-                        renderTombstoneBoulderSlug(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderTombstoneBoulderSlug(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_COMBUSTION_HEARTH_ORB ->
-                        renderCombustionHearthOrb(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderCombustionHearthOrb(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_PENUMBRAL_ECLIPSE_BOLT ->
-                        renderPenumbralTwilightEclipseBolt(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderPenumbralTwilightEclipseBolt(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_HOARFROST_RIME_JAVELIN ->
-                        renderHoarfrostRimeJavelin(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderHoarfrostRimeJavelin(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_VERNAL_AQUIFER_ORB ->
-                        renderVernalBlossomAquiferOrb(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderVernalBlossomAquiferOrb(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_DIELECTRIC_MORTAR_ORB ->
-                        renderDielectricBallLightningMortar(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderDielectricBallLightningMortar(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_ELDERWOOD_SUN_JAVELIN ->
-                        renderElderwoodSunBoughJavelin(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderElderwoodSunBoughJavelin(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_SWAMPLAND_GAS_POD ->
-                        renderPutridSwamplandGasPod(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderPutridSwamplandGasPod(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_PRIMORDIAL_DAWN_TEAR ->
-                        renderPrimordialDawnTearGlobule(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderPrimordialDawnTearGlobule(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_STYGIAN_ANNIHILATION_SKULL ->
-                        renderStygianHellfireAnnihilationSkull(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderStygianHellfireAnnihilationSkull(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_APEX_CELESTIAL_METEORITE ->
-                        renderApexCelestialMeteorite(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderApexCelestialMeteorite(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_ENTROPIC_SINGULARITY_SKULL_ORB ->
-                        renderEntropicSingularitySkullOrb(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderEntropicSingularitySkullOrb(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_HOLY_SOLAR_SINGULARITY_DART ->
-                        renderHolySolarSingularityDart(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderHolySolarSingularityDart(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_WORLD_TREE_SEED_POD ->
-                        renderWorldTreeSeedPod(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderWorldTreeSeedPod(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_HELLFIRE_RAILGUN_SLUG ->
-                        renderCatastrophicHellfireRailgunSlug(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderCatastrophicHellfireRailgunSlug(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_PERMAFROST_LANCE ->
-                        renderAbsoluteZeroPermafrostLance(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderAbsoluteZeroPermafrostLance(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_BLACK_HOLE_RAILGUN_DART ->
-                        renderBlackHoleRailgunDart(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderBlackHoleRailgunDart(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_SEEKING_CROWN_OF_DAWN ->
-                        renderSeekingCrownOfDawn(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderSeekingCrownOfDawn(mat, vc, scale, ageSnap, seedSnap);
                 case SpellParticleHelper.ARCHETYPE_SINGULARITY_EQUILIBRIUM_LANCE ->
-                        renderSingularityEquilibriumLance(mat, vc, scale, state.ageTicks, state.entitySeed);
+                        renderSingularityEquilibriumLance(mat, vc, scale, ageSnap, seedSnap);
                 default ->
-                        renderArcaneBolt(mat, vc, scale, state.ageTicks, pr, pg, pb, ar, ag, ab);
+                        renderArcaneBolt(mat, vc, scale, ageSnap, pr, pg, pb, ar, ag, ab);
             }
 
             // Homing seeker ring cue ahead of nose
-            if ((state.flags & SpellProjectileEntity.VFLAG_HOMING) != 0) {
+            if ((flagsSnap & SpellProjectileEntity.VFLAG_HOMING) != 0) {
                 Vec3 rx = new Vec3(1.0D, 0.0D, 0.0D);
                 Vec3 ry = new Vec3(0.0D, 1.0D, 0.0D);
                 renderLocalRing(mat, vc, new Vec3(0.0D, 0.0D, 0.34D * scale), rx, ry,
@@ -306,11 +389,26 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             }
 
             // Wall-phasing spectral outer aura ring
-            if ((state.flags & SpellProjectileEntity.VFLAG_WALL_PHASING) != 0) {
-                float pulse = 0.85F + 0.15F * Mth.sin(state.ageTicks * 0.35F);
+            if ((flagsSnap & SpellProjectileEntity.VFLAG_WALL_PHASING) != 0) {
+                float pulse = 0.85F + 0.15F * Mth.sin(ageSnap * 0.35F);
                 renderElongatedBipyramid(mat, vc, 0.28F * scale * pulse, 0.42F * scale * pulse, 0.38F * scale * pulse,
                         6, 0.0F, ar, ag, ab, 0.24F);
             }
+        });
+
+        // 4. Ornate Arcane Filigree & Hot-Core Pass (spinning spell-circle collars + orbiting diamond glints!)
+        final RenderType filigreeCircleType = SpellVfxRenderTypes.spellEnergyForEssence(
+                essenceSnap, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE);
+        collector.submitCustomGeometry(poseStack, filigreeCircleType, (pose, vc) -> {
+            renderProjectileFiligreeCollar(pose.pose(), vc, scale, essenceSnap, archSnap,
+                    tierSnap, flagsSnap, seedSnap, ageSnap, pr, pg, pb, ar, ag, ab);
+        });
+
+        final RenderType sparkFlairType = SpellVfxRenderTypes.spellEnergyForEssence(
+                essenceSnap, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE);
+        collector.submitCustomGeometry(poseStack, sparkFlairType, (pose, vc) -> {
+            renderProjectileOrbitingFlairGlints(pose.pose(), vc, scale, essenceSnap, archSnap,
+                    tierSnap, seedSnap, ageSnap, pr, pg, pb, ar, ag, ab);
         });
 
         poseStack.popPose();
@@ -580,18 +678,68 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
     private static void renderRibbonTrail(
             Matrix4f mat,
             VertexConsumer vc,
-            List<Vec3> pts,
+            List<Vec3> rawPts,
             float scale,
             EssenceType essence,
             byte archetype,
+            boolean voltaicTrail,
+            int ribbonRow,
+            int trailSeed,
             float ageTicks,
             float pr, float pg, float pb,
             float ar, float ag, float ab
     ) {
+        List<Vec3> pts;
+        if (voltaicTrail && rawPts.size() >= 2) {
+            pts = new ArrayList<>(rawPts.size() * 2);
+            int kinkFrame = (int) (ageTicks * 1.65F) + trailSeed * 19;
+            pts.add(rawPts.get(0));
+            int subIdx = 1;
+            int rawSegments = rawPts.size() - 1;
+            for (int k = 0; k < rawSegments; k++) {
+                Vec3 a = rawPts.get(k);
+                Vec3 b = rawPts.get(k + 1);
+                Vec3 span = b.subtract(a);
+                if (span.lengthSqr() > 1.0E-5D) {
+                    Vec3 dir = span.normalize();
+                    Vec3 ref = Math.abs(dir.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+                    Vec3 latX = dir.cross(ref).normalize();
+                    Vec3 latY = latX.cross(dir).normalize();
+
+                    float tMid = (k + 0.5F) / rawSegments;
+                    float ampMid = 0.092F * scale * (1.0F - tMid * 0.45F);
+                    float jxMid = (hash01(kinkFrame, subIdx * 13 + 3) - 0.5F) * 2.0F * ampMid;
+                    float jyMid = (hash01(kinkFrame, subIdx * 13 + 9) - 0.5F) * 2.0F * ampMid;
+                    pts.add(a.lerp(b, 0.5D).add(latX.scale(jxMid)).add(latY.scale(jyMid)));
+                    subIdx++;
+
+                    float tEnd = (float) (k + 1) / rawSegments;
+                    float ampEnd = 0.072F * scale * (1.0F - tEnd * 0.50F);
+                    float jxEnd = (hash01(kinkFrame, subIdx * 13 + 5) - 0.5F) * 2.0F * ampEnd;
+                    float jyEnd = (hash01(kinkFrame, subIdx * 13 + 11) - 0.5F) * 2.0F * ampEnd;
+                    pts.add(b.add(latX.scale(jxEnd)).add(latY.scale(jyEnd)));
+                    subIdx++;
+                } else {
+                    pts.add(b);
+                }
+            }
+        } else {
+            pts = rawPts;
+        }
+
         int count = pts.size();
+        if (count < 2) {
+            return;
+        }
         boolean windSlash = (archetype == SpellParticleHelper.ARCHETYPE_WIND_SLASH);
         boolean umbralSnare = (archetype == SpellParticleHelper.ARCHETYPE_UMBRAL_SNARE);
         float maxHalfW = (windSlash ? 0.34F : (umbralSnare ? 0.185F : 0.155F)) * scale;
+
+        final float v0 = voltaicTrail ? (1.5F / 32.0F) : ((ribbonRow * 32 + 1) / 128.0F);
+        final float v1 = voltaicTrail ? (30.5F / 32.0F) : ((ribbonRow * 32 + 31) / 128.0F);
+        final float vCore0 = voltaicTrail ? 0.40F : ((ribbonRow * 32 + 12) / 128.0F);
+        final float vCore1 = voltaicTrail ? 0.60F : ((ribbonRow * 32 + 20) / 128.0F);
+        final float voltaicUScroll = -ageTicks * 0.28F;
 
         for (int i = 0; i < count - 1; i++) {
             Vec3 p0 = pts.get(i);
@@ -602,11 +750,14 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             float t0 = (float) i / (count - 1);
             float t1 = (float) (i + 1) / (count - 1);
 
+            float u0 = voltaicTrail ? (t0 * 2.6F + voltaicUScroll) : (t0 * 0.98F);
+            float u1 = voltaicTrail ? (t1 * 2.6F + voltaicUScroll) : (t1 * 0.98F);
+
             float w0 = maxHalfW * (1.0F - t0);
             float w1 = maxHalfW * (1.0F - t1);
 
-            float a0 = 0.76F * (1.0F - t0) * (1.0F - t0 * 0.4F);
-            float a1 = 0.76F * (1.0F - t1) * (1.0F - t1 * 0.4F);
+            float a0 = 0.82F * (1.0F - t0 * 0.65F);
+            float a1 = 0.82F * (1.0F - t1 * 0.65F);
 
             float r0 = Mth.lerp(t0, pr, ar);
             float g0 = Mth.lerp(t0, pg, ag);
@@ -628,16 +779,30 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             Vec3 right = fwd.cross(ref).normalize();
             Vec3 up = right.cross(fwd).normalize();
 
-            // Crossed horizontal + vertical ribbon planes so wake looks full from every angle
-            emitGradientDoubleSidedQuad(mat, vc,
+            // Crossed horizontal + vertical pixel-art ribbon planes so wake looks full from every angle
+            emitGradientDoubleSidedQuadUv(mat, vc,
                     p0.subtract(right.scale(w0)), p0.add(right.scale(w0)),
                     p1.add(right.scale(w1)), p1.subtract(right.scale(w1)),
+                    u0, v0, u1, v1,
                     r0, g0, b0, a0, r1, g1, b1, a1);
             float vScale = windSlash ? 0.38F : 1.0F;
-            emitGradientDoubleSidedQuad(mat, vc,
+            emitGradientDoubleSidedQuadUv(mat, vc,
                     p0.subtract(up.scale(w0 * vScale)), p0.add(up.scale(w0 * vScale)),
                     p1.add(up.scale(w1 * vScale)), p1.subtract(up.scale(w1 * vScale)),
+                    u0, v0, u1, v1,
                     r0, g0, b0, a0, r1, g1, b1, a1);
+
+            // Subtle stepped sky-lightning side forks along high-voltage wakes
+            if (voltaicTrail && (i == 2 || i == 5) && t0 < 0.72F) {
+                int forkFrame = (int) (ageTicks * 1.4F) + trailSeed * 11 + i * 7;
+                float forkAng = hash01(forkFrame, 19) * ((float) Math.PI * 2.0F);
+                Vec3 forkDir = right.scale(Mth.cos(forkAng)).add(up.scale(Mth.sin(forkAng)))
+                        .add(fwd.scale(0.65D)).normalize();
+                Vec3 forkTip = p0.add(forkDir.scale(0.24D * scale * (1.0F - t0 * 0.45F)));
+                renderLocalSegmentUv(mat, vc, p0, forkTip, 0.026F * scale * (1.0F - t0 * 0.4F),
+                        u0, v0, u0 + 0.55F, v1,
+                        1.0F, 0.98F, 0.88F, 0.86F * (1.0F - t0));
+            }
 
             if (windSlash) {
                 // Twin razor wingtip contrails streaming from the outer horns of the flying Crescent Wind-Blade!
@@ -646,7 +811,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 for (int side = -1; side <= 1; side += 2) {
                     Vec3 tip0 = p0.add(right.scale(side * tipSpan0)).add(up.scale(side * 0.18D * scale));
                     Vec3 tip1 = p1.add(right.scale(side * tipSpan1)).add(up.scale(side * 0.18D * scale));
-                    renderLocalSegment(mat, vc, tip0, tip1, 0.026F * scale * (1.0F - t0 * 0.6F),
+                    renderLocalSegmentUv(mat, vc, tip0, tip1, 0.026F * scale * (1.0F - t0 * 0.6F),
+                            u0, v0, u1, v1,
                             1.0F, 0.99F, 0.96F, 0.85F * (1.0F - t0));
                 }
             }
@@ -658,9 +824,10 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 float cr = umbralSnare ? 0.08F : 1.0F;
                 float cg = umbralSnare ? 0.05F : 1.0F;
                 float cb = umbralSnare ? 0.10F : 1.0F;
-                emitGradientDoubleSidedQuad(mat, vc,
+                emitGradientDoubleSidedQuadUv(mat, vc,
                         p0.subtract(right.scale(cw0)), p0.add(right.scale(cw0)),
                         p1.add(right.scale(cw1)), p1.subtract(right.scale(cw1)),
+                        u0, v0, u1, v1,
                         cr, cg, cb, a0 * 0.94F, cr, cg, cb, a1 * 0.55F);
             }
 
@@ -679,7 +846,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float sr = (h == 0) ? 1.0F : pr;
                     float sg = (h == 0) ? 0.99F : pg;
                     float sb = (h == 0) ? 0.96F : pb;
-                    renderLocalSegment(mat, vc, hp0, hp1, 0.028F * scale * (1.0F - t0 * 0.65F),
+                    renderLocalSegmentUv(mat, vc, hp0, hp1, 0.028F * scale * (1.0F - t0 * 0.65F),
+                            u0, v0, u1, v1,
                             sr, sg, sb, 0.84F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_HYDRO_ORB) {
@@ -697,7 +865,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float sr = (h == 0) ? 0.88F : 0.14F;
                     float sg = (h == 0) ? 0.98F : 0.70F;
                     float sb = (h == 0) ? 1.00F : 1.00F;
-                    renderLocalSegment(mat, vc, hp0, hp1, 0.032F * scale * (1.0F - t0 * 0.60F),
+                    renderLocalSegmentUv(mat, vc, hp0, hp1, 0.032F * scale * (1.0F - t0 * 0.60F),
+                            u0, v0, u1, v1,
                             sr, sg, sb, 0.82F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_BRIAR_SEED) {
@@ -715,7 +884,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float vr = (v == 0) ? 0.10F : 0.71F;
                     float vg = (v == 0) ? 0.35F : 1.00F;
                     float vb = (v == 0) ? 0.14F : 0.47F;
-                    renderLocalSegment(mat, vc, vp0, vp1, 0.028F * scale * (1.0F - t0 * 0.55F),
+                    renderLocalSegmentUv(mat, vc, vp0, vp1, 0.028F * scale * (1.0F - t0 * 0.55F),
+                            u0, v0, u1, v1,
                             vr, vg, vb, 0.86F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_QUAKE_SPIRE) {
@@ -728,9 +898,11 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float zig1 = ((i + 1 + f) % 2 == 0 ? 1.0F : -1.0F) * 0.38F * seamSpread1;
                     Vec3 fp0 = p0.add(right.scale(side * seamSpread0 + zig0)).add(up.scale(-0.22D * seamSpread0));
                     Vec3 fp1 = p1.add(right.scale(side * seamSpread1 + zig1)).add(up.scale(-0.22D * seamSpread1));
-                    renderLocalSegment(mat, vc, fp0, fp1, 0.034F * scale * (1.0F - t0 * 0.50F),
+                    renderLocalSegmentUv(mat, vc, fp0, fp1, 0.034F * scale * (1.0F - t0 * 0.50F),
+                            u0, v0, u1, v1,
                             0.467F, 0.196F, 0.078F, 0.92F * (1.0F - t0));
-                    renderLocalSegment(mat, vc, fp0, fp1, 0.016F * scale * (1.0F - t0 * 0.50F),
+                    renderLocalSegmentUv(mat, vc, fp0, fp1, 0.016F * scale * (1.0F - t0 * 0.50F),
+                            u0, v0, u1, v1,
                             1.00F, 0.76F, 0.47F, 0.96F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_GLACIAL_SHARD) {
@@ -748,7 +920,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float cr = (f == 0) ? 0.92F : 0.173F;
                     float cg = (f == 0) ? 0.98F : 0.510F;
                     float cb = (f == 0) ? 1.00F : 0.788F;
-                    renderLocalSegment(mat, vc, fp0, fp1, 0.028F * scale * (1.0F - t0 * 0.58F),
+                    renderLocalSegmentUv(mat, vc, fp0, fp1, 0.028F * scale * (1.0F - t0 * 0.58F),
+                            u0, v0, u1, v1,
                             cr, cg, cb, 0.88F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_NETHERFIRE_COMET) {
@@ -767,7 +940,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float cr = goldCore ? 1.00F : 0.722F;
                     float cg = goldCore ? 0.820F : 0.235F;
                     float cb = goldCore ? 0.361F : 0.031F;
-                    renderLocalSegment(mat, vc, fp0, fp1, (goldCore ? 0.034F : 0.044F) * scale * (1.0F - t0 * 0.50F),
+                    renderLocalSegmentUv(mat, vc, fp0, fp1, (goldCore ? 0.034F : 0.044F) * scale * (1.0F - t0 * 0.50F),
+                            u0, v0, u1, v1,
                             cr, cg, cb, 0.92F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_DAWN_STAR) {
@@ -786,7 +960,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float cr = 1.00F;
                     float cg = ivory ? 0.992F : 0.886F;
                     float cb = ivory ? 0.941F : 0.471F;
-                    renderLocalSegment(mat, vc, sp0, sp1, (ivory ? 0.028F : 0.036F) * scale * (1.0F - t0 * 0.52F),
+                    renderLocalSegmentUv(mat, vc, sp0, sp1, (ivory ? 0.028F : 0.036F) * scale * (1.0F - t0 * 0.52F),
+                            u0, v0, u1, v1,
                             cr, cg, cb, 0.92F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_DUST_DEVIL) {
@@ -805,7 +980,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     float cr = sunlit ? 0.961F : 0.761F;
                     float cg = sunlit ? 0.894F : 0.698F;
                     float cb = sunlit ? 0.745F : 0.561F;
-                    renderLocalSegment(mat, vc, dp0, dp1, (sunlit ? 0.032F : 0.044F) * scale * (1.0F - t0 * 0.45F),
+                    renderLocalSegmentUv(mat, vc, dp0, dp1, (sunlit ? 0.032F : 0.044F) * scale * (1.0F - t0 * 0.45F),
+                            u0, v0, u1, v1,
                             cr, cg, cb, 0.90F * (1.0F - t0));
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_BALL_LIGHTNING) {
@@ -817,9 +993,11 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 float k1 = Mth.cos((i + 1 + frame) * 3.7F) * 0.16F * scale * (1.0F - t1 * 0.45F);
                 Vec3 zp0 = p0.add(right.scale(j0)).add(up.scale(k0));
                 Vec3 zp1 = p1.add(right.scale(j1)).add(up.scale(k1));
-                renderLocalSegment(mat, vc, zp0, zp1, 0.048F * scale * (1.0F - t0 * 0.40F),
+                renderLocalSegmentUv(mat, vc, zp0, zp1, 0.048F * scale * (1.0F - t0 * 0.40F),
+                        u0, v0, u1, v1,
                         1.00F, 0.902F, 0.00F, 0.90F * (1.0F - t0));
-                renderLocalSegment(mat, vc, zp0, zp1, 0.022F * scale * (1.0F - t0 * 0.40F),
+                renderLocalSegmentUv(mat, vc, zp0, zp1, 0.022F * scale * (1.0F - t0 * 0.40F),
+                        u0, v0, u1, v1,
                         1.00F, 1.00F, 0.96F, 0.98F * (1.0F - t0));
             } else if (archetype == SpellParticleHelper.ARCHETYPE_MOLTEN_METEOR) {
                 // Section 6.14 Molten Magma Boulder: viscous #B83C08 liquid lava wake & tumbling dark pumice slag droplets!
@@ -827,9 +1005,11 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 float sag1 = t1 * t1 * 0.14F * scale;
                 Vec3 mp0 = p0.subtract(up.scale(sag0));
                 Vec3 mp1 = p1.subtract(up.scale(sag1));
-                renderLocalSegment(mat, vc, mp0, mp1, 0.062F * scale * (1.0F - t0 * 0.55F),
+                renderLocalSegmentUv(mat, vc, mp0, mp1, 0.062F * scale * (1.0F - t0 * 0.55F),
+                        u0, v0, u1, v1,
                         0.722F, 0.235F, 0.031F, 0.88F * (1.0F - t0));
-                renderLocalSegment(mat, vc, mp0, mp1, 0.028F * scale * (1.0F - t0 * 0.55F),
+                renderLocalSegmentUv(mat, vc, mp0, mp1, 0.028F * scale * (1.0F - t0 * 0.55F),
+                        u0, v0, u1, v1,
                         1.00F, 0.820F, 0.361F, 0.96F * (1.0F - t0));
             } else if (archetype == SpellParticleHelper.ARCHETYPE_SQUALL_VORTEX) {
                 // Section 6.15 Squall Tempest Slug: twin swirling #429BA3 tempest-teal rain & #D8FAFF gale-wind slipstream spirals!
@@ -842,7 +1022,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     Vec3 sp0 = p0.add(right.scale(Mth.cos(ph0 + off) * sr0)).add(up.scale(Mth.sin(ph0 + off) * sr0));
                     Vec3 sp1 = p1.add(right.scale(Mth.cos(ph1 + off) * sr1)).add(up.scale(Mth.sin(ph1 + off) * sr1));
                     boolean foam = (h == 1);
-                    renderLocalSegment(mat, vc, sp0, sp1, (foam ? 0.030F : 0.045F) * scale * (1.0F - t0 * 0.45F),
+                    renderLocalSegmentUv(mat, vc, sp0, sp1, (foam ? 0.030F : 0.045F) * scale * (1.0F - t0 * 0.45F),
+                            u0, v0, u1, v1,
                             foam ? 0.847F : 0.259F,
                             foam ? 0.980F : 0.608F,
                             foam ? 1.000F : 0.639F,
@@ -859,7 +1040,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     Vec3 gp0 = p0.add(right.scale(Mth.cos(gph0 + off) * gr0)).add(up.scale(Mth.sin(gph0 + off) * gr0));
                     Vec3 gp1 = p1.add(right.scale(Mth.cos(gph1 + off) * gr1)).add(up.scale(Mth.sin(gph1 + off) * gr1));
                     boolean pale = (h == 0);
-                    renderLocalSegment(mat, vc, gp0, gp1, (pale ? 0.040F : 0.032F) * scale * (1.0F - t0 * 0.48F),
+                    renderLocalSegmentUv(mat, vc, gp0, gp1, (pale ? 0.040F : 0.032F) * scale * (1.0F - t0 * 0.48F),
+                            u0, v0, u1, v1,
                             pale ? 0.596F : 0.173F,
                             pale ? 0.863F : 0.510F,
                             pale ? 0.949F : 0.788F,
@@ -876,7 +1058,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     Vec3 bp0 = p0.add(right.scale(Mth.cos(bph0 + off) * br0)).add(up.scale(Mth.sin(bph0 + off) * br0));
                     Vec3 bp1 = p1.add(right.scale(Mth.cos(bph1 + off) * br1)).add(up.scale(Mth.sin(bph1 + off) * br1));
                     boolean vine = (h == 0);
-                    renderLocalSegment(mat, vc, bp0, bp1, (vine ? 0.042F : 0.034F) * scale * (1.0F - t0 * 0.48F),
+                    renderLocalSegmentUv(mat, vc, bp0, bp1, (vine ? 0.042F : 0.034F) * scale * (1.0F - t0 * 0.48F),
+                            u0, v0, u1, v1,
                             vine ? 0.173F : 0.467F,
                             vine ? 0.902F : 0.196F,
                             vine ? 0.408F : 0.078F,
@@ -888,12 +1071,13 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 float sag1 = t1 * t1 * 0.10F * scale;
                 Vec3 ap0 = p0.subtract(up.scale(sag0));
                 Vec3 ap1 = p1.subtract(up.scale(sag1));
-                renderLocalSegment(mat, vc, ap0, ap1, 0.052F * scale * (1.0F - t0 * 0.50F),
+                renderLocalSegmentUv(mat, vc, ap0, ap1, 0.052F * scale * (1.0F - t0 * 0.50F),
+                        u0, v0, u1, v1,
                         0.949F, 0.608F, 0.180F, 0.78F * (1.0F - t0));
                 if (i % 2 == 0) {
                     boolean pinkGem = ((i / 2) % 2 == 0);
-                    renderOctahedronAt(mat, vc, ap0, 0.046F * scale * (1.0F - t0 * 0.45F), 0.056F * scale * (1.0F - t0 * 0.45F),
-                            i * 0.7F,
+                    renderOctahedronAtUv(mat, vc, ap0, 0.046F * scale * (1.0F - t0 * 0.45F), 0.056F * scale * (1.0F - t0 * 0.45F),
+                            i * 0.7F, 0.08F, vCore0, 0.28F, vCore1,
                             pinkGem ? 1.000F : 0.467F,
                             pinkGem ? 0.420F : 0.196F,
                             pinkGem ? 0.616F : 0.078F,
@@ -910,7 +1094,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     Vec3 ep0 = p0.add(right.scale(Mth.cos(eph0 + off) * er0)).add(up.scale(Mth.sin(eph0 + off) * er0));
                     Vec3 ep1 = p1.add(right.scale(Mth.cos(eph1 + off) * er1)).add(up.scale(Mth.sin(eph1 + off) * er1));
                     boolean corona = (s == 0);
-                    renderLocalSegment(mat, vc, ep0, ep1, (corona ? 0.032F : 0.048F) * scale * (1.0F - t0 * 0.45F),
+                    renderLocalSegmentUv(mat, vc, ep0, ep1, (corona ? 0.032F : 0.048F) * scale * (1.0F - t0 * 0.45F),
+                            u0, v0, u1, v1,
                             corona ? 1.000F : 0.129F,
                             corona ? 0.918F : 0.102F,
                             corona ? 0.471F : 0.129F,
@@ -927,7 +1112,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     Vec3 bp0 = p0.add(right.scale(Mth.cos(bph0 + off) * br0)).add(up.scale(Mth.sin(bph0 + off) * br0));
                     Vec3 bp1 = p1.add(right.scale(Mth.cos(bph1 + off) * br1)).add(up.scale(Mth.sin(bph1 + off) * br1));
                     boolean mold = (s == 0);
-                    renderLocalSegment(mat, vc, bp0, bp1, (mold ? 0.036F : 0.044F) * scale * (1.0F - t0 * 0.45F),
+                    renderLocalSegmentUv(mat, vc, bp0, bp1, (mold ? 0.036F : 0.044F) * scale * (1.0F - t0 * 0.45F),
+                            u0, v0, u1, v1,
                             mold ? 0.204F : 0.302F,
                             mold ? 0.800F : 0.392F,
                             mold ? 0.282F : 0.325F,
@@ -1079,15 +1265,20 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 Vec3 nOff0 = planeNormal.scale(halfThick0);
                 Vec3 nOff1 = planeNormal.scale(halfThick1);
 
-                emitPerVertexDoubleSidedQuad(mat, vc,
+                float su0 = 0.04F + t0 * 0.92F;
+                float su1 = 0.04F + t1 * 0.92F;
+
+                emitPerVertexDoubleSidedQuadUv(mat, vc,
                         pIn0.add(nOff0), pOut0, pOut1, pIn1.add(nOff1),
+                        su0, 0.14F, su0, 0.86F, su1, 0.86F, su1, 0.14F,
                         pr, pg, pb, 0.22F * fade * prof0,
                         ar, ag, ab, 0.92F * fade * prof0,
                         ar, ag, ab, 0.92F * fade * prof1,
                         pr, pg, pb, 0.22F * fade * prof1);
 
-                emitPerVertexDoubleSidedQuad(mat, vc,
+                emitPerVertexDoubleSidedQuadUv(mat, vc,
                         pIn0.subtract(nOff0), pOut0, pOut1, pIn1.subtract(nOff1),
+                        su0, 0.14F, su0, 0.86F, su1, 0.86F, su1, 0.14F,
                         pr, pg, pb, 0.18F * fade * prof0,
                         ar, ag, ab, 0.88F * fade * prof0,
                         ar, ag, ab, 0.88F * fade * prof1,
@@ -1096,8 +1287,9 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 // Blazing white-hot razor cutting rim (identical to Touch/Strike renderCrescentSlash!)
                 Vec3 pRim0 = origin.add(dir0.scale(reach * (1.0F - 0.09F * prof0)));
                 Vec3 pRim1 = origin.add(dir1.scale(reach * (1.0F - 0.09F * prof1)));
-                emitPerVertexDoubleSidedQuad(mat, vc,
+                emitPerVertexDoubleSidedQuadUv(mat, vc,
                         pRim0, pOut0, pOut1, pRim1,
+                        su0, 0.42F, su0, 0.58F, su1, 0.58F, su1, 0.42F,
                         1.0F, 1.0F, 1.0F, 0.88F * fade * prof0,
                         1.0F, 1.0F, 1.0F, 0.99F * fade * prof0,
                         1.0F, 1.0F, 1.0F, 0.99F * fade * prof1,
@@ -1258,11 +1450,15 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             int latBands, int lonSegs, float wavePhase, float waveAmp,
             float r, float g, float b, float a
     ) {
+        HeadUvState huv = HEAD_UV.get();
         for (int lat = 0; lat < latBands; lat++) {
             float v0 = (float) lat / latBands;
             float v1 = (float) (lat + 1) / latBands;
             float phi0 = (v0 - 0.5F) * (float) Math.PI;
             float phi1 = (v1 - 0.5F) * (float) Math.PI;
+
+            float tv0 = Mth.lerp(v0, huv.vMin, huv.vMax);
+            float tv1 = Mth.lerp(v1, huv.vMin, huv.vMax);
 
             float cp0 = Mth.cos(phi0);
             float sp0 = Mth.sin(phi0);
@@ -1270,8 +1466,13 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             float sp1 = Mth.sin(phi1);
 
             for (int lon = 0; lon < lonSegs; lon++) {
-                float th0 = (float) (Math.PI * 2.0D * lon / lonSegs);
-                float th1 = (float) (Math.PI * 2.0D * (lon + 1) / lonSegs);
+                float uFrac0 = (float) lon / lonSegs;
+                float uFrac1 = (float) (lon + 1) / lonSegs;
+                float th0 = (float) (Math.PI * 2.0D * uFrac0);
+                float th1 = (float) (Math.PI * 2.0D * uFrac1);
+
+                float tu0 = huv.clampU ? Mth.lerp(uFrac0, 0.18F, 0.82F) : (huv.uScroll + uFrac0);
+                float tu1 = huv.clampU ? Mth.lerp(uFrac1, 0.18F, 0.82F) : (huv.uScroll + uFrac1);
 
                 float w00 = 1.0F + waveAmp * Mth.sin(th0 * 2.0F + phi0 * 3.0F + wavePhase);
                 float w10 = 1.0F + waveAmp * Mth.sin(th1 * 2.0F + phi0 * 3.0F + wavePhase);
@@ -1283,7 +1484,7 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 Vec3 p11 = center.add(cp1 * Mth.cos(th1) * radius * w11, cp1 * Mth.sin(th1) * radius * w11, sp1 * radius * zStretch * w11);
                 Vec3 p01 = center.add(cp1 * Mth.cos(th0) * radius * w01, cp1 * Mth.sin(th0) * radius * w01, sp1 * radius * zStretch * w01);
 
-                emitDoubleSidedQuad(mat, vc, p00, p10, p11, p01, r, g, b, a);
+                emitDoubleSidedQuadUv(mat, vc, p00, p01, p11, p10, tu0, tv0, tu1, tv1, r, g, b, a);
             }
         }
     }
@@ -1294,6 +1495,12 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             int segs, float rotOffset,
             float r, float g, float b, float aFront, float aBack
     ) {
+        HeadUvState huv = HEAD_UV.get();
+        float uFront = huv.clampU ? 0.20F : (huv.uScroll - zFront * 0.75F);
+        float uBack = huv.clampU ? 0.80F : (huv.uScroll - zBack * 0.75F);
+        if (!huv.clampU && Math.abs(uBack - uFront) < 0.25F) {
+            uBack = uFront + 0.50F;
+        }
         for (int i = 0; i < segs; i++) {
             float a0 = rotOffset + (float) (Math.PI * 2.0D * i / segs);
             float a1 = rotOffset + (float) (Math.PI * 2.0D * (i + 1) / segs);
@@ -1301,7 +1508,9 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             Vec3 f1 = new Vec3(Mth.cos(a1) * rFront, Mth.sin(a1) * rFront, zFront);
             Vec3 b1 = new Vec3(Mth.cos(a1) * rBack, Mth.sin(a1) * rBack, zBack);
             Vec3 b0 = new Vec3(Mth.cos(a0) * rBack, Mth.sin(a0) * rBack, zBack);
-            emitGradientDoubleSidedQuad(mat, vc, f0, f1, b1, b0, r, g, b, aFront, r, g, b, aBack);
+            emitGradientDoubleSidedQuadUv(mat, vc, f0, f1, b1, b0,
+                    uFront, huv.vMin, uBack, huv.vMax,
+                    r, g, b, aFront, r, g, b, aBack);
         }
     }
 
@@ -2075,6 +2284,168 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
     }
 
     // =========================================================================
+    // SINGULARITY ACCRETION DISC & ORNATE ARCANE FILIGREE / FLAIR PASSES
+    // =========================================================================
+
+    private static void renderSingularityAccretionDisc(
+            Matrix4f mat, VertexConsumer vc, float scale, float ageTicks,
+            float pr, float pg, float pb, float ar, float ag, float ab
+    ) {
+        float rot = ageTicks * 0.16F;
+        Vec3 n1 = new Vec3(0.20D * Mth.sin(rot * 0.45F), 0.94D, 0.20D * Mth.cos(rot * 0.45F)).normalize();
+        Vec3 n2 = new Vec3(-0.24D * Mth.cos(rot * 0.40F), 0.92D, 0.24D * Mth.sin(rot * 0.40F)).normalize();
+        emitPlanarQuadUv(mat, vc, Vec3.ZERO, n1, rot, 0.44F * scale,
+                0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.88F);
+        emitPlanarQuadUv(mat, vc, Vec3.ZERO, n2, -rot * 1.35F, 0.35F * scale,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.80F);
+    }
+
+    private static void renderSingularityAstrolabeHalo(
+            Matrix4f mat, VertexConsumer vc, float scale, float ageTicks, int tier,
+            float pr, float pg, float pb, float ar, float ag, float ab
+    ) {
+        float rot = ageTicks * 0.18F;
+        Vec3 nAstro = new Vec3(0.32D * Mth.cos(rot * 0.55F), 0.86D, -0.32D * Mth.sin(rot * 0.55F)).normalize();
+        emitCastCircleAtlasQuad(mat, vc, Vec3.ZERO, nAstro, 0, 0, -rot * 0.95F, 0.50F * scale,
+                ar, ag, ab, 0.86F);
+        if (tier >= 5) {
+            Vec3 nRune = new Vec3(-0.30D * Mth.sin(rot * 0.50F), 0.88D, 0.30D * Mth.cos(rot * 0.50F)).normalize();
+            emitCastCircleAtlasQuad(mat, vc, Vec3.ZERO, nRune, 0, 1, rot * 1.40F, 0.36F * scale,
+                    pr, pg, pb, 0.80F);
+        }
+    }
+
+    private static void renderSingularityOrbitingGlints(
+            Matrix4f mat, VertexConsumer vc, float scale, float ageTicks, int seed,
+            float pr, float pg, float pb, float ar, float ag, float ab
+    ) {
+        int glintCount = 4;
+        float baseSpin = ageTicks * 0.28F + (seed & 15) * 0.37F;
+        for (int g = 0; g < glintCount; g++) {
+            float ang = baseSpin + (float) (Math.PI * 2.0D * g / glintCount);
+            float orbitR = (0.40F + 0.05F * (g & 1)) * scale;
+            double gy = 0.08D * Mth.sin(ageTicks * 0.40F + g * 1.57F) * scale;
+            Vec3 pos = new Vec3(Mth.cos(ang) * orbitR, gy, Mth.sin(ang) * orbitR);
+            float glintSize = 0.085F * scale * (0.85F + 0.15F * Mth.sin(ageTicks * 0.60F + g * 1.9F));
+            boolean accent = (g & 1) == 0;
+            emitSparkFlairMote(mat, vc, pos, g & 1, 0, ageTicks * 0.32F + g, glintSize,
+                    accent ? ar : pr, accent ? ag : pg, accent ? ab : pb, 0.92F);
+        }
+    }
+
+    private static void renderProjectileFiligreeCollar(
+            Matrix4f mat, VertexConsumer vc, float scale,
+            EssenceType essence, byte archetype, int tier, byte flags, int seed, float ageTicks,
+            float pr, float pg, float pb, float ar, float ag, float ab
+    ) {
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(essence);
+        float baseAlpha = (archetype == SpellParticleHelper.ARCHETYPE_UMBRAL_SNARE) ? 0.62F : 0.88F;
+        float spin = ageTicks * 0.26F + (seed & 31) * 0.19F;
+        float pulse = 0.94F + 0.06F * Mth.sin(ageTicks * 0.42F + (seed & 7));
+
+        // 1. Spinning miniature arcane Astrolabe spell-circle collar (0,0) perpendicular to +Z just behind the bolt waist
+        Vec3 collarCenter = new Vec3(0.0D, 0.0D, -0.10D * scale);
+        emitCastCircleAtlasQuad(mat, vc, collarCenter, LOCAL_FORWARD_Z, 0, 0,
+                spin, 0.35F * scale * pulse, pr, pg, pb, baseAlpha);
+
+        // 2. Hot-core Starburst Filigree Rosette (1,1) slightly forward at the bolt heart
+        float hr = darkBlend ? ar : Mth.lerp(0.55F, pr, 1.0F);
+        float hg = darkBlend ? ag : Mth.lerp(0.55F, pg, 1.0F);
+        float hb = darkBlend ? ab : Mth.lerp(0.55F, pb, 1.0F);
+        emitCastCircleAtlasQuad(mat, vc, new Vec3(0.0D, 0.0D, 0.03D * scale), LOCAL_FORWARD_Z, 1, 1,
+                -spin * 1.25F, 0.21F * scale * pulse, hr, hg, hb, baseAlpha * 0.92F);
+
+        // 3. Second smaller counter-rotating Scriptorium Rune-Script ring (0,1) when tier >= 5
+        if (tier >= 5) {
+            emitCastCircleAtlasQuad(mat, vc, new Vec3(0.0D, 0.0D, -0.22D * scale), LOCAL_FORWARD_Z, 0, 1,
+                    -spin * 1.55F, 0.26F * scale * pulse, ar, ag, ab, baseAlpha * 0.90F);
+        }
+
+        // 4. Crisp Dodecagram seeker reticle (1,0) ahead of nose when homing
+        if ((flags & SpellProjectileEntity.VFLAG_HOMING) != 0) {
+            emitCastCircleAtlasQuad(mat, vc, new Vec3(0.0D, 0.0D, 0.36D * scale), LOCAL_FORWARD_Z, 1, 0,
+                    spin * 1.70F, 0.19F * scale, hr, hg, hb, baseAlpha * 0.84F);
+        }
+    }
+
+    private static void renderProjectileOrbitingFlairGlints(
+            Matrix4f mat, VertexConsumer vc, float scale,
+            EssenceType essence, byte archetype, int tier, int seed, float ageTicks,
+            float pr, float pg, float pb, float ar, float ag, float ab
+    ) {
+        int glintCount = tier >= 7 ? 4 : (tier >= 4 ? 3 : 2);
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(essence);
+        float baseAlpha = (archetype == SpellParticleHelper.ARCHETYPE_UMBRAL_SNARE) ? 0.60F : 0.92F;
+        float baseSpin = -ageTicks * 0.34F + (seed & 15) * 0.41F;
+
+        for (int g = 0; g < glintCount; g++) {
+            float ang = baseSpin + (float) (Math.PI * 2.0D * g / glintCount);
+            float orbitR = (0.31F + 0.05F * (g & 1)) * scale;
+            double gz = (-0.08D - 0.065D * g + 0.05D * Mth.sin(ageTicks * 0.45F + g * 1.7F)) * scale;
+            Vec3 pos = new Vec3(Mth.cos(ang) * orbitR, Mth.sin(ang) * orbitR, gz);
+            float glintSize = (0.076F + 0.012F * ((g + 1) & 1)) * scale
+                    * (0.85F + 0.15F * Mth.sin(ageTicks * 0.65F + g * 2.1F));
+            boolean bright = (g & 1) == 0;
+            float mr = bright ? (darkBlend ? ar : Mth.lerp(0.55F, ar, 1.0F)) : pr;
+            float mg = bright ? (darkBlend ? ag : Mth.lerp(0.55F, ag, 1.0F)) : pg;
+            float mb = bright ? (darkBlend ? ab : Mth.lerp(0.55F, ab, 1.0F)) : pb;
+            emitSparkFlairMote(mat, vc, pos, g & 1, 0, ageTicks * 0.30F + g, glintSize,
+                    mr, mg, mb, baseAlpha);
+        }
+    }
+
+    private static void emitCastCircleAtlasQuad(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, Vec3 axisNormal, int col, int row,
+            float spinRad, float halfSize,
+            float r, float g, float b, float a
+    ) {
+        float u0 = (col * 64 + 2) / 128.0F;
+        float u1 = (col * 64 + 62) / 128.0F;
+        float v0 = (row * 64 + 2) / 128.0F;
+        float v1 = (row * 64 + 62) / 128.0F;
+        emitPlanarQuadUv(mat, vc, center, axisNormal, spinRad, halfSize, u0, v0, u1, v1, r, g, b, a);
+    }
+
+    private static void emitSparkFlairMote(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, int col, int row,
+            float spinRad, float halfSize,
+            float r, float g, float b, float a
+    ) {
+        float u0 = (col * 32 + 2) / 64.0F;
+        float u1 = (col * 32 + 30) / 64.0F;
+        float v0 = (row * 32 + 2) / 64.0F;
+        float v1 = (row * 32 + 30) / 64.0F;
+        emitPlanarQuadUv(mat, vc, center, LOCAL_FORWARD_Z, spinRad, halfSize, u0, v0, u1, v1, r, g, b, a);
+        Vec3 sideNormal = new Vec3(Mth.cos(spinRad * 0.5F), Mth.sin(spinRad * 0.5F), 0.0D);
+        emitPlanarQuadUv(mat, vc, center, sideNormal, -spinRad * 0.75F, halfSize * 0.92F,
+                u0, v0, u1, v1, r, g, b, a * 0.88F);
+    }
+
+    private static void emitPlanarQuadUv(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, Vec3 axisNormal, float spinRad, float halfSize,
+            float u0, float v0, float u1, float v1,
+            float r, float g, float b, float a
+    ) {
+        Vec3 n = axisNormal.lengthSqr() > 1.0E-6D ? axisNormal.normalize() : LOCAL_FORWARD_Z;
+        Vec3 ref = Math.abs(n.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 e1 = n.cross(ref).normalize();
+        Vec3 e2 = e1.cross(n).normalize();
+        float cs = Mth.cos(spinRad);
+        float sn = Mth.sin(spinRad);
+        Vec3 uAxis = e1.scale(cs).add(e2.scale(sn)).scale(halfSize);
+        Vec3 vAxis = e2.scale(cs).subtract(e1.scale(sn)).scale(halfSize);
+
+        Vec3 p0 = center.subtract(uAxis).subtract(vAxis);
+        Vec3 p1 = center.subtract(uAxis).add(vAxis);
+        Vec3 p2 = center.add(uAxis).add(vAxis);
+        Vec3 p3 = center.add(uAxis).subtract(vAxis);
+        emitDoubleSidedQuadUv(mat, vc, p0, p1, p2, p3, u0, v0, u1, v1, r, g, b, a);
+    }
+
+    // =========================================================================
     // LOCAL 3D PRIMITIVE HELPERS
     // =========================================================================
 
@@ -2088,6 +2459,14 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             float rollRad,
             float r, float g, float b, float a
     ) {
+        HeadUvState huv = HEAD_UV.get();
+        float uNose = huv.clampU ? 0.20F : (huv.uScroll - noseLength * 0.75F);
+        float uWaist = huv.clampU ? 0.50F : huv.uScroll;
+        float uTail = huv.clampU ? 0.80F : (huv.uScroll + tailLength * 0.75F);
+        float vMid = 0.50F;
+        float tv0 = huv.vMin;
+        float tv1 = huv.vMax;
+
         Vec3 nose = new Vec3(0.0D, 0.0D, noseLength);
         Vec3 tail = new Vec3(0.0D, 0.0D, -tailLength);
 
@@ -2098,8 +2477,13 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             Vec3 w0 = new Vec3(Mth.cos(a0) * waistRadius, Mth.sin(a0) * waistRadius, 0.0D);
             Vec3 w1 = new Vec3(Mth.cos(a1) * waistRadius, Mth.sin(a1) * waistRadius, 0.0D);
 
-            emitDoubleSidedQuad(mat, vc, nose, w0, w1, nose, r, g, b, a);
-            emitDoubleSidedQuad(mat, vc, tail, w1, w0, tail, r, g, b, a * 0.88F);
+            emitPerVertexDoubleSidedQuadUv(mat, vc, nose, w0, w1, nose,
+                    uNose, vMid, uWaist, tv0, uWaist, tv1, uNose, vMid,
+                    r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
+            float tailA = a * 0.88F;
+            emitPerVertexDoubleSidedQuadUv(mat, vc, tail, w1, w0, tail,
+                    uTail, vMid, uWaist, tv1, uWaist, tv0, uTail, vMid,
+                    r, g, b, tailA, r, g, b, tailA, r, g, b, tailA, r, g, b, tailA);
         }
     }
 
@@ -2125,6 +2509,10 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             float tipLen, float waist,
             float r, float g, float b, float a
     ) {
+        HeadUvState huv = HEAD_UV.get();
+        float uPos = huv.clampU ? 0.20F : (huv.uScroll - tipLen * 0.75F);
+        float uMid = huv.clampU ? 0.50F : huv.uScroll;
+        float uNeg = huv.clampU ? 0.80F : (huv.uScroll + tipLen * 0.75F);
         Vec3 posTip = mainAxis.scale(tipLen);
         Vec3 negTip = mainAxis.scale(-tipLen);
         Vec3[] ring = new Vec3[]{
@@ -2136,8 +2524,12 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         for (int i = 0; i < 4; i++) {
             Vec3 w0 = ring[i];
             Vec3 w1 = ring[(i + 1) % 4];
-            emitDoubleSidedQuad(mat, vc, posTip, w0, w1, posTip, r, g, b, a);
-            emitDoubleSidedQuad(mat, vc, negTip, w1, w0, negTip, r, g, b, a);
+            emitPerVertexDoubleSidedQuadUv(mat, vc, posTip, w0, w1, posTip,
+                    uPos, 0.50F, uMid, huv.vMin, uMid, huv.vMax, uPos, 0.50F,
+                    r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
+            emitPerVertexDoubleSidedQuadUv(mat, vc, negTip, w1, w0, negTip,
+                    uNeg, 0.50F, uMid, huv.vMax, uMid, huv.vMin, uNeg, 0.50F,
+                    r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
         }
     }
 
@@ -2147,14 +2539,20 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             float rIn, float rOut, int segs,
             float r, float g, float b, float a
     ) {
+        HeadUvState huv = HEAD_UV.get();
         for (int i = 0; i < segs; i++) {
-            float a0 = (float) (Math.PI * 2.0D * i / segs);
-            float a1 = (float) (Math.PI * 2.0D * (i + 1) / segs);
+            float f0 = (float) i / segs;
+            float f1 = (float) (i + 1) / segs;
+            float a0 = (float) (Math.PI * 2.0D * f0);
+            float a1 = (float) (Math.PI * 2.0D * f1);
+            float tu0 = huv.clampU ? Mth.lerp(f0, 0.14F, 0.86F) : (huv.uScroll + f0 * 2.0F);
+            float tu1 = huv.clampU ? Mth.lerp(f1, 0.14F, 0.86F) : (huv.uScroll + f1 * 2.0F);
             Vec3 d0 = u.scale(Mth.cos(a0)).add(v.scale(Mth.sin(a0)));
             Vec3 d1 = u.scale(Mth.cos(a1)).add(v.scale(Mth.sin(a1)));
-            emitDoubleSidedQuad(mat, vc,
+            emitDoubleSidedQuadUv(mat, vc,
                     center.add(d0.scale(rIn)), center.add(d0.scale(rOut)),
                     center.add(d1.scale(rOut)), center.add(d1.scale(rIn)),
+                    tu0, huv.vMin, tu1, huv.vMax,
                     r, g, b, a);
         }
     }
@@ -2164,6 +2562,21 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             Vec3 p0, Vec3 p1, float halfW,
             float r, float g, float b, float a
     ) {
+        HeadUvState huv = HEAD_UV.get();
+        float u0 = huv.clampU ? 0.18F : (huv.uScroll - (float) p0.z * 0.75F);
+        float u1 = huv.clampU ? 0.82F : (huv.uScroll - (float) p1.z * 0.75F);
+        if (!huv.clampU && Math.abs(u1 - u0) < 0.25F) {
+            u1 = u0 + 0.45F;
+        }
+        renderLocalSegmentUv(mat, vc, p0, p1, halfW, u0, 0.12F, u1, 0.88F, r, g, b, a);
+    }
+
+    private static void renderLocalSegmentUv(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 p0, Vec3 p1, float halfW,
+            float u0, float tv0, float u1, float tv1,
+            float r, float g, float b, float a
+    ) {
         Vec3 span = p1.subtract(p0);
         if (span.lengthSqr() < 1.0E-6D) return;
         Vec3 fwd = span.normalize();
@@ -2171,8 +2584,10 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         Vec3 right = fwd.cross(ref).normalize().scale(halfW);
         Vec3 up = right.normalize().cross(fwd).normalize().scale(halfW);
 
-        emitDoubleSidedQuad(mat, vc, p0.subtract(right), p0.add(right), p1.add(right), p1.subtract(right), r, g, b, a);
-        emitDoubleSidedQuad(mat, vc, p0.subtract(up), p0.add(up), p1.add(up), p1.subtract(up), r, g, b, a);
+        emitDoubleSidedQuadUv(mat, vc, p0.subtract(right), p0.add(right), p1.add(right), p1.subtract(right),
+                u0, tv0, u1, tv1, r, g, b, a);
+        emitDoubleSidedQuadUv(mat, vc, p0.subtract(up), p0.add(up), p1.add(up), p1.subtract(up),
+                u0, tv0, u1, tv1, r, g, b, a);
     }
 
     private static void emitDoubleSidedQuad(
@@ -2180,23 +2595,45 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
             float r, float g, float b, float a
     ) {
+        HeadUvState huv = HEAD_UV.get();
+        float u0;
+        float u1;
+        if (huv.clampU) {
+            u0 = 0.22F;
+            u1 = 0.78F;
+        } else {
+            u0 = huv.uScroll - (float) v0.z * 0.65F;
+            u1 = huv.uScroll - (float) v2.z * 0.65F;
+            if (Math.abs(u1 - u0) < 0.22F) {
+                u1 = u0 + 0.45F;
+            }
+        }
+        emitDoubleSidedQuadUv(mat, vc, v0, v1, v2, v3, u0, huv.vMin, u1, huv.vMax, r, g, b, a);
+    }
+
+    private static void emitDoubleSidedQuadUv(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
+            float u0, float tv0, float u1, float tv1,
+            float r, float g, float b, float a
+    ) {
         vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r, g, b, a).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u0, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r, g, b, a).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u0, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r, g, b, a).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u1, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r, g, b, a).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u1, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
 
         vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r, g, b, a).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u1, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r, g, b, a).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u1, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r, g, b, a).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u0, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r, g, b, a).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u0, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
     }
 
     private static void emitGradientDoubleSidedQuad(
@@ -2205,50 +2642,76 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             float r0, float g0, float b0, float a0,
             float r1, float g1, float b1, float a1
     ) {
-        vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
-        vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
-        vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r1, g1, b1, a1).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
-        vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r1, g1, b1, a1).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
-
-        vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r1, g1, b1, a1).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
-        vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r1, g1, b1, a1).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
-        vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
-        vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        HeadUvState huv = HEAD_UV.get();
+        float u0;
+        float u1;
+        if (huv.clampU) {
+            u0 = 0.22F;
+            u1 = 0.78F;
+        } else {
+            u0 = huv.uScroll - (float) v0.z * 0.65F;
+            u1 = huv.uScroll - (float) v2.z * 0.65F;
+            if (Math.abs(u1 - u0) < 0.22F) {
+                u1 = u0 + 0.45F;
+            }
+        }
+        emitGradientDoubleSidedQuadUv(mat, vc, v0, v1, v2, v3,
+                u0, huv.vMin, u1, huv.vMax,
+                r0, g0, b0, a0, r1, g1, b1, a1);
     }
 
-    private static void emitPerVertexDoubleSidedQuad(
+    private static void emitGradientDoubleSidedQuadUv(
             Matrix4f mat, VertexConsumer vc,
             Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
+            float u0, float tv0, float u1, float tv1,
+            float r0, float g0, float b0, float a0,
+            float r1, float g1, float b1, float a1
+    ) {
+        vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
+                .setColor(r0, g0, b0, a0).setUv(u0, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
+                .setColor(r0, g0, b0, a0).setUv(u0, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
+                .setColor(r1, g1, b1, a1).setUv(u1, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
+                .setColor(r1, g1, b1, a1).setUv(u1, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+
+        vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
+                .setColor(r1, g1, b1, a1).setUv(u1, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
+                .setColor(r1, g1, b1, a1).setUv(u1, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
+                .setColor(r0, g0, b0, a0).setUv(u0, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
+                .setColor(r0, g0, b0, a0).setUv(u0, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+    }
+
+    private static void emitPerVertexDoubleSidedQuadUv(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
+            float u0, float tv0, float u1, float tv1, float u2, float tv2, float u3, float tv3,
             float r0, float g0, float b0, float a0,
             float r1, float g1, float b1, float a1,
             float r2, float g2, float b2, float a2,
             float r3, float g3, float b3, float a3
     ) {
         vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r0, g0, b0, a0).setUv(u0, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r1, g1, b1, a1).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r1, g1, b1, a1).setUv(u1, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r2, g2, b2, a2).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r2, g2, b2, a2).setUv(u2, tv2).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r3, g3, b3, a3).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r3, g3, b3, a3).setUv(u3, tv3).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
 
         vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r3, g3, b3, a3).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r3, g3, b3, a3).setUv(u3, tv3).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r2, g2, b2, a2).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r2, g2, b2, a2).setUv(u2, tv2).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r1, g1, b1, a1).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r1, g1, b1, a1).setUv(u1, tv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r0, g0, b0, a0).setUv(u0, tv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
     }
 
     // =========================================================================
@@ -2535,15 +2998,36 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             float rXY, float rZ, float rot,
             float r, float g, float b, float a
     ) {
+        HeadUvState huv = HEAD_UV.get();
+        float u0 = huv.clampU ? 0.22F : (huv.uScroll - (float) (c.z + rZ) * 0.75F);
+        float u1 = huv.clampU ? 0.78F : (huv.uScroll - (float) (c.z - rZ) * 0.75F);
+        renderOctahedronAtUv(mat, vc, c, rXY, rZ, rot, u0, huv.vMin, u1, huv.vMax, r, g, b, a);
+    }
+
+    private static void renderOctahedronAtUv(
+            Matrix4f mat, VertexConsumer vc, Vec3 c,
+            float rXY, float rZ, float rot,
+            float u0, float tv0, float u1, float tv1,
+            float r, float g, float b, float a
+    ) {
+        float uMid = (u0 + u1) * 0.5F;
+        float vMid = (tv0 + tv1) * 0.5F;
         Vec3 front = c.add(0.0D, 0.0D, rZ);
         Vec3 back = c.add(0.0D, 0.0D, -rZ);
+        float br = r * 0.88F;
+        float bg = g * 0.88F;
+        float bb = b * 0.88F;
         for (int i = 0; i < 4; i++) {
             float a0 = rot + (float) (Math.PI * 0.5D * i);
             float a1 = rot + (float) (Math.PI * 0.5D * (i + 1));
             Vec3 p0 = c.add(Mth.cos(a0) * rXY, Mth.sin(a0) * rXY, 0.0D);
             Vec3 p1 = c.add(Mth.cos(a1) * rXY, Mth.sin(a1) * rXY, 0.0D);
-            emitDoubleSidedQuad(mat, vc, front, p0, p1, front, r, g, b, a);
-            emitDoubleSidedQuad(mat, vc, back, p1, p0, back, r * 0.88F, g * 0.88F, b * 0.88F, a);
+            emitPerVertexDoubleSidedQuadUv(mat, vc, front, p0, p1, front,
+                    u0, vMid, uMid, tv0, uMid, tv1, u0, vMid,
+                    r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
+            emitPerVertexDoubleSidedQuadUv(mat, vc, back, p1, p0, back,
+                    u1, vMid, uMid, tv1, uMid, tv0, u1, vMid,
+                    br, bg, bb, a, br, bg, bb, a, br, bg, bb, a, br, bg, bb, a);
         }
     }
 

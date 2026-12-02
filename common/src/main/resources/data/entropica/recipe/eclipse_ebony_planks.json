@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:eclipse_ebony_log"
+  ],
+  "result": {
+    "id": "entropica:eclipse_ebony_planks",
+    "count": 4
+  }
+}

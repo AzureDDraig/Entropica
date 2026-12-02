@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "entropica:block/silver_pine_lantern"
+    },
+    "hanging=true": {
+      "model": "entropica:block/silver_pine_lantern_hanging"
+    }
+  }
+}

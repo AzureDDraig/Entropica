@@ -338,8 +338,8 @@ public final class CodexWikiMetadata {
             case CAT_MATERIA -> "Essence Tiers T1–T6, pneumatic pipes, pressure valves, and fluid routing.";
             case CAT_MACHINERY -> "Eidolic Lathes, Crucibles, Gravitational Anchors, and Graviton Bouncepads.";
             case CAT_MULTIBLOCKS -> "Runic Scribing Engine, Modular Astral Altars, and Fission Reactors.";
-            case CAT_ENVIRONMENT -> "12+ elemental biomes, botanical flora, and the living Mob Bestiary.";
-            case CAT_MAGIC -> "Magic Circles, 16-gate Circuits, 6-ring Spellcrafting, Forcefields, and Astral Optics.";
+            case CAT_ENVIRONMENT -> "20+ elemental biomes, botanical flora, and the living Mob Bestiary.";
+            case CAT_MAGIC -> "Magic Circles, Chalk Circuits, 6-ring Spellcrafting, Forcefields, and Astral Optics.";
             case CAT_LORE -> "The 13 Scholar's Journals of Mount Aetheria — archived chapter-by-chapter as you read.";
             default -> "Entropic Codex knowledge chapter.";
         };
@@ -369,10 +369,11 @@ public final class CodexWikiMetadata {
     }
 
     // =========================================================================
-    // OPTION 5: CONCENTRIC PROGRESSION RING CONSTELLATION BUILDER
+    // OPTION 5: PLANAR CONCENTRIC PROGRESSION RING CONSTELLATION BUILDER
+    // (Mathematically guaranteed zero crossing paths & zero star overlaps)
     // =========================================================================
 
-    private static final int MAX_OUTER_STARS_PER_PAGE = 17;
+    private static final int MAX_OUTER_STARS_PER_PAGE = 12;
 
     public static List<ConstellationSubGroup> buildConstellationGroups(String category) {
         ensureInitialized();
@@ -381,7 +382,6 @@ public final class CodexWikiMetadata {
         if (CAT_LORE.equals(category)) {
             for (int v = 1; v <= CelestialJournalData.TOTAL_VOLUMES; v++) {
                 CelestialJournalData.JournalVolume vol = CelestialJournalData.getVolume(v);
-                String folderName = "Vol. " + vol.roman() + " — " + vol.shortTitle();
                 List<WikiArticle> volArticles = new ArrayList<>();
                 for (WikiArticle a : getArticlesForCategory(CAT_LORE)) {
                     if (a.loreVolume() == v) volArticles.add(a);
@@ -394,7 +394,7 @@ public final class CodexWikiMetadata {
                             "lore_vol_" + v,
                             "Vol. " + vol.roman(),
                             accent,
-                            paginateIntoConcentricRings(centerAnchor, rest, true)
+                            paginateLoreIntoSpiralRings(centerAnchor, rest)
                     ));
                 }
             }
@@ -404,7 +404,7 @@ public final class CodexWikiMetadata {
         List<WikiArticle> catArticles = getArticlesForCategory(category);
         if (catArticles.isEmpty()) return groups;
 
-        // Compact chapters fit cleanly into a single Concentric Ring chart!
+        // Compact chapters fit cleanly into one planar concentric constellation!
         if (catArticles.size() <= MAX_OUTER_STARS_PER_PAGE + 1) {
             WikiArticle hub = findCenterAnchor(catArticles, getCategoryHubId(category));
             List<WikiArticle> children = new ArrayList<>();
@@ -415,7 +415,7 @@ public final class CodexWikiMetadata {
                     "all",
                     "✦ Constellation",
                     getCategoryColor(category),
-                    paginateIntoConcentricRings(hub, children, false)
+                    paginateTreeIntoPlanarRings(hub, children)
             ));
             return groups;
         }
@@ -452,7 +452,7 @@ public final class CodexWikiMetadata {
                     folder.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_"),
                     folder,
                     accent,
-                    paginateIntoConcentricRings(anchor, rest, false)
+                    paginateTreeIntoPlanarRings(anchor, rest)
             ));
         }
 
@@ -466,122 +466,300 @@ public final class CodexWikiMetadata {
         return list.get(0);
     }
 
-    private static List<ConstellationChartPage> paginateIntoConcentricRings(
+    /**
+     * Lays out Scholar's Journal chapters along a monotonic outward constellation spiral
+     * (< 300 degrees total sweep per page) so sequential chapter lines never cross or overlap.
+     */
+    private static List<ConstellationChartPage> paginateLoreIntoSpiralRings(
             WikiArticle centerAnchor,
-            List<WikiArticle> children,
-            boolean sequentialChain
+            List<WikiArticle> chapters
     ) {
         List<ConstellationChartPage> pages = new ArrayList<>();
-        if (children.isEmpty()) {
-            List<StarPlacement> single = List.of(new StarPlacement(centerAnchor, 0, 0.0f, 0.0f, null));
-            pages.add(new ConstellationChartPage(0, 1, single));
+        if (chapters.isEmpty()) {
+            pages.add(new ConstellationChartPage(0, 1, List.of(new StarPlacement(centerAnchor, 0, 0f, 0f, null))));
             return pages;
         }
 
-        int totalPages = (int) Math.ceil((double) children.size() / MAX_OUTER_STARS_PER_PAGE);
+        int totalPages = (int) Math.ceil((double) chapters.size() / MAX_OUTER_STARS_PER_PAGE);
         for (int p = 0; p < totalPages; p++) {
             int from = p * MAX_OUTER_STARS_PER_PAGE;
-            int to = Math.min(children.size(), from + MAX_OUTER_STARS_PER_PAGE);
-            List<WikiArticle> slice = children.subList(from, to);
+            int to = Math.min(chapters.size(), from + MAX_OUTER_STARS_PER_PAGE);
+            List<WikiArticle> slice = chapters.subList(from, to);
 
-            Set<String> sliceIds = new LinkedHashSet<>();
-            sliceIds.add(centerAnchor.id());
-            for (WikiArticle s : slice) sliceIds.add(s.id());
+            List<StarPlacement> placements = new ArrayList<>(slice.size() + 1);
+            placements.add(new StarPlacement(centerAnchor, 0, 0f, 0f, null));
 
-            // Assign stars across the 3 concentric progression rings (Inner <= 5, Middle <= 6, Outer <= 6)
-            List<WikiArticle> ring1 = new ArrayList<>();
-            List<WikiArticle> ring2 = new ArrayList<>();
-            List<WikiArticle> ring3 = new ArrayList<>();
+            double startAngle = -Math.PI * 0.62;
+            double totalSweep = Math.min(Math.PI * 1.58, slice.size() * 0.42); // Strictly < 285 deg (no wrap-around!)
+            int count = slice.size();
 
-            if (sequentialChain) {
-                for (int i = 0; i < slice.size(); i++) {
-                    if (i < 5) ring1.add(slice.get(i));
-                    else if (i < 11) ring2.add(slice.get(i));
-                    else ring3.add(slice.get(i));
-                }
-            } else {
-                for (WikiArticle node : slice) {
-                    int depth = computeDepthWithinSlice(node, centerAnchor.id(), sliceIds);
-                    if (depth <= 1 && ring1.size() < 5) {
-                        ring1.add(node);
-                    } else if (depth <= 2 && ring2.size() < 6) {
-                        ring2.add(node);
-                    } else if (ring3.size() < 6) {
-                        ring3.add(node);
-                    } else if (ring2.size() < 6) {
-                        ring2.add(node);
-                    } else {
-                        ring1.add(node);
-                    }
-                }
+            for (int i = 0; i < count; i++) {
+                WikiArticle ch = slice.get(i);
+                float t = (count == 1) ? 0.5f : ((float) i / (count - 1));
+                float r = 0.34f + 0.60f * t;
+                int ringIdx = (r < 0.50f) ? 1 : ((r < 0.78f) ? 2 : 3);
+                double angle = startAngle + totalSweep * t;
+
+                float nx = (float) (Math.cos(angle) * r);
+                float ny = (float) (Math.sin(angle) * r);
+                String connectTo = (i == 0) ? centerAnchor.id() : slice.get(i - 1).id();
+                placements.add(new StarPlacement(ch, ringIdx, nx, ny, connectTo));
             }
-
-            List<StarPlacement> placements = new ArrayList<>();
-            placements.add(new StarPlacement(centerAnchor, 0, 0.0f, 0.0f, null));
-
-            Map<String, Float> assignedAngles = new LinkedHashMap<>();
-            placeRingStars(ring1, 1, 0.36f, -Math.PI / 2.0, centerAnchor.id(), sliceIds, sequentialChain, assignedAngles, placements);
-            placeRingStars(ring2, 2, 0.67f, -Math.PI / 2.0 + 0.28, centerAnchor.id(), sliceIds, sequentialChain, assignedAngles, placements);
-            placeRingStars(ring3, 3, 0.95f, -Math.PI / 2.0 - 0.22, centerAnchor.id(), sliceIds, sequentialChain, assignedAngles, placements);
 
             pages.add(new ConstellationChartPage(p, totalPages, Collections.unmodifiableList(placements)));
         }
-
         return pages;
     }
 
-    private static void placeRingStars(
-            List<WikiArticle> ringNodes,
-            int ringIdx,
-            float normalizedRadius,
-            double startAngleOffset,
-            String centerAnchorId,
-            Set<String> pageIds,
-            boolean sequentialChain,
-            Map<String, Float> assignedAngles,
-            List<StarPlacement> out
+    /**
+     * Groups chapter nodes into subtree-preserving pages and lays each page out using
+     * Planar Radial Sector Tree Drawing (strictly monotonic radii + narrow convex sub-wedges),
+     * guaranteeing 0 crossing constellation paths and 0 star overlaps.
+     */
+    private static List<ConstellationChartPage> paginateTreeIntoPlanarRings(
+            WikiArticle centerAnchor,
+            List<WikiArticle> allNodes
     ) {
-        if (ringNodes.isEmpty()) return;
-
-        // Sort nodes on outer rings by their parent's angle so connecting lines radiate cleanly without crossing!
-        if (!sequentialChain && ringIdx > 1) {
-            ringNodes.sort((a, b) -> {
-                float angA = a.prerequisiteId() != null ? assignedAngles.getOrDefault(a.prerequisiteId(), 0f) : 0f;
-                float angB = b.prerequisiteId() != null ? assignedAngles.getOrDefault(b.prerequisiteId(), 0f) : 0f;
-                return Float.compare(angA, angB);
-            });
+        List<ConstellationChartPage> pages = new ArrayList<>();
+        if (allNodes.isEmpty()) {
+            pages.add(new ConstellationChartPage(0, 1, List.of(new StarPlacement(centerAnchor, 0, 0f, 0f, null))));
+            return pages;
         }
 
-        int n = ringNodes.size();
-        for (int i = 0; i < n; i++) {
-            WikiArticle art = ringNodes.get(i);
-            double angle = startAngleOffset + (i * (Math.PI * 2.0) / n);
-            // Subtle deterministic organic offset so stars feel celestial while remaining evenly spaced
-            double jitterR = ((art.id().hashCode() & 7) - 3.5) * 0.012;
-            float r = (float) (normalizedRadius + jitterR);
-            float nx = (float) (Math.cos(angle) * r);
-            float ny = (float) (Math.sin(angle) * r);
+        Set<String> allIds = new LinkedHashSet<>();
+        allIds.add(centerAnchor.id());
+        Map<String, WikiArticle> byId = new LinkedHashMap<>();
+        byId.put(centerAnchor.id(), centerAnchor);
+        for (WikiArticle a : allNodes) {
+            allIds.add(a.id());
+            byId.put(a.id(), a);
+        }
 
-            assignedAngles.put(art.id(), (float) angle);
+        // Build full adjacency list rooted at centerAnchor
+        Map<String, List<WikiArticle>> fullChildren = new LinkedHashMap<>();
+        for (WikiArticle a : allNodes) {
+            String pId = resolveVisibleParentInSlice(a, centerAnchor.id(), allIds);
+            fullChildren.computeIfAbsent(pId, k -> new ArrayList<>()).add(a);
+        }
 
-            String connectTo = resolveVisibleParentInSlice(art, centerAnchorId, pageIds);
-            out.add(new StarPlacement(art, ringIdx, nx, ny, connectTo));
+        // Partition top-level branches into pages of <= MAX_OUTER_STARS_PER_PAGE while keeping subtrees together
+        List<List<WikiArticle>> pageSlices = new ArrayList<>();
+        List<WikiArticle> currentSlice = new ArrayList<>();
+
+        List<WikiArticle> topBranches = fullChildren.getOrDefault(centerAnchor.id(), List.of());
+        for (WikiArticle top : topBranches) {
+            List<WikiArticle> subtree = new ArrayList<>();
+            collectSubtreeDfs(top, fullChildren, subtree);
+
+            if (subtree.size() > MAX_OUTER_STARS_PER_PAGE) {
+                if (!currentSlice.isEmpty()) {
+                    pageSlices.add(currentSlice);
+                    currentSlice = new ArrayList<>();
+                }
+                for (int i = 0; i < subtree.size(); i += MAX_OUTER_STARS_PER_PAGE) {
+                    pageSlices.add(new ArrayList<>(subtree.subList(i, Math.min(subtree.size(), i + MAX_OUTER_STARS_PER_PAGE))));
+                }
+            } else {
+                if (!currentSlice.isEmpty() && currentSlice.size() + subtree.size() > MAX_OUTER_STARS_PER_PAGE) {
+                    pageSlices.add(currentSlice);
+                    currentSlice = new ArrayList<>();
+                }
+                currentSlice.addAll(subtree);
+            }
+        }
+        if (!currentSlice.isEmpty()) {
+            pageSlices.add(currentSlice);
+        }
+        if (pageSlices.isEmpty()) {
+            pageSlices.add(new ArrayList<>(allNodes.subList(0, Math.min(allNodes.size(), MAX_OUTER_STARS_PER_PAGE))));
+        }
+
+        int totalPages = pageSlices.size();
+        for (int p = 0; p < totalPages; p++) {
+            List<WikiArticle> slice = pageSlices.get(p);
+            List<StarPlacement> placements = buildPlanarPagePlacements(centerAnchor, slice);
+            pages.add(new ConstellationChartPage(p, totalPages, Collections.unmodifiableList(placements)));
+        }
+        return pages;
+    }
+
+    private static void collectSubtreeDfs(WikiArticle root, Map<String, List<WikiArticle>> childrenMap, List<WikiArticle> out) {
+        out.add(root);
+        for (WikiArticle child : childrenMap.getOrDefault(root.id(), List.of())) {
+            collectSubtreeDfs(child, childrenMap, out);
         }
     }
 
-    private static int computeDepthWithinSlice(WikiArticle node, String anchorId, Set<String> sliceIds) {
-        int depth = 1;
-        String curr = node.prerequisiteId();
-        int guard = 0;
-        while (curr != null && !curr.equals(anchorId) && guard < 8) {
-            if (sliceIds.contains(curr)) {
-                depth++;
-            }
-            WikiArticle p = getArticle(curr);
-            curr = (p != null) ? p.prerequisiteId() : null;
-            guard++;
+    private static List<StarPlacement> buildPlanarPagePlacements(WikiArticle centerAnchor, List<WikiArticle> slice) {
+        List<StarPlacement> placements = new ArrayList<>(slice.size() + 1);
+        placements.add(new StarPlacement(centerAnchor, 0, 0f, 0f, null));
+        if (slice.isEmpty()) return placements;
+
+        Set<String> sliceIds = new LinkedHashSet<>();
+        sliceIds.add(centerAnchor.id());
+        for (WikiArticle a : slice) sliceIds.add(a.id());
+
+        Map<String, String> parentOf = new LinkedHashMap<>();
+        Map<String, List<WikiArticle>> childrenMap = new LinkedHashMap<>();
+        for (WikiArticle a : slice) {
+            String pId = resolveVisibleParentInSlice(a, centerAnchor.id(), sliceIds);
+            // Guard against cycles
+            if (pId.equals(a.id())) pId = centerAnchor.id();
+            parentOf.put(a.id(), pId);
+            childrenMap.computeIfAbsent(pId, k -> new ArrayList<>()).add(a);
         }
-        return Math.min(3, depth);
+
+        // Compute exact tree depths from centerAnchor
+        Map<String, Integer> depthMap = new LinkedHashMap<>();
+        depthMap.put(centerAnchor.id(), 0);
+        int maxDepth = computeTreeDepthsDfs(centerAnchor.id(), 0, childrenMap, depthMap);
+
+        // Special Case: Pure radial starburst (maxDepth == 1, all stars connect directly to centerAnchor)
+        // Stagger stars cleanly across Rings 1, 2, 3 at unique angles -> 100% non-overlapping radial rays!
+        if (maxDepth <= 1) {
+            List<WikiArticle> direct = childrenMap.getOrDefault(centerAnchor.id(), slice);
+            int n = direct.size();
+            for (int i = 0; i < n; i++) {
+                WikiArticle art = direct.get(i);
+                double angle = -Math.PI / 2.0 + (i * Math.PI * 2.0 / n);
+                int ringIdx = (n <= 4) ? 1 : ((i % 3) + 1);
+                float r = switch (ringIdx) {
+                    case 1 -> 0.36f;
+                    case 2 -> 0.66f;
+                    default -> 0.93f;
+                };
+                placements.add(new StarPlacement(art, ringIdx, (float) (Math.cos(angle) * r), (float) (Math.sin(angle) * r), centerAnchor.id()));
+            }
+            return placements;
+        }
+
+        // General Tree Case: Planar Bottom-Up Radial Sector Layout
+        // 1. Compute leaf counts for every subtree
+        Map<String, Integer> leafCounts = new LinkedHashMap<>();
+        computeLeafCountsDfs(centerAnchor.id(), childrenMap, leafCounts);
+
+        List<WikiArticle> topBranches = childrenMap.getOrDefault(centerAnchor.id(), List.of());
+        int maxBranchLeaves = 1;
+        int sumTopLeaves = 0;
+        for (WikiArticle tb : topBranches) {
+            int lc = leafCounts.getOrDefault(tb.id(), 1);
+            maxBranchLeaves = Math.max(maxBranchLeaves, lc);
+            sumTopLeaves += lc;
+        }
+
+        // When multiple branches share a page, cap each branch <= 86 deg so chords never cross parent rings;
+        // when a single branch owns the whole page, give it a spacious 220 deg constellation arc!
+        double singleBranchMaxSpan = (topBranches.size() == 1) ? (Math.PI * 1.22) : (Math.PI * 0.48);
+        int effectiveTotalSlots = Math.max(sumTopLeaves + topBranches.size(),
+                (int) Math.ceil(maxBranchLeaves * (Math.PI * 2.0 / singleBranchMaxSpan)));
+
+        Map<String, Double> angleMap = new LinkedHashMap<>();
+        double fullCircle = Math.PI * 2.0;
+        double cursorAngle = -Math.PI / 2.0;
+        double gapAngle = (fullCircle - (sumTopLeaves * (fullCircle / effectiveTotalSlots))) / Math.max(1, topBranches.size());
+
+        for (WikiArticle tb : topBranches) {
+            int lc = leafCounts.getOrDefault(tb.id(), 1);
+            double span = lc * (fullCircle / effectiveTotalSlots);
+            assignSubtreeAnglesPlanar(tb, cursorAngle, cursorAngle + span, childrenMap, leafCounts, angleMap);
+            cursorAngle += span + gapAngle;
+        }
+
+        // Emit StarPlacements with strictly monotonic depth radii
+        for (WikiArticle art : slice) {
+            int d = depthMap.getOrDefault(art.id(), 1);
+            double ang = angleMap.getOrDefault(art.id(), -Math.PI / 2.0);
+            float r = computeMonotonicRadius(d, maxDepth);
+            int ringIdx = (r < 0.50f) ? 1 : ((r < 0.79f) ? 2 : 3);
+            String pId = parentOf.getOrDefault(art.id(), centerAnchor.id());
+            placements.add(new StarPlacement(art, ringIdx, (float) (Math.cos(ang) * r), (float) (Math.sin(ang) * r), pId));
+        }
+
+        return placements;
+    }
+
+    private static int computeTreeDepthsDfs(String nodeId, int depth, Map<String, List<WikiArticle>> childrenMap, Map<String, Integer> depthMap) {
+        int maxD = depth;
+        for (WikiArticle child : childrenMap.getOrDefault(nodeId, List.of())) {
+            if (!depthMap.containsKey(child.id())) {
+                depthMap.put(child.id(), depth + 1);
+                maxD = Math.max(maxD, computeTreeDepthsDfs(child.id(), depth + 1, childrenMap, depthMap));
+            }
+        }
+        return maxD;
+    }
+
+    private static int computeLeafCountsDfs(String nodeId, Map<String, List<WikiArticle>> childrenMap, Map<String, Integer> leafCounts) {
+        List<WikiArticle> kids = childrenMap.getOrDefault(nodeId, List.of());
+        if (kids.isEmpty()) {
+            leafCounts.put(nodeId, 1);
+            return 1;
+        }
+        int sum = 0;
+        for (WikiArticle k : kids) {
+            sum += computeLeafCountsDfs(k.id(), childrenMap, leafCounts);
+        }
+        leafCounts.put(nodeId, Math.max(1, sum));
+        return Math.max(1, sum);
+    }
+
+    private static double assignSubtreeAnglesPlanar(
+            WikiArticle node,
+            double wedgeStart,
+            double wedgeEnd,
+            Map<String, List<WikiArticle>> childrenMap,
+            Map<String, Integer> leafCounts,
+            Map<String, Double> angleMap
+    ) {
+        List<WikiArticle> kids = childrenMap.getOrDefault(node.id(), List.of());
+        if (kids.isEmpty()) {
+            double mid = 0.5 * (wedgeStart + wedgeEnd);
+            angleMap.put(node.id(), mid);
+            return mid;
+        }
+        if (kids.size() == 1) {
+            // Single-child chain curves gently across its private angular sector (like a constellation arc)
+            // so deep chains never bunch up along one straight stick and never cross neighbor wedges!
+            double span = wedgeEnd - wedgeStart;
+            double myAng = wedgeStart + span * 0.22;
+            assignSubtreeAnglesPlanar(kids.get(0), wedgeStart + span * 0.28, wedgeEnd, childrenMap, leafCounts, angleMap);
+            angleMap.put(node.id(), myAng);
+            return myAng;
+        }
+
+        int totalLeaves = leafCounts.getOrDefault(node.id(), kids.size());
+        double cur = wedgeStart;
+        double firstChildAng = 0;
+        double lastChildAng = 0;
+
+        for (int i = 0; i < kids.size(); i++) {
+            WikiArticle child = kids.get(i);
+            int lc = leafCounts.getOrDefault(child.id(), 1);
+            double subSpan = (wedgeEnd - wedgeStart) * ((double) lc / totalLeaves);
+            double cAng = assignSubtreeAnglesPlanar(child, cur, cur + subSpan, childrenMap, leafCounts, angleMap);
+            if (i == 0) firstChildAng = cAng;
+            if (i == kids.size() - 1) lastChildAng = cAng;
+            cur += subSpan;
+        }
+
+        double parentMid = 0.5 * (firstChildAng + lastChildAng);
+        angleMap.put(node.id(), parentMid);
+        return parentMid;
+    }
+
+    private static float computeMonotonicRadius(int depth, int maxDepth) {
+        if (depth <= 0) return 0f;
+        if (maxDepth == 2) {
+            return depth == 1 ? 0.42f : 0.86f;
+        }
+        if (maxDepth == 3) {
+            return switch (depth) {
+                case 1 -> 0.36f;
+                case 2 -> 0.66f;
+                default -> 0.94f;
+            };
+        }
+        return 0.28f + 0.66f * ((float) (depth - 1) / (maxDepth - 1));
     }
 
     private static String resolveVisibleParentInSlice(WikiArticle node, String anchorId, Set<String> pageIds) {
@@ -745,12 +923,17 @@ public final class CodexWikiMetadata {
                         || id.contains("rose") || id.contains("blossom")) {
                     yield "Botanical Flora";
                 }
-                if ("env_fauna".equals(id) || "env_fauna".equals(prereq) || "env_cryo_stalker".equals(prereq)) {
+                if ("env_fauna".equals(id) || "env_fauna".equals(prereq)
+                        || "env_cryo_stalker".equals(prereq) || "env_grot".equals(prereq)) {
                     yield "Fauna Bestiary";
                 }
                 if ("env_biomes".equals(id) || "env_biomes".equals(prereq) || prereq.startsWith("env_biome_")
                         || prereq.equals("env_storm_swept_icebergs") || prereq.equals("env_spore_glazed_pack")
-                        || prereq.equals("env_materia_blessing")) {
+                        || prereq.equals("env_mirage_glacier") || prereq.equals("env_oasis_floes")
+                        || prereq.equals("env_dust_crusted_bergs") || prereq.equals("env_blood_ice_shallows")
+                        || prereq.equals("env_astral_skerries") || prereq.equals("env_aura_glazed_peak")
+                        || prereq.equals("env_silver_pine_taiga") || prereq.equals("env_cragged_scree")
+                        || prereq.equals("env_shaded_ridge") || prereq.equals("env_materia_blessing")) {
                     yield "Biomes & Regional Wonders";
                 }
                 yield "World Overview";

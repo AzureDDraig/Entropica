@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "entropica:necrotic_soil",
+    "entropica:rotten_peat",
+    "entropica:barrow_moss",
+    "entropica:resinous_pine_duff",
+    "entropica:wind_scoured_loess",
+    "entropica:crimson_ridge_moss",
+    "entropica:star_sparkle_grass_block",
+    "entropica:starlit_taiga_loam"
+  ]
+}

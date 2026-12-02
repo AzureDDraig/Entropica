@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:eclipse_ibex_horn",
+    "entropica:shadowed_eclipse_moss",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "entropica:penumbra_draught_ampoule",
+    "count": 1
+  }
+}

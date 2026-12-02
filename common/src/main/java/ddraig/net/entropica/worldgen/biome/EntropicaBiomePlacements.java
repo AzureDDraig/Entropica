@@ -49,6 +49,25 @@ public final class EntropicaBiomePlacements {
     public static final ResourceKey<Biome> DUST_CRUSTED_BERGS = key("dust_crusted_bergs");
     public static final ResourceKey<Biome> BLOOD_ICE_SHALLOWS = key("blood_ice_shallows");
     public static final ResourceKey<Biome> ASTRAL_SKERRIES = key("astral_skerries");
+    public static final ResourceKey<Biome> AURA_GLAZED_PEAK = key("aura_glazed_peak");
+    // --- Zone 2: Cold / Alpine / Boreal (Biomes 19-36) ---
+    public static final ResourceKey<Biome> SILVER_PINE_TAIGA = key("silver_pine_taiga");
+    public static final ResourceKey<Biome> CRAGGED_SCREE = key("cragged_scree");
+    public static final ResourceKey<Biome> SHADED_RIDGE = key("shaded_ridge");
+    public static final ResourceKey<Biome> VAPOROUS_ALPINE = key("vaporous_alpine");
+    public static final ResourceKey<Biome> BOREAL_HEATH = key("boreal_heath");
+    public static final ResourceKey<Biome> LIGHTNING_PEAK = key("lightning_peak");
+    public static final ResourceKey<Biome> FROST_TOMB_BARROW = key("frost_tomb_barrow");
+    public static final ResourceKey<Biome> VOID_CRACKED_ALPINE = key("void_cracked_alpine");
+    public static final ResourceKey<Biome> LUMINOUS_CRAGS = key("luminous_crags");
+    public static final ResourceKey<Biome> STORM_SWEPT_RIDGES = key("storm_swept_ridges");
+    public static final ResourceKey<Biome> SPORE_WOOD_ALPINE = key("spore_wood_alpine");
+    public static final ResourceKey<Biome> MIRAGE_CRAGS = key("mirage_crags");
+    public static final ResourceKey<Biome> AMBER_PINE_VALE = key("amber_pine_vale");
+    public static final ResourceKey<Biome> DUST_SCOURED_ALPINE = key("dust_scoured_alpine");
+    public static final ResourceKey<Biome> BLOOD_STONE_RIDGES = key("blood_stone_ridges");
+    public static final ResourceKey<Biome> ASTRAL_VALLEYS = key("astral_valleys");
+    public static final ResourceKey<Biome> AURA_ALPINE = key("aura_alpine");
 
     public static final List<ResourceKey<Biome>> ALL_ENTROPICA_BIOMES = List.of(
             BLUE_GLACIER_SHELF,
@@ -67,7 +86,25 @@ public final class EntropicaBiomePlacements {
             OASIS_FLOES,
             DUST_CRUSTED_BERGS,
             BLOOD_ICE_SHALLOWS,
-            ASTRAL_SKERRIES
+            ASTRAL_SKERRIES,
+            AURA_GLAZED_PEAK,
+            SILVER_PINE_TAIGA,
+            CRAGGED_SCREE,
+            SHADED_RIDGE,
+            VAPOROUS_ALPINE,
+            BOREAL_HEATH,
+            LIGHTNING_PEAK,
+            FROST_TOMB_BARROW,
+            VOID_CRACKED_ALPINE,
+            LUMINOUS_CRAGS,
+            STORM_SWEPT_RIDGES,
+            SPORE_WOOD_ALPINE,
+            MIRAGE_CRAGS,
+            AMBER_PINE_VALE,
+            DUST_SCOURED_ALPINE,
+            BLOOD_STONE_RIDGES,
+            ASTRAL_VALLEYS,
+            AURA_ALPINE
     );
 
     private static final Map<EntropicaBiome, BiomePlacementRule> RULES = new EnumMap<>(EntropicaBiome.class);
@@ -1492,13 +1529,12 @@ public final class EntropicaBiomePlacements {
                             resolveRegisteredBlockState("sanguine_ice", () -> ModBlocks.SANGUINE_ICE.get(), Blocks.PACKED_ICE));
                     SurfaceRules.RuleSource redClaySand = SurfaceRules.state(
                             resolveRegisteredBlockState("red_clay_sand", () -> ModBlocks.RED_CLAY_SAND.get(), Blocks.RED_SAND));
-                    SurfaceRules.RuleSource sanguineClayBricks = SurfaceRules.state(
-                            resolveRegisteredBlockState("sanguine_clay_bricks", () -> ModBlocks.SANGUINE_CLAY_BRICKS.get(), Blocks.MUD_BRICKS));
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
                     SurfaceRules.RuleSource deepslate = SurfaceRules.state(Blocks.DEEPSLATE.defaultBlockState());
 
                     // ~65% Sanguine Ice and ~35% Red Clay Sand on exposed coastal shelves above water
                     SurfaceRules.ConditionSource sanguineIceShelfBand = SurfaceRules.noiseCondition(Noises.ICE, -0.20D, 1.0D);
-                    SurfaceRules.ConditionSource clayBricksFoundationBand = SurfaceRules.noiseCondition(Noises.ICE, 0.24D, 1.0D);
+                    SurfaceRules.ConditionSource tuffFoundationBand = SurfaceRules.noiseCondition(Noises.ICE, 0.24D, 1.0D);
 
                     return SurfaceRules.ifTrue(
                             SurfaceRules.abovePreliminarySurface(),
@@ -1510,14 +1546,14 @@ public final class EntropicaBiomePlacements {
                                                     SurfaceRules.ifTrue(
                                                             SurfaceRules.waterBlockCheck(-1, 0),
                                                             SurfaceRules.sequence(
-                                                                    SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, sanguineClayBricks),
+                                                                    SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, tuff),
                                                                     SurfaceRules.ifTrue(sanguineIceShelfBand, sanguineIce),
                                                                     redClaySand
                                                             )
                                                     ),
                                                     // Underwater shallow bay floor: Red Clay Sand
                                                     SurfaceRules.sequence(
-                                                            SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, sanguineClayBricks),
+                                                            SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, tuff),
                                                             redClaySand
                                                     )
                                             )
@@ -1525,14 +1561,14 @@ public final class EntropicaBiomePlacements {
                                     SurfaceRules.ifTrue(
                                             SurfaceRules.UNDER_FLOOR,
                                             SurfaceRules.sequence(
-                                                    SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, sanguineClayBricks),
+                                                    SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, tuff),
                                                     redClaySand
                                             )
                                     ),
                                     SurfaceRules.ifTrue(
                                             SurfaceRules.DEEP_UNDER_FLOOR,
                                             SurfaceRules.sequence(
-                                                    SurfaceRules.ifTrue(clayBricksFoundationBand, sanguineClayBricks),
+                                                    SurfaceRules.ifTrue(tuffFoundationBand, tuff),
                                                     deepslate
                                             )
                                     )
@@ -1691,6 +1727,2383 @@ public final class EntropicaBiomePlacements {
                                                     SurfaceRules.ifTrue(above60, packedIce),
                                                     SurfaceRules.ifTrue(deepImpactiteBand, astralImpactite),
                                                     deepslate
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #18 — 2.18 Aura-Glazed Peak (Overworld | Aura + Glacial | Rare)
+        // Spec: Towering cloud-piercing far-inland polar alpine peaks & jagged horns,
+        //       100% 6D-disjoint from ALL Biomes #1-#17:
+        //   - Slice 1 (+High Weirdness Very-High-Continentalness Jagged Peaks):
+        //       TEMP_ICY, FULL_RANGE humidity, continentalness 0.46..1.0 (> 0.45 Biome #5
+        //       & > 0.08 coastal Biomes #1-#3,#6,#9,#11,#12,#15-#17), erosion -1.0..-0.375
+        //       (< -0.35 Biomes #4,#7,#8,#10,#13,#14), DEPTH_SURFACE_AND_FLOOR,
+        //       weirdness 0.40..1.0.
+        //   - Slice 2 (-High Weirdness Very-High-Continentalness Jagged Peaks):
+        //       TEMP_ICY, FULL_RANGE humidity, continentalness 0.46..1.0, erosion -1.0..-0.375,
+        //       DEPTH_SURFACE_AND_FLOOR, weirdness -1.0..-0.40.
+        //   - Slice 3 (Mid-Weirdness High-Summit Ridges):
+        //       TEMP_ICY, FULL_RANGE humidity, continentalness 0.46..1.0, erosion -1.0..-0.55
+        //       (< -0.35 Biomes #4,#7,#8,#10,#13,#14), DEPTH_SURFACE_AND_FLOOR,
+        //       weirdness -0.39..0.39 (strictly disjoint from Slices 1 & 2).
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.AURA_GLAZED_PEAK)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High Weirdness Very-High-Continentalness Jagged Peaks
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(EntropicaClimatePresets.TEMP_ICY)
+                        .humidity(EntropicaClimatePresets.FULL_RANGE)
+                        .continentalness(0.46F, 1.0F)
+                        .erosion(-1.0F, -0.375F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(0.40F, 1.0F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High Weirdness Very-High-Continentalness Jagged Peaks
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(EntropicaClimatePresets.TEMP_ICY)
+                        .humidity(EntropicaClimatePresets.FULL_RANGE)
+                        .continentalness(0.46F, 1.0F)
+                        .erosion(-1.0F, -0.375F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-1.0F, -0.40F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 3: Mid-Weirdness High-Summit Ridges
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(EntropicaClimatePresets.TEMP_ICY)
+                        .humidity(EntropicaClimatePresets.FULL_RANGE)
+                        .continentalness(0.46F, 1.0F)
+                        .erosion(-1.0F, -0.55F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-0.39F, 0.39F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    // Strictly ZERO grass or dirt blocks!
+                    SurfaceRules.RuleSource mirageIce = SurfaceRules.state(
+                            resolveBlock("mirage_ice", Blocks.BLUE_ICE).defaultBlockState());
+                    SurfaceRules.RuleSource zephyrIce = SurfaceRules.state(
+                            resolveBlock("zephyr_ice", Blocks.PACKED_ICE).defaultBlockState());
+                    SurfaceRules.RuleSource cloudBank = SurfaceRules.state(
+                            resolveBlock("cloud_bank_block", Blocks.SNOW_BLOCK).defaultBlockState());
+                    SurfaceRules.RuleSource blueIce = SurfaceRules.state(Blocks.BLUE_ICE.defaultBlockState());
+                    SurfaceRules.RuleSource packedIce = SurfaceRules.state(Blocks.PACKED_ICE.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+
+                    SurfaceRules.ConditionSource atOrAbove130 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(130), 0);
+                    SurfaceRules.ConditionSource atOrAbove114 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(114), 0);
+                    SurfaceRules.ConditionSource below128 = SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(128), 0));
+
+                    SurfaceRules.ConditionSource steepMirageBand = SurfaceRules.noiseCondition(Noises.ICE, 0.28D, 1.0D);
+                    SurfaceRules.ConditionSource steepZephyrBand = SurfaceRules.noiseCondition(Noises.ICE, -0.10D, 0.28D);
+                    SurfaceRules.ConditionSource steepCalciteBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.24D, 1.0D);
+
+                    SurfaceRules.ConditionSource summitMirageBand = SurfaceRules.noiseCondition(Noises.ICE, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource summitZephyrBand = SurfaceRules.noiseCondition(Noises.ICE, 0.04D, 0.32D);
+                    SurfaceRules.ConditionSource summitCalciteBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.30D, 1.0D);
+
+                    SurfaceRules.ConditionSource waistCloudPocketBand = SurfaceRules.noiseCondition(Noises.ICE, 0.22D, 1.0D);
+                    SurfaceRules.ConditionSource waistCalciteBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.16D, 1.0D);
+                    SurfaceRules.ConditionSource waistStoneBand = SurfaceRules.noiseCondition(Noises.ICE, -1.0D, -0.28D);
+
+                    SurfaceRules.ConditionSource subBlueIceBand = SurfaceRules.noiseCondition(Noises.ICE, 0.20D, 1.0D);
+                    SurfaceRules.ConditionSource subCalciteBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.22D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    // Steep sheer mountain walls: noise-banded Mirage Ice, Zephyr Ice, Calcite & Blue Ice
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepMirageBand, mirageIce),
+                                                    SurfaceRules.ifTrue(steepZephyrBand, zephyrIce),
+                                                    SurfaceRules.ifTrue(steepCalciteBand, calcite),
+                                                    blueIce
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    // High summit floor (Y >= 130): Snow Block, Mirage Ice, Zephyr Ice & Calcite
+                                                    SurfaceRules.ifTrue(
+                                                            atOrAbove130,
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, blueIce),
+                                                                    SurfaceRules.ifTrue(summitMirageBand, mirageIce),
+                                                                    SurfaceRules.ifTrue(summitZephyrBand, zephyrIce),
+                                                                    SurfaceRules.ifTrue(summitCalciteBand, calcite),
+                                                                    snowBlock
+                                                            )
+                                                    ),
+                                                    // Mountain-waist cloud collar floor (Y = 114..127): Cloud-Bank Cushion pockets + Packed Ice, Calcite & Stone
+                                                    SurfaceRules.ifTrue(
+                                                            atOrAbove114,
+                                                            SurfaceRules.ifTrue(
+                                                                    below128,
+                                                                    SurfaceRules.sequence(
+                                                                            SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, blueIce),
+                                                                            SurfaceRules.ifTrue(
+                                                                                    SurfaceRules.waterBlockCheck(-1, 0),
+                                                                                    SurfaceRules.ifTrue(waistCloudPocketBand, cloudBank)
+                                                                            ),
+                                                                            SurfaceRules.ifTrue(waistCalciteBand, calcite),
+                                                                            SurfaceRules.ifTrue(waistStoneBand, stone),
+                                                                            packedIce
+                                                                    )
+                                                            )
+                                                    ),
+                                                    // Transition & lower mountain slopes (Y < 114 or Y = 128..129): Packed Ice, Calcite & Stone
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(SurfaceRules.ON_CEILING, calcite),
+                                                            SurfaceRules.ifTrue(waistCalciteBand, calcite),
+                                                            SurfaceRules.ifTrue(waistStoneBand, stone),
+                                                            packedIce
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(subBlueIceBand, blueIce),
+                                                    SurfaceRules.ifTrue(subCalciteBand, calcite),
+                                                    packedIce
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(subBlueIceBand, blueIce),
+                                                    SurfaceRules.ifTrue(subCalciteBand, calcite),
+                                                    packedIce
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #19 — 3.19 Silver-Pine Taiga (Overworld | Overgrowth + Glacial | Common)
+        // Zone 2 Opener (Cold / Alpine / Boreal):
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F (TEMP_ICY), guaranteeing
+        //     100% 6D disjointness from ALL 18 Zone 1 Polar Biomes (#1-#18)!
+        //   - Medium continentalness [0.03F, 0.55F] & High erosion [0.25F, 1.00F] generate
+        //     smooth, glacier-worn rolling hills and wide misty boreal valleys.
+        //   - Surface mosaic of Moss Block, Coarse Dirt, Blue Frozen Moss, Podzol & Snow Block,
+        //     with reused Vitae Spring-Stone lining submerged pool/river beds.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.SILVER_PINE_TAIGA)
+                .dimension(LevelStem.OVERWORLD)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.05F, 1.00F)
+                        .continentalness(0.03F, 0.55F)
+                        .erosion(0.25F, 1.00F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-0.39F, 0.39F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource mossBlock = SurfaceRules.state(Blocks.MOSS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource podzol = SurfaceRules.state(Blocks.PODZOL.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource blueFrozenMoss = SurfaceRules.state(
+                            resolveBlock("blue_frozen_moss", Blocks.MOSS_BLOCK).defaultBlockState());
+                    SurfaceRules.RuleSource vitaeSpringStone = SurfaceRules.state(
+                            resolveBlock("vitae_spring_stone", Blocks.TUFF).defaultBlockState());
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveBlock("coarse_gravel", Blocks.GRAVEL).defaultBlockState());
+
+                    SurfaceRules.ConditionSource mossBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.22D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.12D, 0.22D);
+                    SurfaceRules.ConditionSource blueMossBand = SurfaceRules.noiseCondition(Noises.ICE, 0.28D, 1.0D);
+                    SurfaceRules.ConditionSource podzolBand = SurfaceRules.noiseCondition(Noises.ICE, -0.28D, -0.05D);
+                    SurfaceRules.ConditionSource submergedSpringBand = SurfaceRules.noiseCondition(Noises.ICE, 0.10D, 1.0D);
+                    SurfaceRules.ConditionSource deepTuffBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.05D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    // Dry boreal forest floor mosaic above water
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(mossBand, mossBlock),
+                                                                    SurfaceRules.ifTrue(coarseDirtBand, coarseDirt),
+                                                                    SurfaceRules.ifTrue(blueMossBand, blueFrozenMoss),
+                                                                    SurfaceRules.ifTrue(podzolBand, podzol),
+                                                                    snowBlock
+                                                            )
+                                                    ),
+                                                    // Submerged spring/stream beds: Vitae Spring-Stone & Coarse Gravel
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(submergedSpringBand, vitaeSpringStone),
+                                                            coarseGravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(coarseDirtBand, coarseDirt),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(deepTuffBand, tuff),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #20 — 3.20 Cragged Scree (Overworld | Arid + Aegis | Uncommon)
+        // Zone 2 Dry Mountain-Base Talus & Quartz Monolith Slopes:
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F (TEMP_ICY), guaranteeing
+        //     0.00% 6D overlap with all 18 Zone 1 Polar Biomes (#1-#18).
+        //   - Dry humidity [-1.00F, -0.10F] (< 0.05F) AND medium talus erosion [-0.37F, 0.18F]
+        //     (< 0.25F) guarantee double-disjointness (0.00% overlap) with #19 Silver-Pine Taiga.
+        //   - Surface mosaic of Coarse Gravel, Gravel, Quartz Rubble, Coarse Dirt, Andesite,
+        //     Cobblestone & Tuff across 45-degree slopes, with Calcite-veined stone crag faces.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.CRAGGED_SCREE)
+                .dimension(LevelStem.OVERWORLD)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.10F)
+                        .continentalness(0.25F, 0.85F)
+                        .erosion(-0.37F, 0.18F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-0.38F, 0.38F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource cobblestone = SurfaceRules.state(Blocks.COBBLESTONE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveBlock("coarse_gravel", Blocks.GRAVEL).defaultBlockState());
+                    SurfaceRules.RuleSource quartzRubble = SurfaceRules.state(
+                            resolveBlock("quartz_rubble", Blocks.GRAVEL).defaultBlockState());
+
+                    SurfaceRules.ConditionSource calciteVeinBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.38D, 1.0D);
+                    SurfaceRules.ConditionSource steepAndesiteBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.15D, 1.0D);
+                    SurfaceRules.ConditionSource steepTuffBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.20D, 0.15D);
+                    SurfaceRules.ConditionSource coarseGravelBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.24D, 1.0D);
+                    SurfaceRules.ConditionSource gravelBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.08D, 0.24D);
+                    SurfaceRules.ConditionSource quartzRubbleBand = SurfaceRules.noiseCondition(Noises.ICE, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.32D, -0.08D);
+                    SurfaceRules.ConditionSource cobbleBand = SurfaceRules.noiseCondition(Noises.ICE, -0.28D, -0.06D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(calciteVeinBand, calcite),
+                                                    SurfaceRules.ifTrue(steepAndesiteBand, andesite),
+                                                    SurfaceRules.ifTrue(steepTuffBand, tuff),
+                                                    stone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(quartzRubbleBand, quartzRubble),
+                                                                    SurfaceRules.ifTrue(coarseGravelBand, coarseGravel),
+                                                                    SurfaceRules.ifTrue(gravelBand, gravel),
+                                                                    SurfaceRules.ifTrue(coarseDirtBand, coarseDirt),
+                                                                    SurfaceRules.ifTrue(cobbleBand, cobblestone),
+                                                                    andesite
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(quartzRubbleBand, quartzRubble),
+                                                            coarseGravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(coarseGravelBand, coarseGravel),
+                                                    SurfaceRules.ifTrue(gravelBand, gravel),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepAndesiteBand, andesite),
+                                                    SurfaceRules.ifTrue(steepTuffBand, tuff),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #21 — 3.21 Shaded Ridge (Overworld | Eclipse + Aegis | Rare)
+        // Zone 2 Tall Dark-Stone Mountain Chains & Basalt/Void-Quartz Spire Ridges:
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F (TEMP_ICY), guaranteeing
+        //     0.000000% 6D overlap with all 18 Zone 1 Polar Biomes (#1-#18).
+        //   - Sheer peak erosion [-1.00F, -0.38F] (< -0.37F of #20 & < 0.25F of #19) AND
+        //     high weirdness [0.40F, 1.00F] / [-1.00F, -0.40F] (outside #19 [-0.39, 0.39]
+        //     & #20 [-0.38, 0.38]) guarantee double-disjointness (0.000000% overlap) across
+        //     all registered points of Biomes #1-#20.
+        //   - Surface rules: steep() hexagonal Basalt Column & Basalt ribbed with Deepslate
+        //     & Void Quartz Block; ON_FLOOR mosaic of Deepslate, Basalt, Smooth Basalt, Tuff,
+        //     Blue Frozen Moss cushions, and Void Quartz Block outcrops.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.SHADED_RIDGE)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High Weirdness Inland Sheer Spire Ridges
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.35F)
+                        .continentalness(0.30F, 0.70F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High Weirdness Inland Sheer Spire Ridges
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.35F)
+                        .continentalness(0.30F, 0.70F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource basaltColumn = SurfaceRules.state(
+                            resolveRegisteredBlockState("basalt_column", () -> ModBlocks.BASALT_COLUMN.get(), Blocks.BASALT));
+                    SurfaceRules.RuleSource voidQuartzBlock = SurfaceRules.state(
+                            resolveRegisteredBlockState("void_quartz_block", () -> ModBlocks.VOID_QUARTZ_BLOCK.get(), Blocks.AMETHYST_BLOCK));
+                    SurfaceRules.RuleSource blueFrozenMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("blue_frozen_moss", () -> ModBlocks.BLUE_FROZEN_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel", () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+                    SurfaceRules.RuleSource basalt = SurfaceRules.state(Blocks.BASALT.defaultBlockState());
+                    SurfaceRules.RuleSource smoothBasalt = SurfaceRules.state(Blocks.SMOOTH_BASALT.defaultBlockState());
+                    SurfaceRules.RuleSource deepslate = SurfaceRules.state(Blocks.DEEPSLATE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+
+                    SurfaceRules.ConditionSource steepQuartzVeinBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.42D, 1.0D);
+                    SurfaceRules.ConditionSource steepDeepslateBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.18D, 1.0D);
+                    SurfaceRules.ConditionSource steepBasaltBand = SurfaceRules.noiseCondition(Noises.ICE, -0.20D, 0.20D);
+
+                    SurfaceRules.ConditionSource floorQuartzOutcropBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.40D, 1.0D);
+                    SurfaceRules.ConditionSource floorBlueMossBand = SurfaceRules.noiseCondition(Noises.ICE, 0.28D, 1.0D);
+                    SurfaceRules.ConditionSource floorBasaltBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.22D, 1.0D);
+                    SurfaceRules.ConditionSource floorSmoothBasaltBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.10D, 0.22D);
+                    SurfaceRules.ConditionSource floorTuffBand = SurfaceRules.noiseCondition(Noises.ICE, -0.30D, -0.06D);
+                    SurfaceRules.ConditionSource tarnGravelBand = SurfaceRules.noiseCondition(Noises.ICE, 0.12D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepQuartzVeinBand, voidQuartzBlock),
+                                                    SurfaceRules.ifTrue(steepDeepslateBand, deepslate),
+                                                    SurfaceRules.ifTrue(steepBasaltBand, basalt),
+                                                    basaltColumn
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(floorQuartzOutcropBand, voidQuartzBlock),
+                                                                    SurfaceRules.ifTrue(floorBlueMossBand, blueFrozenMoss),
+                                                                    SurfaceRules.ifTrue(floorBasaltBand, basalt),
+                                                                    SurfaceRules.ifTrue(floorSmoothBasaltBand, smoothBasalt),
+                                                                    SurfaceRules.ifTrue(floorTuffBand, tuff),
+                                                                    deepslate
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(tarnGravelBand, coarseGravel),
+                                                            smoothBasalt
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(floorSmoothBasaltBand, smoothBasalt),
+                                                    SurfaceRules.ifTrue(floorTuffBand, tuff),
+                                                    deepslate
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepBasaltBand, basalt),
+                                                    deepslate
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #22 — 3.22 Vaporous Alpine (Overworld | Vapor + Aura | Uncommon)
+        // Zone 2 Elevated Geothermal Mountain Meadows & Steaming Sinter Terraces:
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F (TEMP_ICY) -> 0.000000%
+        //     overlap with all 18 Zone 1 Polar Biomes (#1-#18).
+        //   - Weirdness [0.40F, 1.00F] / [-1.00F, -0.40F] is strictly outside #19 [-0.39, 0.39]
+        //     & #20 [-0.38, 0.38]; Erosion [0.22F, 0.85F] is strictly above #21 [-1.00, -0.38]
+        //     & #20 [-0.37, 0.18]; Humidity [0.10F, 1.00F] is humid geothermal vapor basins.
+        //   - Smooth broadband noise surface rules (0 bricks, 0 tiles, 0 checkerboard):
+        //     Moss Block, Geyser Sinter, Steaming Spring Stone, Calcite, Blue Frozen Moss,
+        //     Coarse Dirt, and Snow Block at Y >= 122, with natural Tuff, Smooth Basalt, & Basalt
+        //     on steep slopes and Steaming Spring Stone + Gravel in warm spring beds.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.VAPOROUS_ALPINE)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High Weirdness Elevated Geothermal Alpine Meadows
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.10F, 1.00F)
+                        .continentalness(0.38F, 0.88F)
+                        .erosion(0.22F, 0.85F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High Weirdness Elevated Geothermal Alpine Meadows
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.10F, 1.00F)
+                        .continentalness(0.38F, 0.88F)
+                        .erosion(0.22F, 0.85F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource geyserSinter = SurfaceRules.state(
+                            resolveRegisteredBlockState("geyser_sinter", () -> ModBlocks.GEYSER_SINTER.get(), Blocks.CALCITE));
+                    SurfaceRules.RuleSource steamingSpringStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("steaming_spring_stone", () -> ModBlocks.STEAMING_SPRING_STONE.get(), Blocks.SMOOTH_BASALT));
+                    SurfaceRules.RuleSource blueFrozenMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("blue_frozen_moss", () -> ModBlocks.BLUE_FROZEN_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource basaltColumn = SurfaceRules.state(
+                            resolveRegisteredBlockState("basalt_column", () -> ModBlocks.BASALT_COLUMN.get(), Blocks.BASALT));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel", () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.RuleSource mossBlock = SurfaceRules.state(Blocks.MOSS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource smoothBasalt = SurfaceRules.state(Blocks.SMOOTH_BASALT.defaultBlockState());
+                    SurfaceRules.RuleSource basalt = SurfaceRules.state(Blocks.BASALT.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+
+                    SurfaceRules.ConditionSource highSnowLine = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(122), 0);
+
+                    SurfaceRules.ConditionSource steepSmoothBasaltBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.18D, 1.0D);
+                    SurfaceRules.ConditionSource steepBasaltBand22 = SurfaceRules.noiseCondition(Noises.ICE, 0.22D, 1.0D);
+                    SurfaceRules.ConditionSource steepBasaltColBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.36D, 1.0D);
+
+                    SurfaceRules.ConditionSource highCalciteBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource highBlueMossBand = SurfaceRules.noiseCondition(Noises.ICE, 0.26D, 1.0D);
+
+                    SurfaceRules.ConditionSource sinterTerraceBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource springStoneBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.16D, 0.32D);
+                    SurfaceRules.ConditionSource calciteMeadowBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource blueMossMeadowBand = SurfaceRules.noiseCondition(Noises.ICE, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtMeadowBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.34D, -0.14D);
+
+                    SurfaceRules.ConditionSource warmBedSpringStoneBand = SurfaceRules.noiseCondition(Noises.ICE, 0.05D, 1.0D);
+                    SurfaceRules.ConditionSource warmBedCoarseGravelBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.12D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    // Steep alpine valley walls: natural Smooth Basalt, Basalt, Basalt Column & Tuff
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepBasaltColBand, basaltColumn),
+                                                    SurfaceRules.ifTrue(steepSmoothBasaltBand, smoothBasalt),
+                                                    SurfaceRules.ifTrue(steepBasaltBand22, basalt),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    // Dry alpine meadow surface mosaic above water
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    // High-elevation alpine snow caps (Y >= 122)
+                                                                    SurfaceRules.ifTrue(
+                                                                            highSnowLine,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(sinterTerraceBand, geyserSinter),
+                                                                                    SurfaceRules.ifTrue(highCalciteBand, calcite),
+                                                                                    SurfaceRules.ifTrue(highBlueMossBand, blueFrozenMoss),
+                                                                                    snowBlock
+                                                                            )
+                                                                    ),
+                                                                    // Meadow mosaic below snowline (Y < 122)
+                                                                    SurfaceRules.ifTrue(sinterTerraceBand, geyserSinter),
+                                                                    SurfaceRules.ifTrue(springStoneBand, steamingSpringStone),
+                                                                    SurfaceRules.ifTrue(calciteMeadowBand, calcite),
+                                                                    SurfaceRules.ifTrue(blueMossMeadowBand, blueFrozenMoss),
+                                                                    SurfaceRules.ifTrue(coarseDirtMeadowBand, coarseDirt),
+                                                                    mossBlock
+                                                            )
+                                                    ),
+                                                    // Submerged warm spring & tarn beds: Steaming Spring Stone, Coarse Gravel & Gravel
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(warmBedSpringStoneBand, steamingSpringStone),
+                                                            SurfaceRules.ifTrue(warmBedCoarseGravelBand, coarseGravel),
+                                                            gravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(sinterTerraceBand, geyserSinter),
+                                                    SurfaceRules.ifTrue(calciteMeadowBand, calcite),
+                                                    SurfaceRules.ifTrue(coarseDirtMeadowBand, coarseDirt),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepSmoothBasaltBand, smoothBasalt),
+                                                    SurfaceRules.ifTrue(steepBasaltBand22, basalt),
+                                                    tuff
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #23 — 3.23 Boreal Heath (Overworld | Blight + Taiga | Uncommon)
+        // Zone 2 Cold Decaying Moorland, Peat Hags & Murky Blight Pools:
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F (TEMP_ICY) -> 0.000000%
+        //     overlap with all 18 Zone 1 Polar Biomes (#1-#18).
+        //   - Continentalness [-0.08F, 0.36F] is strictly below #22 Vaporous Alpine [0.38, 0.88];
+        //     Erosion [-0.36F, 0.20F] is strictly above #21 Shaded Ridge [-1.00, -0.38] & strictly
+        //     below #22 [0.22, 0.85] & #19 [0.25, 1.00]; Weirdness [0.40F, 1.00F] / [-1.00F, -0.40F]
+        //     is strictly outside #19 [-0.39, 0.39] & #20 [-0.38, 0.38].
+        //   - Smooth broadband noise surface rules (0 masonry variants, 0 checkerboard):
+        //     Grass Block (withered #7A7858 tint), Rotten Peat, Mud, Necrotic Soil, Barrow Moss,
+        //     Podzol, and Coarse Dirt, with natural Tuff & Cobblestone on steep banks and
+        //     Mud + Rotten Peat + Clay in blight-pool beds.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.BOREAL_HEATH)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High Weirdness Rolling Boreal Heathland & Peat Moors
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.10F, 1.00F)
+                        .continentalness(-0.08F, 0.36F)
+                        .erosion(-0.36F, 0.20F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High Weirdness Rolling Boreal Heathland & Peat Moors
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.10F, 1.00F)
+                        .continentalness(-0.08F, 0.36F)
+                        .erosion(-0.36F, 0.20F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource rottenPeat = SurfaceRules.state(
+                            resolveBlock("rotten_peat", Blocks.PODZOL).defaultBlockState());
+                    SurfaceRules.RuleSource necroticSoil = SurfaceRules.state(
+                            resolveRegisteredBlockState("necrotic_soil", () -> ModBlocks.NECROTIC_SOIL.get(), Blocks.COARSE_DIRT));
+                    SurfaceRules.RuleSource barrowMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("barrow_moss", () -> ModBlocks.BARROW_MOSS.get(), Blocks.MOSS_BLOCK));
+
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource mud = SurfaceRules.state(Blocks.MUD.defaultBlockState());
+                    SurfaceRules.RuleSource podzol = SurfaceRules.state(Blocks.PODZOL.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource cobblestone = SurfaceRules.state(Blocks.COBBLESTONE.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+
+                    SurfaceRules.ConditionSource steepCobbleBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.16D, 1.0D);
+
+                    SurfaceRules.ConditionSource peatHagBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.28D, 1.0D);
+                    SurfaceRules.ConditionSource bogMudBand = SurfaceRules.noiseCondition(Noises.ICE, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource necroticMoorBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.30D, 1.0D);
+                    SurfaceRules.ConditionSource barrowMossBand = SurfaceRules.noiseCondition(Noises.ICE, -0.36D, -0.16D);
+                    SurfaceRules.ConditionSource podzolMoorBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.26D, -0.06D);
+                    SurfaceRules.ConditionSource coarseDirtMoorBand = SurfaceRules.noiseCondition(Noises.CALCITE, -0.34D, -0.14D);
+
+                    SurfaceRules.ConditionSource poolMudBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.08D, 1.0D);
+                    SurfaceRules.ConditionSource poolPeatBand = SurfaceRules.noiseCondition(Noises.ICE, -0.12D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    // Steep eroded peat-hag & gully banks: natural Cobblestone & Tuff
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepCobbleBand, cobblestone),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    // Dry decaying boreal moorland mosaic above water
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(peatHagBand, rottenPeat),
+                                                                    SurfaceRules.ifTrue(bogMudBand, mud),
+                                                                    SurfaceRules.ifTrue(necroticMoorBand, necroticSoil),
+                                                                    SurfaceRules.ifTrue(barrowMossBand, barrowMoss),
+                                                                    SurfaceRules.ifTrue(podzolMoorBand, podzol),
+                                                                    SurfaceRules.ifTrue(coarseDirtMoorBand, coarseDirt),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    // Submerged murky blight-pool & mire beds: Mud, Rotten Peat & Clay
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(poolMudBand, mud),
+                                                            SurfaceRules.ifTrue(poolPeatBand, rottenPeat),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(peatHagBand, rottenPeat),
+                                                    SurfaceRules.ifTrue(bogMudBand, mud),
+                                                    SurfaceRules.ifTrue(necroticMoorBand, necroticSoil),
+                                                    coarseDirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepCobbleBand, cobblestone),
+                                                    tuff
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #24 — 3.24 Lightning Peak (Overworld | Lightning + Aegis | Rare)
+        // Spec: Very high inland mountain continentalness, sheer low erosion (jagged spires
+        //       above Y=140), low uniform weirdness, dry storm-scoured stone & exposed copper
+        //       veins (strictly ZERO ice/snow, ZERO cut copper, ZERO bricks, ZERO new blocks).
+        //       100% 6D-disjoint from ALL Biomes #1-#23:
+        //         - T = TEMP_COLD (-0.44..-0.15) -> strictly > -0.45 of Polar Zone 1 (#1-#18)
+        //         - C = 0.65..1.00 (high inland mountain chains)
+        //         - E = -1.00..-0.39 -> strictly < -0.37 (#20), < -0.36 (#23), < 0.22 (#22), < 0.25 (#19)
+        //         - D = -0.10..0.18
+        //         - W = -0.38..0.38 -> strictly inside (-0.40, 0.40) of #21, #22, #23
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.LIGHTNING_PEAK)
+                .dimension(LevelStem.OVERWORLD)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(EntropicaClimatePresets.TEMP_COLD)
+                        .humidity(EntropicaClimatePresets.FULL_RANGE)
+                        .continentalness(0.65F, 1.00F)
+                        .erosion(-1.00F, -0.39F)
+                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
+                        .weirdness(-0.38F, 0.38F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource deepslate = SurfaceRules.state(Blocks.DEEPSLATE.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource copperOre = SurfaceRules.state(Blocks.COPPER_ORE.defaultBlockState());
+                    SurfaceRules.RuleSource rawCopper = SurfaceRules.state(Blocks.RAW_COPPER_BLOCK.defaultBlockState());
+
+                    SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("aegis_plated_stone",
+                                    () -> ModBlocks.AEGIS_PLATED_STONE.get(), Blocks.ANDESITE));
+                    SurfaceRules.RuleSource fulguriteBlock = SurfaceRules.state(
+                            resolveRegisteredBlockState("fulgurite_block",
+                                    () -> ModBlocks.FULGURITE_BLOCK.get(), Blocks.TUFF));
+                    SurfaceRules.RuleSource quartzRubble = SurfaceRules.state(
+                            resolveRegisteredBlockState("quartz_rubble",
+                                    () -> ModBlocks.QUARTZ_RUBBLE.get(), Blocks.GRAVEL));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel",
+                                    () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.ConditionSource aboveY136 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(136), 0);
+                    SurfaceRules.ConditionSource aboveY162 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(162), 0);
+
+                    // Crisp Stony-Peaks-style geological strata bands of Block of Raw Copper + Copper Ore
+                    // (thin ribbon bands cutting through storm-grey rock — never coating the whole mountain top,
+                    // and strictly ZERO solid smelted copper blocks / cut_copper!)
+                    SurfaceRules.ConditionSource rawCopperRibbonLower = SurfaceRules.noiseCondition(Noises.CALCITE, -0.018D, 0.018D);
+                    SurfaceRules.ConditionSource copperOreMarginLower = SurfaceRules.noiseCondition(Noises.CALCITE, -0.042D, 0.042D);
+                    SurfaceRules.ConditionSource rawCopperRibbonUpper = SurfaceRules.noiseCondition(Noises.CALCITE, 0.380D, 0.415D);
+                    SurfaceRules.ConditionSource copperOreMarginUpper = SurfaceRules.noiseCondition(Noises.CALCITE, 0.355D, 0.440D);
+                    SurfaceRules.ConditionSource deepCopperOreSeam = SurfaceRules.noiseCondition(Noises.CALCITE, -0.032D, 0.032D);
+
+                    // Storm-struck rock & talus mosaic bands (zero snow/ice!)
+                    SurfaceRules.ConditionSource fulguriteScarBand = SurfaceRules.noiseCondition(Noises.RIDGE, 0.58D, 1.0D);
+                    SurfaceRules.ConditionSource aegisPlateBand = SurfaceRules.noiseCondition(Noises.RIDGE, 0.32D, 0.58D);
+                    SurfaceRules.ConditionSource quartzRubbleBand = SurfaceRules.noiseCondition(Noises.GRAVEL, 0.36D, 1.0D);
+                    SurfaceRules.ConditionSource coarseGravelBand = SurfaceRules.noiseCondition(Noises.GRAVEL, 0.12D, 0.36D);
+                    SurfaceRules.ConditionSource andesiteBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.08D, 0.42D);
+                    SurfaceRules.ConditionSource tuffBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.34D, 0.08D);
+                    SurfaceRules.ConditionSource deepslateSpireBand = SurfaceRules.noiseCondition(Noises.RIDGE, -1.0D, -0.45D);
+                    SurfaceRules.ConditionSource lowerColDirtBand = SurfaceRules.noiseCondition(Noises.PATCH, 0.45D, 1.0D);
+
+                    SurfaceRules.RuleSource bandedRawCopperStrata = SurfaceRules.sequence(
+                            SurfaceRules.ifTrue(aboveY162, SurfaceRules.ifTrue(rawCopperRibbonUpper, rawCopper)),
+                            SurfaceRules.ifTrue(aboveY162, SurfaceRules.ifTrue(copperOreMarginUpper, copperOre)),
+                            SurfaceRules.ifTrue(aboveY136, SurfaceRules.ifTrue(rawCopperRibbonLower, rawCopper)),
+                            SurfaceRules.ifTrue(copperOreMarginLower, copperOre)
+                    );
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    // Sheer jagged grey stone & raw-copper-banded spire cliffs
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    bandedRawCopperStrata,
+                                                    SurfaceRules.ifTrue(aegisPlateBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(deepslateSpireBand, deepslate),
+                                                    SurfaceRules.ifTrue(andesiteBand, andesite),
+                                                    SurfaceRules.ifTrue(tuffBand, tuff),
+                                                    stone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    bandedRawCopperStrata,
+                                                                    SurfaceRules.ifTrue(fulguriteScarBand, fulguriteBlock),
+                                                                    SurfaceRules.ifTrue(aegisPlateBand, aegisPlatedStone),
+                                                                    SurfaceRules.ifTrue(quartzRubbleBand, quartzRubble),
+                                                                    SurfaceRules.ifTrue(coarseGravelBand, coarseGravel),
+                                                                    SurfaceRules.ifTrue(deepslateSpireBand, deepslate),
+                                                                    SurfaceRules.ifTrue(andesiteBand, andesite),
+                                                                    SurfaceRules.ifTrue(tuffBand, tuff),
+                                                                    SurfaceRules.ifTrue(lowerColDirtBand, coarseDirt),
+                                                                    stone
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(coarseGravelBand, coarseGravel),
+                                                            gravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    bandedRawCopperStrata,
+                                                    SurfaceRules.ifTrue(aegisPlateBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(andesiteBand, andesite),
+                                                    SurfaceRules.ifTrue(tuffBand, tuff),
+                                                    stone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(deepCopperOreSeam, copperOre),
+                                                    SurfaceRules.ifTrue(deepslateSpireBand, deepslate),
+                                                    SurfaceRules.ifTrue(tuffBand, tuff),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #25 — 3.25 Frost-Tomb Barrow (Overworld | Barrow + Taiga | Rare)
+        // Spec: Cold boreal pine forest with ancient earthen & permafrost barrow hills:
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F of Polar Zone 1 (#1-#18)
+        //   - Continentalness [0.38F, 0.86F] is strictly > 0.36F of #23 Boreal Heath
+        //   - Erosion [-0.36F, 0.20F] is strictly > -0.38F (#21) / -0.39F (#24) and strictly < 0.22F (#22) / 0.25F (#19)
+        //   - Weirdness [0.40F, 1.00F] / [-1.00F, -0.40F] is strictly outside [-0.39, 0.39] (#19, #20, #24)
+        //   - Zero-brick natural surface mosaic of Podzol, Coarse Dirt, Packed Ice, Necrotic Soil,
+        //     Barrow Moss, Cobbled Deepslate, Tuff & Snow Block drifts.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.FROST_TOMB_BARROW)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High Weirdness Cold Boreal Barrow Hills & Pine Plateaus
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.20F, 1.00F)
+                        .continentalness(0.38F, 0.86F)
+                        .erosion(-0.36F, 0.20F)
+                        .depth(-2.50F, 1.65F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High Weirdness Cold Boreal Barrow Hills & Pine Plateaus
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.20F, 1.00F)
+                        .continentalness(0.38F, 0.86F)
+                        .erosion(-0.36F, 0.20F)
+                        .depth(-2.50F, 1.65F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource necroticSoil = SurfaceRules.state(
+                            resolveRegisteredBlockState("necrotic_soil", () -> ModBlocks.NECROTIC_SOIL.get(), Blocks.COARSE_DIRT));
+                    SurfaceRules.RuleSource barrowMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("barrow_moss", () -> ModBlocks.BARROW_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel", () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.RuleSource podzol = SurfaceRules.state(Blocks.PODZOL.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource packedIce = SurfaceRules.state(Blocks.PACKED_ICE.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource cobbledDeepslate = SurfaceRules.state(Blocks.COBBLED_DEEPSLATE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+
+                    SurfaceRules.ConditionSource permafrostIceBand = SurfaceRules.noiseCondition(Noises.ICE, 0.30D, 1.0D);
+                    SurfaceRules.ConditionSource snowDriftBand = SurfaceRules.noiseCondition(Noises.POWDER_SNOW, 0.42D, 1.0D);
+                    SurfaceRules.ConditionSource necroticPatchBand = SurfaceRules.noiseCondition(Noises.PATCH, 0.26D, 1.0D);
+                    SurfaceRules.ConditionSource barrowMossBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.24D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.34D, -0.06D);
+                    SurfaceRules.ConditionSource stonyOutcropBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.38D, 1.0D);
+                    SurfaceRules.ConditionSource steepIceVeinBand = SurfaceRules.noiseCondition(Noises.ICE, 0.24D, 1.0D);
+                    SurfaceRules.ConditionSource steepTuffBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.10D, 1.0D);
+                    SurfaceRules.ConditionSource tarnBedIceBand = SurfaceRules.noiseCondition(Noises.ICE, 0.18D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepIceVeinBand, packedIce),
+                                                    SurfaceRules.ifTrue(steepTuffBand, tuff),
+                                                    cobbledDeepslate
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(permafrostIceBand, packedIce),
+                                                                    SurfaceRules.ifTrue(stonyOutcropBand, cobbledDeepslate),
+                                                                    SurfaceRules.ifTrue(necroticPatchBand, necroticSoil),
+                                                                    SurfaceRules.ifTrue(barrowMossBand, barrowMoss),
+                                                                    SurfaceRules.ifTrue(snowDriftBand, snowBlock),
+                                                                    SurfaceRules.ifTrue(coarseDirtBand, coarseDirt),
+                                                                    podzol
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(tarnBedIceBand, packedIce),
+                                                            SurfaceRules.ifTrue(barrowMossBand, coarseGravel),
+                                                            gravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(permafrostIceBand, packedIce),
+                                                    SurfaceRules.ifTrue(necroticPatchBand, necroticSoil),
+                                                    coarseDirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepTuffBand, tuff),
+                                                    cobbledDeepslate
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #26 — 3.26 Void-Cracked Alpine (Overworld | Null-U + Aegis | Legendary)
+        // Spec: Very High Continentalness mountain chains split by deep Bedrock Void Fissures,
+        //       Low Erosion (sheer fractured rifts), Very High Weirdness:
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F of Polar Zone 1 (#1-#18)
+        //   - Continentalness [0.71F, 1.00F] is strictly > 0.70F of #21 Shaded Ridge & > 0.36F of #23
+        //   - Erosion [-1.00F, -0.38F] is strictly < -0.37F (#20), < -0.36F (#23, #25), < 0.22F (#22), < 0.25F (#19)
+        //   - Weirdness [0.55F, 1.00F] / [-1.00F, -0.55F] is strictly outside [-0.38, 0.38] of #24 Lightning Peak
+        // =========================================================================
+        // BIOME #26 — 3.26 Void-Cracked Alpine (Overworld | Null-U + Aegis | Legendary)
+        // Spec: Expansive Arid-Cold Mountain Massifs split down their central spine by Void-Bedrock Fissures,
+        //       Low Erosion (sheer fractured rifts), High Peak Weirdness:
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F of Polar Zone 1 (#1-#18)
+        //   - Humidity [-1.00F, -0.36F] is strictly < -0.35F of #21 Shaded Ridge AND separated by a
+        //     0.74-wide Humidity buffer from #27 Luminous Crags [0.38F, 1.00F] so they NEVER spawn side-by-side!
+        //   - Continentalness [0.44F, 1.00F] & Weirdness [0.39F, 1.00F] / [-1.00F, -0.39F] (strictly outside
+        //     [-0.38, 0.38] of #24 Lightning Peak) give each Void-Cracked Alpine massif a broad 180-340+ block
+        //     mountain footprint so massive fissures sit squarely centered inside the biome!
+        //   - Erosion [-1.00F, -0.38F] is strictly < -0.37F (#20), < -0.36F (#23, #25), < 0.22F (#22), < 0.25F (#19)
+        //   - Full-column Depth [-0.45F, 2.60F] owns high spire tips (depth = -0.45), Y = 0 beneath tall Y = 240+
+        //     mountain peaks (depth = 1.25..2.05) so vanilla's ChunkAccess.carverBiome (sampled at quartY = 0)
+        //     ALWAYS fires VoidBedrockFissureCarver, and extends down to breached Bedrock at Y = -64 (depth = 2.50)!
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.VOID_CRACKED_ALPINE)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High-Peak Weirdness Broad Arid Deep-Fissured Mountain Massifs
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.36F)
+                        .continentalness(0.44F, 1.00F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.39F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High-Peak Weirdness Broad Arid Deep-Fissured Mountain Massifs
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.36F)
+                        .continentalness(0.44F, 1.00F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, -0.39F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource voidStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("void_stone", () -> ModBlocks.VOID_STONE.get(), Blocks.DEEPSLATE));
+                    SurfaceRules.RuleSource fissuredVoidRock = SurfaceRules.state(
+                            resolveBlock("fissured_void_rock", Blocks.CRYING_OBSIDIAN).defaultBlockState());
+                    SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("aegis_plated_stone", () -> ModBlocks.AEGIS_PLATED_STONE.get(), Blocks.DEEPSLATE));
+                    SurfaceRules.RuleSource basaltColumn = SurfaceRules.state(
+                            resolveRegisteredBlockState("basalt_column", () -> ModBlocks.BASALT_COLUMN.get(), Blocks.BASALT));
+                    SurfaceRules.RuleSource voidSandTurf = SurfaceRules.state(
+                            resolveRegisteredBlockState("void_sand_turf", () -> ModBlocks.VOID_SAND_TURF.get(), Blocks.DEEPSLATE));
+                    SurfaceRules.RuleSource voidQuartzBlock = SurfaceRules.state(
+                            resolveRegisteredBlockState("void_quartz_block", () -> ModBlocks.VOID_QUARTZ_BLOCK.get(), Blocks.CALCITE));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel", () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.RuleSource deepslate = SurfaceRules.state(Blocks.DEEPSLATE.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource obsidian = SurfaceRules.state(Blocks.OBSIDIAN.defaultBlockState());
+                    SurfaceRules.RuleSource cryingObsidian = SurfaceRules.state(Blocks.CRYING_OBSIDIAN.defaultBlockState());
+
+                    SurfaceRules.ConditionSource fissuredFaultRibbon = SurfaceRules.noiseCondition(Noises.CALCITE, -0.022D, 0.022D);
+                    SurfaceRules.ConditionSource cryingFaultEdge = SurfaceRules.noiseCondition(Noises.CALCITE, 0.022D, 0.036D);
+                    SurfaceRules.ConditionSource obsidianVeinBand = SurfaceRules.noiseCondition(Noises.RIDGE, 0.56D, 1.0D);
+                    SurfaceRules.ConditionSource aegisSlateBand = SurfaceRules.noiseCondition(Noises.RIDGE, 0.24D, 0.56D);
+                    SurfaceRules.ConditionSource voidStoneBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.14D, 1.0D);
+                    SurfaceRules.ConditionSource voidTurfRimBand = SurfaceRules.noiseCondition(Noises.PATCH, 0.38D, 1.0D);
+                    SurfaceRules.ConditionSource voidQuartzOutcrop = SurfaceRules.noiseCondition(Noises.ICE, 0.44D, 1.0D);
+                    SurfaceRules.ConditionSource basaltPrismBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.42D, -0.18D);
+                    SurfaceRules.ConditionSource talusGravelBand = SurfaceRules.noiseCondition(Noises.GRAVEL, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource tuffBand26 = SurfaceRules.noiseCondition(Noises.ICE, -0.35D, -0.08D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(fissuredFaultRibbon, fissuredVoidRock),
+                                                    SurfaceRules.ifTrue(cryingFaultEdge, cryingObsidian),
+                                                    SurfaceRules.ifTrue(obsidianVeinBand, obsidian),
+                                                    SurfaceRules.ifTrue(aegisSlateBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(voidStoneBand, voidStone),
+                                                    SurfaceRules.ifTrue(basaltPrismBand, basaltColumn),
+                                                    deepslate
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(fissuredFaultRibbon, fissuredVoidRock),
+                                                                    SurfaceRules.ifTrue(cryingFaultEdge, cryingObsidian),
+                                                                    SurfaceRules.ifTrue(obsidianVeinBand, obsidian),
+                                                                    SurfaceRules.ifTrue(voidQuartzOutcrop, voidQuartzBlock),
+                                                                    SurfaceRules.ifTrue(voidTurfRimBand, voidSandTurf),
+                                                                    SurfaceRules.ifTrue(aegisSlateBand, aegisPlatedStone),
+                                                                    SurfaceRules.ifTrue(voidStoneBand, voidStone),
+                                                                    SurfaceRules.ifTrue(talusGravelBand, coarseGravel),
+                                                                    SurfaceRules.ifTrue(tuffBand26, tuff),
+                                                                    deepslate
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(voidStoneBand, voidStone),
+                                                            coarseGravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(fissuredFaultRibbon, fissuredVoidRock),
+                                                    SurfaceRules.ifTrue(aegisSlateBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(voidStoneBand, voidStone),
+                                                    deepslate
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(obsidianVeinBand, obsidian),
+                                                    SurfaceRules.ifTrue(tuffBand26, tuff),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #27 — 3.27 Luminous Crags (Overworld | Vitae + Aegis | Rare)
+        // Spec: Humid High Cold/Alpine Jagged Mountain Crags (Y = 140-235+) in Zone 2
+        //       (T = -0.44..-0.15, H = 0.38..1.00, low erosion E = -1.00..-0.38, high peak weirdness),
+        //       100% 6D-disjoint from Biomes #1-#26 and separated from #26 Void-Cracked Alpine
+        //       ([-1.00..-0.40] Humidity) by a 0.78-wide regional Humidity buffer!
+        //       100% brick-free & free-gold-free natural geological surface rules: Stone, Calcite,
+        //       Aureate Calcite, Aegis-Plated Stone, Diorite, and Tuff (0 bricks, 0 gold_block,
+        //       0 raw_gold_block, 0 surface gold_ore!).
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.LUMINOUS_CRAGS)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High-Peak Weirdness Humid Alpine Crags (hits pv = 1.0 peak max at W = 0.667 -> Y = 140-235+!)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.38F, 1.00F)
+                        .continentalness(0.35F, 1.00F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.65F)
+                        .weirdness(0.42F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High-Peak Weirdness Humid Alpine Crags
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.38F, 1.00F)
+                        .continentalness(0.35F, 1.00F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.65F)
+                        .weirdness(-1.00F, -0.42F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource aureateCalcite = SurfaceRules.state(
+                            resolveRegisteredBlockState("aureate_calcite", () -> ModBlocks.AUREATE_CALCITE.get(), Blocks.CALCITE));
+                    SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("aegis_plated_stone", () -> ModBlocks.AEGIS_PLATED_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource diorite = SurfaceRules.state(Blocks.DIORITE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+
+                    SurfaceRules.ConditionSource highCrags132 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(132), 0);
+                    SurfaceRules.ConditionSource summitCrags158 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(158), 0);
+
+                    // Natural geological strata bands (0 bricks, 0 gold_block, 0 raw_gold_block, 0 surface gold_ore!)
+                    SurfaceRules.ConditionSource aureateStrataRibbon = SurfaceRules.noiseCondition(Noises.CALCITE, 0.24D, 0.40D);
+                    SurfaceRules.ConditionSource aureateSummitBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.16D, 1.0D);
+                    SurfaceRules.ConditionSource calciteTerraceBand = SurfaceRules.noiseCondition(Noises.CALCITE, -0.10D, 0.24D);
+                    SurfaceRules.ConditionSource aegisSlabBand = SurfaceRules.noiseCondition(Noises.ICE, 0.18D, 1.0D);
+                    SurfaceRules.ConditionSource dioriteOutcropBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.26D, -0.04D);
+                    SurfaceRules.ConditionSource tuffScreeBand = SurfaceRules.noiseCondition(Noises.PATCH, 0.24D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    // Sheer crag walls: banded Aureate Calcite, Calcite, Aegis-Plated Stone, Diorite, Tuff, and Stone
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            highCrags132,
+                                                            SurfaceRules.ifTrue(aureateStrataRibbon, aureateCalcite)
+                                                    ),
+                                                    SurfaceRules.ifTrue(aureateSummitBand, aureateCalcite),
+                                                    SurfaceRules.ifTrue(calciteTerraceBand, calcite),
+                                                    SurfaceRules.ifTrue(aegisSlabBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(dioriteOutcropBand, diorite),
+                                                    SurfaceRules.ifTrue(tuffScreeBand, tuff),
+                                                    stone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(
+                                                                            summitCrags158,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(aureateStrataRibbon, aureateCalcite),
+                                                                                    SurfaceRules.ifTrue(aureateSummitBand, aureateCalcite),
+                                                                                    SurfaceRules.ifTrue(calciteTerraceBand, calcite),
+                                                                                    SurfaceRules.ifTrue(aegisSlabBand, aegisPlatedStone),
+                                                                                    SurfaceRules.ifTrue(dioriteOutcropBand, diorite),
+                                                                                    stone
+                                                                            )
+                                                                    ),
+                                                                    SurfaceRules.ifTrue(
+                                                                            highCrags132,
+                                                                            SurfaceRules.ifTrue(aureateStrataRibbon, aureateCalcite)
+                                                                    ),
+                                                                    SurfaceRules.ifTrue(aureateSummitBand, aureateCalcite),
+                                                                    SurfaceRules.ifTrue(calciteTerraceBand, calcite),
+                                                                    SurfaceRules.ifTrue(aegisSlabBand, aegisPlatedStone),
+                                                                    SurfaceRules.ifTrue(dioriteOutcropBand, diorite),
+                                                                    SurfaceRules.ifTrue(tuffScreeBand, tuff),
+                                                                    stone
+                                                            )
+                                                    ),
+                                                    // Mountain ledge pool basins: warm Aureate Calcite & Calcite
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(aureateSummitBand, aureateCalcite),
+                                                            calcite
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            highCrags132,
+                                                            SurfaceRules.ifTrue(aureateStrataRibbon, aureateCalcite)
+                                                    ),
+                                                    SurfaceRules.ifTrue(aureateSummitBand, aureateCalcite),
+                                                    SurfaceRules.ifTrue(calciteTerraceBand, calcite),
+                                                    SurfaceRules.ifTrue(aegisSlabBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(dioriteOutcropBand, diorite),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(aegisSlabBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(dioriteOutcropBand, diorite),
+                                                    SurfaceRules.ifTrue(tuffScreeBand, tuff),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #28 — 3.28 Storm-Swept Ridges (Overworld | Storm + Aegis | Uncommon)
+        // Spec: High Wind-Scoured Ice-Crowned Alpine Ridges & Storm Passes (Y > 120):
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F of Polar Zone 1 (#1-#18)
+        //   - Slices 1 & 2 (Deep-Inland Peak Chains): C = [0.71, 1.00] (> 0.70 of #21),
+        //     H = [-0.35, 0.37] (> -0.36 of #26, < 0.38 of #27), E = [-1.00, -0.38] (< -0.37 of #20),
+        //     |W| = [0.39, 1.00] (> 0.38 of #24)
+        //   - Slices 3 & 4 (Coastal-to-Mid-Inland High Storm Ridges): C = [0.22, 0.64] (< 0.65 of #24),
+        //     H = [-0.35, 1.00] (> -0.36 of #26), E = [-1.00, -0.38], |W| = [0.12, 0.38] (< 0.39 of #26,
+        //     < 0.40 of #21/#22/#23/#25, < 0.42 of #27)
+        //   - 100% brick-free natural surface mosaic of Stone, Andesite, Tuff, Aegis-Plated Stone,
+        //     Packed Ice, Blue Ice, Zephyr Ice, Snow Block, Fulgurite Block, Wind-Sheared Fulgurite,
+        //     and Coarse Gravel.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.STORM_SWEPT_RIDGES)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High-Peak Weirdness Deep-Inland Storm-Swept Mountain Chains
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.37F)
+                        .continentalness(0.71F, 1.00F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.39F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High-Peak Weirdness Deep-Inland Storm-Swept Mountain Chains
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.37F)
+                        .continentalness(0.71F, 1.00F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.39F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 3: +Mid-Ridge Weirdness High Storm-Scoured Ridges
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 1.00F)
+                        .continentalness(0.22F, 0.64F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.12F, 0.38F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 4: -Mid-Ridge Weirdness High Storm-Scoured Ridges
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 1.00F)
+                        .continentalness(0.22F, 0.64F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.38F, -0.12F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource windShearedFulgurite = SurfaceRules.state(
+                            resolveRegisteredBlockState("wind_sheared_fulgurite",
+                                    () -> ModBlocks.WIND_SHEARED_FULGURITE.get(), Blocks.TUFF));
+                    SurfaceRules.RuleSource chargedFulgurite = SurfaceRules.state(
+                            resolveRegisteredBlockState("charged_fulgurite",
+                                    () -> ModBlocks.CHARGED_FULGURITE.get(), Blocks.PACKED_ICE));
+                    SurfaceRules.RuleSource fulguriteBlock = SurfaceRules.state(
+                            resolveRegisteredBlockState("fulgurite_block",
+                                    () -> ModBlocks.FULGURITE_BLOCK.get(), Blocks.TUFF));
+                    SurfaceRules.RuleSource fulguriteIce = SurfaceRules.state(
+                            resolveRegisteredBlockState("fulgurite_ice",
+                                    () -> ModBlocks.FULGURITE_ICE.get(), Blocks.PACKED_ICE));
+                    SurfaceRules.RuleSource zephyrIce = SurfaceRules.state(
+                            resolveRegisteredBlockState("zephyr_ice",
+                                    () -> ModBlocks.ZEPHYR_ICE.get(), Blocks.PACKED_ICE));
+                    SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("aegis_plated_stone",
+                                    () -> ModBlocks.AEGIS_PLATED_STONE.get(), Blocks.ANDESITE));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel",
+                                    () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.RuleSource packedIce = SurfaceRules.state(Blocks.PACKED_ICE.defaultBlockState());
+                    SurfaceRules.RuleSource blueIce = SurfaceRules.state(Blocks.BLUE_ICE.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource deepslate = SurfaceRules.state(Blocks.DEEPSLATE.defaultBlockState());
+
+                    SurfaceRules.ConditionSource aboveY138 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(138), 0);
+                    SurfaceRules.ConditionSource summitY164 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(164), 0);
+
+                    // Natural storm-ridge strata bands (0 bricks!)
+                    SurfaceRules.ConditionSource chargedScarRibbon = SurfaceRules.noiseCondition(Noises.CALCITE, 0.018D, 0.028D);
+                    SurfaceRules.ConditionSource windFulguriteRibbon = SurfaceRules.noiseCondition(Noises.RIDGE, 0.54D, 1.0D);
+                    SurfaceRules.ConditionSource fulguriteScarBand = SurfaceRules.noiseCondition(Noises.CALCITE, -0.045D, 0.018D);
+                    SurfaceRules.ConditionSource zephyrIceCrown = SurfaceRules.noiseCondition(Noises.ICE, 0.44D, 1.0D);
+                    SurfaceRules.ConditionSource blueIceFinBand = SurfaceRules.noiseCondition(Noises.ICE, 0.24D, 0.44D);
+                    SurfaceRules.ConditionSource packedIceCapBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.22D, 1.0D);
+                    SurfaceRules.ConditionSource fulguriteIceBand = SurfaceRules.noiseCondition(Noises.POWDER_SNOW, 0.48D, 1.0D);
+                    SurfaceRules.ConditionSource aegisButtressBand = SurfaceRules.noiseCondition(Noises.RIDGE, 0.20D, 0.54D);
+                    SurfaceRules.ConditionSource snowDriftBand28 = SurfaceRules.noiseCondition(Noises.POWDER_SNOW, 0.16D, 0.48D);
+                    SurfaceRules.ConditionSource andesiteBand28 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.24D, 0.22D);
+                    SurfaceRules.ConditionSource coarseGravelPassBand = SurfaceRules.noiseCondition(Noises.GRAVEL, 0.28D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    // Sheer wind-scoured cliffs: Aegis-Plated Stone, Wind-Sheared Fulgurite, Packed/Blue Ice & Andesite/Stone
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(aboveY138, SurfaceRules.ifTrue(chargedScarRibbon, chargedFulgurite)),
+                                                    SurfaceRules.ifTrue(windFulguriteRibbon, windShearedFulgurite),
+                                                    SurfaceRules.ifTrue(summitY164, SurfaceRules.ifTrue(blueIceFinBand, blueIce)),
+                                                    SurfaceRules.ifTrue(aboveY138, SurfaceRules.ifTrue(zephyrIceCrown, zephyrIce)),
+                                                    SurfaceRules.ifTrue(aegisButtressBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(andesiteBand28, andesite),
+                                                    stone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    // High ice-crowned ridge summits (Y >= 164)
+                                                                    SurfaceRules.ifTrue(
+                                                                            summitY164,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(chargedScarRibbon, chargedFulgurite),
+                                                                                    SurfaceRules.ifTrue(windFulguriteRibbon, windShearedFulgurite),
+                                                                                    SurfaceRules.ifTrue(zephyrIceCrown, zephyrIce),
+                                                                                    SurfaceRules.ifTrue(blueIceFinBand, blueIce),
+                                                                                    SurfaceRules.ifTrue(fulguriteIceBand, fulguriteIce),
+                                                                                    SurfaceRules.ifTrue(packedIceCapBand, packedIce),
+                                                                                    SurfaceRules.ifTrue(aegisButtressBand, aegisPlatedStone),
+                                                                                    snowBlock
+                                                                            )
+                                                                    ),
+                                                                    // Upper storm ridges (Y >= 138)
+                                                                    SurfaceRules.ifTrue(
+                                                                            aboveY138,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(chargedScarRibbon, chargedFulgurite),
+                                                                                    SurfaceRules.ifTrue(windFulguriteRibbon, windShearedFulgurite),
+                                                                                    SurfaceRules.ifTrue(fulguriteScarBand, fulguriteBlock),
+                                                                                    SurfaceRules.ifTrue(zephyrIceCrown, zephyrIce),
+                                                                                    SurfaceRules.ifTrue(packedIceCapBand, packedIce),
+                                                                                    SurfaceRules.ifTrue(snowDriftBand28, snowBlock),
+                                                                                    SurfaceRules.ifTrue(aegisButtressBand, aegisPlatedStone),
+                                                                                    andesite
+                                                                            )
+                                                                    ),
+                                                                    // Lower ridge cols & valley shoulders
+                                                                    SurfaceRules.ifTrue(windFulguriteRibbon, windShearedFulgurite),
+                                                                    SurfaceRules.ifTrue(fulguriteScarBand, fulguriteBlock),
+                                                                    SurfaceRules.ifTrue(aegisButtressBand, aegisPlatedStone),
+                                                                    SurfaceRules.ifTrue(snowDriftBand28, snowBlock),
+                                                                    SurfaceRules.ifTrue(coarseGravelPassBand, coarseGravel),
+                                                                    SurfaceRules.ifTrue(andesiteBand28, andesite),
+                                                                    tuff
+                                                            )
+                                                    ),
+                                                    // Tarn & mountain basin beds
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(zephyrIceCrown, packedIce),
+                                                            coarseGravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(windFulguriteRibbon, windShearedFulgurite),
+                                                    SurfaceRules.ifTrue(summitY164, packedIce),
+                                                    SurfaceRules.ifTrue(aegisButtressBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(andesiteBand28, andesite),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(aegisButtressBand, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(andesiteBand28, andesite),
+                                                    deepslate
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #29 — 3.29 Spore-Wood Alpine (Overworld | Spore + Taiga | Uncommon)
+        // Spec: Cold Pine & Spore-Wood U-Shaped Valleys, Giant Mushrooms & Yellow Spore Mist (0 Rime!):
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F of Polar Zone 1 (#1-#18)
+        //   - Slice 1 (Humid U-Valley Spore-Taiga): H = [-0.08, 1.00] (> -0.10 of #20),
+        //     C = [0.12, 0.96], E = [-0.37, 0.20] (> -0.38 of #21/#24/#26/#27/#28, < 0.22 of #22,
+        //     < 0.25 of #19), W = [-0.39, 0.39] (inside (-0.40, 0.40) of #23 & #25)
+        //   - Slices 2 & 3 (Cool Conifer Spore-Wood Hills): H = [-1.00, -0.22] (< -0.20 of #25 & #23),
+        //     C = [0.18, 0.94], E = [-0.37, 0.20], |W| = [0.40, 1.00] (> 0.38 of #20)
+        //   - 100% brick-free & Rime-free natural surface mosaic of Mycelial Taiga-Loam, Podzol,
+        //     Frozen Spore Moss, Spore-Glazed Ice, Coarse Dirt, Snow Block, Mossy Cobblestone, Tuff & Stone.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.SPORE_WOOD_ALPINE)
+                .dimension(LevelStem.OVERWORLD)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.08F, 1.00F)
+                        .continentalness(0.12F, 0.96F)
+                        .erosion(-0.37F, 0.20F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-0.39F, 0.39F)
+                        .offset(0.0F)
+                        .build())
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.22F)
+                        .continentalness(0.18F, 0.94F)
+                        .erosion(-0.37F, 0.20F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.22F)
+                        .continentalness(0.18F, 0.94F)
+                        .erosion(-0.37F, 0.20F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource mycelialTaigaLoam = SurfaceRules.state(
+                            resolveRegisteredBlockState("mycelial_taiga_loam",
+                                    () -> ModBlocks.MYCELIAL_TAIGA_LOAM.get(), Blocks.PODZOL));
+                    SurfaceRules.RuleSource frozenSporeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("frozen_spore_moss",
+                                    () -> ModBlocks.FROZEN_SPORE_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource sporeGlazedIce = SurfaceRules.state(
+                            resolveRegisteredBlockState("spore_glazed_ice",
+                                    () -> ModBlocks.SPORE_GLAZED_ICE.get(), Blocks.PACKED_ICE));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel",
+                                    () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.RuleSource podzol = SurfaceRules.state(Blocks.PODZOL.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource mossyCobble = SurfaceRules.state(Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+
+                    SurfaceRules.ConditionSource highSnowShoulders = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(146), 0);
+                    SurfaceRules.ConditionSource sporeMossBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.26D, 1.0D);
+                    SurfaceRules.ConditionSource taigaLoamBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.14D, 1.0D);
+                    SurfaceRules.ConditionSource sporeIceEdgeBand = SurfaceRules.noiseCondition(Noises.ICE, 0.46D, 1.0D);
+                    SurfaceRules.ConditionSource snowDriftBand29 = SurfaceRules.noiseCondition(Noises.POWDER_SNOW, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtBand29 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.36D, -0.14D);
+                    SurfaceRules.ConditionSource mossyCliffBand29 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource andesiteCliffBand29 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.16D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(mossyCliffBand29, mossyCobble),
+                                                    SurfaceRules.ifTrue(andesiteCliffBand29, andesite),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(highSnowShoulders,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(sporeMossBand, frozenSporeMoss),
+                                                                                    SurfaceRules.ifTrue(taigaLoamBand, mycelialTaigaLoam),
+                                                                                    snowBlock
+                                                                            )),
+                                                                    SurfaceRules.ifTrue(sporeMossBand, frozenSporeMoss),
+                                                                    SurfaceRules.ifTrue(taigaLoamBand, mycelialTaigaLoam),
+                                                                    SurfaceRules.ifTrue(sporeIceEdgeBand, sporeGlazedIce),
+                                                                    SurfaceRules.ifTrue(snowDriftBand29, snowBlock),
+                                                                    SurfaceRules.ifTrue(coarseDirtBand29, coarseDirt),
+                                                                    podzol
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(sporeIceEdgeBand, sporeGlazedIce),
+                                                            SurfaceRules.ifTrue(taigaLoamBand, coarseGravel),
+                                                            gravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(taigaLoamBand, mycelialTaigaLoam),
+                                                    coarseDirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(andesiteCliffBand29, andesite),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #30 — 3.30 Mirage Peaks (Overworld | Mirage + Taiga | Rare)
+        // Spec: Cold Alpine Silica-Calcite Crags, Taiga Conifer Cols & Temperature-Inversion Glare (0 Aegis, 0 Sedge!):
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F of Polar Zone 1 (#1-#18)
+        //   - Erosion [-1.00F, -0.38F] is strictly < -0.37F (#20, #29), < -0.36F (#23, #25), < 0.22F (#22), < 0.25F (#19)
+        //   - Humidity [-1.00F, -0.36F] is strictly < -0.35F (#21, #27, #28)
+        //   - Slices 1 & 2 (+ / - High-Peak Weirdness Coastal-to-Mid-Inland Mirage Peaks):
+        //     C = [0.18F, 0.43F] (< 0.44F of #26, < 0.65F of #24), |W| = [0.39F, 1.00F], D = [-2.50F, 1.95F]
+        //   - Slice 3 (Mid-Weirdness High-Inland Mirage Ridges & Pine Cols):
+        //     C = [0.22F, 0.64F] (< 0.65F of #24), W = [-0.38F, 0.38F] (< 0.39F of #26), D = [-2.50F, 1.95F]
+        //   - 100% brick-free & Aegis-free natural surface mosaic of Stone, Diorite, Andesite, Calcite,
+        //     Vitreous Crag-Stone, Mirage Taiga-Slate, Podzol, Coarse Dirt, Mossy Cobblestone, Coarse Gravel,
+        //     and upper-crag Snow Block dusting strictly at Y >= 162.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.MIRAGE_CRAGS)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High-Peak Weirdness Mirage Peaks
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.36F)
+                        .continentalness(0.18F, 0.43F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.39F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: -High-Peak Weirdness Mirage Peaks
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.36F)
+                        .continentalness(0.18F, 0.43F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.39F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 3: Mid-Weirdness High-Inland Mirage Ridges & Conifer Cols
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.36F)
+                        .continentalness(0.22F, 0.64F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.38F, 0.38F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource vitreousStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitreous_stone",
+                                    () -> ModBlocks.VITREOUS_STONE.get(), Blocks.CALCITE));
+                    SurfaceRules.RuleSource mirageStrata = SurfaceRules.state(
+                            resolveRegisteredBlockState("mirage_strata_stone",
+                                    () -> ModBlocks.MIRAGE_STRATA_STONE.get(), Blocks.DIORITE));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel",
+                                    () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource diorite = SurfaceRules.state(Blocks.DIORITE.defaultBlockState());
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource podzol = SurfaceRules.state(Blocks.PODZOL.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource mossyCobble = SurfaceRules.state(Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+
+                    SurfaceRules.ConditionSource upperSnowCrags = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(162), 0);
+                    SurfaceRules.ConditionSource aboveTreeline = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(148), 0);
+                    SurfaceRules.ConditionSource vitreousBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.28D, 1.0D);
+                    SurfaceRules.ConditionSource calciteBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.08D, 0.28D);
+                    SurfaceRules.ConditionSource strataBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.18D, 1.0D);
+                    SurfaceRules.ConditionSource snowPatch30 = SurfaceRules.noiseCondition(Noises.POWDER_SNOW, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource podzolColBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.18D, 0.24D);
+                    SurfaceRules.ConditionSource mossyBand30 = SurfaceRules.noiseCondition(Noises.ICE, 0.36D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(vitreousBand, vitreousStone),
+                                                    SurfaceRules.ifTrue(calciteBand, calcite),
+                                                    SurfaceRules.ifTrue(strataBand, mirageStrata),
+                                                    diorite
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    // Upper high-altitude crags (>= Y 162): Vitreous rock, Calcite & light snow dusting
+                                                                    SurfaceRules.ifTrue(upperSnowCrags,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(vitreousBand, vitreousStone),
+                                                                                    SurfaceRules.ifTrue(calciteBand, calcite),
+                                                                                    SurfaceRules.ifTrue(snowPatch30, snowBlock),
+                                                                                    SurfaceRules.ifTrue(strataBand, mirageStrata),
+                                                                                    diorite
+                                                                            )),
+                                                                    // Mid-to-high alpine ledges (Y 148..161): Vitreous Stone, Mirage Taiga-Slate & Calcite
+                                                                    SurfaceRules.ifTrue(aboveTreeline,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(vitreousBand, vitreousStone),
+                                                                                    SurfaceRules.ifTrue(strataBand, mirageStrata),
+                                                                                    SurfaceRules.ifTrue(calciteBand, calcite),
+                                                                                    diorite
+                                                                            )),
+                                                                    // Lower sheltered conifer cols (< Y 148): Podzol, Coarse Dirt, Mossy Cobble & Taiga-Slate
+                                                                    SurfaceRules.ifTrue(vitreousBand, vitreousStone),
+                                                                    SurfaceRules.ifTrue(podzolColBand, podzol),
+                                                                    SurfaceRules.ifTrue(mossyBand30, mossyCobble),
+                                                                    SurfaceRules.ifTrue(strataBand, mirageStrata),
+                                                                    coarseDirt
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(calciteBand, calcite),
+                                                            coarseGravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(strataBand, mirageStrata),
+                                                    SurfaceRules.ifTrue(aboveTreeline, diorite),
+                                                    coarseDirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(calciteBand, diorite),
+                                                    SurfaceRules.ifTrue(mossyBand30, andesite),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #31 — 3.31 Amber Pine-Vale (Overworld | Oasis + Taiga | Uncommon)
+        // Spec: Sheltered U-Shaped Boreal Pine-Oasis Sanctuary Vales (0 bricks, 0 Rime, 0 Aegis, 0 sedge):
+        //   - Temperature [-0.44F, -0.15F] is strictly > -0.45F of Polar Zone 1 (#1-#18)
+        //   - Erosion [0.21F, 1.00F] is strictly > 0.20F (#20, #23, #25, #29) and > -0.38F (#21, #24, #26, #27, #28, #30)
+        //   - Slice 1 (Mid-Weirdness Moderate-Humidity Boreal Pine-Vales):
+        //     H = [-0.35F, 0.04F] (< 0.05F of #19, < 0.10F of #22), C = [0.08F, 0.92F], W = [-0.39F, 0.39F]
+        //   - Slice 2 (Deep-Inland Humid Warm-Spring Pine-Vales):
+        //     H = [0.05F, 0.85F], C = [0.56F, 0.95F] (> 0.55F of #19), W = [-0.39F, 0.39F] (< 0.40F of #22)
+        //   - Slices 3 & 4 (+ / - Valley-Flank Weirdness Sheltered Pine-Vales):
+        //     H = [-0.45F, 0.09F] (< 0.10F of #22), C = [0.12F, 0.88F], |W| = [0.40F, 1.00F] (> 0.39F of #19)
+        //   - Surface mosaic: Resinous Pine-Duff, Podzol, Coarse Dirt, Vitae Spring Stone creek beds,
+        //     Granite/Andesite/Tuff cliffs, and snow-dusted upper ridges strictly at Y >= 146.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.AMBER_PINE_VALE)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: Mid-Weirdness Boreal Pine-Vales
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.04F)
+                        .continentalness(0.08F, 0.92F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.39F, 0.39F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 2: Deep-Inland Warm-Spring Pine-Vales
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.05F, 0.85F)
+                        .continentalness(0.56F, 0.95F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.39F, 0.39F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 3: +Weirdness Sheltered Pine-Vale Margins
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.45F, 0.09F)
+                        .continentalness(0.12F, 0.88F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                // Slice 4: -Weirdness Sheltered Pine-Vale Margins
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.45F, 0.09F)
+                        .continentalness(0.12F, 0.88F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource resinousDuff = SurfaceRules.state(
+                            resolveBlock("resinous_pine_duff", Blocks.PODZOL).defaultBlockState());
+                    SurfaceRules.RuleSource seepingPitch = SurfaceRules.state(
+                            resolveBlock("seeping_pine_pitch", Blocks.GRANITE).defaultBlockState());
+                    SurfaceRules.RuleSource vitaeSpringStone = SurfaceRules.state(
+                            resolveBlock("vitae_spring_stone", Blocks.TUFF).defaultBlockState());
+
+                    SurfaceRules.RuleSource podzol = SurfaceRules.state(Blocks.PODZOL.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource granite = SurfaceRules.state(Blocks.GRANITE.defaultBlockState());
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+
+                    SurfaceRules.ConditionSource highRidgeSnow = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(146), 0);
+                    SurfaceRules.ConditionSource duffBand31 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.14D, 1.0D);
+                    SurfaceRules.ConditionSource podzolBand31 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.22D, 0.14D);
+                    SurfaceRules.ConditionSource pitchSeepBand31 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.56D, 1.0D);
+                    SurfaceRules.ConditionSource vitaeBedBand31 = SurfaceRules.noiseCondition(Noises.ICE, 0.20D, 1.0D);
+                    SurfaceRules.ConditionSource graniteCliffBand31 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.12D, 0.56D);
+                    SurfaceRules.ConditionSource snowPatch31 = SurfaceRules.noiseCondition(Noises.POWDER_SNOW, 0.24D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(pitchSeepBand31, seepingPitch),
+                                                    SurfaceRules.ifTrue(graniteCliffBand31, granite),
+                                                    andesite
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(highRidgeSnow,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(snowPatch31, snowBlock),
+                                                                                    SurfaceRules.ifTrue(graniteCliffBand31, granite),
+                                                                                    podzol
+                                                                            )),
+                                                                    SurfaceRules.ifTrue(pitchSeepBand31, seepingPitch),
+                                                                    SurfaceRules.ifTrue(duffBand31, resinousDuff),
+                                                                    SurfaceRules.ifTrue(podzolBand31, podzol),
+                                                                    coarseDirt
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(vitaeBedBand31, vitaeSpringStone),
+                                                            SurfaceRules.ifTrue(duffBand31, resinousDuff),
+                                                            gravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(duffBand31, resinousDuff),
+                                                    coarseDirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(graniteCliffBand31, granite),
+                                                    tuff,
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #32 — 3.32 Dust-Scoured Alpine (Overworld | Dust + Aegis | Uncommon)
+        // Spec: Very High continentalness mountain chains & dry wind-scoured saddles,
+        //       Low erosion yardang fins & dry rain-shadow plateaus, Medium weirdness,
+        //       strictly 0% 6D overlap across all 32 active biomes.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.DUST_SCOURED_ALPINE)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: Very High mountain chains (C = [0.86, 1.00]), dry rain-shadow, medium weirdness
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.10F)
+                        .continentalness(0.86F, 1.00F)
+                        .erosion(-0.37F, 0.20F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.38F, 0.38F)
+                        .offset(0.015F)
+                        .build())
+                // Slice 2: Low-erosion wind-scoured mountain saddles (E = [-1.00, -0.38], W = [-0.11, 0.11])
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.10F)
+                        .continentalness(0.22F, 0.64F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.11F, 0.11F)
+                        .offset(0.015F)
+                        .build())
+                // Slice 3: Outer dry wind-scoured cliff chains (C = [0.10, 0.21], E = [-1.00, -0.38])
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.10F)
+                        .continentalness(0.10F, 0.21F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.38F, 0.38F)
+                        .offset(0.015F)
+                        .build())
+                // Slice 4: Very dry inland scoured loess plateaus (H = [-1.00, -0.46], C = [0.36, 1.00], E = [0.21, 1.00])
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.46F)
+                        .continentalness(0.36F, 1.00F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-0.39F, 0.39F)
+                        .offset(0.015F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource windScouredLoess = SurfaceRules.state(
+                            resolveBlock("wind_scoured_loess", Blocks.COARSE_DIRT).defaultBlockState());
+                    SurfaceRules.RuleSource abrasiveGritDrift = SurfaceRules.state(
+                            resolveBlock("abrasive_grit_drift", Blocks.GRAVEL).defaultBlockState());
+                    SurfaceRules.RuleSource greySand = SurfaceRules.state(
+                            resolveBlock("grey_sand", Blocks.SAND).defaultBlockState());
+                    SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
+                            resolveBlock("aegis_plated_stone", Blocks.ANDESITE).defaultBlockState());
+                    SurfaceRules.RuleSource quartzRubble = SurfaceRules.state(
+                            resolveBlock("quartz_rubble", Blocks.GRAVEL).defaultBlockState());
+
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+
+                    SurfaceRules.ConditionSource gritPocketBand32 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.54D, 1.0D);
+                    SurfaceRules.ConditionSource greySandSheetBand32 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.22D, 1.0D);
+                    SurfaceRules.ConditionSource loessBand32 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.26D, 0.22D);
+                    SurfaceRules.ConditionSource aegisRibBand32 = SurfaceRules.noiseCondition(Noises.ICE, 0.38D, 1.0D);
+                    SurfaceRules.ConditionSource calciteFinBand32 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.16D, 0.54D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(aegisRibBand32, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(calciteFinBand32, calcite),
+                                                    SurfaceRules.ifTrue(loessBand32, tuff),
+                                                    andesite
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(gritPocketBand32, abrasiveGritDrift),
+                                                                    SurfaceRules.ifTrue(aegisRibBand32, aegisPlatedStone),
+                                                                    SurfaceRules.ifTrue(greySandSheetBand32, greySand),
+                                                                    SurfaceRules.ifTrue(loessBand32, windScouredLoess),
+                                                                    andesite
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(loessBand32, windScouredLoess),
+                                                            SurfaceRules.ifTrue(calciteFinBand32, quartzRubble),
+                                                            gravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(greySandSheetBand32, windScouredLoess),
+                                                    SurfaceRules.ifTrue(loessBand32, windScouredLoess),
+                                                    tuff
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(aegisRibBand32, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(calciteFinBand32, tuff),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #33 — 3.33 Blood-Stone Ridges (Overworld | Blood + Aegis | Rare)
+        // Spec: High continentalness inland mountain ridges, Low erosion steep cliffs,
+        //       High weirdness crimson color transitions, Quartz-striped Red Terracotta
+        //       & Sanguine Stone with Crimson Ridge-Moss & Red Clay Sand (0 passive hazard).
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.BLOOD_STONE_RIDGES)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: Positive high-weirdness steep inland mountain ridges
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.37F)
+                        .continentalness(0.14F, 0.29F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 2: Negative high-weirdness steep inland mountain ridges
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.35F, 0.37F)
+                        .continentalness(0.14F, 0.29F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 3: Far-inland high-altitude ridge shoulders (positive high weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.21F, 1.00F)
+                        .continentalness(0.87F, 1.00F)
+                        .erosion(-0.37F, 0.20F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 4: Far-inland high-altitude ridge shoulders (negative high weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-0.21F, 1.00F)
+                        .continentalness(0.87F, 1.00F)
+                        .erosion(-0.37F, 0.20F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.025F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource sanguineStone = SurfaceRules.state(
+                            resolveBlock("sanguine_stone", Blocks.RED_TERRACOTTA).defaultBlockState());
+                    SurfaceRules.RuleSource crimsonRidgeMoss = SurfaceRules.state(
+                            resolveBlock("crimson_ridge_moss", Blocks.MOSS_BLOCK).defaultBlockState());
+                    SurfaceRules.RuleSource redClaySand = SurfaceRules.state(
+                            resolveBlock("red_clay_sand", Blocks.RED_SAND).defaultBlockState());
+                    SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
+                            resolveBlock("aegis_plated_stone", Blocks.TUFF).defaultBlockState());
+
+                    SurfaceRules.RuleSource redTerracotta = SurfaceRules.state(Blocks.RED_TERRACOTTA.defaultBlockState());
+                    SurfaceRules.RuleSource terracotta = SurfaceRules.state(Blocks.TERRACOTTA.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource smoothQuartz = SurfaceRules.state(Blocks.SMOOTH_QUARTZ.defaultBlockState());
+
+                    SurfaceRules.ConditionSource quartzStripeBand33 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.14D, 0.30D);
+                    SurfaceRules.ConditionSource calciteStripeBand33 = SurfaceRules.noiseCondition(Noises.CALCITE, -0.26D, -0.10D);
+                    SurfaceRules.ConditionSource aegisRibBand33 = SurfaceRules.noiseCondition(Noises.ICE, 0.42D, 1.0D);
+                    SurfaceRules.ConditionSource crimsonMossBand33 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.10D, 0.62D);
+                    SurfaceRules.ConditionSource redClayBand33 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.34D, -0.10D);
+                    SurfaceRules.ConditionSource sanguineJasperBand33 = SurfaceRules.noiseCondition(Noises.SURFACE, -1.0D, 0.10D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(quartzStripeBand33, smoothQuartz),
+                                                    SurfaceRules.ifTrue(calciteStripeBand33, calcite),
+                                                    SurfaceRules.ifTrue(aegisRibBand33, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(sanguineJasperBand33, sanguineStone),
+                                                    redTerracotta
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(quartzStripeBand33, smoothQuartz),
+                                                                    SurfaceRules.ifTrue(calciteStripeBand33, calcite),
+                                                                    SurfaceRules.ifTrue(aegisRibBand33, aegisPlatedStone),
+                                                                    SurfaceRules.ifTrue(crimsonMossBand33, crimsonRidgeMoss),
+                                                                    SurfaceRules.ifTrue(redClayBand33, redClaySand),
+                                                                    SurfaceRules.ifTrue(sanguineJasperBand33, sanguineStone),
+                                                                    redTerracotta
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(calciteStripeBand33, calcite),
+                                                            SurfaceRules.ifTrue(sanguineJasperBand33, sanguineStone),
+                                                            redClaySand
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(quartzStripeBand33, calcite),
+                                                    SurfaceRules.ifTrue(aegisRibBand33, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(sanguineJasperBand33, sanguineStone),
+                                                    redTerracotta
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(aegisRibBand33, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(calciteStripeBand33, calcite),
+                                                    SurfaceRules.ifTrue(sanguineJasperBand33, sanguineStone),
+                                                    terracotta
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #34 — 3.34 Astral Valleys (Overworld | Astral + Taiga | Rare)
+        // Spec: Medium continentalness inland subalpine valleys, High erosion smooth
+        //       rolling U-valleys, High weirdness starlight transitions, Star-Sparkle
+        //       Grass over Starlit Taiga-Loam & Auroral Feather-Moss (0 passive hazard).
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.ASTRAL_VALLEYS)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: Humid medium-continentalness smooth inland valleys (+High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.10F, 1.00F)
+                        .continentalness(0.08F, 0.37F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 2: Humid medium-continentalness smooth inland valleys (-High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.10F, 1.00F)
+                        .continentalness(0.08F, 0.37F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 3: Crisp dry-clear sky inland subalpine valleys (+High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.46F)
+                        .continentalness(0.12F, 0.78F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 4: Crisp dry-clear sky inland subalpine valleys (-High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.46F)
+                        .continentalness(0.12F, 0.78F)
+                        .erosion(0.21F, 1.00F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.025F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource starSparkleGrass = SurfaceRules.state(
+                            resolveBlock("star_sparkle_grass_block", Blocks.GRASS_BLOCK).defaultBlockState());
+                    SurfaceRules.RuleSource starlitTaigaLoam = SurfaceRules.state(
+                            resolveBlock("starlit_taiga_loam", Blocks.PODZOL).defaultBlockState());
+                    SurfaceRules.RuleSource auroralFeatherMoss = SurfaceRules.state(
+                            resolveBlock("auroral_feather_moss", Blocks.MOSS_BLOCK).defaultBlockState());
+                    SurfaceRules.RuleSource astralMarble = SurfaceRules.state(
+                            resolveBlock("astral_marble", Blocks.CALCITE).defaultBlockState());
+                    SurfaceRules.RuleSource astralImpactite = SurfaceRules.state(
+                            resolveBlock("astral_impactite", Blocks.DEEPSLATE).defaultBlockState());
+
+                    SurfaceRules.RuleSource deepslate = SurfaceRules.state(Blocks.DEEPSLATE.defaultBlockState());
+
+                    SurfaceRules.ConditionSource mossBand34 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource loamBand34 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.46D, -0.24D);
+                    SurfaceRules.ConditionSource marbleStreak34 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.24D, 0.56D);
+                    SurfaceRules.ConditionSource impactiteRib34 = SurfaceRules.noiseCondition(Noises.ICE, 0.44D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(marbleStreak34, astralMarble),
+                                                    SurfaceRules.ifTrue(impactiteRib34, astralImpactite),
+                                                    starlitTaigaLoam
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(impactiteRib34, astralImpactite),
+                                                                    SurfaceRules.ifTrue(marbleStreak34, astralMarble),
+                                                                    SurfaceRules.ifTrue(mossBand34, auroralFeatherMoss),
+                                                                    SurfaceRules.ifTrue(loamBand34, starlitTaigaLoam),
+                                                                    starSparkleGrass
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(marbleStreak34, astralMarble),
+                                                            starlitTaigaLoam
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(marbleStreak34, astralMarble),
+                                                    starlitTaigaLoam
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(marbleStreak34, astralMarble),
+                                                    SurfaceRules.ifTrue(impactiteRib34, astralImpactite),
+                                                    deepslate
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #35 — 3.35 Aura Alpine (Overworld | Aura + Aegis | Rare)
+        // Spec: High continentalness mountain chains, Low erosion sharp glacial horns &
+        //       knife-edge arêtes above valley cloud seas (<= Y=126), High peak weirdness.
+        //       100% 6D-disjoint across all 35 biomes (0.000000% overlap):
+        //         - Slices 1 & 2: T=[-0.44, -0.15], H=[0.38, 1.00], C=[0.14, 0.34],
+        //           E=[-1.00, -0.38], D=[-2.50, 1.95], |W|=[0.40, 1.00]
+        //         - Slices 3 & 4: T=[-0.44, -0.15], H=[-1.00, -0.22], C=[0.95, 1.00],
+        //           E=[-0.37, -0.22], D=[-2.50, 1.95], |W|=[0.40, 1.00]
+        //       Natural surface rules: vanilla Grass Block + Dirt / Coarse Dirt on gentler
+        //       alpine benches, and Calcite, Diorite, Andesite, Stone, Aegis-Plated Stone,
+        //       and high-summit Zephyr Ice / Snow Block on steep cliffs & high crests.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.AURA_ALPINE)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: Cloud-sea high-peak mountain chains (+High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.38F, 1.00F)
+                        .continentalness(0.14F, 0.34F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 2: Cloud-sea high-peak mountain chains (-High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(0.38F, 1.00F)
+                        .continentalness(0.14F, 0.34F)
+                        .erosion(-1.00F, -0.38F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 3: Far-inland high alpine arête ranges (+High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.22F)
+                        .continentalness(0.95F, 1.00F)
+                        .erosion(-0.37F, -0.22F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.025F)
+                        .build())
+                // Slice 4: Far-inland high alpine arête ranges (-High Weirdness)
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, -0.22F)
+                        .continentalness(0.95F, 1.00F)
+                        .erosion(-0.37F, -0.22F)
+                        .depth(-2.50F, 1.95F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.025F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
+                            resolveBlock("aegis_plated_stone", Blocks.ANDESITE).defaultBlockState());
+                    SurfaceRules.RuleSource zephyrIce = SurfaceRules.state(
+                            resolveBlock("zephyr_ice", Blocks.PACKED_ICE).defaultBlockState());
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveBlock("coarse_gravel", Blocks.GRAVEL).defaultBlockState());
+
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+                    SurfaceRules.RuleSource diorite = SurfaceRules.state(Blocks.DIORITE.defaultBlockState());
+                    SurfaceRules.RuleSource andesite = SurfaceRules.state(Blocks.ANDESITE.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource snowBlock = SurfaceRules.state(Blocks.SNOW_BLOCK.defaultBlockState());
+
+                    SurfaceRules.ConditionSource upperCragY144 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(144), 0);
+                    SurfaceRules.ConditionSource highSummitY160 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(160), 0);
+
+                    SurfaceRules.ConditionSource calciteBand35 = SurfaceRules.noiseCondition(Noises.CALCITE, 0.16D, 1.0D);
+                    SurfaceRules.ConditionSource dioriteBand35 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.20D, 1.0D);
+                    SurfaceRules.ConditionSource aegisVeinBand35 = SurfaceRules.noiseCondition(Noises.RIDGE, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource zephyrCorniceBand35 = SurfaceRules.noiseCondition(Noises.ICE, 0.38D, 1.0D);
+                    SurfaceRules.ConditionSource snowDriftBand35 = SurfaceRules.noiseCondition(Noises.POWDER_SNOW, 0.26D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtBench35 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.38D, -0.16D);
+                    SurfaceRules.ConditionSource andesiteBand35 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.16D, 0.20D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    // Steep glacial horn faces & knife-edge arêtes
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(highSummitY160, SurfaceRules.ifTrue(zephyrCorniceBand35, zephyrIce)),
+                                                    SurfaceRules.ifTrue(calciteBand35, calcite),
+                                                    SurfaceRules.ifTrue(aegisVeinBand35, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(dioriteBand35, diorite),
+                                                    SurfaceRules.ifTrue(andesiteBand35, andesite),
+                                                    stone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    // High windswept crests & horns (Y >= 160)
+                                                                    SurfaceRules.ifTrue(
+                                                                            highSummitY160,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(zephyrCorniceBand35, zephyrIce),
+                                                                                    SurfaceRules.ifTrue(calciteBand35, calcite),
+                                                                                    SurfaceRules.ifTrue(aegisVeinBand35, aegisPlatedStone),
+                                                                                    SurfaceRules.ifTrue(dioriteBand35, diorite),
+                                                                                    snowBlock
+                                                                            )
+                                                                    ),
+                                                                    // Upper timberline crags & shoulders (Y >= 144)
+                                                                    SurfaceRules.ifTrue(
+                                                                            upperCragY144,
+                                                                            SurfaceRules.sequence(
+                                                                                    SurfaceRules.ifTrue(zephyrCorniceBand35, zephyrIce),
+                                                                                    SurfaceRules.ifTrue(snowDriftBand35, snowBlock),
+                                                                                    SurfaceRules.ifTrue(calciteBand35, calcite),
+                                                                                    SurfaceRules.ifTrue(aegisVeinBand35, aegisPlatedStone),
+                                                                                    SurfaceRules.ifTrue(coarseDirtBench35, coarseDirt),
+                                                                                    grassBlock
+                                                                            )
+                                                                    ),
+                                                                    // Gentler alpine benches, cols & cirque meadows
+                                                                    SurfaceRules.ifTrue(calciteBand35, calcite),
+                                                                    SurfaceRules.ifTrue(aegisVeinBand35, aegisPlatedStone),
+                                                                    SurfaceRules.ifTrue(coarseDirtBench35, coarseDirt),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    // Submerged sky-tarn & meltwater beds
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(calciteBand35, calcite),
+                                                            SurfaceRules.ifTrue(dioriteBand35, coarseGravel),
+                                                            dirt
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(highSummitY160, calcite),
+                                                    SurfaceRules.ifTrue(calciteBand35, calcite),
+                                                    SurfaceRules.ifTrue(aegisVeinBand35, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(coarseDirtBench35, coarseDirt),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(aegisVeinBand35, aegisPlatedStone),
+                                                    SurfaceRules.ifTrue(calciteBand35, diorite),
+                                                    SurfaceRules.ifTrue(andesiteBand35, andesite),
+                                                    stone
                                             )
                                     )
                             )

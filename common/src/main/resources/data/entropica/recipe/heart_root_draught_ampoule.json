@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:vitae_orchid",
+    "entropica:aegis_rose",
+    "minecraft:golden_apple"
+  ],
+  "result": {
+    "id": "entropica:heart_root_draught_ampoule",
+    "count": 1
+  }
+}

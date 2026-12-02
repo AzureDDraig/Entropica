@@ -636,10 +636,32 @@ public class SpellEidolonEntity extends PathfinderMob {
     }
 
     /**
-     * Checks whether any mutated Umbral Anchored Sentry is suppressing natural monster spawns at {@code pos} (16-block radius).
+     * Returns {@code true} if {@code entity} is a newly-spawned natural hostile {@link Enemy} {@link Mob}
+     * (including {@code Monster}s, {@code Slime}s, {@code MagmaCube}s, {@code Ghast}s, {@code Shulker}s, and {@code Hoglin}s,
+     * while sparing passive farm animals, fish, and summoned {@link SpellEidolonEntity} constructs) eligible for
+     * {@code UMBRAL} Anchored Sentry spawn suppression.
+     */
+    public static boolean shouldSuppressUmbralNaturalSpawn(@Nullable Entity entity) {
+        return entity instanceof Mob mob
+                && entity instanceof Enemy
+                && !(entity instanceof SpellEidolonEntity)
+                && mob.tickCount == 0
+                && !mob.isPersistenceRequired();
+    }
+
+    public static boolean isUmbralSentrySuppressingEnemyClass(@Nullable Class<?> entityClass) {
+        return entityClass != null
+                && Mob.class.isAssignableFrom(entityClass)
+                && Enemy.class.isAssignableFrom(entityClass)
+                && !SpellEidolonEntity.class.isAssignableFrom(entityClass);
+    }
+
+    /**
+     * Checks whether any mutated Umbral Anchored Sentry is suppressing natural hostile {@link Enemy} spawns
+     * within an exact spherical {@code 16.0}-block radius ({@code distanceToSqr <= 256.0D}) of {@code pos}.
      */
     public static boolean isUmbralSentrySuppressingSpawns(ServerLevel level, BlockPos pos) {
-        Vec3 sample = Vec3.atCenterOf(pos);
+        Vec3 sample = Vec3.atBottomCenterOf(pos);
         AABB box = new AABB(pos).inflate(16.0D);
         return !level.getEntitiesOfClass(
                 SpellEidolonEntity.class,
@@ -1859,6 +1881,10 @@ public class SpellEidolonEntity extends PathfinderMob {
                 level.playSound(null, target.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 0.65F, 1.25F);
                 for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(2.5D))) {
                     if (foe == this || foe == owner || !foe.isAlive() || this.isFriendlyTo(foe)) continue;
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
+                            foe, owner, this.spell != null && this.spell.hasWardFriendlyFireSafeguard())) {
+                        continue;
+                    }
                     foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0));
                     foe.addEffect(new MobEffectInstance(MobEffects.HUNGER, 60, 0));
                 }
@@ -4083,12 +4109,17 @@ public class SpellEidolonEntity extends PathfinderMob {
             };
             for (Mob mob : level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(tauntRad))) {
                 if (!mob.isAlive() || this.isFriendlyTo(mob)) continue;
+                if (mutated && mat == EssenceType.UMBRAL && this.distanceToSqr(mob) > tauntRad * tauntRad) continue;
                 // Section 6.10 Bone-Nova Effigy taunts LIVING mobs!
                 if (mutated && mat == EssenceType.UNDEAD && mob.getType().is(EntityTypeTags.UNDEAD)) continue;
                 // Section 6.5 Granite Effigy Decoy taunts strictly melee-capable mobs (skipping pure ranged mobs unless holding a melee weapon)!
                 if (mutated && mat == EssenceType.EARTH && !isMeleeCapableMobForEarthDecoy(mob)) continue;
                 if (mob instanceof Enemy || mob instanceof Monster || mob.getTarget() == owner
                         || (owner != null && mob.getLastHurtByMob() == owner)) {
+                    if (mutated && mat == EssenceType.UMBRAL) {
+                        ddraig.net.entropica.util.EntityHelper.getPersistentData(mob)
+                                .remove(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL);
+                    }
                     mob.setTarget(this);
                     mob.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET, this);
                 }
@@ -4154,6 +4185,12 @@ public class SpellEidolonEntity extends PathfinderMob {
             level.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY(0.95D), this.getZ(), 2, 0.35D, 0.50D, 0.35D, 0.015D);
             level.sendParticles(TimedTintableParticleOption.linear(ModParticles.TINTABLE_WISP.get(), 0x5EE088, 28, 0.90F, 0.08F),
                     this.getX(), this.getY(1.05D), this.getZ(), 3, 0.40D, 0.50D, 0.40D, 0.012D);
+        } else if (mutated && mat == EssenceType.ARID && this.ageTicks % 4 == 0) {
+            // Section 6.12 Dune-Dervish Decoy & Mirage Step Decoy: ambient swirling #C2B28F desert sand & dust whirl particles!
+            level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
+                    this.getX(), this.getY(0.90D), this.getZ(), 5, 0.38D, 0.52D, 0.38D, 0.03D);
+            level.sendParticles(TimedTintableParticleOption.linear(ModParticles.TINTABLE_VORTEX.get(), 0xC2B28F, 24, 0.95F, 0.12F),
+                    this.getX(), this.getY(0.95D), this.getZ(), 3, 0.36D, 0.48D, 0.36D, 0.015D);
         } else if (mutated && mat == EssenceType.TAIGA && this.ageTicks % 6 == 0) {
             // Section 6.20 Phantom Snow Stalker Decoy: snow & evergreen pine-needle trails!
             level.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(1.00D), this.getZ(), 3, 0.38D, 0.50D, 0.38D, 0.015D);
@@ -4611,6 +4648,38 @@ public class SpellEidolonEntity extends PathfinderMob {
         return false;
     }
 
+    public static boolean shouldTriggerUmbralDeathNova(EssenceType materia, TriadArchetype archetype) {
+        return false;
+    }
+
+    public static boolean shouldTriggerUndeadBoneNova(EssenceType materia, TriadArchetype archetype) {
+        return shouldTriggerUndeadBoneNova(materia, archetype, true);
+    }
+
+    public static boolean shouldTriggerUndeadBoneNova(EssenceType materia, TriadArchetype archetype, boolean destroyedInCombat) {
+        return materia == EssenceType.UNDEAD && archetype == TriadArchetype.DECOY && destroyedInCombat;
+    }
+
+    public static boolean shouldTriggerVoidSingularityImplosion(EssenceType materia, TriadArchetype archetype) {
+        return shouldTriggerVoidSingularityImplosion(materia, archetype, true);
+    }
+
+    public static boolean shouldTriggerVoidSingularityImplosion(EssenceType materia, TriadArchetype archetype, boolean destroyedInCombat) {
+        return materia == EssenceType.VOID && archetype == TriadArchetype.DECOY && destroyedInCombat;
+    }
+
+    public static boolean shouldTriggerAridDestructiveDustBlast(
+            EssenceType type,
+            TriadArchetype archetype,
+            boolean destroyedInCombat,
+            boolean distractionOnlyMirage
+    ) {
+        return type == EssenceType.ARID
+                && archetype == TriadArchetype.DECOY
+                && destroyedInCombat
+                && !distractionOnlyMirage;
+    }
+
     private void triggerElementalDeathBurst(ServerLevel level) {
         if (this.deathBurstTriggered) return;
         this.deathBurstTriggered = true;
@@ -4646,6 +4715,48 @@ public class SpellEidolonEntity extends PathfinderMob {
         if (mat == EssenceType.RADIANT) {
             level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(0.85D), this.getZ(), 16, 0.45D, 0.45D, 0.45D, 0.04D);
             level.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.65F, 1.42F);
+            return;
+        }
+        // Section 6.9 Shadow Stalker Suite: Agent, Sentry, & Decoy dissipate silently into shadow mist without any unlisted smoke/blind death nova!
+        if (mat == EssenceType.UMBRAL && !shouldTriggerUmbralDeathNova(mat, getArchetype())) {
+            level.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY(0.75D), this.getZ(), 12, 0.35D, 0.35D, 0.35D, 0.015D);
+            return;
+        }
+        // Section 6.10 Cryptguard Suite: Agent & Sentry crumble peacefully without Bone Nova detonation (Decoy combat-death only)!
+        if (mat == EssenceType.UNDEAD && !shouldTriggerUndeadBoneNova(mat, getArchetype(), true)) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()),
+                    this.getX(), this.getY(0.65D), this.getZ(), 14, 0.40D, 0.35D, 0.40D, 0.05D);
+            level.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY(0.75D), this.getZ(), 8, 0.35D, 0.35D, 0.35D, 0.025D);
+            level.playSound(null, this.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 0.60F, 0.85F);
+            return;
+        }
+        // Section 6.11 Void-Stalker Suite & Silhouette Decoy: Agent & Sentry fade peacefully into cosmic motes without a 5m singularity implosion (Decoy combat-death only)!
+        if (mat == EssenceType.VOID && !shouldTriggerVoidSingularityImplosion(mat, getArchetype(), true)) {
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY(0.8D), this.getZ(), 16, 0.40D, 0.45D, 0.40D, 0.04D);
+            level.playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.55F, 1.20F);
+            return;
+        }
+        // Section 6.12 Dune-Dervish Suite & Mirage Step Decoy:
+        // - Agent & Sentry dissolve peacefully without any death dust blast;
+        // - Mirage Step Decoy ("SpellAridMirageDistractionOnly" == true) puffs ONLY harmless Blindness (0 damage, 0 knockback) on combat destruction!
+        boolean aridDistractionMirage = mat == EssenceType.ARID
+                && ddraig.net.entropica.util.EntityHelper.getPersistentData(this)
+                        .getBoolean("SpellAridMirageDistractionOnly").orElse(false);
+        if (mat == EssenceType.ARID && !shouldTriggerAridDestructiveDustBlast(mat, getArchetype(), true, aridDistractionMirage)) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
+                    this.getX(), this.getY(0.8D), this.getZ(), 20, 0.45D, 0.45D, 0.45D, 0.05D);
+            level.playSound(null, this.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 0.65F, 1.15F);
+            if (getArchetype() == TriadArchetype.DECOY
+                    && aridDistractionMirage
+                    && (this.spell == null || !this.spell.prefix().enforcesZeroEntityHarm())) {
+                LivingEntity mirageOwner = resolveSummoner(level);
+                boolean wardSafe = this.spell != null && this.spell.hasWardFriendlyFireSafeguard();
+                for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0D), LivingEntity::isAlive)) {
+                    if (foe == this || foe == mirageOwner || this.isFriendlyTo(foe)) continue;
+                    if (mirageOwner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, mirageOwner, wardSafe)) continue;
+                    foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
+                }
+            }
             return;
         }
         LivingEntity owner = resolveSummoner(level);
@@ -4721,20 +4832,6 @@ public class SpellEidolonEntity extends PathfinderMob {
             );
             level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY(0.8D), this.getZ(), 32, 3.0D, 0.8D, 3.0D, 0.06D);
             level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.95F, 0.68F);
-        } else if (mat == EssenceType.UMBRAL) {
-            // Section 6.9 Shadow Stalker Death Burst: silent Smoke Veil dome that wipes mob aggro & cloaks the summoner!
-            ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcast(
-                    level, ddraig.net.entropica.network.SpellVfxEventPayload.VFX_RADIAL_NOVA,
-                    this.position().add(0.0D, 0.20D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D),
-                    EssenceType.UMBRAL, null, (float) Math.max(4.5D, burstRad), 60, tier
-            );
-            ddraig.net.entropica.spell.mutation.element.UmbralSpellMutationHandler.wipeMobAggroAround(
-                    level, this.position(), Math.max(6.0D, burstRad + 1.5D), true
-            );
-            if (owner != null && owner.isAlive() && owner.distanceToSqr(this) <= 144.0D) {
-                owner.removeEffect(MobEffects.GLOWING);
-                owner.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 60, 0, true, false, true));
-            }
         } else if (mat == EssenceType.UNDEAD && getArchetype() == TriadArchetype.DECOY) {
             // Section 6.10 Bone-Nova Effigy: detonates into a full 6-block Bone Nova corpse explosion when destroyed!
             double boneNovaRad = Math.max(6.0D, burstRad);
@@ -5380,18 +5477,8 @@ public class SpellEidolonEntity extends PathfinderMob {
                         SpellExecutionEngine.applySyncedMotion(foe, new Vec3(push.x * 1.15D, 0.38D, push.z * 1.15D));
                     }
                 }
-                case UMBRAL -> {
-                    foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0));
-                    foe.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0));
-                    float umbralBurst = Math.max(3.5F + tier * 1.0F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.45F);
-                    SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(
-                            level, foe, owner != null ? owner : this, umbralBurst, false, true
-                    );
-                    ddraig.net.entropica.util.EntityHelper.getPersistentData(foe)
-                            .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, level.getGameTime() + 60L);
-                }
                 case UNDEAD -> {
-                    if (getArchetype() == TriadArchetype.SENTRY) break;
+                    if (!shouldTriggerUndeadBoneNova(mat, getArchetype(), true)) break;
                     float boneNovaDmg = Math.max(4.5F + tier * 1.30F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.58F);
                     SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
                             level, foe, owner != null ? owner : this, boneNovaDmg, false, false, false
@@ -5405,8 +5492,8 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                 }
                 case VOID -> {
-                    if (getArchetype() == TriadArchetype.SENTRY) break;
-                    // Section 6.11 Void Singularity Silhouette Decoy: collapses into a micro-singularity implosion upon death!
+                    if (!shouldTriggerVoidSingularityImplosion(mat, getArchetype(), true)) break;
+                    // Section 6.11 Void Singularity Silhouette Decoy: collapses into a micro-singularity implosion upon combat destruction!
                     float voidImplosionDmg = Math.max(4.4F + tier * 1.25F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.55F);
                     SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
                             level, foe, owner != null ? owner : this, voidImplosionDmg, false, 0.30F, true
@@ -5420,8 +5507,11 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                 }
                 case ARID -> {
-                    if (getArchetype() == TriadArchetype.SENTRY) break;
-                    // Section 6.12 Dune-Dervish Heat Mirage Decoy: explodes into a blinding desert dust blast upon destruction!
+                    if (!shouldTriggerAridDestructiveDustBlast(mat, getArchetype(), true, aridDistractionMirage)) break;
+                    if (this.spell != null && this.spell.prefix().enforcesZeroEntityHarm()) break;
+                    boolean wardSafe = this.spell != null && this.spell.hasWardFriendlyFireSafeguard();
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, wardSafe)) break;
+                    // Section 6.12 Dune-Dervish Heat Mirage Decoy: explodes into a blinding desert dust blast upon combat destruction!
                     float haboobBlastDmg = Math.max(4.0F + tier * 1.15F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.52F);
                     SpellCombatReactionEngine.hurtWithAridMateriaAdvantage(
                             level, foe, owner != null ? owner : this, haboobBlastDmg, false, true
@@ -6059,7 +6149,7 @@ public class SpellEidolonEntity extends PathfinderMob {
         } else if (mat == EssenceType.RADIANT || mat == EssenceType.DAWN || mat == EssenceType.AURORA) {
             level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(0.9D), this.getZ(), 28, 0.9D, 0.6D, 0.9D, 0.08D);
         } else if (mat == EssenceType.ARID || mat == EssenceType.DUST) {
-            if (mat == EssenceType.ARID && getArchetype() != TriadArchetype.SENTRY) {
+            if (shouldTriggerAridDestructiveDustBlast(mat, getArchetype(), true, aridDistractionMirage)) {
                 ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcast(
                         level, ddraig.net.entropica.network.SpellVfxEventPayload.VFX_RADIAL_NOVA,
                         this.position().add(0.0D, 0.08D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D),
@@ -6104,7 +6194,7 @@ public class SpellEidolonEntity extends PathfinderMob {
                 level.setBlockAndUpdate(dp, Blocks.WITHER_ROSE.defaultBlockState());
             }
             level.playSound(null, dp, SoundEvents.SWEET_BERRY_BUSH_PLACE, SoundSource.PLAYERS, 1.0F, 0.68F);
-        } else if (mat == EssenceType.VOID && getArchetype() != TriadArchetype.SENTRY) {
+        } else if (shouldTriggerVoidSingularityImplosion(mat, getArchetype(), true)) {
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVacuumSphere(
                     level, this.position(), 5.0D, true, EssenceType.VOID, null, 38, tier
             );
@@ -6216,6 +6306,37 @@ public class SpellEidolonEntity extends PathfinderMob {
             if (isMutated()) {
                 serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(0.8D), this.getZ(), 18, 0.45D, 0.45D, 0.45D, 0.03D);
                 serverLevel.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.65F, 1.38F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.10 Cryptguard Suite & Bone-Nova Effigy Decoy: Bone Nova corpse explosion triggers ONLY upon combat destruction, NOT natural lifetime expiry!
+        if (mat == EssenceType.UNDEAD && !shouldTriggerUndeadBoneNova(mat, getArchetype(), false)) {
+            if (isMutated()) {
+                serverLevel.sendParticles(ParticleTypes.SOUL, this.getX(), this.getY(0.8D), this.getZ(), 14, 0.40D, 0.40D, 0.40D, 0.03D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.BONE_BLOCK_PLACE, SoundSource.PLAYERS, 0.55F, 0.85F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.11 Void-Stalker Suite & Silhouette Decoy: micro-singularity implosion triggers ONLY upon combat destruction, NOT natural lifetime expiry!
+        if (mat == EssenceType.VOID && !shouldTriggerVoidSingularityImplosion(mat, getArchetype(), false)) {
+            if (isMutated()) {
+                serverLevel.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY(0.8D), this.getZ(), 16, 0.40D, 0.45D, 0.40D, 0.04D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.55F, 1.25F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.12 Dune-Dervish Suite & Mirage Step Decoy: NEVER detonate any Arid dust blast upon peaceful natural lifetime expiry!
+        if (mat == EssenceType.ARID && !shouldTriggerAridDestructiveDustBlast(
+                mat, getArchetype(), false,
+                ddraig.net.entropica.util.EntityHelper.getPersistentData(this)
+                        .getBoolean("SpellAridMirageDistractionOnly").orElse(false))) {
+            if (isMutated()) {
+                serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
+                        this.getX(), this.getY(0.8D), this.getZ(), 16, 0.40D, 0.45D, 0.40D, 0.04D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.SAND_PLACE, SoundSource.PLAYERS, 0.55F, 1.15F);
             }
             this.discard();
             return;

@@ -1,0 +1,10 @@
+{
+  "parent": "entropica:block/celestial_orrery_lantern_hanging",
+  "textures": {
+    "slate": "minecraft:block/tuff_bricks",
+    "gold": "entropica:block/aegis_scree_lantern_ring",
+    "chain": "minecraft:block/iron_chain",
+    "core": "entropica:block/aegis_scree_lantern_core",
+    "particle": "entropica:block/aegis_scree_lantern_core"
+  }
+}

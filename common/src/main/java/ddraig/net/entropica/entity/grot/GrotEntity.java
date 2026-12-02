@@ -501,17 +501,17 @@ public class GrotEntity extends Slime {
             }
         });
 
-        // PRIMARY COMBAT GOAL (Now includes Medics and Conductor Traps)
+        // PRIMARY COMBAT GOAL (Now includes Medics, Conductor Traps, and All-Typing Spell Ranged Combat)
         this.goalSelector.addGoal(8, new Goal() {
             private int jumpDelay = 0;
             private int rangedCooldown = 0;
             private int attackCooldown = 0;
 
             @Override public boolean canUse() {
-                return GrotEntity.this.getTarget() != null && GrotEntity.this.getHealth() < GrotEntity.this.getMaxHealth() * 0.9f;
+                return GrotEntity.this.getTarget() != null && GrotEntity.this.getTarget().isAlive();
             }
             @Override public boolean canContinueToUse() {
-                return GrotEntity.this.getTarget() != null && GrotEntity.this.getTarget().isAlive() && GrotEntity.this.getHealth() < GrotEntity.this.getMaxHealth() * 0.9f;
+                return GrotEntity.this.getTarget() != null && GrotEntity.this.getTarget().isAlive();
             }
             @Override public void tick() {
                 LivingEntity target = GrotEntity.this.getTarget();
@@ -520,10 +520,23 @@ public class GrotEntity extends Slime {
 
                     double distSq = GrotEntity.this.distanceToSqr(target);
                     double reach = 1.0 + (GrotEntity.this.getBbWidth() / 2.0);
+                    EssenceType t = GrotEntity.this.getEssenceType();
 
                     // --- COMBAT MEDIC LOGIC ---
-                    if (target instanceof GrotEntity ally) {
-                        if (distSq > reach * reach * 4.0D) {
+                    if (target instanceof GrotEntity ally && ally.isTamed() == GrotEntity.this.isTamed()) {
+                        if (!ally.isAlive() || ally.getHealth() >= ally.getMaxHealth() * 0.95f) {
+                            GrotEntity.this.setTarget(null);
+                            return;
+                        }
+                        if (GrotEntity.this.canRanged() && distSq > reach * reach * 2.25D && distSq < 196.0D) {
+                            GrotEntity.this.getNavigation().stop();
+                            if (rangedCooldown <= 0) {
+                                if (GrotEntity.this.level() instanceof ServerLevel sl) {
+                                    GrotRangedCombatHelper.fireRangedMedicBolt(sl, GrotEntity.this, ally);
+                                }
+                                rangedCooldown = 50;
+                            }
+                        } else if (distSq > reach * reach * 4.0D) {
                             GrotEntity.this.getNavigation().moveTo(ally, 1.2D);
                         } else {
                             GrotEntity.this.getNavigation().stop();
@@ -538,17 +551,16 @@ public class GrotEntity extends Slime {
                             }
                         }
                         if (jumpDelay > 0) jumpDelay--;
+                        if (rangedCooldown > 0) rangedCooldown--;
                         if (attackCooldown > 0) attackCooldown--;
                         return; // Skip normal attacking
                     }
 
-                    EssenceType t = GrotEntity.this.getEssenceType();
-
                     // --- CONDUCTOR TRAP LOGIC ---
                     boolean isConductor = (t == EssenceType.LIGHTNING || t == EssenceType.STORM || t == EssenceType.STATIC);
-                    if (GrotEntity.this.getIntelligence() >= 10 && isConductor && GrotEntity.this.isInWater()) {
+                    if (GrotEntity.this.getIntelligence() >= 10 && isConductor && GrotEntity.this.isInWater() && target.isInWater() && distSq < 100.0D) {
                         GrotEntity.this.getNavigation().stop(); // Hold ground in the water
-                        if (rangedCooldown <= 0 && target.isInWater() && distSq < 100.0D) {
+                        if (rangedCooldown <= 0) {
                             rangedCooldown = 40;
                             List<LivingEntity> inWater = GrotEntity.this.level().getEntitiesOfClass(LivingEntity.class, GrotEntity.this.getBoundingBox().inflate(10.0D), e -> e.isInWater() && e != GrotEntity.this && !(e instanceof GrotEntity));
                             for (LivingEntity e : inWater) {
@@ -564,8 +576,11 @@ public class GrotEntity extends Slime {
                         return; // Skip normal attacking
                     }
 
+                    boolean clearRangedShot = GrotEntity.this.canRanged()
+                            && (GrotEntity.this.hasLineOfSight(target) || GrotRangedCombatHelper.isWallPhasingType(t));
+
                     // Standard Movement
-                    if (GrotEntity.this.canRanged() && distSq < 144.0 && distSq > reach * reach) {
+                    if (clearRangedShot && distSq < 196.0D && distSq > reach * reach * 1.5D) {
                         GrotEntity.this.getNavigation().stop();
                     } else {
                         GrotEntity.this.getNavigation().moveTo(target, 1.2D);
@@ -575,35 +590,11 @@ public class GrotEntity extends Slime {
                     if (rangedCooldown > 0) rangedCooldown--;
                     if (attackCooldown > 0) attackCooldown--;
 
-                    // RANGED ATTACK LOGIC
-                    if (GrotEntity.this.canRanged() && rangedCooldown <= 0 && distSq > reach * reach && distSq < 144.0) {
-                        rangedCooldown = 60 + GrotEntity.this.getRandom().nextInt(40);
-                        Vec3 dir = target.position().subtract(GrotEntity.this.position()).normalize();
-
-                        if (t == EssenceType.AIR || t == EssenceType.STORM || t == EssenceType.LIGHTNING || t == EssenceType.VAPOR) {
-                            target.setDeltaMovement(target.getDeltaMovement().add(dir.x * 1.5, 0.5, dir.z * 1.5));
-                            if (!GrotEntity.this.level().isClientSide()) {
-                                GrotEntity.this.doHurtTarget((ServerLevel)GrotEntity.this.level(), target);
-                                ((ServerLevel)GrotEntity.this.level()).sendParticles(ParticleTypes.EXPLOSION, target.getX(), target.getY() + target.getBbHeight()/2, target.getZ(), 5, 0.2, 0.2, 0.2, 0.2);
-                            }
-                            GrotEntity.this.playSound(SoundEvents.WIND_CHARGE_BURST.value(), 1.0F, 1.0F);
-
-                        } else if (t == EssenceType.NETHER || t == EssenceType.MAGMA || t == EssenceType.PYRE) {
-                            SmallFireball fireball = EntityType.SMALL_FIREBALL.create(GrotEntity.this.level(), EntitySpawnReason.TRIGGERED);
-                            if (fireball != null) {
-                                fireball.setOwner(GrotEntity.this);
-                                fireball.setPos(GrotEntity.this.getX(), GrotEntity.this.getY() + GrotEntity.this.getBbHeight(), GrotEntity.this.getZ());
-                                fireball.shoot(dir.x, dir.y, dir.z, 1.5F, 1.0F);
-                                GrotEntity.this.level().addFreshEntity(fireball);
-                                GrotEntity.this.playSound(SoundEvents.BLAZE_SHOOT, 1.0F, 1.0F);
-                            }
-
-                        } else if (t == EssenceType.VOID || t == EssenceType.ASTRAL || t == EssenceType.UMBRAL || t == EssenceType.NULL_R || t == EssenceType.NULL_U) {
-                            GrotEntity.this.randomTeleport(target.getX(), target.getY() + 1.0, target.getZ(), true);
-                            GrotEntity.this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
-                            if (GrotEntity.this.level() instanceof ServerLevel sl) {
-                                GrotEntity.this.doHurtTarget(sl, target);
-                            }
+                    // RANGED SPELL ATTACK LOGIC (All 92 EssenceTypes!)
+                    if (clearRangedShot && rangedCooldown <= 0 && distSq > reach * reach && distSq < 196.0D) {
+                        rangedCooldown = GrotRangedCombatHelper.resolveRangedCooldownTicks(GrotEntity.this, t);
+                        if (GrotEntity.this.level() instanceof ServerLevel sl) {
+                            GrotRangedCombatHelper.fireRangedSpellAttack(sl, GrotEntity.this, target);
                         }
                     }
 
@@ -1017,11 +1008,11 @@ public class GrotEntity extends Slime {
                 if (GrotEntity.this.isTamed()) return false;
                 if (GrotEntity.this.getIntelligence() < 12) return false;
                 EssenceType t = GrotEntity.this.getEssenceType();
-                if (t != EssenceType.NATURE && t != EssenceType.OVERGROWTH && t != EssenceType.SPORE) return false;
+                if (!GrotRangedCombatHelper.isMedicEssenceType(t)) return false;
 
                 List<GrotEntity> list = GrotEntity.this.level().getEntitiesOfClass(GrotEntity.class, GrotEntity.this.getBoundingBox().inflate(16.0D));
                 for (GrotEntity other : list) {
-                    if (other != GrotEntity.this && other.getHealth() < other.getMaxHealth() * 0.5f && other.isAlive()) {
+                    if (other != GrotEntity.this && !other.isTamed() && other.getHealth() < other.getMaxHealth() * 0.5f && other.isAlive()) {
                         patient = other;
                         return true;
                     }
@@ -1407,7 +1398,7 @@ public class GrotEntity extends Slime {
     @Override
     public boolean fireImmune() {
         EssenceType t = getEssenceType();
-        return t == EssenceType.NETHER || t == EssenceType.MAGMA || t == EssenceType.PYRE || super.fireImmune();
+        return GrotRangedCombatHelper.isFireAlignedType(t) || super.fireImmune();
     }
 
     @Override

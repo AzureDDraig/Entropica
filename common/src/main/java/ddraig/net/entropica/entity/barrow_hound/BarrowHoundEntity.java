@@ -81,7 +81,7 @@ public class BarrowHoundEntity extends Monster {
             SynchedEntityData.defineId(BarrowHoundEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_CRYPT_BITE = 4;
-    private static final byte EVENT_PACK_HOWL = 64;
+    private static final byte EVENT_PACK_HOWL = 74;
 
     private static final int TOMB_CHECK_INTERVAL_TICKS = 30;
     private static final int TOMB_SEARCH_RADIUS = 12;
@@ -239,7 +239,8 @@ public class BarrowHoundEntity extends Monster {
         int internalBrightness = level.getRawBrightness(pos, 0);
 
         boolean isBarrowTundra = level.getBiome(pos).unwrapKey()
-                .map(k -> "barrow_mound_tundra".equals(k.location().getPath()))
+                .map(k -> "barrow_mound_tundra".equals(k.location().getPath())
+                        || "frost_tomb_barrow".equals(k.location().getPath()))
                 .orElse(false);
 
         boolean darkOrMistyBarrow = Monster.isDarkEnoughToSpawn(level, pos, random)

@@ -93,8 +93,8 @@ public class MirageFataSpriteEntity extends PathfinderMob implements FlyingAnima
             SynchedEntityData.defineId(MirageFataSpriteEntity.class, EntityDataSerializers.BOOLEAN);
 
     protected static final byte EVENT_SOLAR_REFLECT = 4;
-    protected static final byte EVENT_MIRAGE_ILLUSION = 61;
-    protected static final byte EVENT_HURT_SHEAR = 62;
+    protected static final byte EVENT_MIRAGE_ILLUSION = 71;
+    protected static final byte EVENT_HURT_SHEAR = 72;
 
     protected static final int SOLAR_REFLECT_DURATION_TICKS = 36;   // 1.80s animation
     protected static final int MIRAGE_ILLUSION_DURATION_TICKS = 32; // 1.60s animation
@@ -138,7 +138,8 @@ public class MirageFataSpriteEntity extends PathfinderMob implements FlyingAnima
                 .add(Attributes.MAX_HEALTH, 24.0D)
                 .add(Attributes.FLYING_SPEED, 0.38D)
                 .add(Attributes.MOVEMENT_SPEED, 0.25D)
-                .add(Attributes.FOLLOW_RANGE, 20.0D);
+                .add(Attributes.FOLLOW_RANGE, 20.0D)
+                .add(Attributes.TEMPT_RANGE, 10.0D);
     }
 
     @Override

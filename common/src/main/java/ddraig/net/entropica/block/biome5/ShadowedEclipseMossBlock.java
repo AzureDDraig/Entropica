@@ -100,11 +100,18 @@ public class ShadowedEclipseMossBlock extends Block {
         }
     }
 
-    private static boolean isValidEclipseSpreadSubstrate(BlockState state) {
+    public static boolean isValidEclipseSpreadSubstrate(BlockState state) {
         return state.is(Blocks.BASALT)
                 || state.is(Blocks.SMOOTH_BASALT)
                 || state.is(Blocks.POLISHED_BASALT)
                 || (ModBlocks.BASALT_COLUMN.isBound() && state.is(ModBlocks.BASALT_COLUMN.get()))
+                || (ModBlocks.CHISELED_ECLIPSE_BASALT.isBound() && state.is(ModBlocks.CHISELED_ECLIPSE_BASALT.get()))
+                || (ModBlocks.VOID_QUARTZ_BLOCK.isBound() && state.is(ModBlocks.VOID_QUARTZ_BLOCK.get()))
+                || (ModBlocks.BUDDING_VOID_QUARTZ.isBound() && state.is(ModBlocks.BUDDING_VOID_QUARTZ.get()))
+                || state.is(Blocks.DEEPSLATE)
+                || state.is(Blocks.COBBLED_DEEPSLATE)
+                || state.is(Blocks.TUFF)
+                || state.is(Blocks.BLACKSTONE)
                 || state.is(Blocks.OBSIDIAN)
                 || state.is(Blocks.RED_SANDSTONE);
     }

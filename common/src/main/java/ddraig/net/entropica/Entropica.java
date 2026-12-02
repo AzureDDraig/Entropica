@@ -29,6 +29,7 @@ public class Entropica {
         ModRecipes.register();
         ModSounds.SOUNDS.register();
         ModMenuTypes.MENU_TYPES.register();
+        ModCarvers.register();
         ModFeatures.register();
         ModStructures.register();
         ModCreativeTabs.CREATIVE_MODE_TABS.register();
@@ -55,6 +56,65 @@ public class Entropica {
             // Biome 16 (2.16 Blood-Ice Shallows): Compostable Red Algae
             if (ModItems.RED_ALGAE_ITEM.isBound()) {
                 net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.RED_ALGAE_ITEM.get(), 0.5F);
+            }
+
+            // Biome 23 (3.23 Boreal Heath): Rotten Peat 2400-tick (12-item) Furnace Fuel & Compostables
+            if (ModItems.ROTTEN_PEAT_ITEM.isBound()) {
+                dev.architectury.registry.fuel.FuelRegistry.register(2400, ModItems.ROTTEN_PEAT_ITEM.get());
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ROTTEN_PEAT_ITEM.get(), 0.65F);
+            }
+            if (ModItems.BOREAL_HEATHER_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.BOREAL_HEATHER_ITEM.get(), 0.65F);
+            }
+
+            // Biome 26 (3.26 Void-Cracked Alpine): Compostable Chasm Flora
+            if (ModItems.VOID_WEAVER_VINE_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.VOID_WEAVER_VINE_ITEM.get(), 0.5F);
+            }
+            if (ModItems.NULL_FIELD_BRAMBLE_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.NULL_FIELD_BRAMBLE_ITEM.get(), 0.65F);
+            }
+
+            // Biome 33 (3.33 Blood-Stone Ridges & Shared Sanguine Flora): Compostables
+            if (ModItems.CRIMSON_RIDGE_MOSS_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.CRIMSON_RIDGE_MOSS_ITEM.get(), 0.65F);
+            }
+            if (ModItems.TALL_SANGUINE_LILY_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.TALL_SANGUINE_LILY_ITEM.get(), 0.65F);
+            }
+            if (ModItems.SANGUINE_CHALICE_BLOOM_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.SANGUINE_CHALICE_BLOOM_ITEM.get(), 0.65F);
+            }
+            if (ModItems.CRIMSON_VEIN_FERN_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.CRIMSON_VEIN_FERN_ITEM.get(), 0.65F);
+            }
+            if (ModItems.SANGUINE_CLIFF_TENDRIL_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.SANGUINE_CLIFF_TENDRIL_ITEM.get(), 0.50F);
+            }
+            if (ModItems.HEMATITE_SPURGE_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.HEMATITE_SPURGE_ITEM.get(), 0.50F);
+            }
+
+            // Biome 34 (3.34 Astral Valleys & Shared Astral/Taiga Flora): Compostables
+            if (ModItems.ASTRAL_LUPINE_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ASTRAL_LUPINE_ITEM.get(), 0.65F);
+            }
+            if (ModItems.SILVER_STAR_FERN_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.SILVER_STAR_FERN_ITEM.get(), 0.65F);
+            }
+            if (ModItems.STAR_DEW_BEARD_MOSS_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.STAR_DEW_BEARD_MOSS_ITEM.get(), 0.50F);
+            }
+
+            // Biome 35 (3.35 Aura Alpine Flora): Compostables
+            if (ModItems.ALPINE_EDELWEISS_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ALPINE_EDELWEISS_ITEM.get(), 0.65F);
+            }
+            if (ModItems.AURA_WIND_BELL_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.AURA_WIND_BELL_ITEM.get(), 0.65F);
+            }
+            if (ModItems.ZEPHYR_RIBBON_VINE_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ZEPHYR_RIBBON_VINE_ITEM.get(), 0.50F);
             }
         });
 
@@ -90,6 +150,8 @@ public class Entropica {
         // --- Graviton Soles Player Tick, Fall Damage Immunity & Barrier CCD ---
         dev.architectury.event.events.common.TickEvent.PLAYER_POST.register(player -> {
             ddraig.net.entropica.item.biome11.StormKiteGliderItem.tickPlayerGliding(player);
+            ddraig.net.entropica.item.biome26.RiftStepBootsItem.tickRiftBoots(player);
+            ddraig.net.entropica.effect.RiftStrideEffect.tickClientAndServerGlide(player);
             ddraig.net.entropica.gravity.GravityApi.tickGravitonSoles(player);
             if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                 net.minecraft.world.phys.Vec3 prev = new net.minecraft.world.phys.Vec3(serverPlayer.xOld, serverPlayer.yOld, serverPlayer.zOld);
@@ -149,11 +211,13 @@ public class Entropica {
             }
             if (!level.isClientSide()
                     && level instanceof net.minecraft.server.level.ServerLevel srv
-                    && entity instanceof net.minecraft.world.entity.monster.Monster monster
+                    && entity instanceof net.minecraft.world.entity.Mob mob
+                    && entity instanceof net.minecraft.world.entity.monster.Enemy
                     && !(entity instanceof ddraig.net.entropica.entity.SpellEidolonEntity)
-                    && monster.tickCount == 0
-                    && !monster.isPersistenceRequired()
-                    && ddraig.net.entropica.entity.SpellEidolonEntity.isUmbralSentrySuppressingSpawns(srv, monster.blockPosition())) {
+                    && mob.tickCount == 0
+                    && !mob.isPersistenceRequired()
+                    && ddraig.net.entropica.entity.SpellEidolonEntity.shouldSuppressUmbralNaturalSpawn(mob)
+                    && ddraig.net.entropica.entity.SpellEidolonEntity.isUmbralSentrySuppressingSpawns(srv, mob.blockPosition())) {
                 return dev.architectury.event.EventResult.interruptFalse();
             }
             return dev.architectury.event.EventResult.pass();

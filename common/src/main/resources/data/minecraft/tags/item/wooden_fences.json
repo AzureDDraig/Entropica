@@ -1,6 +1,31 @@
 {
   "replace": false,
   "values": [
-    "entropica:spore_wood_fence"
+    "entropica:spore_wood_fence",
+    "entropica:amber_pine_fence",
+    "entropica:barrow_pine_fence",
+    "entropica:bristlecone_pine_fence",
+    "entropica:astral_pine_fence",
+    "entropica:sanguine_pine_fence",
+    "entropica:aureate_pear_fence",
+    "entropica:blight_thorn_fence",
+    "entropica:sepulcher_yew_fence",
+    "entropica:auroral_maple_fence",
+    "entropica:eclipse_ebony_fence",
+    "entropica:zephyr_ash_fence",
+    "entropica:lagoon_banyan_fence",
+    "entropica:oasis_palm_fence",
+    "entropica:canyon_mesquite_fence",
+    "entropica:soulfire_ash_fence",
+    "entropica:rubber_fence",
+    "entropica:astral_veil_willow_fence",
+    "entropica:void_blight_mangrove_fence",
+    "entropica:silver_pine_fence",
+    "entropica:amber_fence",
+    "entropica:pyre_ash_cedar_fence",
+    "entropica:abyssal_spore_cypress_fence",
+    "entropica:starlight_aether_birch_fence",
+    "entropica:blood_root_iron_oak_fence",
+    "entropica:materia_echo_fence"
   ]
 }

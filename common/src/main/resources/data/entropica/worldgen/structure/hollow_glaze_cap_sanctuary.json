@@ -1,0 +1,7 @@
+{
+  "type": "entropica:hollow_glaze_cap_sanctuary",
+  "biomes": "#entropica:has_structure/hollow_glaze_cap_sanctuary",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

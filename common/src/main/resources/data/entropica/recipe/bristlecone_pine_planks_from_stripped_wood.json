@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_bristlecone_pine_wood"
+  ],
+  "result": {
+    "id": "entropica:bristlecone_pine_planks",
+    "count": 4
+  }
+}

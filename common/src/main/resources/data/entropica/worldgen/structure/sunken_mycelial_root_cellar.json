@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sunken_mycelial_root_cellar",
+  "biomes": "#entropica:has_structure/sunken_mycelial_root_cellar",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

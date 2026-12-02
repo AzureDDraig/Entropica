@@ -195,6 +195,10 @@ public class ModCreativeTabs {
                 output.accept(ModItems.STARLIGHT_DRAUGHT_AMPOULE.get());
                 output.accept(ModItems.ASTRAL_NAUTILUS_ARMOR.get());
                 output.accept(ModItems.STARLIGHT_NAUTILUS_SPAWN_EGG.get());
+                output.accept(ModItems.VAPOR_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.ARCANITE_GEYSER_BELLOWS.get());
+                output.accept(ModItems.RESONITE_GEYSER_BELLOWS.get());
+                output.accept(ModItems.VISCANITE_GEYSER_BELLOWS.get());
                 output.accept(ddraig.net.entropica.item.SpellgemItem.createInscribedGem(ddraig.net.entropica.spell.assembly.SpellAssembly.createMagicMissileStarter(1)));
                 output.accept(ddraig.net.entropica.item.SpellgemItem.createInscribedGem(ddraig.net.entropica.spell.assembly.SpellAssembly.createBasicBreakStarter(1)));
                 output.accept(ddraig.net.entropica.item.SpellgemItem.createInscribedGem(ddraig.net.entropica.spell.assembly.SpellAssembly.createBasicWardStarter(1)));
@@ -238,6 +242,87 @@ public class ModCreativeTabs {
                 output.accept(ModItems.CRYSTAL_AXE.get());
                 output.accept(ModItems.CRYSTAL_SHOVEL.get());
                 output.accept(ModItems.CRYSTAL_HOE.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_SWORD.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_PICKAXE.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_AXE.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_SHOVEL.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_HOE.get());
+                output.accept(ModItems.SUN_WARDED_BUCKLER.get());
+
+                // Biome 28: Storm-Swept Ridges Fulgurite Blocks, Gyro-Arc Lantern, Tempest-Ward Draught & Storm Gear
+                output.accept(ModItems.WIND_SHEARED_FULGURITE_ITEM.get());
+                output.accept(ModItems.CHARGED_FULGURITE_ITEM.get());
+                output.accept(ModItems.STORM_RIDGE_LANTERN_ITEM.get());
+                output.accept(ModItems.FULGURITE_BRAMBLE_ITEM.get());
+                output.accept(ModItems.FULGURITE_SHARD.get());
+                output.accept(ModItems.TEMPEST_WARD_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.GALE_ANCHOR_CRAMPONS.get());
+                output.accept(ModItems.FULGURITE_STORM_MACE.get());
+
+                // Biome 29: Spore-Wood Alpine Blocks, Polypore-Baffle Lantern, Spore Pods & Taiga-Spore Gear
+                output.accept(ModItems.MYCELIAL_TAIGA_LOAM_ITEM.get());
+                output.accept(ModItems.GOLDEN_SPORE_POLYPORE_ITEM.get());
+                output.accept(ModItems.GOLDEN_SPORE_POLYPORE_SLAB_ITEM.get());
+                output.accept(ModItems.SPORE_WARDEN_LANTERN_ITEM.get());
+                output.accept(ModItems.YELLOW_SPORE_POD_ITEM.get());
+                output.accept(ModItems.GOLDEN_PINE_BEARD_ITEM.get());
+                output.accept(ModItems.GOLDEN_SPORE_SAC.get());
+                output.accept(ModItems.SPORE_PINE_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.SPORE_STALKER_MOCCASINS.get());
+                output.accept(ModItems.MYCELIAL_SPORE_CROOK.get());
+
+                // Biome 30: Mirage Peaks Blocks, Flora, Draught, Boots & Disposable Sun-Spears (0 Aegis, 0 Sedge)
+                output.accept(ModItems.VITREOUS_STONE_ITEM.get());
+                output.accept(ModItems.MIRAGE_STRATA_STONE_ITEM.get());
+                output.accept(ModItems.MIRAGE_STRATA_SLAB_ITEM.get());
+                output.accept(ModItems.SHIMMERING_MIRAGE_BLOSSOM_ITEM.get());
+                output.accept(ModItems.VITREOUS_GLASS_SHARD.get());
+                output.accept(ModItems.MIRAGE_POLLEN.get());
+                output.accept(ModItems.MIRAGE_CLARITY_AMPOULE.get());
+                output.accept(ModItems.MIRAGE_STEP_BOOTS.get());
+                output.accept(ModItems.REFRACTIVE_SUN_SPEAR.get());
+
+                // Biome 31: Amber Pine-Vale Blocks, Flora, Draught, Boots & Disposable Sticky Pitch Bolas (Pure Oasis + Taiga)
+                output.accept(ModItems.RESINOUS_PINE_DUFF_ITEM.get());
+                output.accept(ModItems.SEEPING_PINE_PITCH_ITEM.get());
+                output.accept(ModItems.AMBER_SUNDEW_ITEM.get());
+                output.accept(ModItems.FOSSILIZED_AMBER_INCLUSION.get());
+                output.accept(ModItems.PINE_ROSIN_BEAD.get());
+                output.accept(ModItems.AMBER_VALE_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.RESIN_TREAD_BOOTS.get());
+                output.accept(ModItems.STICKY_PITCH_BOLA.get());
+
+                // Biome 32: Dust-Scoured Alpine Blocks, Shards & Disposable Scouring Grit-Pots (Pure Dust + Aegis)
+                output.accept(ModItems.WIND_SCOURED_LOESS_ITEM.get());
+                output.accept(ModItems.ABRASIVE_GRIT_DRIFT_ITEM.get());
+                output.accept(ModItems.SCOURED_GRIT_SHARD.get());
+                output.accept(ModItems.SCOURING_GRIT_POT.get());
+
+                // Biome 33: Blood-Stone Ridges Blocks, Shared Sanguine Flora, Shards & Hematite Ridge-Spikes (Pure Blood + Aegis)
+                output.accept(ModItems.SANGUINE_STONE_ITEM.get());
+                output.accept(ModItems.CRIMSON_RIDGE_MOSS_ITEM.get());
+                output.accept(ModItems.TALL_SANGUINE_LILY_ITEM.get());
+                output.accept(ModItems.SANGUINE_CHALICE_BLOOM_ITEM.get());
+                output.accept(ModItems.CRIMSON_VEIN_FERN_ITEM.get());
+                output.accept(ModItems.SANGUINE_CLIFF_TENDRIL_ITEM.get());
+                output.accept(ModItems.HEMATITE_SPURGE_ITEM.get());
+                output.accept(ModItems.SANGUINE_HEMATITE_SHARD.get());
+                output.accept(ModItems.HEMATITE_RIDGE_SPIKE.get());
+
+                // Biome 34: Astral Valleys Blocks, Shared Astral/Taiga Flora, Boots & Stardust Flare-Darts (Pure Astral + Taiga)
+                output.accept(ModItems.STAR_SPARKLE_GRASS_BLOCK_ITEM.get());
+                output.accept(ModItems.STARLIT_TAIGA_LOAM_ITEM.get());
+                output.accept(ModItems.ASTRAL_LUPINE_ITEM.get());
+                output.accept(ModItems.SILVER_STAR_FERN_ITEM.get());
+                output.accept(ModItems.STAR_DEW_BEARD_MOSS_ITEM.get());
+                output.accept(ModItems.STAR_STRIDER_BOOTS.get());
+                output.accept(ModItems.STARDUST_FLARE_DART.get());
+                // Biome 35: Aura Alpine Flora & Zephyr Gale-Disc (Pure Aura + Aegis)
+                output.accept(ModItems.ALPINE_EDELWEISS_ITEM.get());
+                output.accept(ModItems.AURA_WIND_BELL_ITEM.get());
+                output.accept(ModItems.ZEPHYR_RIBBON_VINE_ITEM.get());
+                output.accept(ModItems.ZEPHYR_GALE_DISC.get());
+                output.accept(ModItems.HEART_ROOT_DRAUGHT_AMPOULE.get());
                 output.accept(ModItems.DRAINED_CRYSTAL_SWORD.get());
                 output.accept(ModItems.DRAINED_CRYSTAL_PICKAXE.get());
                 output.accept(ModItems.DRAINED_CRYSTAL_AXE.get());
@@ -443,9 +528,12 @@ public class ModCreativeTabs {
                 output.accept(ModItems.ASTRAL_VEIL_WILLOW_VERTICAL_SLAB_ITEM.get());
                 output.accept(ModItems.ASTRAL_VEIL_WILLOW_FENCE_ITEM.get());
                 output.accept(ModItems.ASTRAL_VEIL_WILLOW_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.ASTRAL_VEIL_WILLOW_DOOR_ITEM.get());
+                output.accept(ModItems.ASTRAL_VEIL_WILLOW_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.ASTRAL_VEIL_WILLOW_BUTTON_ITEM.get());
                 output.accept(ModItems.ASTRAL_VEIL_WILLOW_PRESSURE_PLATE_ITEM.get());
                 output.accept(ModItems.ASTRAL_VEIL_WILLOW_CHEST_ITEM.get());
+                output.accept(ModItems.ASTRAL_VEIL_WILLOW_BARREL.get());
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_WOOD_ITEM.get());
                 output.accept(ModItems.STRIPPED_VOID_BLIGHT_MANGROVE_WOOD_ITEM.get());
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_STAIRS_ITEM.get());
@@ -453,33 +541,351 @@ public class ModCreativeTabs {
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_VERTICAL_SLAB_ITEM.get());
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_FENCE_ITEM.get());
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.VOID_BLIGHT_MANGROVE_DOOR_ITEM.get());
+                output.accept(ModItems.VOID_BLIGHT_MANGROVE_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_BUTTON_ITEM.get());
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_PRESSURE_PLATE_ITEM.get());
                 output.accept(ModItems.VOID_BLIGHT_MANGROVE_CHEST_ITEM.get());
+                output.accept(ModItems.VOID_BLIGHT_MANGROVE_BARREL.get());
                 output.accept(ModItems.RUBBER_STAIRS_ITEM.get());
                 output.accept(ModItems.RUBBER_SLAB_ITEM.get());
                 output.accept(ModItems.RUBBER_VERTICAL_SLAB_ITEM.get());
                 output.accept(ModItems.RUBBER_FENCE_ITEM.get());
                 output.accept(ModItems.RUBBER_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.RUBBER_DOOR_ITEM.get());
+                output.accept(ModItems.RUBBER_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.RUBBER_BUTTON_ITEM.get());
                 output.accept(ModItems.RUBBER_PRESSURE_PLATE_ITEM.get());
                 output.accept(ModItems.RUBBER_CHEST_ITEM.get());
+                output.accept(ModItems.RUBBER_BARREL.get());
                 output.accept(ModItems.SILVER_PINE_STAIRS_ITEM.get());
                 output.accept(ModItems.SILVER_PINE_SLAB_ITEM.get());
                 output.accept(ModItems.SILVER_PINE_VERTICAL_SLAB_ITEM.get());
                 output.accept(ModItems.SILVER_PINE_FENCE_ITEM.get());
                 output.accept(ModItems.SILVER_PINE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.SILVER_PINE_DOOR_ITEM.get());
+                output.accept(ModItems.SILVER_PINE_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.SILVER_PINE_BUTTON_ITEM.get());
                 output.accept(ModItems.SILVER_PINE_PRESSURE_PLATE_ITEM.get());
                 output.accept(ModItems.SILVER_PINE_CHEST_ITEM.get());
+                output.accept(ModItems.SILVER_PINE_BARREL.get());
+                // Pine #1: Amber-Resin Pine Wood Suite
+                output.accept(ModItems.AMBER_PINE_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_AMBER_PINE_LOG_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_AMBER_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_PLANKS_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_STAIRS_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_SLAB_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_FENCE_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_DOOR_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_BUTTON_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_CHEST_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_BARREL_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_LEAVES_ITEM.get());
+                output.accept(ModItems.AMBER_PINE_SAPLING_ITEM.get());
+                // Pine #2: Barrow Black-Pine Wood Suite
+                output.accept(ModItems.BARROW_PINE_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_BARROW_PINE_LOG_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_BARROW_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_PLANKS_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_STAIRS_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_SLAB_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_FENCE_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_DOOR_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_BUTTON_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_CHEST_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_BARREL_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_LEAVES_ITEM.get());
+                output.accept(ModItems.BARROW_PINE_SAPLING_ITEM.get());
+                // Pine #3: Bristlecone Crag-Pine Wood Suite
+                output.accept(ModItems.BRISTLECONE_PINE_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_BRISTLECONE_PINE_LOG_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_BRISTLECONE_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_PLANKS_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_STAIRS_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_SLAB_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_FENCE_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_DOOR_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_BUTTON_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_CHEST_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_BARREL_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_LEAVES_ITEM.get());
+                output.accept(ModItems.BRISTLECONE_PINE_SAPLING_ITEM.get());
+                // Pine #4: Astral Star-Pine Wood Suite
+                output.accept(ModItems.ASTRAL_PINE_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_ASTRAL_PINE_LOG_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_ASTRAL_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_PLANKS_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_STAIRS_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_SLAB_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_FENCE_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_DOOR_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_BUTTON_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_CHEST_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_BARREL_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_LEAVES_ITEM.get());
+                output.accept(ModItems.ASTRAL_PINE_SAPLING_ITEM.get());
+                // Pine #5: Sanguine Red-Pine Wood Suite
+                output.accept(ModItems.SANGUINE_PINE_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_SANGUINE_PINE_LOG_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_SANGUINE_PINE_WOOD_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_PLANKS_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_STAIRS_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_SLAB_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_FENCE_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_DOOR_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_BUTTON_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_CHEST_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_BARREL_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_LEAVES_ITEM.get());
+                output.accept(ModItems.SANGUINE_PINE_SAPLING_ITEM.get());
+                // Mushroom #1: Verdant Canopy-Parasol Giant Mushroom Suite
+                output.accept(ModItems.VERDANT_PARASOL_STEM_ITEM.get());
+                output.accept(ModItems.VERDANT_PARASOL_HYPHAE_ITEM.get());
+                output.accept(ModItems.VERDANT_PARASOL_CAP_BLOCK_ITEM.get());
+                output.accept(ModItems.VERDANT_PARASOL_PORE_BLOCK_ITEM.get());
+                output.accept(ModItems.VERDANT_PARASOL_GILL_BLOCK_ITEM.get());
+                output.accept(ModItems.VERDANT_PARASOL_MUSHROOM_ITEM.get());
+                // Mushroom #2: Abyssal Lantern-Cap Giant Mushroom Suite
+                output.accept(ModItems.ABYSSAL_LANTERN_CAP_STEM_ITEM.get());
+                output.accept(ModItems.ABYSSAL_LANTERN_CAP_HYPHAE_ITEM.get());
+                output.accept(ModItems.ABYSSAL_LANTERN_CAP_BLOCK_ITEM.get());
+                output.accept(ModItems.ABYSSAL_LANTERN_CAP_PORE_BLOCK_ITEM.get());
+                output.accept(ModItems.ABYSSAL_LANTERN_CAP_GILL_BLOCK_ITEM.get());
+                output.accept(ModItems.ABYSSAL_LANTERN_CAP_MUSHROOM_ITEM.get());
+                // Mushroom #3: Ochre Dune-Bolete Giant Mushroom Suite
+                output.accept(ModItems.OCHRE_BOLETE_STEM_ITEM.get());
+                output.accept(ModItems.OCHRE_BOLETE_HYPHAE_ITEM.get());
+                output.accept(ModItems.OCHRE_BOLETE_CAP_BLOCK_ITEM.get());
+                output.accept(ModItems.OCHRE_BOLETE_PORE_BLOCK_ITEM.get());
+                output.accept(ModItems.OCHRE_BOLETE_TUBE_BLOCK_ITEM.get());
+                output.accept(ModItems.OCHRE_BOLETE_MUSHROOM_ITEM.get());
+                // Tree #1 (Beyond Pines): Aureate Blossom-Pear Wood Suite
+                output.accept(ModItems.AUREATE_PEAR_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_AUREATE_PEAR_LOG_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_AUREATE_PEAR_WOOD_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_PLANKS_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_STAIRS_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_SLAB_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_FENCE_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_DOOR_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_BUTTON_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_CHEST_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_BARREL_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_LEAVES_ITEM.get());
+                output.accept(ModItems.AUREATE_PEAR_SAPLING_ITEM.get());
+                // Tree #2 (Beyond Pines): Blight-Thorn Hawthorn Wood Suite
+                output.accept(ModItems.BLIGHT_THORN_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_BLIGHT_THORN_LOG_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_BLIGHT_THORN_WOOD_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_PLANKS_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_STAIRS_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_SLAB_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_FENCE_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_DOOR_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_BUTTON_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_CHEST_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_BARREL_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_LEAVES_ITEM.get());
+                output.accept(ModItems.BLIGHT_THORN_SAPLING_ITEM.get());
+                // Tree #3 (Beyond Pines): Sepulcher Weeping-Yew Wood Suite
+                output.accept(ModItems.SEPULCHER_YEW_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_SEPULCHER_YEW_LOG_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_SEPULCHER_YEW_WOOD_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_PLANKS_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_STAIRS_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_SLAB_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_FENCE_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_DOOR_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_BUTTON_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_CHEST_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_BARREL_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_LEAVES_ITEM.get());
+                output.accept(ModItems.SEPULCHER_YEW_SAPLING_ITEM.get());
+                // Tree #4 (Beyond Pines): Auroral Prism-Maple Wood Suite
+                output.accept(ModItems.AURORAL_MAPLE_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_AURORAL_MAPLE_LOG_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_AURORAL_MAPLE_WOOD_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_PLANKS_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_STAIRS_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_SLAB_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_FENCE_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_DOOR_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_BUTTON_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_CHEST_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_BARREL_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_LEAVES_ITEM.get());
+                output.accept(ModItems.AURORAL_MAPLE_SAPLING_ITEM.get());
+                // Tree #5 (Beyond Pines): Eclipse Ebony Wood Suite
+                output.accept(ModItems.ECLIPSE_EBONY_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_ECLIPSE_EBONY_LOG_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_ECLIPSE_EBONY_WOOD_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_PLANKS_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_STAIRS_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_SLAB_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_FENCE_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_DOOR_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_BUTTON_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_CHEST_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_BARREL_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_LEAVES_ITEM.get());
+                output.accept(ModItems.ECLIPSE_EBONY_SAPLING_ITEM.get());
+                // Tree #6 (Beyond Pines): Zephyr Whisper-Ash Wood Suite
+                output.accept(ModItems.ZEPHYR_ASH_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_ZEPHYR_ASH_LOG_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_ZEPHYR_ASH_WOOD_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_PLANKS_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_STAIRS_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_SLAB_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_FENCE_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_DOOR_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_BUTTON_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_CHEST_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_BARREL_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_LEAVES_ITEM.get());
+                output.accept(ModItems.ZEPHYR_ASH_SAPLING_ITEM.get());
+                // Tree #7 (Beyond Pines): Lagoon Banyan Wood Suite
+                output.accept(ModItems.LAGOON_BANYAN_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_LAGOON_BANYAN_LOG_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_LAGOON_BANYAN_WOOD_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_PLANKS_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_STAIRS_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_SLAB_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_FENCE_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_DOOR_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_BUTTON_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_CHEST_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_BARREL_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_LEAVES_ITEM.get());
+                output.accept(ModItems.LAGOON_BANYAN_SAPLING_ITEM.get());
+                // Tree #8 (Beyond Pines): Oasis Fan-Palm Wood Suite
+                output.accept(ModItems.OASIS_PALM_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_OASIS_PALM_LOG_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_OASIS_PALM_WOOD_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_PLANKS_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_STAIRS_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_SLAB_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_FENCE_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_DOOR_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_BUTTON_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_CHEST_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_BARREL_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_LEAVES_ITEM.get());
+                output.accept(ModItems.OASIS_PALM_SAPLING_ITEM.get());
+                // Tree #9 (Beyond Pines): Canyon Mesquite Wood Suite
+                output.accept(ModItems.CANYON_MESQUITE_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_CANYON_MESQUITE_LOG_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_CANYON_MESQUITE_WOOD_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_PLANKS_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_STAIRS_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_SLAB_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_FENCE_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_DOOR_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_BUTTON_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_CHEST_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_BARREL_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_LEAVES_ITEM.get());
+                output.accept(ModItems.CANYON_MESQUITE_SAPLING_ITEM.get());
+                // Tree #10 (Beyond Pines, Final #18/18): Soulfire Char-Ash Wood Suite
+                output.accept(ModItems.SOULFIRE_ASH_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_SOULFIRE_ASH_LOG_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_SOULFIRE_ASH_WOOD_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_PLANKS_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_STAIRS_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_SLAB_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_FENCE_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_DOOR_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_BUTTON_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_CHEST_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_BARREL_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_LEAVES_ITEM.get());
+                output.accept(ModItems.SOULFIRE_ASH_SAPLING_ITEM.get());
                 output.accept(ModItems.AMBER_STAIRS_ITEM.get());
                 output.accept(ModItems.AMBER_SLAB_ITEM.get());
                 output.accept(ModItems.AMBER_VERTICAL_SLAB_ITEM.get());
                 output.accept(ModItems.AMBER_FENCE_ITEM.get());
                 output.accept(ModItems.AMBER_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.AMBER_DOOR_ITEM.get());
+                output.accept(ModItems.AMBER_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.AMBER_BUTTON_ITEM.get());
                 output.accept(ModItems.AMBER_PRESSURE_PLATE_ITEM.get());
                 output.accept(ModItems.AMBER_CHEST_ITEM.get());
+                output.accept(ModItems.AMBER_BARREL.get());
 
                 
                 // Astral-Veil Willow Set
@@ -574,6 +980,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.EMBER_PULP.get());
                 output.accept(ModItems.AURA_DRIFT_SEDGE_ITEM.get());
                 output.accept(ModItems.AURA_DRIFT_FIBER.get());
+                output.accept(ModItems.STATIC_SPEAR_GRASS_ITEM.get());
                 output.accept(ModItems.SPECTRAL_LANTERN_FLOWER_ITEM.get());
                 output.accept(ModItems.SPECTRAL_LANTERN_POD.get());
                 output.accept(ModItems.CINDER_SPORE_MUSHROOM_ITEM.get());
@@ -630,9 +1037,12 @@ public class ModCreativeTabs {
                 output.accept(ModItems.MATERIA_ECHO_VERTICAL_SLAB.get());
                 output.accept(ModItems.MATERIA_ECHO_FENCE.get());
                 output.accept(ModItems.MATERIA_ECHO_FENCE_GATE.get());
+                output.accept(ModItems.MATERIA_ECHO_DOOR_ITEM.get());
+                output.accept(ModItems.MATERIA_ECHO_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.MATERIA_ECHO_BUTTON.get());
                 output.accept(ModItems.MATERIA_ECHO_PRESSURE_PLATE.get());
                 output.accept(ModItems.MATERIA_ECHO_CHEST_ITEM.get());
+                output.accept(ModItems.MATERIA_ECHO_BARREL.get());
                 output.accept(ModItems.CINDER_ASH_FLAKES.get());
                 output.accept(ModItems.BIOLUMINESCENT_SPORE_POD.get());
                 output.accept(ModItems.AETHERIC_BIRCH_BARK.get());
@@ -652,9 +1062,12 @@ public class ModCreativeTabs {
                 output.accept(ModItems.PYRE_ASH_CEDAR_VERTICAL_SLAB.get());
                 output.accept(ModItems.PYRE_ASH_CEDAR_FENCE.get());
                 output.accept(ModItems.PYRE_ASH_CEDAR_FENCE_GATE.get());
+                output.accept(ModItems.PYRE_ASH_CEDAR_DOOR_ITEM.get());
+                output.accept(ModItems.PYRE_ASH_CEDAR_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.PYRE_ASH_CEDAR_BUTTON.get());
                 output.accept(ModItems.PYRE_ASH_CEDAR_PRESSURE_PLATE.get());
                 output.accept(ModItems.PYRE_ASH_CEDAR_CHEST_ITEM.get());
+                output.accept(ModItems.PYRE_ASH_CEDAR_BARREL.get());
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_LOG.get());
                 output.accept(ModItems.STRIPPED_ABYSSAL_SPORE_CYPRESS_LOG.get());
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_WOOD.get());
@@ -667,9 +1080,12 @@ public class ModCreativeTabs {
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_VERTICAL_SLAB.get());
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_FENCE.get());
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_FENCE_GATE.get());
+                output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_DOOR_ITEM.get());
+                output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_BUTTON.get());
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_PRESSURE_PLATE.get());
                 output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_CHEST_ITEM.get());
+                output.accept(ModItems.ABYSSAL_SPORE_CYPRESS_BARREL.get());
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_LOG.get());
                 output.accept(ModItems.STRIPPED_STARLIGHT_AETHER_BIRCH_LOG.get());
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_WOOD.get());
@@ -682,9 +1098,12 @@ public class ModCreativeTabs {
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_VERTICAL_SLAB.get());
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_FENCE.get());
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_FENCE_GATE.get());
+                output.accept(ModItems.STARLIGHT_AETHER_BIRCH_DOOR_ITEM.get());
+                output.accept(ModItems.STARLIGHT_AETHER_BIRCH_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_BUTTON.get());
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_PRESSURE_PLATE.get());
                 output.accept(ModItems.STARLIGHT_AETHER_BIRCH_CHEST_ITEM.get());
+                output.accept(ModItems.STARLIGHT_AETHER_BIRCH_BARREL.get());
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_LOG.get());
                 output.accept(ModItems.STRIPPED_BLOOD_ROOT_IRON_OAK_LOG.get());
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_WOOD.get());
@@ -697,9 +1116,12 @@ public class ModCreativeTabs {
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_VERTICAL_SLAB.get());
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_FENCE.get());
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_FENCE_GATE.get());
+                output.accept(ModItems.BLOOD_ROOT_IRON_OAK_DOOR_ITEM.get());
+                output.accept(ModItems.BLOOD_ROOT_IRON_OAK_TRAPDOOR_ITEM.get());
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_BUTTON.get());
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_PRESSURE_PLATE.get());
                 output.accept(ModItems.BLOOD_ROOT_IRON_OAK_CHEST_ITEM.get());
+                output.accept(ModItems.BLOOD_ROOT_IRON_OAK_BARREL.get());
 
 
 
@@ -1004,6 +1426,182 @@ public class ModCreativeTabs {
                 output.accept(ModItems.ASTRAL_LANTERNFISH.get());
                 output.accept(ModItems.STARLIGHT_NAUTILUS_SPAWN_EGG.get());
 
+                // Biome 18: Aura-Glazed Peak Blocks, Mountaineer Gear & Fauna Eggs
+                output.accept(ModItems.CLOUD_BANK_BLOCK_ITEM.get());
+                output.accept(ModItems.AURA_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.AURA_GLAZED_PINION.get());
+                output.accept(ModItems.ZEPHYR_ALPENSTOCK.get());
+                output.accept(ModItems.CLOUD_STEP_CRAMPONS.get());
+                output.accept(ModItems.CLOUD_PLUME_JACKALOPE_SPAWN_EGG.get());
+
+                // Biome 19: Silver-Pine Taiga Blocks, Boreal Gear & Fauna Egg
+                output.accept(ModItems.SILVER_NEEDLE_CARPET_ITEM.get());
+                output.accept(ModItems.SILVER_PINE_LANTERN_ITEM.get());
+                output.accept(ModItems.SILVER_WINTERGREEN_ITEM.get());
+                output.accept(ModItems.SILVER_NEEDLES.get());
+                output.accept(ModItems.THICK_TUNDRA_FUR.get());
+                output.accept(ModItems.BOREAL_TIMBER_HATCHET.get());
+                output.accept(ModItems.BOREAL_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.ARCTIC_LYNX_SPAWN_EGG.get());
+
+                // Biome 20: Cragged Scree Blocks, Prospector Gear & Aegis Tortoise Egg
+                output.accept(ModItems.LOOSE_SCREE_SLAB_ITEM.get());
+                output.accept(ModItems.QUARTZ_RUBBLE_ITEM.get());
+                output.accept(ModItems.AEGIS_SCREE_LANTERN_ITEM.get());
+                output.accept(ModItems.QUARTZ_SAXIFRAGE_ITEM.get());
+                output.accept(ModItems.RUNIC_AEGIS_SHELL_SHARD.get());
+                output.accept(ModItems.RUNIC_SCREE_MATTOCK.get());
+                output.accept(ModItems.BASTION_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.AEGIS_TORTOISE_SPAWN_EGG.get());
+
+                // Biome 21: Shaded Ridge Void Quartz, Flora, Climber Gear & Eclipse Crag-Ibex Egg
+                output.accept(ModItems.VOID_QUARTZ_BLOCK_ITEM.get());
+                output.accept(ModItems.BUDDING_VOID_QUARTZ_ITEM.get());
+                output.accept(ModItems.SMALL_VOID_QUARTZ_BUD_ITEM.get());
+                output.accept(ModItems.MEDIUM_VOID_QUARTZ_BUD_ITEM.get());
+                output.accept(ModItems.LARGE_VOID_QUARTZ_BUD_ITEM.get());
+                output.accept(ModItems.VOID_QUARTZ_CLUSTER_ITEM.get());
+                output.accept(ModItems.ECLIPSE_RIDGE_LANTERN_ITEM.get());
+                output.accept(ModItems.PENUMBRA_BELLWORT_ITEM.get());
+                output.accept(ModItems.ECLIPSE_IBEX_HORN.get());
+                output.accept(ModItems.ECLIPSE_CLIMBERS_PICK.get());
+                output.accept(ModItems.PENUMBRA_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.ECLIPSE_IBEX_SPAWN_EGG.get());
+
+                // Biome 22: Vaporous Alpine Hot-Spring Blocks, 3-Tier Bellows, Tonic & Vapor-Mist Wolf Egg
+                output.accept(ModItems.GEYSER_SINTER_ITEM.get());
+                output.accept(ModItems.GEYSER_SPOUT_ITEM.get());
+                output.accept(ModItems.ALPINE_VAPOR_LANTERN_ITEM.get());
+                output.accept(ModItems.ALPINE_MIST_BELL_ITEM.get());
+                output.accept(ModItems.VAPOR_MIST_PELT.get());
+                output.accept(ModItems.VAPOR_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.ARCANITE_GEYSER_BELLOWS.get());
+                output.accept(ModItems.RESONITE_GEYSER_BELLOWS.get());
+                output.accept(ModItems.VISCANITE_GEYSER_BELLOWS.get());
+                output.accept(ModItems.VAPOR_MIST_WOLF_SPAWN_EGG.get());
+
+                // Biome 23: Boreal Heath Peat, Heather, Lantern, Mire-Ward Tonic & Boreal Mire-Badger Egg
+                output.accept(ModItems.ROTTEN_PEAT_ITEM.get());
+                output.accept(ModItems.BOREAL_HEATHER_ITEM.get());
+                output.accept(ModItems.PEAT_WARD_LANTERN_ITEM.get());
+                output.accept(ModItems.MIRE_WARD_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.BOREAL_MIRE_BADGER_SPAWN_EGG.get());
+
+                // Biome 25: Frost-Tomb Barrow Ancient Weathered Tomb Blocks
+                output.accept(ModItems.FROST_BARROW_PILLAR_ITEM.get());
+                output.accept(ModItems.CHISELED_FROST_BARROW_STONE_ITEM.get());
+                output.accept(ModItems.FROST_BREATH_TRAP_ITEM.get());
+                output.accept(ModItems.BARROW_BURIAL_URN_ITEM.get());
+
+                // Biome 26: Void-Cracked Alpine Chasm Blocks, Flora, Rift-Step Gear & Void-Root Maw-Lizard Egg
+                output.accept(ModItems.VOID_STONE_PILLAR_ITEM.get());
+                output.accept(ModItems.CHISELED_VOID_STONE_ITEM.get());
+                output.accept(ModItems.VOID_GRAVITY_TRAP_ITEM.get());
+                output.accept(ModItems.FISSURED_VOID_ROCK_ITEM.get());
+                output.accept(ModItems.VOID_WEAVER_VINE_ITEM.get());
+                output.accept(ModItems.NULL_FIELD_BRAMBLE_ITEM.get());
+                output.accept(ModItems.VOID_ROOT_CORD.get());
+                output.accept(ModItems.VOID_WARPED_WINGS.get());
+                output.accept(ModItems.RIFT_BOOTS.get());
+                output.accept(ModItems.NULL_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.VOID_ROOT_MAW_LIZARD_SPAWN_EGG.get());
+
+                // Biome 27: Luminous Crags Calcite, Gold-Veined Aegis Crystals, Kintsugi Sapphire Gear & Sanctuary Relics
+                output.accept(ModItems.AUREATE_CALCITE_ITEM.get());
+                output.accept(ModItems.GOLD_VEINED_AEGIS_CRYSTAL_ITEM.get());
+                output.accept(ModItems.GOLD_VEINED_AEGIS_CLUSTER_ITEM.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_ORE_ITEM.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_BLOCK_ITEM.get());
+                output.accept(ModItems.LUMINOUS_CRAG_LANTERN_ITEM.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE.get());
+                output.accept(ModItems.GILDED_AEGIS_PLATE.get());
+                output.accept(ModItems.HEART_ROOT_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_SWORD.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_PICKAXE.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_AXE.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_SHOVEL.get());
+                output.accept(ModItems.KINTSUGI_SAPPHIRE_HOE.get());
+                output.accept(ModItems.SUN_WARDED_BUCKLER.get());
+
+                // Biome 28: Storm-Swept Ridges Fulgurite Blocks, Gyro-Arc Lantern, Tempest-Ward Draught & Storm Gear
+                output.accept(ModItems.WIND_SHEARED_FULGURITE_ITEM.get());
+                output.accept(ModItems.CHARGED_FULGURITE_ITEM.get());
+                output.accept(ModItems.STORM_RIDGE_LANTERN_ITEM.get());
+                output.accept(ModItems.FULGURITE_BRAMBLE_ITEM.get());
+                output.accept(ModItems.FULGURITE_SHARD.get());
+                output.accept(ModItems.TEMPEST_WARD_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.GALE_ANCHOR_CRAMPONS.get());
+                output.accept(ModItems.FULGURITE_STORM_MACE.get());
+
+                // Biome 29: Spore-Wood Alpine Blocks, Polypore-Baffle Lantern, Spore Pods & Taiga-Spore Gear
+                output.accept(ModItems.MYCELIAL_TAIGA_LOAM_ITEM.get());
+                output.accept(ModItems.GOLDEN_SPORE_POLYPORE_ITEM.get());
+                output.accept(ModItems.GOLDEN_SPORE_POLYPORE_SLAB_ITEM.get());
+                output.accept(ModItems.SPORE_WARDEN_LANTERN_ITEM.get());
+                output.accept(ModItems.YELLOW_SPORE_POD_ITEM.get());
+                output.accept(ModItems.GOLDEN_PINE_BEARD_ITEM.get());
+                output.accept(ModItems.GOLDEN_SPORE_SAC.get());
+                output.accept(ModItems.SPORE_PINE_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.SPORE_STALKER_MOCCASINS.get());
+                output.accept(ModItems.MYCELIAL_SPORE_CROOK.get());
+
+                // Biome 30: Mirage Peaks Blocks, Flora, Draught, Boots & Disposable Sun-Spears (0 Aegis, 0 Sedge)
+                output.accept(ModItems.VITREOUS_STONE_ITEM.get());
+                output.accept(ModItems.MIRAGE_STRATA_STONE_ITEM.get());
+                output.accept(ModItems.MIRAGE_STRATA_SLAB_ITEM.get());
+                output.accept(ModItems.SHIMMERING_MIRAGE_BLOSSOM_ITEM.get());
+                output.accept(ModItems.VITREOUS_GLASS_SHARD.get());
+                output.accept(ModItems.MIRAGE_POLLEN.get());
+                output.accept(ModItems.MIRAGE_CLARITY_AMPOULE.get());
+                output.accept(ModItems.MIRAGE_STEP_BOOTS.get());
+                output.accept(ModItems.REFRACTIVE_SUN_SPEAR.get());
+
+                // Biome 31: Amber Pine-Vale Blocks, Flora, Draught, Boots & Disposable Sticky Pitch Bolas (Pure Oasis + Taiga)
+                output.accept(ModItems.RESINOUS_PINE_DUFF_ITEM.get());
+                output.accept(ModItems.SEEPING_PINE_PITCH_ITEM.get());
+                output.accept(ModItems.AMBER_SUNDEW_ITEM.get());
+                output.accept(ModItems.FOSSILIZED_AMBER_INCLUSION.get());
+                output.accept(ModItems.PINE_ROSIN_BEAD.get());
+                output.accept(ModItems.AMBER_VALE_DRAUGHT_AMPOULE.get());
+                output.accept(ModItems.RESIN_TREAD_BOOTS.get());
+                output.accept(ModItems.STICKY_PITCH_BOLA.get());
+
+                // Biome 32: Dust-Scoured Alpine Blocks, Shards & Disposable Scouring Grit-Pots (Pure Dust + Aegis)
+                output.accept(ModItems.WIND_SCOURED_LOESS_ITEM.get());
+                output.accept(ModItems.ABRASIVE_GRIT_DRIFT_ITEM.get());
+                output.accept(ModItems.SCOURED_GRIT_SHARD.get());
+                output.accept(ModItems.SCOURING_GRIT_POT.get());
+
+                // Biome 33: Blood-Stone Ridges Blocks, Shared Sanguine Flora, Shards & Hematite Ridge-Spikes (Pure Blood + Aegis)
+                output.accept(ModItems.SANGUINE_STONE_ITEM.get());
+                output.accept(ModItems.CRIMSON_RIDGE_MOSS_ITEM.get());
+                output.accept(ModItems.TALL_SANGUINE_LILY_ITEM.get());
+                output.accept(ModItems.SANGUINE_CHALICE_BLOOM_ITEM.get());
+                output.accept(ModItems.CRIMSON_VEIN_FERN_ITEM.get());
+                output.accept(ModItems.SANGUINE_CLIFF_TENDRIL_ITEM.get());
+                output.accept(ModItems.HEMATITE_SPURGE_ITEM.get());
+                output.accept(ModItems.SANGUINE_HEMATITE_SHARD.get());
+                output.accept(ModItems.HEMATITE_RIDGE_SPIKE.get());
+
+                // Biome 34: Astral Valleys Blocks, Shared Astral/Taiga Flora, Boots & Stardust Flare-Darts (Pure Astral + Taiga)
+                output.accept(ModItems.STAR_SPARKLE_GRASS_BLOCK_ITEM.get());
+                output.accept(ModItems.STARLIT_TAIGA_LOAM_ITEM.get());
+                output.accept(ModItems.ASTRAL_LUPINE_ITEM.get());
+                output.accept(ModItems.SILVER_STAR_FERN_ITEM.get());
+                output.accept(ModItems.STAR_DEW_BEARD_MOSS_ITEM.get());
+                output.accept(ModItems.STAR_STRIDER_BOOTS.get());
+                output.accept(ModItems.STARDUST_FLARE_DART.get());
+
+                // Biome 35: Aura Alpine Flora & Zephyr Gale-Disc (Pure Aura + Aegis)
+                output.accept(ModItems.ALPINE_EDELWEISS_ITEM.get());
+                output.accept(ModItems.AURA_WIND_BELL_ITEM.get());
+                output.accept(ModItems.ZEPHYR_RIBBON_VINE_ITEM.get());
+                output.accept(ModItems.ZEPHYR_GALE_DISC.get());
+
+                // Arid Spellcraft: Petrified Wood Blocks
+                output.accept(ModItems.PETRIFIED_LOG_ITEM.get());
+                output.accept(ModItems.PETRIFIED_WOOD_ITEM.get());
+
                 // Fauna Bestiary Pass: Drops & Spawn Eggs
                 output.accept(ModItems.HARD_SANDSTONE_SHARD.get());
                 output.accept(ModItems.SANDSTONE_GOLEM_SPAWN_EGG.get());
@@ -1048,7 +1646,7 @@ public class ModCreativeTabs {
 
                 // Entropica Potions (Frost Resistance, Freezing, Decay, Iron Skin, Eclipse Shroud, Dampening, Galvanic Surge, Barrow Ward, Null Buoyancy, & Radiant Vitality)
                 parameters.holders().lookup(Registries.POTION).ifPresent(potionLookup -> {
-                    for (String potionId : new String[]{"frost_resistance", "freezing", "decay", "iron_skin", "eclipse_shroud", "dampening", "long_dampening", "galvanic_surge", "long_galvanic_surge", "barrow_ward", "long_barrow_ward", "null_buoyancy", "long_null_buoyancy", "radiant_vitality", "long_radiant_vitality", "strong_radiant_vitality", "tempest_stride", "long_tempest_stride", "spore_clarity", "long_spore_clarity", "mirage_phasing", "long_mirage_phasing", "oasis_renewal", "long_oasis_renewal", "zephyr_weight", "long_zephyr_weight", "sanguine_vigor", "long_sanguine_vigor", "starlight_grace", "long_starlight_grace"}) {
+                    for (String potionId : new String[]{"frost_resistance", "freezing", "decay", "iron_skin", "eclipse_shroud", "dampening", "long_dampening", "galvanic_surge", "long_galvanic_surge", "barrow_ward", "long_barrow_ward", "null_buoyancy", "long_null_buoyancy", "radiant_vitality", "long_radiant_vitality", "strong_radiant_vitality", "tempest_stride", "long_tempest_stride", "spore_clarity", "long_spore_clarity", "mirage_phasing", "long_mirage_phasing", "oasis_renewal", "long_oasis_renewal", "zephyr_weight", "long_zephyr_weight", "sanguine_vigor", "long_sanguine_vigor", "starlight_grace", "long_starlight_grace", "aura_crest", "long_aura_crest", "boreal_vigor", "long_boreal_vigor", "bastion_poise", "long_bastion_poise", "umbral_aegis", "long_umbral_aegis", "strong_umbral_aegis", "vapor_veil", "long_vapor_veil", "strong_vapor_veil", "mire_ward", "long_mire_ward", "strong_mire_ward", "rift_stride", "long_rift_stride", "strong_rift_stride", "luminous_bastion", "long_luminous_bastion", "strong_luminous_bastion", "tempest_ward", "long_tempest_ward", "strong_tempest_ward", "mycelial_ward", "long_mycelial_ward", "strong_mycelial_ward", "polarized_sight", "long_polarized_sight", "resin_stride", "long_resin_stride"}) {
                         potionLookup.get(net.minecraft.resources.ResourceKey.create(
                                 Registries.POTION,
                                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Entropica.MODID, potionId)
@@ -1161,6 +1759,47 @@ public class ModCreativeTabs {
                path.equals("stardust_crystal_block") ||
                path.equals("stardust_crystal_cluster") ||
                path.equals("rime_star_tussock") ||
+               path.equals("cloud_bank_block") ||
+               path.equals("silver_needle_carpet") ||
+               path.equals("silver_wintergreen") ||
+               path.equals("loose_scree_slab") ||
+               path.equals("quartz_rubble") ||
+               path.equals("quartz_saxifrage") ||
+               path.equals("void_quartz_block") ||
+               path.equals("budding_void_quartz") ||
+               path.equals("small_void_quartz_bud") ||
+               path.equals("medium_void_quartz_bud") ||
+               path.equals("large_void_quartz_bud") ||
+               path.equals("void_quartz_cluster") ||
+               path.equals("penumbra_bellwort") ||
+               path.equals("geyser_sinter") ||
+               path.equals("geyser_spout") ||
+               path.equals("alpine_mist_bell") ||
+               path.equals("rotten_peat") ||
+               path.equals("boreal_heather") ||
+               path.equals("fissured_void_rock") ||
+               path.equals("void_weaver_vine") ||
+               path.equals("null_field_bramble") ||
+               path.equals("aureate_calcite") ||
+               path.equals("gold_veined_aegis_crystal") ||
+               path.equals("gold_veined_aegis_cluster") ||
+               path.equals("wind_sheared_fulgurite") ||
+               path.equals("charged_fulgurite") ||
+               path.equals("fulgurite_bramble") ||
+               path.equals("mycelial_taiga_loam") ||
+               path.equals("golden_spore_polypore") ||
+               path.equals("golden_spore_polypore_slab") ||
+               path.equals("yellow_spore_pod") ||
+               path.equals("golden_pine_beard") ||
+               path.equals("vitreous_stone") ||
+               path.equals("mirage_strata_stone") ||
+               path.equals("mirage_strata_slab") ||
+               path.equals("shimmering_mirage_blossom") ||
+               path.equals("resinous_pine_duff") ||
+               path.equals("seeping_pine_pitch") ||
+               path.equals("amber_sundew") ||
+               path.equals("wind_scoured_loess") ||
+               path.equals("abrasive_grit_drift") ||
                path.contains("rubber") ||
                path.contains("silver_pine") ||
                path.contains("amber") ||

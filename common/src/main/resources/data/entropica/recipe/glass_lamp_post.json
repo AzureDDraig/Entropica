@@ -7,8 +7,8 @@
     " F "
   ],
   "key": {
-    "G": { "item": "entropica:glass_essence_enriched" },
-    "F": { "item": "entropica:pure_optic_fiber" }
+    "G": "entropica:essence_enriched_glass",
+    "F": "entropica:pure_optic_fiber"
   },
   "result": {
     "id": "entropica:glass_lamp_post",

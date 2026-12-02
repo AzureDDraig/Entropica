@@ -107,10 +107,10 @@ public class SoulfireDjinnEntity extends Monster implements FlyingAnimal {
             SynchedEntityData.defineId(SoulfireDjinnEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_SOULFIRE_HURL = 4;
-    private static final byte EVENT_GLIDE_TAKEOFF = 61;
-    private static final byte EVENT_GLIDE_LANDING = 62;
-    private static final byte EVENT_PHASE_GLIDE = 63;
-    private static final byte EVENT_HURT_RECOIL = 64;
+    private static final byte EVENT_GLIDE_TAKEOFF = 71;
+    private static final byte EVENT_GLIDE_LANDING = 72;
+    private static final byte EVENT_PHASE_GLIDE = 73;
+    private static final byte EVENT_HURT_RECOIL = 74;
 
     private static final int GLIDE_TAKEOFF_DURATION_TICKS = 24; // 1.20s glide_takeoff
     private static final int GLIDE_LANDING_DURATION_TICKS = 24; // 1.20s glide_landing

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/lagoon_banyan_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/lagoon_banyan_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/lagoon_banyan_planks"
+    }
+  }
+}

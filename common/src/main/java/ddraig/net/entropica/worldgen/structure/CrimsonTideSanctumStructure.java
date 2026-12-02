@@ -33,52 +33,24 @@ public class CrimsonTideSanctumStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
         int rawSeaLevel = context.chunkGenerator().getSeaLevel();
         int seaLevel = rawSeaLevel > 0 ? rawSeaLevel : 63;
         int waterTopY = seaLevel - 1; // Y = 62 sea-level water surface
-
-        int surfaceCenter = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int floorCenter = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int maxSurface = Math.max(surfaceCenter, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-        int minOceanFloor = Math.min(floorCenter, Math.min(Math.min(fNW, fNE), Math.min(fSW, fSE)));
-
-        // Keep strictly in shallow coastal bay waters or low sea-level ice shelves (avoid tall hills or deep trenches)
-        if (maxSurface > waterTopY + 8 || minOceanFloor < waterTopY - 14) {
-            return Optional.empty();
-        }
 
         if (waterTopY + 15 >= context.heightAccessor().getMaxY()
                 || waterTopY - 16 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, waterTopY, centerZ);
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestCoastalOrMarineSite(
+                context, 8, 8, waterTopY - 18, waterTopY + 14, waterTopY + 14, 14, 28, waterTopY);
+        if (siteOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        BlockPos anchorPos = new BlockPos(site.x(), waterTopY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new CrimsonTideSanctumPiece(centerX, waterTopY, centerZ))));
+                builder.addPiece(new CrimsonTideSanctumPiece(site.x(), waterTopY, site.z()))));
     }
 
     @Override

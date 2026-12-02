@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "key": {
+    "L": "entropica:oasis_palm_log"
+  },
+  "result": {
+    "id": "entropica:oasis_palm_wood",
+    "count": 3
+  }
+}

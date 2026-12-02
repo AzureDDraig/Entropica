@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_trapdoor",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:rubber_planks"
+  },
+  "result": {
+    "id": "entropica:rubber_trapdoor",
+    "count": 2
+  }
+}

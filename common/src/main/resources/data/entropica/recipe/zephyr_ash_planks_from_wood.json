@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:zephyr_ash_wood"
+  ],
+  "result": {
+    "id": "entropica:zephyr_ash_planks",
+    "count": 4
+  }
+}

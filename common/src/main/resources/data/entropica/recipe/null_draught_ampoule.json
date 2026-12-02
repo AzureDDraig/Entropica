@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:small_ampoule_base",
+    "entropica:void_weaver_vine",
+    "entropica:void_crystal_shard",
+    "entropica:zephyr_glass_grass"
+  ],
+  "result": {
+    "id": "entropica:null_draught_ampoule",
+    "count": 1
+  }
+}

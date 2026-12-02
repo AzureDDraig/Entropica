@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "entropica:amber_planks"
-    }
+    "entropica:amber_planks"
   ],
   "result": {
     "count": 1,

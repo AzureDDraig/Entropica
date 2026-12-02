@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "entropica:materia_echo_log"
-    }
+    "entropica:materia_echo_log"
   ],
   "result": {
     "count": 4,

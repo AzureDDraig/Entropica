@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "entropica:block/zephyr_ribbon_vine"
+    },
+    "berries=true": {
+      "model": "entropica:block/zephyr_ribbon_vine_lit"
+    }
+  }
+}

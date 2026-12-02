@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:auroral_maple_planks"
+  },
+  "result": {
+    "count": 1,
+    "id": "entropica:auroral_maple_pressure_plate"
+  }
+}

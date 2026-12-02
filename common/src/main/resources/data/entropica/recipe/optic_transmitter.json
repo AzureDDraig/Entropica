@@ -7,9 +7,9 @@
     " C "
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "F": { "item": "entropica:pure_optic_fiber" },
-    "C": { "item": "entropica:astral_crystal" }
+    "I": "minecraft:iron_ingot",
+    "F": "entropica:pure_optic_fiber",
+    "C": "entropica:astral_crystal"
   },
   "result": {
     "id": "entropica:optic_transmitter",

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_trapdoor",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:abyssal_spore_cypress_planks"
+  },
+  "result": {
+    "id": "entropica:abyssal_spore_cypress_trapdoor",
+    "count": 2
+  }
+}

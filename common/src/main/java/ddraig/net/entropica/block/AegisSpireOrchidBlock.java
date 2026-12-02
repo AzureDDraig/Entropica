@@ -41,12 +41,20 @@ public class AegisSpireOrchidBlock extends DoublePlantBlock implements Bonemeala
         if (EntropicaFloraGroundHelper.isIceOrSnowLayer(state)) {
             return false;
         }
-        return state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE) || state.is(Blocks.GRANITE) || state.is(Blocks.DIORITE)
-                || state.is(Blocks.ANDESITE) || state.is(Blocks.TUFF) || state.is(Blocks.CALCITE) || state.is(Blocks.SMOOTH_BASALT)
+        return state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE) || state.is(Blocks.COBBLED_DEEPSLATE)
+                || state.is(Blocks.GRANITE) || state.is(Blocks.DIORITE)
+                || state.is(Blocks.ANDESITE) || state.is(Blocks.TUFF) || state.is(Blocks.CALCITE)
+                || state.is(Blocks.BASALT) || state.is(Blocks.SMOOTH_BASALT) || state.is(Blocks.POLISHED_BASALT)
                 || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.PODZOL)
                 || state.is(net.minecraft.tags.BlockTags.DIRT)
                 || EntropicaFloraGroundHelper.isSolidSnowBlock(state)
-                || (ModBlocks.AEGIS_QUARTZ_BLOCK.isBound() && state.is(ModBlocks.AEGIS_QUARTZ_BLOCK.get()));
+                || (ModBlocks.BASALT_COLUMN.isBound() && state.is(ModBlocks.BASALT_COLUMN.get()))
+                || (ModBlocks.CHISELED_ECLIPSE_BASALT.isBound() && state.is(ModBlocks.CHISELED_ECLIPSE_BASALT.get()))
+                || (ModBlocks.VOID_QUARTZ_BLOCK.isBound() && state.is(ModBlocks.VOID_QUARTZ_BLOCK.get()))
+                || (ModBlocks.BUDDING_VOID_QUARTZ.isBound() && state.is(ModBlocks.BUDDING_VOID_QUARTZ.get()))
+                || (ModBlocks.AEGIS_QUARTZ_BLOCK.isBound() && state.is(ModBlocks.AEGIS_QUARTZ_BLOCK.get()))
+                || (ModBlocks.AUREATE_CALCITE.isBound() && state.is(ModBlocks.AUREATE_CALCITE.get()))
+                || (ModBlocks.AEGIS_PLATED_STONE.isBound() && state.is(ModBlocks.AEGIS_PLATED_STONE.get()));
     }
 
     @Override

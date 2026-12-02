@@ -6,9 +6,7 @@
     "P"
   ],
   "key": {
-    "P": {
-      "item": "entropica:amber_planks"
-    }
+    "P": "entropica:amber_planks"
   },
   "result": {
     "count": 6,

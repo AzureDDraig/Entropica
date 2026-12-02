@@ -12,6 +12,7 @@
     "MultiNoiseBiomeSourceMixin",
     "NoiseGeneratorSettingsMixin",
     "MinecraftServerBiomeInjectorMixin",
+    "ChunkAccessCarverBiomeMixin",
     "PotionBrewingMixin",
     "FishingHookAstralMixin"
   ],
@@ -24,7 +25,9 @@
     "AtmosphericFogEnvironmentMixin",
     "DimensionOrBossFogEnvironmentMixin",
     "AirBasedFogEnvironmentMixin",
-    "ClientLevelBiomeSkyMixin"
+    "ClientLevelBiomeSkyMixin",
+    "SkyRendererSunEclipseMixin",
+    "RenderPipelinesAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

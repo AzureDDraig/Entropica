@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SWS",
+    "CVC",
+    "S S"
+  ],
+  "key": {
+    "S": "entropica:geyser_sinter",
+    "W": "minecraft:water_bucket",
+    "C": "minecraft:copper_ingot",
+    "V": "entropica:steam_vent"
+  },
+  "result": {
+    "id": "entropica:geyser_spout",
+    "count": 1
+  }
+}

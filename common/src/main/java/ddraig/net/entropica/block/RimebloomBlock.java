@@ -32,7 +32,14 @@ public class RimebloomBlock extends FlowerBlock {
                 || (ModBlocks.ROTTEN_ICE.isBound() && state.is(ModBlocks.ROTTEN_ICE.get()))
                 || (ModBlocks.BLIGHTED_PACKED_ICE.isBound() && state.is(ModBlocks.BLIGHTED_PACKED_ICE.get()))
                 || (ModBlocks.GLIMMER_ICE.isBound() && state.is(ModBlocks.GLIMMER_ICE.get()))
-                || (ModBlocks.AEGIS_QUARTZ_BLOCK.isBound() && state.is(ModBlocks.AEGIS_QUARTZ_BLOCK.get()));
+                || (ModBlocks.AEGIS_QUARTZ_BLOCK.isBound() && state.is(ModBlocks.AEGIS_QUARTZ_BLOCK.get()))
+                || state.is(Blocks.CALCITE)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.DIORITE)
+                || state.is(Blocks.TUFF)
+                || (ModBlocks.AUREATE_CALCITE.isBound() && state.is(ModBlocks.AUREATE_CALCITE.get()))
+                || (ModBlocks.AEGIS_PLATED_STONE.isBound() && state.is(ModBlocks.AEGIS_PLATED_STONE.get()))
+                || (ModBlocks.VITAE_SPRING_STONE.isBound() && state.is(ModBlocks.VITAE_SPRING_STONE.get()));
     }
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier effectApplier, boolean isInside) {

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "entropica:block/bristlecone_pine_door_bottom",
+    "top": "entropica:block/bristlecone_pine_door_top"
+  }
+}

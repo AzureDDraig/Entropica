@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "R",
+    "F"
+  ],
+  "key": {
+    "R": "entropica:tough_fiber_rope",
+    "F": "entropica:thick_tundra_fur"
+  },
+  "result": {
+    "id": "minecraft:bundle",
+    "count": 1
+  }
+}

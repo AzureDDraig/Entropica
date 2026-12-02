@@ -33,36 +33,20 @@ public class IceboundBlightWreckStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int centerFloor = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 7, centerZ - 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 7, centerZ - 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 7, centerZ + 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 7, centerZ + 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int minFloor = Math.min(centerFloor, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
-        int maxFloor = Math.max(centerFloor, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-
-        if (minFloor < 45 || maxFloor > 68) {
-            return Optional.empty();
-        }
-
         int baseY = SEA_LEVEL_ANCHOR_Y;
         if (baseY + 11 >= context.heightAccessor().getMaxY() || baseY - 4 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestCoastalOrMarineSite(
+                context, 7, 9, 40, 72, 76, 14, 34, baseY);
+        if (siteOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new IceboundBlightWreckPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new IceboundBlightWreckPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

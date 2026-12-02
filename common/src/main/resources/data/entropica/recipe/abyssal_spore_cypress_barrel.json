@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:abyssal_spore_cypress_planks"
-    },
-    "S": {
-      "item": "entropica:abyssal_spore_cypress_slab"
-    }
+    "P": "entropica:abyssal_spore_cypress_planks",
+    "S": "entropica:abyssal_spore_cypress_slab"
   },
   "pattern": [
     "PSP",

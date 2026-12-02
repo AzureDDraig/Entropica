@@ -79,9 +79,9 @@ public class OrthrusMagmaBeastEntity extends Monster {
             SynchedEntityData.defineId(OrthrusMagmaBeastEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_DOUBLE_BITE_LEAP = 4;
-    private static final byte EVENT_SNAP_COMBO = 61;
-    private static final byte EVENT_HOWL = 62;
-    private static final byte EVENT_HURT_SNARL = 63;
+    private static final byte EVENT_SNAP_COMBO = 71;
+    private static final byte EVENT_HOWL = 72;
+    private static final byte EVENT_HURT_SNARL = 73;
 
     private static final int DOUBLE_BITE_DURATION_TICKS = 27; // 1.35s animation
     private static final int DOUBLE_BITE_LEAP_TICK = 6;

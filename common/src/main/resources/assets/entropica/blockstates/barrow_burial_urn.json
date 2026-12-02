@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=true": {
+      "model": "entropica:block/barrow_burial_urn"
+    },
+    "sealed=false": {
+      "model": "entropica:block/barrow_burial_urn_open"
+    }
+  }
+}

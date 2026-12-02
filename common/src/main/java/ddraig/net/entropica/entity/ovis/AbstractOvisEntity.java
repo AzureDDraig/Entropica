@@ -332,8 +332,12 @@ public abstract class AbstractOvisEntity extends PathfinderMob {
                     this.shearCooldown = 24000; // 1 Minecraft day (24000 ticks)
                     held.hurtAndBreak(1, player, getEquipmentSlotForItem(held));
                     
-                    // 50% chance to drop 1 plate
-                    if (this.random.nextFloat() < 0.5F) {
+                    if (this instanceof RimeBackOvisEntity rimeOvis && rimeOvis.getVariant() == 2) {
+                        int dropCount = 1 + this.random.nextInt(2);
+                        for (int i = 0; i < dropCount; i++) {
+                            this.spawnAtLocation((ServerLevel) this.level(), new ItemStack(getPlateItem()));
+                        }
+                    } else if (this.random.nextFloat() < 0.5F) {
                         this.spawnAtLocation((ServerLevel)this.level(), new ItemStack(getPlateItem()));
                     }
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "entropica:petrified_log"
+  },
+  "result": {
+    "id": "entropica:petrified_wood",
+    "count": 3
+  }
+}

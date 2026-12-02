@@ -2,6 +2,7 @@ package ddraig.net.entropica.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,16 +26,26 @@ public class VoidStalkerOrchidBlock extends EntropicaFlowerBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(Blocks.END_STONE)
-            || state.is(Blocks.OBSIDIAN)
-            || state.is(Blocks.CRYING_OBSIDIAN)
-            || state.is(Blocks.SCULK)
-            || state.is(Blocks.SOUL_SAND)
-            || state.is(Blocks.SOUL_SOIL)
-            || state.is(Blocks.NETHERRACK)
-            || (ddraig.net.entropica.registry.ModBlocks.VOID_SAND.isBound() && state.is(ddraig.net.entropica.registry.ModBlocks.VOID_SAND.get()))
-            || (ddraig.net.entropica.registry.ModBlocks.VOID_SAND_TURF.isBound() && state.is(ddraig.net.entropica.registry.ModBlocks.VOID_SAND_TURF.get()))
-            || (ddraig.net.entropica.registry.ModBlocks.VOID_STONE.isBound() && state.is(ddraig.net.entropica.registry.ModBlocks.VOID_STONE.get()));
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        if (state.is(Blocks.END_STONE)
+                || state.is(Blocks.OBSIDIAN)
+                || state.is(Blocks.CRYING_OBSIDIAN)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.DEEPSLATE)
+                || state.is(Blocks.SCULK)
+                || state.is(Blocks.SOUL_SAND)
+                || state.is(Blocks.SOUL_SOIL)
+                || state.is(Blocks.NETHERRACK)) {
+            return true;
+        }
+        String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        return "void_stone".equals(path)
+                || "fissured_void_rock".equals(path)
+                || "aegis_plated_stone".equals(path)
+                || "void_sand".equals(path)
+                || "void_sand_turf".equals(path);
     }
 
     @Override

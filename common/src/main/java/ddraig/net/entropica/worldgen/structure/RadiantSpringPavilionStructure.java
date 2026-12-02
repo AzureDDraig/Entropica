@@ -60,58 +60,21 @@ public class RadiantSpringPavilionStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int centerSurfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int centerFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        if (centerSurfaceY < 62 || centerFloorY < 61) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestDryLandSite(
+                context, 9, 9, 61, 224, 59, 3, 4, 14);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ - 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ - 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ + 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ + 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int fNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ - 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ - 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ + 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ + 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int minOceanFloor = Math.min(centerFloorY, Math.min(Math.min(fNW, fNE), Math.min(fSW, fSE)));
-        if (minOceanFloor < 60) {
-            return Optional.empty();
-        }
-
-        int minY = Math.min(centerSurfaceY, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
-        int maxY = Math.max(centerSurfaceY, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-
-        // Require flat-ish inland terrain (maxY - minY <= 6, anchorY >= 62)
-        int anchorY = Math.max(62, (minY + maxY) / 2);
-        if (minY < 61 || maxY - minY > 6) {
-            return Optional.empty();
-        }
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int anchorY = Math.max(62, (site.minSurface() + site.surfaceCenter()) / 2);
         if (anchorY + 15 >= context.heightAccessor().getMaxY()
                 || anchorY - 6 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, anchorY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), anchorY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new RadiantSpringPavilionPiece(centerX, anchorY, centerZ))));
+                builder.addPiece(new RadiantSpringPavilionPiece(site.x(), anchorY, site.z()))));
     }
 
     @Override

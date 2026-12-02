@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FF"
+  ],
+  "key": {
+    "F": "entropica:thick_tundra_fur"
+  },
+  "result": {
+    "id": "minecraft:leather",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sunken_quartz_vault",
+  "biomes": "#entropica:has_structure/sunken_quartz_vault",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

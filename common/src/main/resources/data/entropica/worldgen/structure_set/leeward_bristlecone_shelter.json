@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:leeward_bristlecone_shelter",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 32033201,
+    "spacing": 18,
+    "separation": 7
+  }
+}

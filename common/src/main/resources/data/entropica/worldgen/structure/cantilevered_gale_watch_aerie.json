@@ -1,0 +1,7 @@
+{
+  "type": "entropica:cantilevered_gale_watch_aerie",
+  "biomes": "#entropica:has_structure/cantilevered_gale_watch_aerie",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

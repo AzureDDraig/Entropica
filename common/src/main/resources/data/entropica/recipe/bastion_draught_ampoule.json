@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:runic_aegis_shell_shard",
+    "minecraft:quartz",
+    "entropica:shielding_thorn_fiber"
+  ],
+  "result": {
+    "id": "entropica:bastion_draught_ampoule",
+    "count": 1
+  }
+}

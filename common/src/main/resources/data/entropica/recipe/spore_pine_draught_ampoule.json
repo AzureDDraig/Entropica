@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:golden_spore_sac",
+    "entropica:silver_wintergreen",
+    "entropica:mycelial_spore_cap"
+  ],
+  "result": {
+    "id": "entropica:spore_pine_draught_ampoule",
+    "count": 1
+  }
+}

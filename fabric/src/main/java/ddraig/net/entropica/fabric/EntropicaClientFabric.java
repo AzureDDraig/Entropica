@@ -50,6 +50,8 @@ import org.jetbrains.annotations.Nullable;
 public class EntropicaClientFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ddraig.net.entropica.client.worldgen.BiomeRenderTypes.registerPipelines();
+        ddraig.net.entropica.client.renderer.SpellVfxRenderTypes.registerPipelines();
         // --- 1. Block Entity Renderers ---
         BlockEntityRenderers.register(ModBlockEntities.MATERIA_FURNACE_BE.get(), MateriaFurnaceRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.ENTROPIC_CORE_BE.get(), EntropicCoreRenderer::new);
@@ -190,11 +192,24 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntityTypes.GLAZED_SPORE_BOMB.get(), ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SILICA_GLASS_SCARAB.get(), ddraig.net.entropica.client.renderer.silica_glass_scarab.SilicaGlassScarabRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.MIRAGE_DECOY_PRISM.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.REFRACTIVE_SUN_SPEAR.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.STICKY_PITCH_BOLA.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.SCOURING_GRIT_POT.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.HEMATITE_RIDGE_SPIKE.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.STARDUST_FLARE_DART.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.ZEPHYR_GALE_DISC.get(), ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.MUD_LURKER_SALAMANDER.get(), ddraig.net.entropica.client.renderer.mud_lurker_salamander.MudLurkerSalamanderRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.DUST_CORE_GOLEM.get(), ddraig.net.entropica.client.renderer.dust_core_golem.DustCoreGolemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SANGUINE_SEA_ANGEL.get(), ddraig.net.entropica.client.renderer.sanguine_sea_angel.SanguineSeaAngelRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.BLOOD_FROST_DART.get(), ddraig.net.entropica.client.renderer.projectile.BloodFrostDartRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.STARLIGHT_NAUTILUS.get(), ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.CLOUD_PLUME_JACKALOPE.get(), ddraig.net.entropica.client.renderer.cloud_plume_jackalope.CloudPlumeJackalopeRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.ARCTIC_LYNX.get(), ddraig.net.entropica.client.renderer.arctic_lynx.ArcticLynxRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.AEGIS_TORTOISE.get(), ddraig.net.entropica.client.renderer.aegis_tortoise.AegisTortoiseRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.ECLIPSE_IBEX.get(), ddraig.net.entropica.client.renderer.eclipse_ibex.EclipseIbexRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.VAPOR_MIST_WOLF.get(), ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.BOREAL_MIRE_BADGER.get(), ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.VOID_ROOT_MAW_LIZARD.get(), ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardRenderer::new);
 
         dev.architectury.registry.client.particle.ParticleProviderRegistry.register(
             ModParticles.SPECTRUM_SPARKLE.get(),
@@ -285,6 +300,13 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel.BABY_LAYER_LOCATION, ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel::createBabyBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel.SADDLE_LAYER_LOCATION, ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel::createSaddleLayer);
         EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel.ARMOR_LAYER_LOCATION, ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel::createArmorLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.cloud_plume_jackalope.CloudPlumeJackalopeModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.cloud_plume_jackalope.CloudPlumeJackalopeModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.arctic_lynx.ArcticLynxModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.arctic_lynx.ArcticLynxModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.aegis_tortoise.AegisTortoiseModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.aegis_tortoise.AegisTortoiseModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.eclipse_ibex.EclipseIbexModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.eclipse_ibex.EclipseIbexModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel::createBodyLayer);
 
         // --- 4. Menu Screens ---
         MenuScreens.register(ModMenuTypes.SYNTHESIZER_USER_INTERFACE_MENU.get(), SynthesizerUserInterfaceScreen::new);
@@ -294,8 +316,13 @@ public class EntropicaClientFabric implements ClientModInitializer {
 
         // --- 5. Block Colors ---
         ColorProviderRegistry.BLOCK.register((state, level, pos, tintIndex) -> {
-            if (level instanceof net.minecraft.world.level.Level world && pos != null) {
-                return ddraig.net.entropica.block.MateriaEchoFruitBlock.getAspectForBiome(world, pos).getColorInt();
+            if (tintIndex == 0 && pos != null) {
+                net.minecraft.world.level.Level clientLevel = (level instanceof net.minecraft.world.level.Level world)
+                        ? world
+                        : net.minecraft.client.Minecraft.getInstance().level;
+                if (clientLevel != null) {
+                    return ddraig.net.entropica.block.MateriaEchoFruitBlock.getAspectForBiome(clientLevel, pos).getColorInt();
+                }
             }
             return 0xFFFFFF;
         }, ModBlocks.MATERIA_ECHO_FRUIT.get());
@@ -480,6 +507,8 @@ public class EntropicaClientFabric implements ClientModInitializer {
             ModBlocks.MIST_VEIL_MARSHMALLOW.get(),
             ModBlocks.PYRE_SPROUT.get(),
             ModBlocks.AURA_DRIFT_SEDGE.get(),
+            ModBlocks.STATIC_SPEAR_GRASS.get(),
+            ModBlocks.POTTED_STATIC_SPEAR_GRASS.get(),
             ModBlocks.SPECTRAL_LANTERN_FLOWER.get(),
             ModBlocks.CINDER_SPORE_MUSHROOM.get(),
             ModBlocks.STARDUST_ALOE.get(),
@@ -632,6 +661,229 @@ public class EntropicaClientFabric implements ClientModInitializer {
                 ModBlocks.CELESTIAL_ORRERY_LANTERN.get()
         );
 
+        // Biome 18 (2.18 Aura-Glazed Peak) Translucent & Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.translucentMovingBlock(),
+                ModBlocks.CLOUD_BANK_BLOCK.get()
+        );
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.POTTED_AURA_DRIFT_SEDGE.get()
+        );
+
+        // Biome 19 (3.19 Silver-Pine Taiga) Cutout Render Layers (SILVER_PINE_LEAVES & SILVER_PINE_SAPLING registered above)
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.SILVER_NEEDLE_CARPET.get(),
+                ModBlocks.POTTED_SILVER_PINE_SAPLING.get(),
+                ModBlocks.SILVER_WINTERGREEN.get(),
+                ModBlocks.POTTED_SILVER_WINTERGREEN.get(),
+                ModBlocks.SILVER_PINE_LANTERN.get()
+        );
+
+        // Biome 20 (3.20 Cragged Scree) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.QUARTZ_SAXIFRAGE.get(),
+                ModBlocks.POTTED_QUARTZ_SAXIFRAGE.get(),
+                ModBlocks.AEGIS_SCREE_LANTERN.get()
+        );
+
+        // Biome 21 (3.21 Shaded Ridge) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.SMALL_VOID_QUARTZ_BUD.get(),
+                ModBlocks.MEDIUM_VOID_QUARTZ_BUD.get(),
+                ModBlocks.LARGE_VOID_QUARTZ_BUD.get(),
+                ModBlocks.VOID_QUARTZ_CLUSTER.get(),
+                ModBlocks.ECLIPSE_RIDGE_LANTERN.get(),
+                ModBlocks.PENUMBRA_BELLWORT.get(),
+                ModBlocks.POTTED_PENUMBRA_BELLWORT.get()
+        );
+
+        // Biome 22 (3.22 Vaporous Alpine) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.ALPINE_VAPOR_LANTERN.get(),
+                ModBlocks.ALPINE_MIST_BELL.get(),
+                ModBlocks.POTTED_ALPINE_MIST_BELL.get()
+        );
+
+        // Biome 23 (3.23 Boreal Heath) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.BOREAL_HEATHER.get(),
+                ModBlocks.POTTED_BOREAL_HEATHER.get(),
+                ModBlocks.PEAT_WARD_LANTERN.get()
+        );
+
+        // Biome 26 (3.26 Void-Cracked Alpine) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.VOID_WEAVER_VINE.get(),
+                ModBlocks.NULL_FIELD_BRAMBLE.get(),
+                ModBlocks.POTTED_NULL_FIELD_BRAMBLE.get()
+        );
+
+        // Biome 27 (3.27 Luminous Crags) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.GOLD_VEINED_AEGIS_CLUSTER.get(),
+                ModBlocks.LUMINOUS_CRAG_LANTERN.get()
+        );
+
+        // Biome 28 (3.28 Storm-Swept Ridges) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.STORM_RIDGE_LANTERN.get(),
+                ModBlocks.FULGURITE_BRAMBLE.get(),
+                ModBlocks.POTTED_FULGURITE_BRAMBLE.get()
+        );
+
+        // Biome 29 (3.29 Spore-Wood Alpine) Cutout Render Layers
+        BlockRenderLayerMap.INSTANCE.putBlocks(
+                RenderType.cutout(),
+                ModBlocks.SPORE_WARDEN_LANTERN.get(),
+                ModBlocks.YELLOW_SPORE_POD.get(),
+                ModBlocks.POTTED_YELLOW_SPORE_POD.get(),
+                ModBlocks.GOLDEN_PINE_BEARD.get(),
+                ModBlocks.SHIMMERING_MIRAGE_BLOSSOM.get(),
+                ModBlocks.POTTED_SHIMMERING_MIRAGE_BLOSSOM.get(),
+                ModBlocks.AMBER_SUNDEW.get(),
+                ModBlocks.POTTED_AMBER_SUNDEW.get(),
+                ModBlocks.TALL_SANGUINE_LILY.get(),
+                ModBlocks.SANGUINE_CHALICE_BLOOM.get(),
+                ModBlocks.POTTED_SANGUINE_CHALICE_BLOOM.get(),
+                ModBlocks.CRIMSON_VEIN_FERN.get(),
+                ModBlocks.POTTED_CRIMSON_VEIN_FERN.get(),
+                ModBlocks.SANGUINE_CLIFF_TENDRIL.get(),
+                ModBlocks.SANGUINE_CLIFF_TENDRIL_PLANT.get(),
+                ModBlocks.HEMATITE_SPURGE.get(),
+                ModBlocks.POTTED_HEMATITE_SPURGE.get(),
+                ModBlocks.ASTRAL_LUPINE.get(),
+                ModBlocks.POTTED_ASTRAL_LUPINE.get(),
+                ModBlocks.SILVER_STAR_FERN.get(),
+                ModBlocks.POTTED_SILVER_STAR_FERN.get(),
+                ModBlocks.STAR_DEW_BEARD_MOSS.get(),
+                ModBlocks.STAR_DEW_BEARD_MOSS_PLANT.get(),
+                ModBlocks.ALPINE_EDELWEISS.get(),
+                ModBlocks.POTTED_ALPINE_EDELWEISS.get(),
+                ModBlocks.AURA_WIND_BELL.get(),
+                ModBlocks.POTTED_AURA_WIND_BELL.get(),
+                ModBlocks.ZEPHYR_RIBBON_VINE.get(),
+                ModBlocks.ZEPHYR_RIBBON_VINE_PLANT.get(),
+                ModBlocks.AMBER_PINE_LEAVES.get(),
+                ModBlocks.AMBER_PINE_SAPLING.get(),
+                ModBlocks.POTTED_AMBER_PINE_SAPLING.get(),
+                ModBlocks.AMBER_PINE_DOOR.get(),
+                ModBlocks.AMBER_PINE_TRAPDOOR.get(),
+                ModBlocks.BARROW_PINE_LEAVES.get(),
+                ModBlocks.BARROW_PINE_SAPLING.get(),
+                ModBlocks.POTTED_BARROW_PINE_SAPLING.get(),
+                ModBlocks.BARROW_PINE_DOOR.get(),
+                ModBlocks.BARROW_PINE_TRAPDOOR.get(),
+                ModBlocks.BRISTLECONE_PINE_LEAVES.get(),
+                ModBlocks.BRISTLECONE_PINE_SAPLING.get(),
+                ModBlocks.POTTED_BRISTLECONE_PINE_SAPLING.get(),
+                ModBlocks.BRISTLECONE_PINE_DOOR.get(),
+                ModBlocks.BRISTLECONE_PINE_TRAPDOOR.get(),
+                ModBlocks.ASTRAL_PINE_LEAVES.get(),
+                ModBlocks.ASTRAL_PINE_SAPLING.get(),
+                ModBlocks.POTTED_ASTRAL_PINE_SAPLING.get(),
+                ModBlocks.ASTRAL_PINE_DOOR.get(),
+                ModBlocks.ASTRAL_PINE_TRAPDOOR.get(),
+                ModBlocks.SANGUINE_PINE_LEAVES.get(),
+                ModBlocks.SANGUINE_PINE_SAPLING.get(),
+                ModBlocks.POTTED_SANGUINE_PINE_SAPLING.get(),
+                ModBlocks.SANGUINE_PINE_DOOR.get(),
+                ModBlocks.SANGUINE_PINE_TRAPDOOR.get(),
+                ModBlocks.VERDANT_PARASOL_MUSHROOM.get(),
+                ModBlocks.POTTED_VERDANT_PARASOL_MUSHROOM.get(),
+                ModBlocks.ABYSSAL_LANTERN_CAP_MUSHROOM.get(),
+                ModBlocks.POTTED_ABYSSAL_LANTERN_CAP_MUSHROOM.get(),
+                ModBlocks.OCHRE_BOLETE_MUSHROOM.get(),
+                ModBlocks.POTTED_OCHRE_BOLETE_MUSHROOM.get(),
+                ModBlocks.AUREATE_PEAR_LEAVES.get(),
+                ModBlocks.AUREATE_PEAR_SAPLING.get(),
+                ModBlocks.POTTED_AUREATE_PEAR_SAPLING.get(),
+                ModBlocks.AUREATE_PEAR_DOOR.get(),
+                ModBlocks.AUREATE_PEAR_TRAPDOOR.get(),
+                ModBlocks.BLIGHT_THORN_LEAVES.get(),
+                ModBlocks.BLIGHT_THORN_SAPLING.get(),
+                ModBlocks.POTTED_BLIGHT_THORN_SAPLING.get(),
+                ModBlocks.BLIGHT_THORN_DOOR.get(),
+                ModBlocks.BLIGHT_THORN_TRAPDOOR.get(),
+                ModBlocks.SEPULCHER_YEW_LEAVES.get(),
+                ModBlocks.SEPULCHER_YEW_SAPLING.get(),
+                ModBlocks.POTTED_SEPULCHER_YEW_SAPLING.get(),
+                ModBlocks.SEPULCHER_YEW_DOOR.get(),
+                ModBlocks.SEPULCHER_YEW_TRAPDOOR.get(),
+                ModBlocks.AURORAL_MAPLE_LEAVES.get(),
+                ModBlocks.AURORAL_MAPLE_SAPLING.get(),
+                ModBlocks.POTTED_AURORAL_MAPLE_SAPLING.get(),
+                ModBlocks.AURORAL_MAPLE_DOOR.get(),
+                ModBlocks.AURORAL_MAPLE_TRAPDOOR.get(),
+                ModBlocks.ECLIPSE_EBONY_LEAVES.get(),
+                ModBlocks.ECLIPSE_EBONY_SAPLING.get(),
+                ModBlocks.POTTED_ECLIPSE_EBONY_SAPLING.get(),
+                ModBlocks.ECLIPSE_EBONY_DOOR.get(),
+                ModBlocks.ECLIPSE_EBONY_TRAPDOOR.get(),
+                ModBlocks.ZEPHYR_ASH_LEAVES.get(),
+                ModBlocks.ZEPHYR_ASH_SAPLING.get(),
+                ModBlocks.POTTED_ZEPHYR_ASH_SAPLING.get(),
+                ModBlocks.ZEPHYR_ASH_DOOR.get(),
+                ModBlocks.ZEPHYR_ASH_TRAPDOOR.get(),
+                ModBlocks.LAGOON_BANYAN_LEAVES.get(),
+                ModBlocks.LAGOON_BANYAN_SAPLING.get(),
+                ModBlocks.POTTED_LAGOON_BANYAN_SAPLING.get(),
+                ModBlocks.LAGOON_BANYAN_DOOR.get(),
+                ModBlocks.LAGOON_BANYAN_TRAPDOOR.get(),
+                ModBlocks.OASIS_PALM_LEAVES.get(),
+                ModBlocks.OASIS_PALM_SAPLING.get(),
+                ModBlocks.POTTED_OASIS_PALM_SAPLING.get(),
+                ModBlocks.OASIS_PALM_DOOR.get(),
+                ModBlocks.OASIS_PALM_TRAPDOOR.get(),
+                ModBlocks.CANYON_MESQUITE_LEAVES.get(),
+                ModBlocks.CANYON_MESQUITE_SAPLING.get(),
+                ModBlocks.POTTED_CANYON_MESQUITE_SAPLING.get(),
+                ModBlocks.CANYON_MESQUITE_DOOR.get(),
+                ModBlocks.CANYON_MESQUITE_TRAPDOOR.get(),
+                ModBlocks.SOULFIRE_ASH_LEAVES.get(),
+                ModBlocks.SOULFIRE_ASH_SAPLING.get(),
+                ModBlocks.POTTED_SOULFIRE_ASH_SAPLING.get(),
+                ModBlocks.SOULFIRE_ASH_DOOR.get(),
+                ModBlocks.SOULFIRE_ASH_TRAPDOOR.get(),
+                ModBlocks.RUBBER_DOOR.get(),
+                ModBlocks.RUBBER_TRAPDOOR.get(),
+                ModBlocks.POTTED_RUBBER_SAPLING.get(),
+                ModBlocks.ASTRAL_VEIL_WILLOW_DOOR.get(),
+                ModBlocks.ASTRAL_VEIL_WILLOW_TRAPDOOR.get(),
+                ModBlocks.POTTED_ASTRAL_VEIL_WILLOW_SAPLING.get(),
+                ModBlocks.VOID_BLIGHT_MANGROVE_DOOR.get(),
+                ModBlocks.VOID_BLIGHT_MANGROVE_TRAPDOOR.get(),
+                ModBlocks.POTTED_VOID_BLIGHT_MANGROVE_SAPLING.get(),
+                ModBlocks.SILVER_PINE_DOOR.get(),
+                ModBlocks.SILVER_PINE_TRAPDOOR.get(),
+                ModBlocks.AMBER_DOOR.get(),
+                ModBlocks.AMBER_TRAPDOOR.get(),
+                ModBlocks.POTTED_AMBER_SAPLING.get(),
+                ModBlocks.PYRE_ASH_CEDAR_DOOR.get(),
+                ModBlocks.PYRE_ASH_CEDAR_TRAPDOOR.get(),
+                ModBlocks.POTTED_PYRE_ASH_CEDAR_SAPLING.get(),
+                ModBlocks.ABYSSAL_SPORE_CYPRESS_DOOR.get(),
+                ModBlocks.ABYSSAL_SPORE_CYPRESS_TRAPDOOR.get(),
+                ModBlocks.POTTED_ABYSSAL_SPORE_CYPRESS_SAPLING.get(),
+                ModBlocks.STARLIGHT_AETHER_BIRCH_DOOR.get(),
+                ModBlocks.STARLIGHT_AETHER_BIRCH_TRAPDOOR.get(),
+                ModBlocks.POTTED_STARLIGHT_AETHER_BIRCH_SAPLING.get(),
+                ModBlocks.BLOOD_ROOT_IRON_OAK_DOOR.get(),
+                ModBlocks.BLOOD_ROOT_IRON_OAK_TRAPDOOR.get(),
+                ModBlocks.POTTED_BLOOD_ROOT_IRON_OAK_SAPLING.get(),
+                ModBlocks.MATERIA_ECHO_DOOR.get(),
+                ModBlocks.MATERIA_ECHO_TRAPDOOR.get(),
+                ModBlocks.POTTED_MATERIA_ECHO_SAPLING.get()
+        );
+
 
         BlockRenderLayerMap.INSTANCE.putBlocks(
             net.minecraft.client.renderer.Sheets.translucentItemSheet(),
@@ -726,6 +978,24 @@ public class EntropicaClientFabric implements ClientModInitializer {
                 context.tickCounter().getGameTimeDeltaTicks()
             );
             ddraig.net.entropica.client.worldgen.BiomeVolumetricFogRenderer.renderVolumetricFog(
+                context.matrixStack(),
+                context.projectionMatrix(),
+                context.camera(),
+                context.tickCounter().getGameTimeDeltaTicks()
+            );
+            ddraig.net.entropica.client.worldgen.VoidFissureOutpourRenderer.renderFissureOutpour(
+                context.matrixStack(),
+                context.projectionMatrix(),
+                context.camera(),
+                context.tickCounter().getGameTimeDeltaTicks()
+            );
+            ddraig.net.entropica.client.worldgen.GeyserVolumetricPlumeRenderer.renderGeyserPlumes(
+                context.matrixStack(),
+                context.projectionMatrix(),
+                context.camera(),
+                context.tickCounter().getGameTimeDeltaTicks()
+            );
+            ddraig.net.entropica.client.worldgen.LightningPeakThundercloudRenderer.renderThunderclouds(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),

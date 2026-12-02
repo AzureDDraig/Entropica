@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LightLayer;
@@ -51,28 +52,30 @@ import java.util.Arrays;
  */
 public final class BiomeWaterSurfaceRenderer {
     private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final ResourceLocation STAR_TEXTURE = ResourceLocation.fromNamespaceAndPath("entropica", "textures/environment/star.png");
     private static final int FULL_LIGHT = 15728880;
     private static final int NO_OVERLAY = OverlayTexture.NO_OVERLAY;
 
     /** Rendered just above vanilla/Sodium still source water height (8/9 = 0.8888889F) to prevent z-fighting. */
     public static final float WATER_SURFACE_HEIGHT_OFFSET = 0.904F;
-    private static final float STAR_GLINT_HEIGHT_OFFSET = 0.9052F;
+    private static final float CONSTELLATION_HEIGHT_OFFSET = 0.9048F;
+    private static final float STAR_GLINT_HEIGHT_OFFSET = 0.9056F;
 
     /** Outer visible radius in blocks where radial distance envelope reaches exact 0.0F. */
-    public static final int SCAN_RADIUS = 34;
-    private static final float MAX_RENDER_RADIUS = 34.0F;
-    private static final float FADE_INNER_RADIUS = 15.0F;
-    private static final double SUBDIVIDE_NEAR_DIST_SQ = 12.5D * 12.5D;
+    public static final int SCAN_RADIUS = 42;
+    private static final float MAX_RENDER_RADIUS = 42.0F;
+    private static final float FADE_INNER_RADIUS = 20.0F;
+    private static final double SUBDIVIDE_NEAR_DIST_SQ = 16.0D * 16.0D;
     private static final double TILE_CULL_RADIUS_SQ = (MAX_RENDER_RADIUS + 1.5D) * (MAX_RENDER_RADIUS + 1.5D);
 
     /**
-     * Padded cache half-extent (34 + 2 movement slack + 1 shoreline neighbor ring = 37) so all 8
+     * Padded cache half-extent (42 + 2 movement slack + 1 shoreline neighbor ring = 45) so all 8
      * neighbors are valid even as the camera moves up to 1.99 blocks between 5-tick scans.
      */
     private static final int CACHE_HALF_EXTENT = SCAN_RADIUS + 3;
-    private static final int CACHE_SPAN = CACHE_HALF_EXTENT * 2 + 1; // 75
-    private static final int CACHE_CELL_COUNT = CACHE_SPAN * CACHE_SPAN; // 5625
-    private static final int ACTIVE_TILE_SCAN_RADIUS = SCAN_RADIUS + 2; // 36
+    private static final int CACHE_SPAN = CACHE_HALF_EXTENT * 2 + 1; // 91
+    private static final int CACHE_CELL_COUNT = CACHE_SPAN * CACHE_SPAN; // 8281
+    private static final int ACTIVE_TILE_SCAN_RADIUS = SCAN_RADIUS + 2; // 44
     private static final int CACHE_REFRESH_TICKS = 5;
     private static final int CAMERA_MOVE_RESCAN_THRESHOLD = 2;
 
@@ -271,6 +274,57 @@ public final class BiomeWaterSurfaceRenderer {
         return Mth.clamp(total, 0.0F, 1.0F);
     }
 
+    /**
+     * Scales water optical opacity smoothly by the user's {@code biomeWaterEffectIntensityPercent}
+     * multiplier ({@code 0.0F .. 2.5F}), returning {@code 0.0F} at {@code 0%} and exact {@code baseAlpha}
+     * (clamped to {@code maxCap}) at {@code 100%} ({@code 1.0F}).
+     */
+    public static float computeScaledWaterAlpha(float baseAlpha, float intensityMultiplier, float maxCap) {
+        if (!Float.isFinite(baseAlpha) || !Float.isFinite(intensityMultiplier) || !Float.isFinite(maxCap)
+                || baseAlpha <= 0.0F || intensityMultiplier <= 1.0E-4F || maxCap <= 0.0F) {
+            return 0.0F;
+        }
+        float mult = Mth.clamp(intensityMultiplier, 0.0F, 2.5F);
+        float scaled = mult <= 1.0F
+                ? (baseAlpha * mult)
+                : (baseAlpha * Mth.lerp((mult - 1.0F) / 1.5F, 1.0F, 1.48F));
+        return Mth.clamp(scaled, 0.0F, maxCap);
+    }
+
+    /**
+     * Pure deterministic headless-safe evaluator for {@link WaterOpticalMode#STARLIGHT_PARALLAX}
+     * starlight-sky water optics, returning packed {@code ARGB} ({@code 0xAARRGGBB}).
+     */
+    public static int evaluateStarlightSkyWaterColor(
+            double localX, double localZ,
+            double viewDx, double viewDy, double viewDz,
+            float cornerWeight,
+            float pr, float pg, float pb,
+            float sr, float sg, float sb,
+            float depthScale,
+            float animTime, float nightFactor, float rainAttenuation,
+            float celDriftX, float celDriftZ,
+            float parallaxShaderScale, float intensityMultiplier) {
+        double horizDist = Math.sqrt(viewDx * viewDx + viewDz * viewDz);
+        float radialFade = computeRadialDistanceFade((float) horizDist);
+        float fresnel = computeFresnelFactor(viewDx, viewDy, viewDz);
+        float[] rgba = new float[4];
+        evaluateStarlightSkyWaterInternal(
+                localX, localZ, viewDx, viewDy, viewDz,
+                cornerWeight, radialFade, fresnel,
+                pr, pg, pb, sr, sg, sb, depthScale,
+                animTime, nightFactor, rainAttenuation,
+                celDriftX, celDriftZ, parallaxShaderScale, intensityMultiplier,
+                rgba
+        );
+        return ARGB.color(
+                Mth.clamp(Math.round(rgba[3] * 255.0F), 0, 255),
+                Mth.clamp(Math.round(rgba[0] * 255.0F), 0, 255),
+                Mth.clamp(Math.round(rgba[1] * 255.0F), 0, 255),
+                Mth.clamp(Math.round(rgba[2] * 255.0F), 0, 255)
+        );
+    }
+
     // =========================================================================
     // Main AFTER_TRANSLUCENT World Render Entrypoint
     // =========================================================================
@@ -282,7 +336,8 @@ public final class BiomeWaterSurfaceRenderer {
      * corresponds to {@code camera.getPosition()}.</p>
      */
     public static void renderWaterOptics(PoseStack poseStack, Matrix4f projOrModelView, Camera camera, float deltaTicks) {
-        if (!isWaterEffectsEnabled()) {
+        float waterIntensityMult = EntropicaConfig.safeGetBiomeWaterEffectIntensityMultiplier();
+        if (!isWaterEffectsEnabled() || waterIntensityMult <= 1.0E-4F) {
             activeTileCount = 0;
             lastScanGameTime = Long.MIN_VALUE;
             return;
@@ -337,8 +392,8 @@ public final class BiomeWaterSurfaceRenderer {
         float parallaxShaderScale = ShaderModCompatBridge.getWaterParallaxShaderScale();
 
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        RenderType emissiveType = RenderType.entityTranslucentEmissive(WHITE_TEXTURE);
-        VertexConsumer vc = bufferSource.getBuffer(emissiveType);
+        RenderType whiteType = BiomeRenderTypes.translucentAtmosphere(WHITE_TEXTURE);
+        VertexConsumer vc = bufferSource.getBuffer(whiteType);
 
         poseStack.pushPose();
         Matrix4f mat = poseStack.last().pose();
@@ -347,7 +402,7 @@ public final class BiomeWaterSurfaceRenderer {
         double camY = camPos.y;
         double camZ = camPos.z;
 
-        // Pass 1: Continuous per-tile water-surface optical & sub-surface parallax mesh
+        // Pass 1: Continuous per-tile water-surface optical & sub-surface starlight-sky mesh
         for (int i = 0; i < activeTileCount; i++) {
             int bx = TILE_BX[i];
             int bz = TILE_BZ[i];
@@ -378,7 +433,7 @@ public final class BiomeWaterSurfaceRenderer {
             float w11 = TILE_CORNER_W11[i];
             float w01 = TILE_CORNER_W01[i];
 
-            // Subdivide near-camera tiles into 2x2 sub-quads for fine starlight & capillary ripple detail
+            // Subdivide near-camera tiles into 2x2 sub-quads for fine starlight-sky nebula & capillary ripple detail
             if (centerDistSq <= SUBDIVIDE_NEAR_DIST_SQ) {
                 for (int sz = 0; sz < 2; sz++) {
                     float fz0 = sz * 0.5F;
@@ -400,7 +455,7 @@ public final class BiomeWaterSurfaceRenderer {
                                 camX, camY, camZ,
                                 animTime, nightFactor, rainAttenuation,
                                 celDriftX, celDriftZ,
-                                reflectionShaderScale, parallaxShaderScale
+                                reflectionShaderScale, parallaxShaderScale, waterIntensityMult
                         );
                     }
                 }
@@ -413,7 +468,7 @@ public final class BiomeWaterSurfaceRenderer {
                         camX, camY, camZ,
                         animTime, nightFactor, rainAttenuation,
                         celDriftX, celDriftZ,
-                        reflectionShaderScale, parallaxShaderScale
+                        reflectionShaderScale, parallaxShaderScale, waterIntensityMult
                 );
             }
 
@@ -434,28 +489,46 @@ public final class BiomeWaterSurfaceRenderer {
                         camX, camY, camZ,
                         animTime, nightFactor, rainAttenuation,
                         celDriftX, celDriftZ,
-                        reflectionShaderScale, parallaxShaderScale
+                        reflectionShaderScale, parallaxShaderScale, waterIntensityMult
                 );
             }
         }
 
-        // Pass 2: Crisp 3-Plane Sub-Surface Projected Constellation & Starlight Glints (STARLIGHT_PARALLAX)
+        // Pass 2A (WHITE_TEXTURE): Delicate sub-surface constellation threads & silent shooting-star streaks
         if (hasStarlightParallaxTiles && parallaxShaderScale > 0.01F) {
-            renderProjectedSubSurfaceStars(
+            renderSubSurfaceConstellationsAndMeteors(
                     mat, vc,
                     camX, camY, camZ,
                     animTime, nightFactor, rainAttenuation,
-                    celDriftX, celDriftZ, parallaxShaderScale
+                    celDriftX, celDriftZ, parallaxShaderScale, waterIntensityMult
             );
         }
 
+        bufferSource.endBatch(whiteType);
+
+        // Pass 2B (STAR_TEXTURE): Crisp 4-point celestial stars & halos across all 3 sub-surface depth planes
+        if (hasStarlightParallaxTiles && parallaxShaderScale > 0.01F) {
+            RenderType starType = BiomeRenderTypes.translucentAtmosphere(STAR_TEXTURE);
+            VertexConsumer starVc = bufferSource.getBuffer(starType);
+            boolean emittedStars = renderProjectedSubSurfaceStars(
+                    mat, starVc,
+                    camX, camY, camZ,
+                    animTime, nightFactor, rainAttenuation,
+                    celDriftX, celDriftZ, parallaxShaderScale, waterIntensityMult
+            );
+            if (emittedStars) {
+                bufferSource.endBatch(starType);
+            }
+        }
+
         poseStack.popPose();
-        bufferSource.endBatch(emissiveType);
     }
 
     // =========================================================================
     // Per-Vertex Optical Evaluation & Quad Emission
     // =========================================================================
+
+    private static final float[] VERTEX_RGBA_SCRATCH = new float[4];
 
     private static void emitOpticalWaterPatch(
             Matrix4f mat, VertexConsumer vc, WaterOpticalMode mode,
@@ -465,26 +538,26 @@ public final class BiomeWaterSurfaceRenderer {
             double camX, double camY, double camZ,
             float animTime, float nightFactor, float rainAttenuation,
             float celDriftX, float celDriftZ,
-            float reflectionShaderScale, float parallaxShaderScale) {
+            float reflectionShaderScale, float parallaxShaderScale, float waterIntensityMult) {
 
         evaluateWaterVertex(mode, x0, wy, z0, w00, pr, pg, pb, sr, sg, sb, depthScale,
                 camX, camY, camZ, animTime, nightFactor, rainAttenuation, celDriftX, celDriftZ,
-                reflectionShaderScale, parallaxShaderScale);
+                reflectionShaderScale, parallaxShaderScale, waterIntensityMult);
         float r00 = outR, g00 = outG, b00 = outB, a00 = outA;
 
         evaluateWaterVertex(mode, x0, wy, z1, w01, pr, pg, pb, sr, sg, sb, depthScale,
                 camX, camY, camZ, animTime, nightFactor, rainAttenuation, celDriftX, celDriftZ,
-                reflectionShaderScale, parallaxShaderScale);
+                reflectionShaderScale, parallaxShaderScale, waterIntensityMult);
         float r01 = outR, g01 = outG, b01 = outB, a01 = outA;
 
         evaluateWaterVertex(mode, x1, wy, z1, w11, pr, pg, pb, sr, sg, sb, depthScale,
                 camX, camY, camZ, animTime, nightFactor, rainAttenuation, celDriftX, celDriftZ,
-                reflectionShaderScale, parallaxShaderScale);
+                reflectionShaderScale, parallaxShaderScale, waterIntensityMult);
         float r11 = outR, g11 = outG, b11 = outB, a11 = outA;
 
         evaluateWaterVertex(mode, x1, wy, z0, w10, pr, pg, pb, sr, sg, sb, depthScale,
                 camX, camY, camZ, animTime, nightFactor, rainAttenuation, celDriftX, celDriftZ,
-                reflectionShaderScale, parallaxShaderScale);
+                reflectionShaderScale, parallaxShaderScale, waterIntensityMult);
         float r10 = outR, g10 = outG, b10 = outB, a10 = outA;
 
         if (a00 <= 0.0015F && a01 <= 0.0015F && a11 <= 0.0015F && a10 <= 0.0015F) {
@@ -504,6 +577,124 @@ public final class BiomeWaterSurfaceRenderer {
         emitUpwardVertex(mat, vc, rx1, ry, rz0, r10, g10, b10, a10, 1.0F, 0.0F);
     }
 
+    private static void evaluateStarlightSkyWaterInternal(
+            double localX, double localZ,
+            double viewDx, double viewDy, double viewDz,
+            float cornerWeight, float radialFade, float fresnel,
+            float pr, float pg, float pb, float sr, float sg, float sb, float depthScale,
+            float animTime, float nightFactor, float rainAttenuation,
+            float celDriftX, float celDriftZ,
+            float parallaxShaderScale, float waterIntensityMult,
+            float[] outRgba) {
+        // Astral biome water acts as a dark, living starlight-sky window both day (0.86) and night (1.00)
+        float diurnalScale = Mth.lerp(Mth.clamp(nightFactor, 0.0F, 1.0F), 0.86F, 1.00F);
+        float baseEnv = cornerWeight * radialFade * diurnalScale * rainAttenuation * parallaxShaderScale;
+        if (baseEnv <= 0.001F || waterIntensityMult <= 1.0E-4F) {
+            outRgba[0] = pr;
+            outRgba[1] = pg;
+            outRgba[2] = pb;
+            outRgba[3] = 0.0F;
+            return;
+        }
+
+        // Gentle capillary water refraction over the sub-surface night sky
+        float capX = Mth.sin((float) (localX * 1.85D + animTime * 1.35D)) * 0.038F
+                + Mth.cos((float) (localZ * 2.30D - animTime * 1.05D)) * 0.022F;
+        float capZ = Mth.cos((float) (localZ * 1.75D + animTime * 1.25D)) * 0.038F
+                + Mth.sin((float) (localX * 2.20D + animTime * 0.95D)) * 0.022F;
+
+        float dScale = Math.max(0.25F, depthScale);
+        float d0 = PARALLAX_DEPTH_SHALLOW * dScale;
+        float d1 = PARALLAX_DEPTH_MID * dScale;
+        float d2 = PARALLAX_DEPTH_DEEP * dScale;
+
+        // Plane 0 (Shallow): Foreground twinkling starfield & silver-cyan stardust wisps
+        float u0 = computeParallaxCoord(localX, viewDx, viewDy, d0) + capX + celDriftX * 1.8F;
+        float v0 = computeParallaxCoord(localZ, viewDz, viewDy, d0) + capZ + celDriftZ * 1.8F;
+        float ru0 = (u0 * PLANE0_COS - v0 * PLANE0_SIN) * 0.46F;
+        float rv0 = (u0 * PLANE0_SIN + v0 * PLANE0_COS) * 0.46F;
+        float s0 = evaluateStarfieldIntensity(ru0, rv0, animTime * 1.18F);
+
+        // Plane 1 (Mid-depth): Ionized astral-cyan & rose-orchid cosmic nebula filaments
+        float u1 = computeParallaxCoord(localX, viewDx, viewDy, d1) + capX * 1.30F - celDriftZ * 3.4F;
+        float v1 = computeParallaxCoord(localZ, viewDz, viewDy, d1) + capZ * 1.30F + celDriftX * 3.4F;
+        float ru1 = (u1 * PLANE1_COS - v1 * PLANE1_SIN) * 0.30F + 19.4F;
+        float rv1 = (u1 * PLANE1_SIN + v1 * PLANE1_COS) * 0.30F - 11.7F;
+        float s1 = evaluateStarfieldIntensity(ru1, rv1, animTime * 0.85F + 3.7F);
+        float nebMidA = valueNoise2D(ru1 * 0.36F + animTime * 0.018F, rv1 * 0.36F - animTime * 0.015F, 0x517CC1B7);
+        float nebMidB = valueNoise2D(ru1 * 0.74F - 9.2F, rv1 * 0.74F + 5.6F, 0x85EBCA6B);
+        float midFilament = BiomeTransitionMath.smoothstep(0.46F, 0.88F, 0.58F * nebMidA + 0.42F * nebMidB);
+
+        // Plane 2 (Deep cosmos): Galactic Milky-Way dust band, dark cosmic rifts & royal-violet nebulae
+        float u2 = computeParallaxCoord(localX, viewDx, viewDy, d2) + capX * 1.65F + celDriftX * 5.6F;
+        float v2 = computeParallaxCoord(localZ, viewDz, viewDy, d2) + capZ * 1.65F - celDriftZ * 5.6F;
+        float ru2 = (u2 * PLANE2_COS - v2 * PLANE2_SIN) * 0.19F - 31.2F;
+        float rv2 = (u2 * PLANE2_SIN + v2 * PLANE2_COS) * 0.19F + 24.8F;
+        float s2 = evaluateStarfieldIntensity(ru2, rv2, animTime * 0.60F + 8.1F);
+
+        float bandCoord = (ru2 * 0.34F + rv2 * 0.22F) + 0.55F * Mth.sin(rv2 * 0.24F - animTime * 0.04F);
+        float galacticBand = (float) Math.exp(-(double) (bandCoord * bandCoord) * 2.35D);
+        float dustRift = BiomeTransitionMath.smoothstep(
+                0.30F, 0.72F,
+                valueNoise2D(ru2 * 0.58F + 7.3F, rv2 * 0.58F - 4.1F, 0x6A09E667)
+        );
+        float milkyGlow = galacticBand * (1.0F - 0.68F * dustRift);
+        float deepCloud = BiomeTransitionMath.smoothstep(
+                0.44F, 0.88F,
+                valueNoise2D(ru2 * 0.34F - animTime * 0.012F, rv2 * 0.34F + animTime * 0.010F, 0xC2B2AE35)
+        );
+
+        // 1. Deep midnight-cosmos sky mirror base (#050819 .. #0D1436)
+        float skyR = 0.020F + 0.022F * deepCloud;
+        float skyG = 0.026F + 0.030F * deepCloud;
+        float skyB = 0.088F + 0.062F * deepCloud;
+
+        // 2. Layer deep royal-violet nebula + Galactic Milky-Way stardust band
+        float violetNeb = Mth.clamp(deepCloud * 0.40F + Math.max(0.0F, s2 - 0.18F) * 0.42F, 0.0F, 0.68F);
+        skyR = Mth.lerp(violetNeb, skyR, pr * 0.58F);
+        skyG = Mth.lerp(violetNeb, skyG, pg * 0.52F);
+        skyB = Mth.lerp(violetNeb, skyB, pb * 0.68F);
+
+        float milkyStrength = Mth.clamp(milkyGlow * 0.58F, 0.0F, 0.66F);
+        float bandR = Mth.lerp(0.45F, pr, sr) * 0.82F + 0.12F;
+        float bandG = Mth.lerp(0.55F, pg, sg) * 0.84F + 0.14F;
+        float bandB = Mth.lerp(0.55F, pb, sb) * 0.90F + 0.16F;
+        skyR = Mth.lerp(milkyStrength, skyR, bandR);
+        skyG = Mth.lerp(milkyStrength, skyG, bandG);
+        skyB = Mth.lerp(milkyStrength, skyB, bandB);
+
+        // 3. Layer mid-plane ionized astral-cyan & stardust-orchid wisps
+        float cyanWisp = Mth.clamp(midFilament * 0.50F, 0.0F, 0.56F);
+        float orchidShift = 0.5F + 0.5F * Mth.sin(ru1 * 0.42F - rv1 * 0.37F + animTime * 0.22F);
+        float wispR = Mth.lerp(orchidShift * 0.38F, sr, 0.90F);
+        float wispG = Mth.lerp(orchidShift * 0.38F, sg, 0.52F);
+        float wispB = Mth.lerp(orchidShift * 0.38F, sb, 0.98F);
+        skyR = Mth.lerp(cyanWisp, skyR, wispR);
+        skyG = Mth.lerp(cyanWisp, skyG, wispG);
+        skyB = Mth.lerp(cyanWisp, skyB, wispB);
+
+        // 4. Crisp multi-depth embedded micro-stars + subtle grazing Fresnel twilight rim
+        float peak0 = BiomeTransitionMath.smoothstep(0.30F, 0.80F, s0);
+        float peak1 = BiomeTransitionMath.smoothstep(0.32F, 0.84F, s1) * 0.88F;
+        float peak2 = BiomeTransitionMath.smoothstep(0.35F, 0.88F, s2) * 0.74F;
+        float starSparkle = Math.max(peak0, Math.max(peak1, peak2));
+
+        float rimWave = 0.5F + 0.5F * Mth.sin((float) (localX * 1.45D - localZ * 1.25D + animTime * 1.65D));
+        float horizonSheen = fresnel * fresnel * (0.08F + 0.08F * rimWave);
+        skyR = Mth.lerp(horizonSheen, skyR, Mth.lerp(0.55F, pr, sr) * 0.65F);
+        skyG = Mth.lerp(horizonSheen, skyG, Mth.lerp(0.55F, pg, sg) * 0.70F);
+        skyB = Mth.lerp(horizonSheen, skyB, Mth.lerp(0.55F, pb, sb) * 0.82F);
+
+        float starHighlight = Mth.clamp(starSparkle * 0.92F, 0.0F, 1.0F);
+        outRgba[0] = Mth.clamp(Mth.lerp(starHighlight, skyR, 0.96F), 0.0F, 1.0F);
+        outRgba[1] = Mth.clamp(Mth.lerp(starHighlight, skyG, 0.98F), 0.0F, 1.0F);
+        outRgba[2] = Mth.clamp(Mth.lerp(starHighlight, skyB, 1.00F), 0.0F, 1.0F);
+
+        // High night-sky mirror opacity (0.83..0.94 in open water at 100%, feathered cleanly at shores)
+        float openSkyCoverage = 0.83F + 0.06F * milkyGlow + 0.06F * starSparkle + 0.03F * fresnel;
+        outRgba[3] = computeScaledWaterAlpha(baseEnv * openSkyCoverage, waterIntensityMult, 0.96F);
+    }
+
     private static void evaluateWaterVertex(
             WaterOpticalMode mode,
             double wx, double wy, double wz, float cornerWeight,
@@ -511,8 +702,8 @@ public final class BiomeWaterSurfaceRenderer {
             double camX, double camY, double camZ,
             float animTime, float nightFactor, float rainAttenuation,
             float celDriftX, float celDriftZ,
-            float reflectionShaderScale, float parallaxShaderScale) {
-        if (cornerWeight <= 0.001F) {
+            float reflectionShaderScale, float parallaxShaderScale, float waterIntensityMult) {
+        if (cornerWeight <= 0.001F || waterIntensityMult <= 1.0E-4F) {
             outR = pr;
             outG = pg;
             outB = pb;
@@ -539,68 +730,18 @@ public final class BiomeWaterSurfaceRenderer {
 
         switch (mode) {
             case STARLIGHT_PARALLAX -> {
-                float diurnalScale = Mth.lerp(nightFactor, 0.30F, 1.0F);
-                float baseEnv = cornerWeight * radialFade * diurnalScale * rainAttenuation * parallaxShaderScale;
-                if (baseEnv <= 0.001F) {
-                    outA = 0.0F;
-                    return;
-                }
-
-                // Subtle capillary liquid refraction over the sub-surface cosmic portal
-                float capX = Mth.sin((float) (localX * 1.85D + animTime * 1.45D)) * 0.045F
-                        + Mth.cos((float) (localZ * 2.35D - animTime * 1.15D)) * 0.025F;
-                float capZ = Mth.cos((float) (localZ * 1.75D + animTime * 1.35D)) * 0.045F
-                        + Mth.sin((float) (localX * 2.25D + animTime * 1.05D)) * 0.025F;
-
-                float dScale = Math.max(0.25F, depthScale);
-                float d0 = PARALLAX_DEPTH_SHALLOW * dScale;
-                float d1 = PARALLAX_DEPTH_MID * dScale;
-                float d2 = PARALLAX_DEPTH_DEEP * dScale;
-
-                // Plane 0 (2.2 * scale): Shallow twinkling constellation & stardust plane
-                float u0 = computeParallaxCoord(localX, viewDx, viewDy, d0) + capX + celDriftX * 1.8F;
-                float v0 = computeParallaxCoord(localZ, viewDz, viewDy, d0) + capZ + celDriftZ * 1.8F;
-                float ru0 = (u0 * PLANE0_COS - v0 * PLANE0_SIN) * 0.44F;
-                float rv0 = (u0 * PLANE0_SIN + v0 * PLANE0_COS) * 0.44F;
-                float s0 = evaluateStarfieldIntensity(ru0, rv0, animTime * 1.15F);
-
-                // Plane 1 (5.8 * scale): Mid-depth cosmic veil & guide stars
-                float u1 = computeParallaxCoord(localX, viewDx, viewDy, d1) + capX * 1.35F - celDriftZ * 3.4F;
-                float v1 = computeParallaxCoord(localZ, viewDz, viewDy, d1) + capZ * 1.35F + celDriftX * 3.4F;
-                float ru1 = (u1 * PLANE1_COS - v1 * PLANE1_SIN) * 0.30F + 19.4F;
-                float rv1 = (u1 * PLANE1_SIN + v1 * PLANE1_COS) * 0.30F - 11.7F;
-                float s1 = evaluateStarfieldIntensity(ru1, rv1, animTime * 0.85F + 3.7F);
-
-                // Plane 2 (11.5 * scale): Deep abyssal nebula cloud layer
-                float u2 = computeParallaxCoord(localX, viewDx, viewDy, d2) + capX * 1.70F + celDriftX * 5.6F;
-                float v2 = computeParallaxCoord(localZ, viewDz, viewDy, d2) + capZ * 1.70F - celDriftZ * 5.6F;
-                float ru2 = (u2 * PLANE2_COS - v2 * PLANE2_SIN) * 0.19F - 31.2F;
-                float rv2 = (u2 * PLANE2_SIN + v2 * PLANE2_COS) * 0.19F + 24.8F;
-                float s2 = evaluateStarfieldIntensity(ru2, rv2, animTime * 0.60F + 8.1F);
-
-                // Blend primary & secondary Materia cosmic hues across the 3 parallax planes
-                float nebulaMix = Mth.clamp(s2 * 0.95F + s1 * 0.45F - 0.12F, 0.0F, 1.0F);
-                float baseR = Mth.lerp(nebulaMix, pr * 0.72F, sr);
-                float baseG = Mth.lerp(nebulaMix, pg * 0.72F, sg);
-                float baseB = Mth.lerp(nebulaMix, pb * 0.78F, sb);
-
-                // Extract crisp starlight peaks across all 3 planes
-                float peak0 = BiomeTransitionMath.smoothstep(0.34F, 0.88F, s0);
-                float peak1 = BiomeTransitionMath.smoothstep(0.36F, 0.90F, s1) * 0.85F;
-                float peak2 = BiomeTransitionMath.smoothstep(0.38F, 0.92F, s2) * 0.70F;
-                float starSparkle = Math.max(peak0, Math.max(peak1, peak2));
-
-                // Subtle grazing Fresnel sky-rim shimmer layered atop the sub-surface cosmic window
-                float rimShimmer = fresnel * (0.20F + 0.12F * Mth.sin((float) (localX * 1.4D - localZ * 1.2D + animTime * 1.8D)));
-                float highlight = Mth.clamp(starSparkle * 0.78F + rimShimmer * 0.35F, 0.0F, 1.0F);
-
-                outR = Mth.lerp(highlight, baseR, 0.96F);
-                outG = Mth.lerp(highlight, baseG, 0.97F);
-                outB = Mth.lerp(highlight, baseB, 1.00F);
-
-                float compositeDepthGlow = 0.16F + 0.34F * (0.45F * s2 + 0.35F * s1 + 0.20F * s0)
-                        + 0.36F * starSparkle + 0.18F * rimShimmer;
-                outA = Mth.clamp(baseEnv * compositeDepthGlow, 0.0F, 0.78F);
+                evaluateStarlightSkyWaterInternal(
+                        localX, localZ, viewDx, viewDy, viewDz,
+                        cornerWeight, radialFade, fresnel,
+                        pr, pg, pb, sr, sg, sb, depthScale,
+                        animTime, nightFactor, rainAttenuation,
+                        celDriftX, celDriftZ, parallaxShaderScale, waterIntensityMult,
+                        VERTEX_RGBA_SCRATCH
+                );
+                outR = VERTEX_RGBA_SCRATCH[0];
+                outG = VERTEX_RGBA_SCRATCH[1];
+                outB = VERTEX_RGBA_SCRATCH[2];
+                outA = VERTEX_RGBA_SCRATCH[3];
             }
 
             case AURORA_RIBBON_REFLECTION -> {
@@ -638,7 +779,8 @@ public final class BiomeWaterSurfaceRenderer {
                 outB = Mth.lerp(crestGlint, b, 0.98F);
 
                 float fresnelWeight = 0.30F + 0.70F * fresnel;
-                outA = Mth.clamp(baseEnv * fresnelWeight * (0.14F + 0.48F * ribbonCrest), 0.0F, 0.68F);
+                float rawA = Mth.clamp(baseEnv * fresnelWeight * (0.14F + 0.48F * ribbonCrest), 0.0F, 0.68F);
+                outA = computeScaledWaterAlpha(rawA, waterIntensityMult, 0.82F);
             }
 
             case CRIMSON_TIDE_GLINT -> {
@@ -662,7 +804,8 @@ public final class BiomeWaterSurfaceRenderer {
                 outB = Mth.lerp(glint, pb * 0.75F, sb);
 
                 float fresnelWeight = 0.22F + 0.78F * fresnel;
-                outA = Mth.clamp(baseEnv * fresnelWeight * (0.12F + 0.44F * glint), 0.0F, 0.62F);
+                float rawA = Mth.clamp(baseEnv * fresnelWeight * (0.12F + 0.44F * glint), 0.0F, 0.62F);
+                outA = computeScaledWaterAlpha(rawA, waterIntensityMult, 0.78F);
             }
 
             case MIRAGE_SHIMMER_REFLECTION -> {
@@ -689,7 +832,8 @@ public final class BiomeWaterSurfaceRenderer {
                 outB = Mth.lerp(sunSpark, b, 0.86F);
 
                 float fresnelWeight = 0.18F + 0.82F * fresnel;
-                outA = Mth.clamp(baseEnv * fresnelWeight * (0.14F + 0.46F * shimmer), 0.0F, 0.64F);
+                float rawA = Mth.clamp(baseEnv * fresnelWeight * (0.14F + 0.46F * shimmer), 0.0F, 0.64F);
+                outA = computeScaledWaterAlpha(rawA, waterIntensityMult, 0.78F);
             }
 
             case FRESNEL_SKY_REFLECTION -> {
@@ -715,7 +859,8 @@ public final class BiomeWaterSurfaceRenderer {
                 outG = Mth.lerp(specGlint * 0.38F, g, 0.99F);
                 outB = Mth.lerp(specGlint * 0.38F, b, 1.00F);
 
-                outA = Mth.clamp(baseEnv * fresnel * (0.18F + 0.36F * ripple + 0.22F * specGlint), 0.0F, 0.58F);
+                float rawA = Mth.clamp(baseEnv * fresnel * (0.18F + 0.36F * ripple + 0.22F * specGlint), 0.0F, 0.58F);
+                outA = computeScaledWaterAlpha(rawA, waterIntensityMult, 0.74F);
             }
 
             default -> outA = 0.0F;
@@ -723,32 +868,265 @@ public final class BiomeWaterSurfaceRenderer {
     }
 
     /**
-     * Emits crisp sub-surface twinkling diamond stars across the three {@code STARLIGHT_PARALLAX}
-     * depth planes ({@code 2.2F, 5.8F, 11.5F * parallaxDepthScale}) using the exact analytic inverse
-     * of {@link #computeParallaxCoord(double, double, double, float)}, clipped organically to open water.
+     * Emits delicate sub-surface silver-cyan constellation threads connecting bright mid-plane guide
+     * stars plus occasional silent shooting-star streaks gliding across open {@code STARLIGHT_PARALLAX} water.
      */
-    private static void renderProjectedSubSurfaceStars(
+    private static void renderSubSurfaceConstellationsAndMeteors(
             Matrix4f mat, VertexConsumer vc,
             double camX, double camY, double camZ,
             float animTime, float nightFactor, float rainAttenuation,
-            float celDriftX, float celDriftZ, float parallaxShaderScale) {
-
+            float celDriftX, float celDriftZ, float parallaxShaderScale, float waterIntensityMult) {
         double approxWaterY = referenceStarlightWaterY + (double) WATER_SURFACE_HEIGHT_OFFSET;
         if (camY <= approxWaterY + 0.05D) {
             return;
         }
 
-        float diurnalScale = Mth.lerp(nightFactor, 0.30F, 1.0F) * rainAttenuation * parallaxShaderScale;
+        float diurnalScale = Mth.lerp(nightFactor, 0.82F, 1.0F) * rainAttenuation * parallaxShaderScale;
         if (diurnalScale <= 0.01F) {
             return;
         }
 
+        // 1. Mid-plane sub-surface constellation threads connecting adjacent bright guide stars
+        float baseDepth = PARALLAX_DEPTH_MID;
+        float cellSpacing = 2.15F;
+        int planeSeed = 0x517CC1B7 ^ 0x27D4EB2F;
+        double driftX = celDriftZ * 3.4D;
+        double driftZ = -celDriftX * 3.4D;
+
+        double approxNegDy = Math.max(0.22D, camY - approxWaterY);
+        double maxSurfaceRadius = 24.0D;
+        double maxVirtualRadius = Math.min(48.0D, maxSurfaceRadius * (1.0D + baseDepth / approxNegDy));
+
+        double camLocalX = camX - levelPrecisionOriginX - driftX;
+        double camLocalZ = camZ - levelPrecisionOriginZ - driftZ;
+        int minCx = Mth.floor((camLocalX - maxVirtualRadius) / cellSpacing);
+        int maxCx = Mth.floor((camLocalX + maxVirtualRadius) / cellSpacing);
+        int minCz = Mth.floor((camLocalZ - maxVirtualRadius) / cellSpacing);
+        int maxCz = Mth.floor((camLocalZ + maxVirtualRadius) / cellSpacing);
+
+        for (int cz = minCz; cz <= maxCz; cz++) {
+            for (int cx = minCx; cx <= maxCx; cx++) {
+                int hA = mixHash(cx, cz, planeSeed);
+                if ((hA & 0xFF) < 162) {
+                    continue;
+                }
+
+                // Check +X and +Z neighbors for sparse constellation links
+                for (int dir = 0; dir < 2; dir++) {
+                    int nx = cx + (dir == 0 ? 1 : 0);
+                    int nz = cz + (dir == 1 ? 1 : 0);
+                    int edgeHash = mixHash(cx * 31 + dir * 17, cz * 29 + dir * 13, 0x1B873593);
+                    if ((edgeHash & 0x3) != 0) {
+                        continue;
+                    }
+                    int hB = mixHash(nx, nz, planeSeed);
+                    if ((hB & 0xFF) < 162) {
+                        continue;
+                    }
+
+                    if (!projectSubSurfacePoint(cx, cz, hA, cellSpacing, driftX, driftZ, baseDepth, approxNegDy, camX, camY, camZ, PROJ_A)
+                            || !projectSubSurfacePoint(nx, nz, hB, cellSpacing, driftX, driftZ, baseDepth, approxNegDy, camX, camY, camZ, PROJ_B)) {
+                        continue;
+                    }
+                    if ((int) PROJ_A[3] != (int) PROJ_B[3]) {
+                        continue; // Keep constellation threads on the same water level
+                    }
+
+                    double midDx = 0.5D * (PROJ_A[0] + PROJ_B[0]) - camX;
+                    double midDz = 0.5D * (PROJ_A[2] + PROJ_B[2]) - camZ;
+                    float midDist = (float) Math.sqrt(midDx * midDx + midDz * midDz);
+                    if (midDist >= (float) maxSurfaceRadius) {
+                        continue;
+                    }
+
+                    float distFade = 1.0F - BiomeTransitionMath.smoothstep(11.0F, (float) maxSurfaceRadius, midDist);
+                    float pulse = 0.72F + 0.28F * Mth.sin(animTime * 1.4F + ((edgeHash >>> 8) & 0xFF) * 0.024F);
+                    float minShore = (float) Math.min(PROJ_A[4], PROJ_B[4]);
+                    float rawLineAlpha = minShore * distFade * diurnalScale * pulse * 0.26F;
+                    float lineAlpha = computeScaledWaterAlpha(rawLineAlpha, waterIntensityMult, 0.48F);
+                    if (lineAlpha <= 0.006F) {
+                        continue;
+                    }
+
+                    int cellIdx = (int) PROJ_A[5];
+                    float lr = Mth.lerp(0.55F, GRID_SEC_R[cellIdx], 0.90F);
+                    float lg = Mth.lerp(0.55F, GRID_SEC_G[cellIdx], 0.95F);
+                    float lb = Mth.lerp(0.55F, GRID_SEC_B[cellIdx], 1.00F);
+
+                    float ry = (float) (((int) PROJ_A[3] + (double) CONSTELLATION_HEIGHT_OFFSET) - camY);
+                    emitHorizontalLineRibbon(
+                            mat, vc,
+                            (float) (PROJ_A[0] - camX), ry, (float) (PROJ_A[2] - camZ),
+                            (float) (PROJ_B[0] - camX), ry, (float) (PROJ_B[2] - camZ),
+                            0.011F, lr, lg, lb, lineAlpha, lineAlpha
+                    );
+                }
+            }
+        }
+
+        // 2. Occasional silent sub-surface shooting stars gliding across open starlight water
+        for (int slot = 0; slot < 2; slot++) {
+            float cyclePeriod = (slot == 0) ? 14.5F : 19.0F;
+            float cyclePos = (animTime + slot * 7.3F) / cyclePeriod;
+            int epoch = Mth.floor(cyclePos);
+            float frac = cyclePos - epoch;
+            if (frac > 0.14F) {
+                continue;
+            }
+            float progress = frac / 0.14F; // 0 -> 1 over brief shooting-star glide
+            int mHash = mixHash(epoch, slot * 97 + 13, 0x9E3779B9);
+
+            double angle = ((mHash & 0xFFFF) / 65535.0D) * (Math.PI * 2.0D);
+            double radius = 4.0D + (((mHash >>> 16) & 0xFF) / 255.0D) * 12.0D;
+            double startX = camX + Math.cos(angle) * radius;
+            double startZ = camZ + Math.sin(angle) * radius;
+            double dirAngle = angle + 1.15D + (((mHash >>> 24) & 0xFF) / 255.0D) * 0.9D;
+            double dirX = Math.cos(dirAngle);
+            double dirZ = Math.sin(dirAngle);
+
+            double headDist = progress * 6.5D;
+            double tailDist = Math.max(0.0D, headDist - 1.85D);
+            double hx = startX + dirX * headDist;
+            double hz = startZ + dirZ * headDist;
+            double tx = startX + dirX * tailDist;
+            double tz = startZ + dirZ * tailDist;
+
+            int hCell = toGridIndex(Mth.floor(hx), Mth.floor(hz));
+            int tCell = toGridIndex(Mth.floor(tx), Mth.floor(tz));
+            if (hCell < 0 || tCell < 0 || !GRID_HAS_WATER[hCell] || !GRID_HAS_WATER[tCell]
+                    || GRID_WATER_Y[hCell] != GRID_WATER_Y[tCell]
+                    || GRID_PRIMARY_MODE[hCell] != WaterOpticalMode.STARLIGHT_PARALLAX.ordinal()
+                    || GRID_PRIMARY_MODE[tCell] != WaterOpticalMode.STARLIGHT_PARALLAX.ordinal()) {
+                continue;
+            }
+
+            int wy = GRID_WATER_Y[hCell];
+            float shoreH = sampleGridShorelineBilinear(Mth.floor(hx), Mth.floor(hz), wy, (float) (hx - Mth.floor(hx)), (float) (hz - Mth.floor(hz)));
+            float shoreT = sampleGridShorelineBilinear(Mth.floor(tx), Mth.floor(tz), wy, (float) (tx - Mth.floor(tx)), (float) (tz - Mth.floor(tz)));
+            float minShore = Math.min(shoreH, shoreT);
+            if (minShore <= 0.25F) {
+                continue;
+            }
+
+            float env = Mth.sin(progress * (float) Math.PI);
+            float headAlpha = computeScaledWaterAlpha(minShore * diurnalScale * env * 0.85F, waterIntensityMult, 0.95F);
+            if (headAlpha <= 0.01F) {
+                continue;
+            }
+            float ry = (float) ((wy + (double) CONSTELLATION_HEIGHT_OFFSET) - camY);
+            emitHorizontalLineRibbon(
+                    mat, vc,
+                    (float) (tx - camX), ry, (float) (tz - camZ),
+                    (float) (hx - camX), ry, (float) (hz - camZ),
+                    0.018F, 0.86F, 0.96F, 1.00F, 0.0F, headAlpha
+            );
+        }
+    }
+
+    private static final double[] PROJ_A = new double[6];
+    private static final double[] PROJ_B = new double[6];
+
+    private static boolean projectSubSurfacePoint(
+            int cx, int cz, int hash, float cellSpacing,
+            double driftX, double driftZ, float baseDepth, double approxNegDy,
+            double camX, double camY, double camZ, double[] out) {
+        double subLocalX = (cx + 0.16D + 0.68D * (((hash >>> 8) & 0xFF) / 255.0D)) * cellSpacing + driftX;
+        double subLocalZ = (cz + 0.16D + 0.68D * (((hash >>> 16) & 0xFF) / 255.0D)) * cellSpacing + driftZ;
+        double subWorldX = subLocalX + levelPrecisionOriginX;
+        double subWorldZ = subLocalZ + levelPrecisionOriginZ;
+
+        double approxDenom = 1.0D + baseDepth / approxNegDy;
+        double approxSurfX = camX + (subWorldX - camX) / approxDenom;
+        double approxSurfZ = camZ + (subWorldZ - camZ) / approxDenom;
+        int probeIdx = toGridIndex(Mth.floor(approxSurfX), Mth.floor(approxSurfZ));
+        if (probeIdx < 0 || !GRID_HAS_WATER[probeIdx]
+                || GRID_PRIMARY_MODE[probeIdx] != WaterOpticalMode.STARLIGHT_PARALLAX.ordinal()) {
+            return false;
+        }
+
+        int waterBlockY = GRID_WATER_Y[probeIdx];
+        double exactWy = waterBlockY + (double) WATER_SURFACE_HEIGHT_OFFSET;
+        if (camY <= exactWy + 0.04D) {
+            return false;
+        }
+        float exactDepth = baseDepth * Math.max(0.25F, GRID_DEPTH_SCALE[probeIdx]);
+        double exactDenom = 1.0D + exactDepth / Math.max(0.22D, camY - exactWy);
+        double surfX = camX + (subWorldX - camX) / exactDenom;
+        double surfZ = camZ + (subWorldZ - camZ) / exactDenom;
+
+        int bx = Mth.floor(surfX);
+        int bz = Mth.floor(surfZ);
+        int cellIdx = toGridIndex(bx, bz);
+        if (cellIdx < 0 || !GRID_HAS_WATER[cellIdx]
+                || GRID_WATER_Y[cellIdx] != waterBlockY
+                || GRID_PRIMARY_MODE[cellIdx] != WaterOpticalMode.STARLIGHT_PARALLAX.ordinal()) {
+            return false;
+        }
+
+        float shoreFactor = sampleGridShorelineBilinear(bx, bz, waterBlockY, (float) (surfX - bx), (float) (surfZ - bz));
+        if (shoreFactor <= 0.22F) {
+            return false;
+        }
+
+        out[0] = surfX;
+        out[1] = exactWy;
+        out[2] = surfZ;
+        out[3] = waterBlockY;
+        out[4] = shoreFactor * GRID_PRIMARY_WEIGHT[cellIdx];
+        out[5] = cellIdx;
+        return true;
+    }
+
+    private static void emitHorizontalLineRibbon(
+            Matrix4f mat, VertexConsumer vc,
+            float x0, float y, float z0,
+            float x1, float yEnd, float z1,
+            float halfWidth,
+            float r, float g, float b, float a0, float a1) {
+        float dx = x1 - x0;
+        float dz = z1 - z0;
+        float len = Mth.sqrt(dx * dx + dz * dz);
+        if (len <= 1.0E-4F) {
+            return;
+        }
+        float px = (-dz / len) * halfWidth;
+        float pz = (dx / len) * halfWidth;
+
+        emitUpwardVertex(mat, vc, x0 - px, y, z0 - pz, r, g, b, a0, 0.0F, 0.0F);
+        emitUpwardVertex(mat, vc, x1 - px, yEnd, z1 - pz, r, g, b, a1, 0.0F, 1.0F);
+        emitUpwardVertex(mat, vc, x1 + px, yEnd, z1 + pz, r, g, b, a1, 1.0F, 1.0F);
+        emitUpwardVertex(mat, vc, x0 + px, y, z0 + pz, r, g, b, a0, 1.0F, 0.0F);
+    }
+
+    /**
+     * Emits crisp 4-point celestial stars ({@code entropica:textures/environment/star.png}) across
+     * all three {@code STARLIGHT_PARALLAX} sub-surface depth planes ({@code 2.2F, 5.8F, 11.5F * scale})
+     * in astronomical spectral colors, clipped organically to open water.
+     */
+    private static boolean renderProjectedSubSurfaceStars(
+            Matrix4f mat, VertexConsumer vc,
+            double camX, double camY, double camZ,
+            float animTime, float nightFactor, float rainAttenuation,
+            float celDriftX, float celDriftZ, float parallaxShaderScale, float waterIntensityMult) {
+
+        double approxWaterY = referenceStarlightWaterY + (double) WATER_SURFACE_HEIGHT_OFFSET;
+        if (camY <= approxWaterY + 0.05D) {
+            return false;
+        }
+
+        float diurnalScale = Mth.lerp(nightFactor, 0.85F, 1.0F) * rainAttenuation * parallaxShaderScale;
+        if (diurnalScale <= 0.01F) {
+            return false;
+        }
+
+        boolean anyStarEmitted = false;
+
         for (int plane = 0; plane < 3; plane++) {
             float baseDepth = (plane == 0) ? PARALLAX_DEPTH_SHALLOW
                     : (plane == 1) ? PARALLAX_DEPTH_MID : PARALLAX_DEPTH_DEEP;
-            float cellSpacing = (plane == 0) ? 1.55F : (plane == 1) ? 2.15F : 2.95F;
-            float starHalfSize = (plane == 0) ? 0.052F : (plane == 1) ? 0.044F : 0.038F;
-            float planeAlphaScale = (plane == 0) ? 0.88F : (plane == 1) ? 0.72F : 0.56F;
+            float cellSpacing = (plane == 0) ? 1.40F : (plane == 1) ? 2.15F : 2.85F;
+            float starBaseHalf = (plane == 0) ? 0.072F : (plane == 1) ? 0.062F : 0.052F;
+            float planeAlphaScale = (plane == 0) ? 0.96F : (plane == 1) ? 0.84F : 0.70F;
             int planeSeed = 0x517CC1B7 ^ (plane * 0x27D4EB2F);
 
             double driftX = (plane == 0) ? (-celDriftX * 1.8D)
@@ -756,10 +1134,9 @@ public final class BiomeWaterSurfaceRenderer {
             double driftZ = (plane == 0) ? (-celDriftZ * 1.8D)
                     : (plane == 1) ? (-celDriftX * 3.4D) : (celDriftZ * 5.6D);
 
-            // Virtual sub-surface span corresponding to a 22-block surface radius around the camera
             double approxNegDy = Math.max(0.22D, camY - approxWaterY);
-            double maxSurfaceRadius = 21.0D;
-            double maxVirtualRadius = Math.min(44.0D, maxSurfaceRadius * (1.0D + baseDepth / approxNegDy));
+            double maxSurfaceRadius = 27.0D;
+            double maxVirtualRadius = Math.min(54.0D, maxSurfaceRadius * (1.0D + baseDepth / approxNegDy));
 
             double camLocalX = camX - levelPrecisionOriginX - driftX;
             double camLocalZ = camZ - levelPrecisionOriginZ - driftZ;
@@ -772,8 +1149,8 @@ public final class BiomeWaterSurfaceRenderer {
                 for (int cx = minCx; cx <= maxCx; cx++) {
                     int h = mixHash(cx, cz, planeSeed);
                     int rarityMask = h & 0xFF;
-                    if (rarityMask < 112) {
-                        continue; // Sparse natural star distribution
+                    if (rarityMask < 78) {
+                        continue; // Rich astronomical night-sky star density across 3 parallax layers
                     }
 
                     double subLocalX = (cx + 0.16D + 0.68D * (((h >>> 8) & 0xFF) / 255.0D)) * cellSpacing + driftX;
@@ -818,51 +1195,84 @@ public final class BiomeWaterSurfaceRenderer {
                         continue;
                     }
 
-                    // Soft shoreline/border clip so stars fade organically before reaching land or ice shelves
+                    // Soft shoreline/ice-shelf clip so stars fade organically before touching shore
                     float shoreFactor = sampleGridShorelineBilinear(bx, bz, waterBlockY,
                             (float) (surfX - bx), (float) (surfZ - bz));
-                    if (shoreFactor <= 0.18F) {
+                    if (shoreFactor <= 0.15F) {
                         continue;
                     }
 
-                    // Apply tiny capillary liquid shimmer to projected star position
-                    float shimmerX = Mth.sin((float) (surfX * 2.2D + animTime * 1.7D)) * 0.014F;
-                    float shimmerZ = Mth.cos((float) (surfZ * 2.2D - animTime * 1.5D)) * 0.014F;
+                    // Tiny capillary liquid shimmer on projected star position
+                    float shimmerX = Mth.sin((float) (surfX * 2.2D + animTime * 1.7D)) * 0.012F;
+                    float shimmerZ = Mth.cos((float) (surfZ * 2.2D - animTime * 1.5D)) * 0.012F;
 
-                    float distFade = 1.0F - BiomeTransitionMath.smoothstep(9.0F, (float) maxSurfaceRadius, (float) Math.sqrt(distSq));
+                    float distFade = 1.0F - BiomeTransitionMath.smoothstep(12.0F, (float) maxSurfaceRadius, (float) Math.sqrt(distSq));
                     float phase = ((h >>> 24) & 0xFF) * (6.2831855F / 255.0F);
-                    float twinkleSpeed = 2.2F + (((h >>> 12) & 0xF) / 15.0F) * 2.6F;
-                    float twinkle = 0.52F + 0.48F * Mth.sin(animTime * twinkleSpeed + phase);
-                    float mag = (rarityMask - 112) / 143.0F;
+                    float twinkleSpeed = 2.0F + (((h >>> 12) & 0xF) / 15.0F) * 2.8F;
+                    float twinkle = 0.56F + 0.44F * Mth.sin(animTime * twinkleSpeed + phase);
+                    float mag = (rarityMask - 78) / 177.0F;
 
-                    float alpha = GRID_PRIMARY_WEIGHT[cellIdx] * shoreFactor * distFade * diurnalScale
-                            * planeAlphaScale * twinkle * (0.45F + 0.55F * mag);
-                    if (alpha <= 0.008F) {
+                    float rawAlpha = GRID_PRIMARY_WEIGHT[cellIdx] * shoreFactor * distFade * diurnalScale
+                            * planeAlphaScale * twinkle * (0.48F + 0.52F * mag);
+                    float alpha = computeScaledWaterAlpha(rawAlpha, waterIntensityMult, 0.96F);
+                    if (alpha <= 0.010F) {
                         continue;
                     }
-                    alpha = Math.min(0.90F, alpha);
 
-                    float colorMix = ((h >>> 4) & 0xF) / 15.0F;
-                    float tintR = Mth.lerp(colorMix, GRID_PRIM_R[cellIdx], GRID_SEC_R[cellIdx]);
-                    float tintG = Mth.lerp(colorMix, GRID_PRIM_G[cellIdx], GRID_SEC_G[cellIdx]);
-                    float tintB = Mth.lerp(colorMix, GRID_PRIM_B[cellIdx], GRID_SEC_B[cellIdx]);
-                    float coreR = Mth.lerp(0.62F, tintR, 1.0F);
-                    float coreG = Mth.lerp(0.62F, tintG, 1.0F);
-                    float coreB = Mth.lerp(0.68F, tintB, 1.0F);
+                    // 5 astronomical spectral starlight classes harmonized with biome palette
+                    int spectral = (h >>> 4) % 5;
+                    if (spectral < 0) spectral += 5;
+                    float specR, specG, specB;
+                    switch (spectral) {
+                        case 0 -> { specR = 0.74F; specG = 0.91F; specB = 1.00F; } // O/B Blue-White
+                        case 1 -> { specR = 0.98F; specG = 0.99F; specB = 1.00F; } // A Diamond-White
+                        case 2 -> { // Astral Cyan
+                            specR = Mth.lerp(0.45F, GRID_SEC_R[cellIdx], 0.45F);
+                            specG = Mth.lerp(0.45F, GRID_SEC_G[cellIdx], 0.94F);
+                            specB = Mth.lerp(0.45F, GRID_SEC_B[cellIdx], 1.00F);
+                        }
+                        case 3 -> { // Stardust Orchid-Violet
+                            specR = Mth.lerp(0.50F, GRID_PRIM_R[cellIdx], 0.92F);
+                            specG = Mth.lerp(0.50F, GRID_PRIM_G[cellIdx], 0.80F);
+                            specB = Mth.lerp(0.50F, GRID_PRIM_B[cellIdx], 1.00F);
+                        }
+                        default -> { specR = 1.00F; specG = 0.92F; specB = 0.70F; } // G/K Warm Starlight Gold
+                    }
 
                     float rx = (float) (surfX + shimmerX - camX);
                     float ry = (float) ((waterBlockY + (double) STAR_GLINT_HEIGHT_OFFSET) - camY);
                     float rz = (float) (surfZ + shimmerZ - camZ);
-                    float half = starHalfSize * (0.75F + 0.55F * mag);
+                    float half = starBaseHalf * (0.68F + 0.74F * mag);
 
-                    // Crisp 4-point horizontal diamond starlight quad (+Y normal)
-                    emitUpwardVertex(mat, vc, rx, ry, rz - half, coreR, coreG, coreB, alpha, 0.5F, 0.0F);
-                    emitUpwardVertex(mat, vc, rx - half, ry, rz, tintR, tintG, tintB, alpha * 0.85F, 0.0F, 0.5F);
-                    emitUpwardVertex(mat, vc, rx, ry, rz + half, coreR, coreG, coreB, alpha, 0.5F, 1.0F);
-                    emitUpwardVertex(mat, vc, rx + half, ry, rz, tintR, tintG, tintB, alpha * 0.85F, 1.0F, 0.5F);
+                    float rot = ((h >>> 18) & 0x3F) * (6.2831855F / 64.0F);
+                    float ux = Mth.cos(rot) * half;
+                    float uz = Mth.sin(rot) * half;
+                    float vx = -uz;
+                    float vz = ux;
+
+                    // Optional soft outer celestial halo on 1st-magnitude guide stars
+                    if (mag > 0.80F) {
+                        float haloScale = 1.85F;
+                        float hux = ux * haloScale, huz = uz * haloScale;
+                        float hvx = vx * haloScale, hvz = vz * haloScale;
+                        float haloA = alpha * 0.34F;
+                        emitUpwardVertex(mat, vc, rx - hux - hvx, ry, rz - huz - hvz, specR, specG, specB, haloA, 0.0F, 0.0F);
+                        emitUpwardVertex(mat, vc, rx - hux + hvx, ry, rz - huz + hvz, specR, specG, specB, haloA, 0.0F, 1.0F);
+                        emitUpwardVertex(mat, vc, rx + hux + hvx, ry, rz + huz + hvz, specR, specG, specB, haloA, 1.0F, 1.0F);
+                        emitUpwardVertex(mat, vc, rx + hux - hvx, ry, rz + huz - hvz, specR, specG, specB, haloA, 1.0F, 0.0F);
+                    }
+
+                    // Crisp 4-point star.png quad (+Y upward normal, full [0..1] UVs)
+                    emitUpwardVertex(mat, vc, rx - ux - vx, ry, rz - uz - vz, specR, specG, specB, alpha, 0.0F, 0.0F);
+                    emitUpwardVertex(mat, vc, rx - ux + vx, ry, rz - uz + vz, specR, specG, specB, alpha, 0.0F, 1.0F);
+                    emitUpwardVertex(mat, vc, rx + ux + vx, ry, rz + uz + vz, specR, specG, specB, alpha, 1.0F, 1.0F);
+                    emitUpwardVertex(mat, vc, rx + ux - vx, ry, rz + uz - vz, specR, specG, specB, alpha, 1.0F, 0.0F);
+                    anyStarEmitted = true;
                 }
             }
         }
+
+        return anyStarEmitted;
     }
 
     private static void emitUpwardVertex(

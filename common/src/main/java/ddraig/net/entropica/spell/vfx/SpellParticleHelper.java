@@ -305,7 +305,7 @@ public final class SpellParticleHelper {
         return switch (type) {
             case AIR -> 0xCFA86E; // Luminous golden-buff Air palette (#A88654 family)
             case AURA -> 0xFF6B9D; // Canonical Dual-Tone Living Pink (#FF6B9D) + Buff Air Gold (#A88654)
-            case VOID -> 0x7E3BFF;
+            case VOID -> 0x41304E; // Canonical Deep Cosmic Violet (#41304E)
             case UMBRAL -> 0x3A2444; // Canonical Abyssal Shadow-Black (#211A21 family)
             case SHADOW, SILENCE, CONCEALMENT -> 0x6D4AFF;
             case ESCHATON -> 0x7012A5; // Canonical Accretion Disk Searing Violet (#7012A5) + Void Black (#0B0813) + Chrono-Silver (#D4C2FC)
@@ -1585,6 +1585,23 @@ public final class SpellParticleHelper {
                 3,
                 0.22D, 0.22D, 0.22D,
                 0.02D
+        );
+
+        Vec3 unitLook = (lookDir != null && lookDir.lengthSqr() > 1.0E-4D)
+                ? lookDir.normalize()
+                : new Vec3(0.0D, 0.0D, 1.0D);
+        int clampedTier = Math.clamp(tier, 1, 10);
+        float muzzleRadius = 0.48F + clampedTier * 0.045F;
+        int muzzleDuration = 18 + clampedTier;
+        SpellWorldVfxManager.broadcastCastCircle(
+                level,
+                muzzlePos.add(unitLook.scale(0.68D)),
+                unitLook,
+                primary,
+                secondary,
+                muzzleRadius,
+                muzzleDuration,
+                clampedTier
         );
     }
 

@@ -83,6 +83,17 @@ public class MateriaEchoFruitBlock extends Block implements BonemealableBlock {
         var key = holder.unwrapKey();
         if (key.isPresent()) {
             String path = key.get().location().getPath();
+            ddraig.net.entropica.config.EntropicaBiome eb = ddraig.net.entropica.config.EntropicaBiome.byId(path);
+            if (eb != null) {
+                String primaryToken = eb.getEssenceSummary().split("\\+")[0].trim()
+                        .toUpperCase(java.util.Locale.ROOT)
+                        .replace('-', '_')
+                        .replace(' ', '_');
+                try {
+                    return EssenceType.valueOf(primaryToken);
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
             if (path.contains("snow") || path.contains("ice") || path.contains("frozen") || path.contains("taiga")) {
                 return EssenceType.FROZEN;
             } else if (path.contains("desert") || path.contains("badlands") || path.contains("nether") || path.contains("basalt")) {

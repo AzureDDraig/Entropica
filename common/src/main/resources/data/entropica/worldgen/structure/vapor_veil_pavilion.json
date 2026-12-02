@@ -1,0 +1,7 @@
+{
+  "type": "entropica:vapor_veil_pavilion",
+  "biomes": "#entropica:has_structure/vapor_veil_pavilion",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

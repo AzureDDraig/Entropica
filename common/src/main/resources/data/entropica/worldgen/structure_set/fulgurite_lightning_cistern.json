@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:fulgurite_lightning_cistern",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 28032802,
+    "spacing": 18,
+    "separation": 7
+  }
+}

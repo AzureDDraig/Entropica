@@ -5,12 +5,8 @@
     "#W#"
   ],
   "key": {
-    "W": {
-      "item": "entropica:rubber_planks"
-    },
-    "#": {
-      "item": "minecraft:stick"
-    }
+    "W": "entropica:rubber_planks",
+    "#": "minecraft:stick"
   },
   "result": {
     "count": 1,

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "entropica:block/star_sparkle_grass_block_1",
+    "bottom": "entropica:block/starlit_taiga_loam_1",
+    "side": "entropica:block/star_sparkle_grass_block_side_1"
+  }
+}

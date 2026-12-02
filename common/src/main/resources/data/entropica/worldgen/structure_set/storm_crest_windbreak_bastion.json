@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:storm_crest_windbreak_bastion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 28032801,
+    "spacing": 16,
+    "separation": 6
+  }
+}

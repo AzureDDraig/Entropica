@@ -196,6 +196,27 @@ public class EntropicaConfigImpl {
         return getEnableEnhancedBiomeFogAndWater() && EntropicaNeoForgeConfig.ENABLE_BIOME_WATER_EFFECTS.get();
     }
     public static boolean getEnableShaderpackAdaptiveAttenuation() { return EntropicaNeoForgeConfig.ENABLE_SHADERPACK_ADAPTIVE_ATTENUATION.get(); }
+    public static int getBiomeFogThicknessPercent() { return EntropicaNeoForgeConfig.BIOME_FOG_THICKNESS_PERCENT.get(); }
+    public static int getBiomeVolumetricMistThicknessPercent() { return EntropicaNeoForgeConfig.BIOME_VOLUMETRIC_MIST_THICKNESS_PERCENT.get(); }
+    public static int getBiomeVolumetricFogRenderDistanceBlocks() { return EntropicaNeoForgeConfig.BIOME_VOLUMETRIC_FOG_RENDER_DISTANCE_BLOCKS.get(); }
+    public static int getBiomeVolumetricFogQuality() { return EntropicaNeoForgeConfig.BIOME_VOLUMETRIC_FOG_QUALITY.get(); }
+    public static int getBiomeWaterEffectIntensityPercent() { return EntropicaNeoForgeConfig.BIOME_WATER_EFFECT_INTENSITY_PERCENT.get(); }
+    public static boolean getEnableBiomeCloudLightning() {
+        return getEnableBiomeCustomSky() && EntropicaNeoForgeConfig.ENABLE_BIOME_CLOUD_LIGHTNING.get();
+    }
+    public static boolean getEnableBiomeEclipseEffects() {
+        return getEnableBiomeCustomSky() && EntropicaNeoForgeConfig.ENABLE_BIOME_ECLIPSE_EFFECTS.get();
+    }
+    public static boolean getEnableBiomeSunHiding() {
+        return getEnableBiomeCustomSky() && EntropicaNeoForgeConfig.ENABLE_BIOME_SUN_HIDING.get();
+    }
+    public static int getBiomeCloudLightningIntensityPercent() { return EntropicaNeoForgeConfig.BIOME_CLOUD_LIGHTNING_INTENSITY_PERCENT.get(); }
+    public static int getBiomeEclipseEffectIntensityPercent() { return EntropicaNeoForgeConfig.BIOME_ECLIPSE_EFFECT_INTENSITY_PERCENT.get(); }
+    public static int getBiomeSunHideStrengthPercent() { return EntropicaNeoForgeConfig.BIOME_SUN_HIDE_STRENGTH_PERCENT.get(); }
+    public static int getGeyserVolumetricRenderLevel() { return EntropicaNeoForgeConfig.GEYSER_VOLUMETRIC_RENDER_LEVEL.get(); }
+    public static boolean getEnableVoidFissureCarver() { return EntropicaNeoForgeConfig.ENABLE_VOID_FISSURE_CARVER.get(); }
+    public static int getVoidFissureFrequencyPercent() { return EntropicaNeoForgeConfig.VOID_FISSURE_FREQUENCY_PERCENT.get(); }
+    public static boolean getVoidFissureBreachBedrock() { return EntropicaNeoForgeConfig.VOID_FISSURE_BREACH_BEDROCK.get(); }
     public static boolean getBiomeEnabled(EntropicaBiome biome) {
         if (biome == null) return false;
         ModConfigSpec.BooleanValue toggle = EntropicaNeoForgeConfig.BIOME_TOGGLES.get(biome);

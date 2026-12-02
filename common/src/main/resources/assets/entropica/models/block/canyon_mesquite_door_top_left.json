@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "entropica:block/canyon_mesquite_door_bottom",
+    "top": "entropica:block/canyon_mesquite_door_top"
+  }
+}

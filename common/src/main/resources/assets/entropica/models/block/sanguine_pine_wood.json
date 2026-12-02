@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "entropica:block/sanguine_pine_log",
+    "side": "entropica:block/sanguine_pine_log"
+  }
+}

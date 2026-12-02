@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sunken_sanguine_reliquary",
+  "biomes": "#entropica:has_structure/sunken_sanguine_reliquary",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

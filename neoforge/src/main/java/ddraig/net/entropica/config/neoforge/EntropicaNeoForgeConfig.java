@@ -46,6 +46,21 @@ public class EntropicaNeoForgeConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_BIOME_VOLUMETRIC_FOG;
     public static final ModConfigSpec.BooleanValue ENABLE_BIOME_WATER_EFFECTS;
     public static final ModConfigSpec.BooleanValue ENABLE_SHADERPACK_ADAPTIVE_ATTENUATION;
+    public static final ModConfigSpec.IntValue BIOME_FOG_THICKNESS_PERCENT;
+    public static final ModConfigSpec.IntValue BIOME_VOLUMETRIC_MIST_THICKNESS_PERCENT;
+    public static final ModConfigSpec.IntValue BIOME_VOLUMETRIC_FOG_RENDER_DISTANCE_BLOCKS;
+    public static final ModConfigSpec.IntValue BIOME_VOLUMETRIC_FOG_QUALITY;
+    public static final ModConfigSpec.IntValue BIOME_WATER_EFFECT_INTENSITY_PERCENT;
+    public static final ModConfigSpec.BooleanValue ENABLE_BIOME_CLOUD_LIGHTNING;
+    public static final ModConfigSpec.BooleanValue ENABLE_BIOME_ECLIPSE_EFFECTS;
+    public static final ModConfigSpec.BooleanValue ENABLE_BIOME_SUN_HIDING;
+    public static final ModConfigSpec.IntValue BIOME_CLOUD_LIGHTNING_INTENSITY_PERCENT;
+    public static final ModConfigSpec.IntValue BIOME_ECLIPSE_EFFECT_INTENSITY_PERCENT;
+    public static final ModConfigSpec.IntValue BIOME_SUN_HIDE_STRENGTH_PERCENT;
+    public static final ModConfigSpec.IntValue GEYSER_VOLUMETRIC_RENDER_LEVEL;
+    public static final ModConfigSpec.BooleanValue ENABLE_VOID_FISSURE_CARVER;
+    public static final ModConfigSpec.IntValue VOID_FISSURE_FREQUENCY_PERCENT;
+    public static final ModConfigSpec.BooleanValue VOID_FISSURE_BREACH_BEDROCK;
     public static final EnumMap<EntropicaBiome, ModConfigSpec.BooleanValue> BIOME_TOGGLES = new EnumMap<>(EntropicaBiome.class);
 
     // Materia Vitae Network Configs
@@ -463,6 +478,66 @@ public class EntropicaNeoForgeConfig {
         ENABLE_SHADERPACK_ADAPTIVE_ATTENUATION = BUILDER.comment("If true, automatically attenuates volumetric mist and water reflection/parallax alpha when an Iris or Oculus shaderpack is active so shader SSR water and HDR bloom never double-brighten. Default: true")
                 .translation("entropica.configuration.biome_settings.enableShaderpackAdaptiveAttenuation")
                 .define("enableShaderpackAdaptiveAttenuation", true);
+
+        BIOME_FOG_THICKNESS_PERCENT = BUILDER.comment("Slider (0% - 250%) controlling how thick custom biome distance fog is. 0 = clear vanilla view distance, 100 = balanced default, 250 = extra-thick fog. Min: 0, Max: 250, Default: 100")
+                .translation("entropica.configuration.biome_settings.biomeFogThicknessPercent")
+                .defineInRange("biomeFogThicknessPercent", 100, 0, 250);
+
+        BIOME_VOLUMETRIC_MIST_THICKNESS_PERCENT = BUILDER.comment("Slider (0% - 250%) controlling the opacity and height of low-lying rolling volumetric mist in Entropica biomes. 0 = off, 100 = balanced default, 250 = dense deep mist. Min: 0, Max: 250, Default: 100")
+                .translation("entropica.configuration.biome_settings.biomeVolumetricMistThicknessPercent")
+                .defineInRange("biomeVolumetricMistThicknessPercent", 100, 0, 250);
+
+        BIOME_VOLUMETRIC_FOG_RENDER_DISTANCE_BLOCKS = BUILDER.comment("Slider (32 - 192 blocks) controlling the maximum horizontal distance at which volumetric biome fog banks render, allowing mist-shrouded biomes to be seen from afar before entering them. Min: 32, Max: 192, Default: 136")
+                .translation("entropica.configuration.biome_settings.biomeVolumetricFogRenderDistanceBlocks")
+                .defineInRange("biomeVolumetricFogRenderDistanceBlocks", 136, 32, 192);
+
+        BIOME_VOLUMETRIC_FOG_QUALITY = BUILDER.comment("Slider (1 - 3) selecting the volumetric fog detail tier (1 = Fast, 2 = High Volumetric [Default], 3 = Ultra Volumetric). Min: 1, Max: 3, Default: 2")
+                .translation("entropica.configuration.biome_settings.biomeVolumetricFogQuality")
+                .defineInRange("biomeVolumetricFogQuality", 2, 1, 3);
+
+        BIOME_WATER_EFFECT_INTENSITY_PERCENT = BUILDER.comment("Slider (0% - 250%) controlling the brightness and richness of custom biome water reflections and Astral starlight-sky water. 0 = off, 100 = balanced default, 250 = maximum vividness. Min: 0, Max: 250, Default: 100")
+                .translation("entropica.configuration.biome_settings.biomeWaterEffectIntensityPercent")
+                .defineInRange("biomeWaterEffectIntensityPercent", 100, 0, 250);
+
+        ENABLE_BIOME_CLOUD_LIGHTNING = BUILDER.comment("If true (and enableBiomeCustomSky is true), enables multi-deck inter-cloud lightning discharges and storm-cloud illumination in storm/lightning Entropica biomes (Sodium & Iris shader compatible). Default: true")
+                .translation("entropica.configuration.biome_settings.enableBiomeCloudLightning")
+                .define("enableBiomeCloudLightning", true);
+
+        ENABLE_BIOME_ECLIPSE_EFFECTS = BUILDER.comment("If true (and enableBiomeCustomSky is true), enables celestial-tracked solar/twilight eclipse umbral discs, Baily's beads, and coronal streamers in Eclipse Entropica biomes (Sodium & Iris shader compatible). Default: true")
+                .translation("entropica.configuration.biome_settings.enableBiomeEclipseEffects")
+                .define("enableBiomeEclipseEffects", true);
+
+        ENABLE_BIOME_SUN_HIDING = BUILDER.comment("If true (and enableBiomeCustomSky is true), smoothly fades harsh vanilla sun glare and orange dawn/dusk horizon glare in sun-veiled or eclipsed Entropica biomes while keeping clear, cloud-free skies. Default: true")
+                .translation("entropica.configuration.biome_settings.enableBiomeSunHiding")
+                .define("enableBiomeSunHiding", true);
+
+        BIOME_CLOUD_LIGHTNING_INTENSITY_PERCENT = BUILDER.comment("Slider (0% - 250%) controlling the brightness and glow strength of overhead cloud-to-cloud lightning arcs in Entropica biomes. 0 = off, 100 = balanced default, 250 = vivid supercell discharges. Min: 0, Max: 250, Default: 100")
+                .translation("entropica.configuration.biome_settings.biomeCloudLightningIntensityPercent")
+                .defineInRange("biomeCloudLightningIntensityPercent", 100, 0, 250);
+
+        BIOME_ECLIPSE_EFFECT_INTENSITY_PERCENT = BUILDER.comment("Slider (0% - 250%) controlling the prominence and corona brightness of custom biome solar/twilight eclipses. 0 = off, 100 = balanced default, 250 = dramatic blazing corona. Min: 0, Max: 250, Default: 100")
+                .translation("entropica.configuration.biome_settings.biomeEclipseEffectIntensityPercent")
+                .defineInRange("biomeEclipseEffectIntensityPercent", 100, 0, 250);
+
+        BIOME_SUN_HIDE_STRENGTH_PERCENT = BUILDER.comment("Slider (0% - 250%) scaling how strongly sun-veiled and eclipsed Entropica biomes fade raw sun glare in clear skies. 0 = vanilla sun always visible, 100 = biome default, 250 = rapid full sun occlusion. Min: 0, Max: 250, Default: 100")
+                .translation("entropica.configuration.biome_settings.biomeSunHideStrengthPercent")
+                .defineInRange("biomeSunHideStrengthPercent", 100, 0, 250);
+
+        GEYSER_VOLUMETRIC_RENDER_LEVEL = BUILDER.comment("Slider (0 - 100) controlling geyser and fumarole steam/water rendering from Basic Particles Only (0) through Hybrid (1 - 69) to Full Volumetric Billowing Steam & Water Clouds (70 - 100). Min: 0, Max: 100, Default: 85")
+                .translation("entropica.configuration.biome_settings.geyserVolumetricRenderLevel")
+                .defineInRange("geyserVolumetricRenderLevel", 85, 0, 100);
+
+        ENABLE_VOID_FISSURE_CARVER = BUILDER.comment("Master toggle for Entropica's custom Void-Cracked Alpine fissure carver (entropica:void_bedrock_fissure). Default: true")
+                .translation("entropica.configuration.biome_settings.enableVoidFissureCarver")
+                .define("enableVoidFissureCarver", true);
+
+        VOID_FISSURE_FREQUENCY_PERCENT = BUILDER.comment("Percentage (0% - 250%) scaling how frequently deep Void Fissures carve through Void-Cracked Alpine peaks. 0 = disabled, 100 = default, 250 = dense rift networks. Min: 0, Max: 250, Default: 100")
+                .translation("entropica.configuration.biome_settings.voidFissureFrequencyPercent")
+                .defineInRange("voidFissureFrequencyPercent", 100, 0, 250);
+
+        VOID_FISSURE_BREACH_BEDROCK = BUILDER.comment("When true, Void-Cracked Alpine fissures slice all the way through the world-bottom Bedrock layer (minY) into the open Void while keeping surrounding Flat/Vanilla Bedrock intact. When false, fissures stop at minY + 1. Default: true")
+                .translation("entropica.configuration.biome_settings.voidFissureBreachBedrock")
+                .define("voidFissureBreachBedrock", true);
 
         for (EntropicaBiome.ClimateZone zone : EntropicaBiome.ClimateZone.values()) {
             BUILDER.comment("Enable or disable natural generation for " + zone.getDisplayName())

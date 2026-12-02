@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:glass_bottle"
-    },
-    {
-      "item": "entropica:gale_popped_spore"
-    }
+    "minecraft:glass_bottle",
+    "entropica:gale_popped_spore"
   ],
   "result": {
     "count": 1,

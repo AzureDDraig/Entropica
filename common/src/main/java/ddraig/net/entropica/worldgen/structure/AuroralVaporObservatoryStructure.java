@@ -34,21 +34,31 @@ public class AuroralVaporObservatoryStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
+        int midX = chunkPos.getMiddleBlockX();
+        int midZ = chunkPos.getMiddleBlockZ();
+        int seaLevel = Math.max(63, context.chunkGenerator().getSeaLevel());
 
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int baseY = Math.max(context.chunkGenerator().getSeaLevel(), surfaceY);
-
-        if (baseY + 24 >= context.heightAccessor().getMaxY()
-                || baseY - 10 <= context.heightAccessor().getMinY()) {
-            return Optional.empty();
+        for (int i = 0; i < StructureSiteFinder.SPIRAL_22.length; i++) {
+            int cx = midX + StructureSiteFinder.SPIRAL_22[i][0];
+            int cz = midZ + StructureSiteFinder.SPIRAL_22[i][1];
+            int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
+                    cx, cz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+            int baseY = Math.max(seaLevel, surfaceY);
+            if (baseY + 24 >= context.heightAccessor().getMaxY()
+                    || baseY - 10 <= context.heightAccessor().getMinY()) {
+                continue;
+            }
+            if (!StructureSiteFinder.isValidStructureBiome(context, cx, baseY, cz)) {
+                continue;
+            }
+            final int fx = cx;
+            final int fy = baseY;
+            final int fz = cz;
+            BlockPos anchorPos = new BlockPos(fx, fy, fz);
+            return Optional.of(new GenerationStub(anchorPos, builder ->
+                    builder.addPiece(new AuroralVaporObservatoryPiece(fx, fy, fz))));
         }
-
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
-        return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new AuroralVaporObservatoryPiece(centerX, baseY, centerZ))));
+        return Optional.empty();
     }
 
     @Override

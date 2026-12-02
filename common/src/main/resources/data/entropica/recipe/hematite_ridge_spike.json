@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "combat",
+  "key": {
+    "S": "entropica:sanguine_hematite_shard",
+    "Q": "minecraft:quartz",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    " S ",
+    "SQ ",
+    "  I"
+  ],
+  "result": {
+    "count": 4,
+    "id": "entropica:hematite_ridge_spike"
+  }
+}

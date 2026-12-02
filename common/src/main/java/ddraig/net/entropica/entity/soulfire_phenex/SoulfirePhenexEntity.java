@@ -97,10 +97,10 @@ public class SoulfirePhenexEntity extends Monster implements FlyingAnimal {
             SynchedEntityData.defineId(SoulfirePhenexEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_GROUND_BREATH = 4;
-    private static final byte EVENT_FLY_BREATH = 61;
-    private static final byte EVENT_TAKEOFF = 62;
-    private static final byte EVENT_LANDING = 63;
-    private static final byte EVENT_HURT_RATTLE = 64;
+    private static final byte EVENT_FLY_BREATH = 71;
+    private static final byte EVENT_TAKEOFF = 72;
+    private static final byte EVENT_LANDING = 73;
+    private static final byte EVENT_HURT_RATTLE = 74;
 
     private static final int TAKEOFF_DURATION_TICKS = 26;       // 1.30s animation
     private static final int LANDING_DURATION_TICKS = 27;       // 1.35s animation

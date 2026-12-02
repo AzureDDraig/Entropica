@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "entropica:item/void_root_maw_lizard_spawn_egg"
+  }
+}

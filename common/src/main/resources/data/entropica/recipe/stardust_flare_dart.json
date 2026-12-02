@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  S",
+    " P ",
+    "T  "
+  ],
+  "key": {
+    "S": "entropica:stardust_fragment",
+    "P": "entropica:stardust_bell_petal",
+    "T": "minecraft:stick"
+  },
+  "result": {
+    "id": "entropica:stardust_flare_dart",
+    "count": 4
+  }
+}

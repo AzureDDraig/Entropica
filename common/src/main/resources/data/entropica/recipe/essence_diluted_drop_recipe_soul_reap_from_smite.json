@@ -1,22 +1,14 @@
 {
   "type": "entropica:diluted_essence",
   "inputs": [
-    {
-      "type": "neoforge:components",
-      "items": "minecraft:enchanted_book",
-      "components": {
-        "minecraft:stored_enchantments": {
-          "minecraft:smite": 1
-        }
-      }
-    }
+    "minecraft:enchanted_book"
   ],
   "output": {
     "id": "minecraft:enchanted_book",
     "count": 1,
     "components": {
       "minecraft:stored_enchantments": {
-        "entropica:soul_reap": 1
+        "entropica:essence_reap": 1
       }
     }
   },

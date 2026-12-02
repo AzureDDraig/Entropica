@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_auroral_maple_wood"
+  ],
+  "result": {
+    "id": "entropica:auroral_maple_planks",
+    "count": 4
+  }
+}

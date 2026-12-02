@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "void_quartz_block",
+  "pattern": [
+    "QV",
+    "VQ"
+  ],
+  "key": {
+    "Q": "minecraft:quartz",
+    "V": "entropica:void_crystal_shard"
+  },
+  "result": {
+    "id": "entropica:void_quartz_block",
+    "count": 2
+  }
+}

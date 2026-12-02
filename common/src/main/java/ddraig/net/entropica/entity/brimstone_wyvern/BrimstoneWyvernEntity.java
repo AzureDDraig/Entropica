@@ -92,13 +92,13 @@ public class BrimstoneWyvernEntity extends Monster implements FlyingAnimal {
             SynchedEntityData.defineId(BrimstoneWyvernEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_GROUND_BITE = 4;
-    private static final byte EVENT_FLYING_BITE = 61;
-    private static final byte EVENT_GROUND_FIREBALL = 62;
-    private static final byte EVENT_FLYING_FIREBALL = 63;
-    private static final byte EVENT_TAKEOFF = 64;
-    private static final byte EVENT_LANDING = 65;
-    private static final byte EVENT_GROUND_HURT = 66;
-    private static final byte EVENT_FLYING_HURT = 67;
+    private static final byte EVENT_FLYING_BITE = 71;
+    private static final byte EVENT_GROUND_FIREBALL = 72;
+    private static final byte EVENT_FLYING_FIREBALL = 73;
+    private static final byte EVENT_TAKEOFF = 74;
+    private static final byte EVENT_LANDING = 75;
+    private static final byte EVENT_GROUND_HURT = 76;
+    private static final byte EVENT_FLYING_HURT = 77;
 
     private static final int TAKEOFF_DURATION_TICKS = 30;        // 1.50s takeoff
     private static final int LANDING_DURATION_TICKS = 30;        // 1.50s landing

@@ -1,0 +1,12 @@
+{
+  "parent": "entropica:block/mirage_prism_lantern",
+  "textures": {
+    "sandstone": "entropica:block/rotten_peat",
+    "sandstone_top": "entropica:block/rotten_peat",
+    "cut_copper": "entropica:block/peat_ward_lantern_louver",
+    "copper": "entropica:block/peat_ward_lantern_louver",
+    "gold": "entropica:block/peat_ward_lantern_louver",
+    "core": "entropica:block/peat_ward_lantern_core",
+    "particle": "entropica:block/peat_ward_lantern_core"
+  }
+}

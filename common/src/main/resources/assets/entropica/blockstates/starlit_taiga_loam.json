@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/starlit_taiga_loam"
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_1"
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_2"
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_3"
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/starlit_taiga_loam_3",
+        "y": 270
+      }
+    ]
+  }
+}

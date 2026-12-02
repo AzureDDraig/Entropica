@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:sepulcher_yew_planks"
+  },
+  "result": {
+    "count": 1,
+    "id": "entropica:sepulcher_yew_pressure_plate"
+  }
+}

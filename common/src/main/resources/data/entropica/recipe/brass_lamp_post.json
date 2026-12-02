@@ -7,9 +7,9 @@
     " F "
   ],
   "key": {
-    "C": { "item": "minecraft:copper_ingot" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "F": { "item": "entropica:pure_optic_fiber" }
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:gold_ingot",
+    "F": "entropica:pure_optic_fiber"
   },
   "result": {
     "id": "entropica:brass_lamp_post",

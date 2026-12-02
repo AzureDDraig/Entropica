@@ -7,9 +7,9 @@
     " L "
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "F": { "item": "entropica:pure_optic_fiber" },
-    "L": { "item": "entropica:alchemical_lens" }
+    "I": "minecraft:iron_ingot",
+    "F": "entropica:pure_optic_fiber",
+    "L": "entropica:materia_lens"
   },
   "result": {
     "id": "entropica:optic_receiver",

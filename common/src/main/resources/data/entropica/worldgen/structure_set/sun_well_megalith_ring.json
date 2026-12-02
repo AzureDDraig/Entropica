@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:sun_well_megalith_ring",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 27032704,
+    "spacing": 17,
+    "separation": 6
+  }
+}

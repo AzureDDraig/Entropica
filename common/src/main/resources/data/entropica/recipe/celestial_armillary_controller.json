@@ -4,7 +4,10 @@
   "key": {
     "A": "entropica:astrolabe",
     "C": "entropica:astral_altar_core",
-    "B": "entropica:brass_ingot",
+    "B": [
+      "minecraft:copper_ingot",
+      "minecraft:gold_ingot"
+    ],
     "K": "entropica:astral_crystal"
   },
   "pattern": [

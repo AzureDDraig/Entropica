@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "entropica:block/sanguine_cliff_tendril"
+    },
+    "berries=true": {
+      "model": "entropica:block/sanguine_cliff_tendril_lit"
+    }
+  }
+}

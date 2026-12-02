@@ -62,7 +62,9 @@ public class ZephyrIceBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
-        tooltipComponents.accept(Component.literal("Can be placed directly onto open water to build floating ice bridges.")
+        tooltipComponents.accept(Component.literal("Can be placed directly onto open water surfaces to build floating ice bridges.")
                 .withStyle(ChatFormatting.AQUA));
+        tooltipComponents.accept(Component.literal("Buoyant: Thrown Zephyr Ice floats upward to the top of water.")
+                .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/seeping_pine_pitch"
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_1"
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_2"
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_3"
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/seeping_pine_pitch_3",
+        "y": 270
+      }
+    ]
+  }
+}

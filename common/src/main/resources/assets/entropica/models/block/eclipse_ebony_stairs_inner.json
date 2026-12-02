@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "entropica:block/eclipse_ebony_planks",
+    "top": "entropica:block/eclipse_ebony_planks",
+    "side": "entropica:block/eclipse_ebony_planks"
+  }
+}

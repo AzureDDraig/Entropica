@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "entropica:astrolabe"
-    },
-    "B": {
-      "item": "minecraft:book"
-    },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    }
+    "A": "entropica:astrolabe",
+    "B": "minecraft:book",
+    "G": "minecraft:gold_ingot"
   },
   "pattern": [
     " G ",

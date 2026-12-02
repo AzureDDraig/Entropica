@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "KKK",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "K": "entropica:kintsugi_sapphire",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "entropica:kintsugi_sapphire_pickaxe",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sunken_fossil_amber_vault",
+  "biomes": "#entropica:has_structure/sunken_fossil_amber_vault",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

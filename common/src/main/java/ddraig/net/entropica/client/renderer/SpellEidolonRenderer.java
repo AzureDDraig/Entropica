@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import ddraig.net.entropica.api.EssenceType;
+import ddraig.net.entropica.client.worldgen.ShaderModCompatBridge;
 import ddraig.net.entropica.entity.SpellEidolonEntity;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.RenderType;
@@ -20,7 +21,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Renders {@link SpellEidolonEntity} using three distinct 3D Triad base models (Section 4.9):
@@ -35,7 +38,6 @@ import org.joml.Matrix4f;
  */
 public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, SpellEidolonRenderer.EidolonRenderState> {
 
-    private static final ResourceLocation EIDOLON_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final int FULL_LIGHT = 15728880;
     private static final int NO_OVERLAY = OverlayTexture.NO_OVERLAY;
 
@@ -195,36 +197,77 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
         float ab = Math.min(1.0F, pb * 0.55F + 0.45F);
 
         if (state.archetype == SpellEidolonEntity.TriadArchetype.SENTRY) {
-            submitAnchoredSentryPylon(state, poseStack, collector, pr, pg, pb, ar, ag, ab);
+            submitAnchoredSentryPylon(state, poseStack, collector, cameraState, pr, pg, pb, ar, ag, ab);
             super.submit(state, poseStack, collector, cameraState);
             return;
         }
 
         if (state.archetype == SpellEidolonEntity.TriadArchetype.DECOY) {
-            submitPhantomDecoyEffigy(state, poseStack, collector, pr, pg, pb, ar, ag, ab);
+            submitPhantomDecoyEffigy(state, poseStack, collector, cameraState, pr, pg, pb, ar, ag, ab);
             super.submit(state, poseStack, collector, cameraState);
             return;
         }
 
-        // AUTONOMOUS AGENT: Mobile Biped Construct + Orbiting Elemental Accents & Mirrored Equipment
+        // AUTONOMOUS AGENT: Mobile Biped Construct + Ornate Ritual Seal, Astrolabe Halo, Crescent Blades & Elemental Accents
         poseStack.pushPose();
 
-        // Ground aura ring beneath Agent feet + majestic Air Zephyr Wing-Pinions & ankle cyclone!
-        collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(EIDOLON_TEXTURE), (pose, vc) -> {
+        float sealRadius = state.mutated ? 0.68F : 0.56F;
+        submitGroundSummoningSeal(
+                poseStack, collector, state.materia, state.ageInTicks,
+                sealRadius, 0.18F, 0.055F,
+                pr, pg, pb, ar, ag, ab, 1.0F
+        );
+
+        if (state.mutated) {
+            submitMutatedAgentAstrolabeAndFlair(state, poseStack, collector, cameraState, pr, pg, pb, ar, ag, ab);
+        }
+
+        // Orbiting forearm & waist crescent blades on SLASH_CRESCENT_TEXTURE
+        RenderType bladeRenderType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.SLASH_CRESCENT_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, bladeRenderType, (pose, vc) -> {
             Matrix4f m = pose.pose();
-            float spin = state.ageInTicks * 0.08F;
-            Vec3 ux = new Vec3(Mth.cos(spin), 0.0D, Mth.sin(spin));
-            Vec3 uz = new Vec3(-Mth.sin(spin), 0.0D, Mth.cos(spin));
-            renderLocalRing(m, vc, new Vec3(0.0D, 0.05D, 0.0D), ux, uz, 0.36F, 0.48F, 20, pr, pg, pb, 0.72F);
+            float age = state.ageInTicks;
+            float spin = age * 0.08F;
+            float bladeAlpha = vfxAlpha(state.materia, 0.90F);
+            float yawRad = (180.0F - state.yRot) * Mth.DEG_TO_RAD;
+            Vec3 fwdDir = new Vec3(-Mth.sin(yawRad), 0.0D, Mth.cos(yawRad));
+            Vec3 rightDir = new Vec3(Mth.cos(yawRad), 0.0D, Mth.sin(yawRad));
+            Vec3 upDir = new Vec3(0.0D, 1.0D, 0.0D);
+
+            // Twin spectral forearm crescent blades flanking the Agent's gauntlets
+            for (int side = -1; side <= 1; side += 2) {
+                double armBob = 0.04D * Mth.sin(age * 0.16F + (side > 0 ? 0.0F : Mth.PI));
+                Vec3 forearmHub = new Vec3(0.0D, 0.92D + armBob, 0.0D)
+                        .add(rightDir.scale(side * 0.48D))
+                        .add(fwdDir.scale(0.16D));
+                Vec3 arcU = fwdDir;
+                Vec3 arcV = upDir.scale(0.82D).add(rightDir.scale(side * 0.57D)).normalize();
+                renderOrientedCrescentArc(m, vc, forearmHub, arcU, arcV,
+                        0.32F, -0.85F, 1.70F, 0.11F, ar, ag, ab, bladeAlpha);
+            }
+
             if (state.mutated) {
                 // Orbiting elemental blade crescents around the Agent's waist/shoulders
                 int bladeCount = state.materia == EssenceType.AIR ? 4 : 2;
                 for (int b = 0; b < bladeCount; b++) {
                     float a = spin * 2.4F + (float) (Math.PI * 2.0D * b / bladeCount);
-                    Vec3 bladeCenter = new Vec3(Mth.cos(a) * 0.58D, 1.05D + 0.12D * Mth.sin(spin * 3.0F + b), Mth.sin(a) * 0.58D);
-                    renderOctahedron(m, vc, bladeCenter, 0.10F, 0.28F, a, ar, ag, ab, 0.88F);
+                    double by = 1.05D + 0.12D * Mth.sin(spin * 3.0F + b);
+                    renderTexturedSweptArcBlade(m, vc, new Vec3(0.0D, by, 0.0D),
+                            0.62F, a - 0.55F, 1.15F, 0.13F, ar, ag, ab, bladeAlpha);
+                    Vec3 bladeCenter = new Vec3(Mth.cos(a) * 0.58D, by, Mth.sin(a) * 0.58D);
+                    renderOctahedronUv(m, vc, bladeCenter, 0.085F, 0.24F, a,
+                            0.26F, 0.62F, 0.78F, 0.86F, ar, ag, ab, bladeAlpha);
                 }
             }
+        });
+
+        // Per-Materia elemental ornaments on dedicated Materia VFX texture (interior v = 0.16..0.84 safe on solid faces)
+        ResourceLocation ornamentTex = resolveAgentOrnamentTexture(state.materia);
+        RenderType ornamentRenderType = SpellVfxRenderTypes.spellEnergyForEssence(state.materia, ornamentTex);
+        collector.submitCustomGeometry(poseStack, ornamentRenderType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
             if (state.materia == EssenceType.AIR) {
                 renderZephyrAgentOrnaments(m, vc, state.ageInTicks, state.yRot, pr, pg, pb, ar, ag, ab);
             } else if (state.materia == EssenceType.WATER) {
@@ -348,7 +391,8 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
 
         this.model.setupAnim(state);
         final int tint = state.argbTint;
-        collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(EIDOLON_TEXTURE), (pose, vc) -> {
+        RenderType constructBodyType = SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.WARD_HEX_TEXTURE);
+        collector.submitCustomGeometry(poseStack, constructBodyType, (pose, vc) -> {
             PoseStack localStack = new PoseStack();
             localStack.last().pose().set(pose.pose());
             localStack.last().normal().set(pose.normal());
@@ -423,43 +467,46 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             EidolonRenderState state,
             PoseStack poseStack,
             SubmitNodeCollector collector,
+            CameraRenderState cameraState,
             float pr, float pg, float pb,
             float ar, float ag, float ab
     ) {
         poseStack.pushPose();
-        collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(EIDOLON_TEXTURE), (pose, vc) -> {
+
+        // 1. Multi-layer ornate ground summoning seal + raised 3D filigree crown collar
+        submitGroundSummoningSeal(
+                poseStack, collector, state.materia, state.ageInTicks,
+                0.88F, 0.24F, 0.045F,
+                pr, pg, pb, ar, ag, ab, 1.0F
+        );
+
+        // 2. Counter-rotating 3D filigree gyroscopic bands, tilted astrolabe/rune-script rings & orbiting spark glints
+        submitSentryFiligreeAndGlints(state, poseStack, collector, cameraState, pr, pg, pb, ar, ag, ab);
+
+        // 3. Stepped crystalline plinth, levitating obelisk crystal & per-Materia turret architecture on WARD_HEX_TEXTURE
+        RenderType sentryCrystalType = SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.WARD_HEX_TEXTURE);
+        collector.submitCustomGeometry(poseStack, sentryCrystalType, (pose, vc) -> {
             Matrix4f m = pose.pose();
             float age = state.ageInTicks;
             float bob = 0.07F * Mth.sin(age * 0.10F);
             float spin = age * 0.09F;
 
-            // 1. Ground-anchored octagonal plinth + outer runic ward circle
+            // Ground-anchored stepped octagonal crystalline plinth
             Vec3 ux = new Vec3(Mth.cos(spin * 0.4F), 0.0D, Mth.sin(spin * 0.4F));
             Vec3 uz = new Vec3(-Mth.sin(spin * 0.4F), 0.0D, Mth.cos(spin * 0.4F));
-            renderLocalRing(m, vc, new Vec3(0.0D, 0.03D, 0.0D), ux, uz, 0.58F, 0.72F, 24, pr, pg, pb, 0.82F);
             renderCylinderFrustum(m, vc, 0.02F, 0.28F, 0.52F, 0.36F, 8, 0.0F, pr * 0.65F, pg * 0.65F, pb * 0.65F, 0.92F);
             renderCylinderFrustum(m, vc, 0.28F, 0.44F, 0.36F, 0.24F, 8, (float) (Math.PI / 8.0D), ar, ag, ab, 0.85F);
 
-            // 2. Levitating faceted obelisk crystal turret core + inner white-hot heart
+            // Levitating faceted obelisk crystal turret core + inner white-hot heart
             Vec3 coreCenter = new Vec3(0.0D, 1.18D + bob, 0.0D);
             renderOctahedron(m, vc, coreCenter, 0.16F, 0.48F, spin, 1.0F, 1.0F, 1.0F, 0.96F);
             renderOctahedron(m, vc, coreCenter, 0.28F, 0.68F, -spin * 0.6F, pr, pg, pb, 0.78F);
 
-            // 3. Counter-rotating tilted gyroscopic crystal rings
-            Vec3 r1x = new Vec3(Mth.cos(spin), 0.32D, Mth.sin(spin)).normalize();
-            Vec3 r1z = new Vec3(-Mth.sin(spin), 0.32D, Mth.cos(spin)).normalize();
-            renderLocalRing(m, vc, coreCenter, r1x, r1z, 0.44F, 0.53F, 20, ar, ag, ab, 0.88F);
-
-            Vec3 r2x = new Vec3(Mth.cos(-spin * 1.3F), -0.36D, Mth.sin(-spin * 1.3F)).normalize();
-            Vec3 r2z = new Vec3(-Mth.sin(-spin * 1.3F), -0.36D, Mth.cos(-spin * 1.3F)).normalize();
-            renderLocalRing(m, vc, coreCenter, r2x, r2z, 0.38F, 0.45F, 20, pr, pg, pb, 0.80F);
-
-            // 4. Forward-aiming focusing lens aligned with turret yaw
+            // Turret aim basis used by directional Materia turret attachments
             float yawRad = (180.0F - state.yRot) * Mth.DEG_TO_RAD;
             Vec3 aimFwd = new Vec3(-Mth.sin(yawRad), 0.0D, Mth.cos(yawRad));
             Vec3 aimRight = new Vec3(aimFwd.z, 0.0D, -aimFwd.x);
             Vec3 aimUp = new Vec3(0.0D, 1.0D, 0.0D);
-            renderLocalRing(m, vc, coreCenter.add(aimFwd.scale(0.46D)), aimRight, aimUp, 0.10F, 0.18F, 16, 1.0F, 1.0F, 1.0F, 0.92F);
 
             // 5. Air (#1) Zephyr Wind-Chime Turret: 6 swaying resonant crystal wind-chimes & rising updraft spirals!
             if (state.materia == EssenceType.AIR) {
@@ -2214,13 +2261,24 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             EidolonRenderState state,
             PoseStack poseStack,
             SubmitNodeCollector collector,
+            CameraRenderState cameraState,
             float pr, float pg, float pb,
             float ar, float ag, float ab
     ) {
         poseStack.pushPose();
 
-        // 1. Multi-ringed spinning cyclone funnel + helical slipstream ribbons
-        collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(EIDOLON_TEXTURE), (pose, vc) -> {
+        float baseFlicker = 0.78F + 0.22F * Mth.sin(state.ageInTicks * 0.30F);
+
+        // 0. Basal ornate ritual seal (ARCANE_RUNE_RING + RITUAL_INNER_SIGIL + FILIGREE_CORNER_SCROLLS + 3D FILIGREE_CROWN_BAND collar)
+        submitGroundSummoningSeal(
+                poseStack, collector, state.materia, state.ageInTicks,
+                0.76F, 0.20F, 0.065F,
+                pr, pg, pb, ar, ag, ab, baseFlicker
+        );
+
+        // 1. Multi-tiered spinning cyclone funnel bands on VORTEX_PLUME_TEXTURE with helical U & upward V scrolling
+        RenderType cyclonePlumeType = SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.VORTEX_PLUME_TEXTURE);
+        collector.submitCustomGeometry(poseStack, cyclonePlumeType, (pose, vc) -> {
             Matrix4f m = pose.pose();
             float age = state.ageInTicks;
             float flicker = 0.78F + 0.22F * Mth.sin(age * 0.30F);
@@ -2228,16 +2286,23 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             int bands = 7;
             for (int i = 0; i < bands; i++) {
                 float t = i / (float) (bands - 1);
-                double y = 0.10D + t * 1.80D;
-                float rIn = (0.20F + 0.48F * t) * (0.94F + 0.06F * Mth.sin(age * 0.25F + i));
-                float rOut = rIn + 0.09F + 0.04F * t;
-                float spin = age * (0.22F + 0.04F * i) * (i % 2 == 0 ? 1.0F : -1.0F);
-                Vec3 ux = new Vec3(Mth.cos(spin), 0.08D * Mth.sin(spin), Mth.sin(spin)).normalize();
-                Vec3 uz = new Vec3(-Mth.sin(spin), 0.08D * Mth.cos(spin), Mth.cos(spin)).normalize();
+                float y0 = 0.08F + t * 1.62F;
+                float y1 = y0 + 0.30F + 0.04F * t;
+                float breathe = 0.94F + 0.06F * Mth.sin(age * 0.25F + i);
+                float r0 = (0.22F + 0.44F * t) * breathe;
+                float r1 = (r0 + 0.09F + 0.05F * t);
+                float spin = age * (0.18F + 0.03F * i);
+                float tiltX = 0.045F * Mth.sin(spin + i);
+                float tiltZ = 0.045F * Mth.cos(spin + i);
+                float uScroll = -age * (0.048F + 0.006F * i) + i * 0.19F;
+                float vPhase = (age * 0.042F + t * 0.55F) % 1.0F;
+                float vBot = 0.50F + 0.42F * vPhase;
+                float vTop = vBot - 0.42F;
                 float cr = (i % 2 == 0) ? pr : ar;
                 float cg = (i % 2 == 0) ? pg : ag;
                 float cb = (i % 2 == 0) ? pb : ab;
-                renderLocalRing(m, vc, new Vec3(0.0D, y, 0.0D), ux, uz, rIn, rOut, 20, cr, cg, cb, 0.70F * flicker);
+                renderHelicalFunnelBand(m, vc, y0, y1, r0, r1, tiltX, tiltZ, 20,
+                        2.0F, uScroll, 0.36F, vBot, vTop, cr, cg, cb, 0.74F * flicker);
             }
 
             // Air (#1) Mirage Cyclone: continuous translucent funnel veil + orbiting wind-shear blades!
@@ -3620,9 +3685,40 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
                 }
             }
 
-            // Pulsing mirage core diamond inside the cyclone eye
-            renderOctahedron(m, vc, new Vec3(0.0D, 1.02D, 0.0D), 0.20F, 0.52F, age * 0.18F, ar, ag, ab, 0.85F * flicker);
+            // Faceted mirage crystal heart inside the cyclone eye
+            renderOctahedron(m, vc, new Vec3(0.0D, 1.02D, 0.0D), 0.16F, 0.42F, age * 0.18F, ar, ag, ab, 0.85F * flicker);
         });
+
+        // 1b. Counter-scrolling ELEMENTAL_WISPS_TEXTURE helical veil with upward V scrolling
+        RenderType wispsType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.ELEMENTAL_WISPS_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, wispsType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float flicker = 0.78F + 0.22F * Mth.sin(age * 0.30F);
+            float wispAlpha = vfxAlpha(state.materia, 0.72F * flicker);
+
+            int wispTiers = 5;
+            for (int i = 0; i < wispTiers; i++) {
+                float t = i / (float) (wispTiers - 1);
+                float y0 = 0.12F + t * 1.48F;
+                float y1 = y0 + 0.38F;
+                float r0 = 0.28F + 0.46F * t;
+                float r1 = r0 + 0.12F;
+                float tiltX = -0.05F * Mth.cos(age * 0.20F + i);
+                float tiltZ = 0.05F * Mth.sin(age * 0.20F + i);
+                float uScroll = age * (0.062F + 0.008F * i) + i * 0.31F;
+                float vPhase = (age * 0.052F + t * 0.45F + 0.35F) % 1.0F;
+                float vBot = 0.50F + 0.42F * vPhase;
+                float vTop = vBot - 0.42F;
+                renderHelicalFunnelBand(m, vc, y0, y1, r0, r1, tiltX, tiltZ, 18,
+                        2.0F, uScroll, -0.44F, vBot, vTop, ar, ag, ab, wispAlpha);
+            }
+        });
+
+        // 1c. Pulsing CAST_CIRCLE_ATLAS_TEXTURE mirage core + rising ARCANE_SPARK_FLAIR_TEXTURE glints
+        submitDecoyMirageCoreAndGlints(state, poseStack, collector, cameraState, pr, pg, pb, ar, ag, ab);
 
         // 2. Semi-transparent spectral effigy silhouette inside the funnel (+ mirrored summoner equipment for mirage decoys)
         poseStack.mulPose(Axis.YP.rotationDegrees(180f - state.yRot));
@@ -3634,7 +3730,8 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
                 || state.materia == EssenceType.OBLIVION || state.materia == EssenceType.ENTROPIC
                 || state.materia == EssenceType.CATACLYSM || state.materia == EssenceType.ESCHATON) ? 0xC8 : 0x72;
         final int decoyTint = (decoyAlpha << 24) | (state.primaryRgb & 0xFFFFFF);
-        collector.submitCustomGeometry(poseStack, RenderType.entityTranslucentEmissive(EIDOLON_TEXTURE), (pose, vc) -> {
+        RenderType decoyBodyType = SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.WARD_HEX_TEXTURE);
+        collector.submitCustomGeometry(poseStack, decoyBodyType, (pose, vc) -> {
             PoseStack localStack = new PoseStack();
             localStack.last().pose().set(pose.pose());
             localStack.last().normal().set(pose.normal());
@@ -6292,6 +6389,550 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
         }
     }
 
+    private static ResourceLocation resolveAgentOrnamentTexture(@Nullable EssenceType materia) {
+        if (materia == null) {
+            return SpellVfxRenderTypes.WARD_HEX_TEXTURE;
+        }
+        return switch (materia) {
+            case LIGHTNING, STATIC, STORM, ASTRAL, KINETIC, VOLT -> SpellVfxRenderTypes.VOLTAIC_CORE_TEXTURE;
+            case AIR, WATER, NETHER, ARID, MAGMA, DUST, MIASMA,
+                 VAPOR, SOULFIRE, PYRE, DAWN, AURA, WRAITH, OASIS, OBLIVION,
+                 FLOW, ETHER, IGNIS, FERVOR, HEAT -> SpellVfxRenderTypes.VORTEX_PLUME_TEXTURE;
+            default -> SpellVfxRenderTypes.WARD_HEX_TEXTURE;
+        };
+    }
+
+    /**
+     * Submits the multi-layer counter-rotating planar summoning ritual seal
+     * ({@code ARCANE_RUNE_RING_TEXTURE} + {@code RITUAL_INNER_SIGIL_TEXTURE} + {@code FILIGREE_CORNER_SCROLLS_TEXTURE})
+     * and raised 3D spinning cylindrical lace collar ({@code FILIGREE_CROWN_BAND_TEXTURE}) around the construct's base.
+     */
+    private static void submitGroundSummoningSeal(
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            @Nullable EssenceType materia,
+            float age,
+            float outerRadius,
+            float collarHeight,
+            float spinSpeed,
+            float pr, float pg, float pb,
+            float ar, float ag, float ab,
+            float alphaScale
+    ) {
+        Vec3 flatU = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 flatV = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 upN = new Vec3(0.0D, 1.0D, 0.0D);
+
+        RenderType runeRingType = SpellVfxRenderTypes.spellEnergyForEssence(
+                materia, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, runeRingType, (pose, vc) -> {
+            float a = vfxAlpha(materia, 0.90F * alphaScale);
+            renderPlanarCircleQuad(
+                    pose.pose(), vc,
+                    new Vec3(0.0D, 0.032D, 0.0D), flatU, flatV,
+                    outerRadius, age * spinSpeed,
+                    0.0F, 0.0F, 1.0F, 1.0F,
+                    pr, pg, pb, a
+            );
+        });
+
+        RenderType innerSigilType = SpellVfxRenderTypes.spellEnergyForEssence(
+                materia, SpellVfxRenderTypes.RITUAL_INNER_SIGIL_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, innerSigilType, (pose, vc) -> {
+            float a = vfxAlpha(materia, 0.92F * alphaScale);
+            renderPlanarCircleQuad(
+                    pose.pose(), vc,
+                    new Vec3(0.0D, 0.040D, 0.0D), flatU, flatV,
+                    outerRadius * 0.84F, -age * spinSpeed * 1.35F,
+                    0.0F, 0.0F, 1.0F, 1.0F,
+                    ar, ag, ab, a
+            );
+        });
+
+        RenderType cornerScrollsType = SpellVfxRenderTypes.spellEnergyForEssence(
+                materia, SpellVfxRenderTypes.FILIGREE_CORNER_SCROLLS_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, cornerScrollsType, (pose, vc) -> {
+            float a = vfxAlpha(materia, 0.82F * alphaScale);
+            renderPlanarCircleQuad(
+                    pose.pose(), vc,
+                    new Vec3(0.0D, 0.026D, 0.0D), flatU, flatV,
+                    outerRadius * 1.18F, -age * spinSpeed * 0.65F,
+                    0.0F, 0.0F, 1.0F, 1.0F,
+                    ar, ag, ab, a
+            );
+        });
+
+        RenderType crownBandType = SpellVfxRenderTypes.spellEnergyForEssence(
+                materia, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, crownBandType, (pose, vc) -> {
+            float a = vfxAlpha(materia, 0.86F * alphaScale);
+            renderOrientedFiligreeBand(
+                    pose.pose(), vc,
+                    Vec3.ZERO, flatU, flatV, upN,
+                    0.025F, 0.025F + collarHeight,
+                    outerRadius * 0.88F, outerRadius * 0.96F,
+                    20, age * spinSpeed * 0.85F, 4.0F,
+                    ar, ag, ab, a
+            );
+        });
+    }
+
+    /**
+     * Submits the floating spinning arcane astrolabe halo ({@code CAST_CIRCLE_ATLAS_TEXTURE} cell {@code (0,0)})
+     * behind the mutated Autonomous Agent's shoulders/back plus subtle orbiting arcane spark glints.
+     */
+    private static void submitMutatedAgentAstrolabeAndFlair(
+            EidolonRenderState state,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            @Nullable CameraRenderState cameraState,
+            float pr, float pg, float pb,
+            float ar, float ag, float ab
+    ) {
+        final Vec3 camRight = resolveCameraRight(cameraState);
+        final Vec3 camUp = resolveCameraUp(cameraState);
+
+        RenderType atlasType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, atlasType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float yRotRad = state.yRot * Mth.DEG_TO_RAD;
+            Vec3 backDir = new Vec3(Mth.sin(yRotRad), 0.0D, -Mth.cos(yRotRad));
+            Vec3 rightAxis = new Vec3(Mth.cos(yRotRad), 0.0D, Mth.sin(yRotRad));
+            Vec3 upAxis = new Vec3(0.0D, 0.975D, 0.0D).add(backDir.scale(0.22D)).normalize();
+
+            double bob = 0.04D * Mth.sin(age * 0.12F);
+            Vec3 haloCenter = new Vec3(0.0D, 1.48D + bob, 0.0D).add(backDir.scale(0.30D));
+
+            // Cell (0,0): Grand Astrolabe Filigree Ring behind shoulders/back
+            renderCastCircleAtlasCell(
+                    m, vc, haloCenter, rightAxis, upAxis,
+                    0.68F, age * 0.055F, 0, 0,
+                    ar, ag, ab, vfxAlpha(state.materia, 0.92F)
+            );
+            // Cell (0,1): Counter-rotating inner Scriptorium Rune-Script Band for 3D clockwork depth
+            renderCastCircleAtlasCell(
+                    m, vc, haloCenter.add(backDir.scale(0.028D)), rightAxis, upAxis,
+                    0.46F, -age * 0.085F, 0, 1,
+                    pr, pg, pb, vfxAlpha(state.materia, 0.84F)
+            );
+        });
+
+        RenderType sparkType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, sparkType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float yRotRad = state.yRot * Mth.DEG_TO_RAD;
+            Vec3 backDir = new Vec3(Mth.sin(yRotRad), 0.0D, -Mth.cos(yRotRad));
+            Vec3 rightAxis = new Vec3(Mth.cos(yRotRad), 0.0D, Mth.sin(yRotRad));
+            Vec3 upAxis = new Vec3(0.0D, 1.0D, 0.0D);
+            Vec3 haloCenter = new Vec3(0.0D, 1.48D, 0.0D).add(backDir.scale(0.30D));
+
+            for (int i = 0; i < 4; i++) {
+                float orbAng = age * 0.09F + i * Mth.HALF_PI;
+                Vec3 offset = rightAxis.scale(Mth.cos(orbAng) * 0.72D)
+                        .add(upAxis.scale(Mth.sin(orbAng) * 0.72D));
+                float pulse = 0.085F + 0.025F * Mth.sin(age * 0.28F + i * 1.7F);
+                int col = i & 1;
+                int row = (i >>> 1) & 1;
+                renderSparkFlairCell(
+                        m, vc, haloCenter.add(offset), camRight, camUp,
+                        pulse, age * 0.12F + i, col, row,
+                        ar, ag, ab, vfxAlpha(state.materia, 0.90F)
+                );
+            }
+        });
+    }
+
+    /**
+     * Submits the Anchored Sentry's counter-rotating 3D {@code FILIGREE_CROWN_BAND_TEXTURE} gyroscopic collars,
+     * tilted {@code CAST_CIRCLE_ATLAS_TEXTURE} astrolabe & rune-script rings + forward-aiming rosette lens,
+     * and orbiting {@code ARCANE_SPARK_FLAIR_TEXTURE} glints.
+     */
+    private static void submitSentryFiligreeAndGlints(
+            EidolonRenderState state,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            @Nullable CameraRenderState cameraState,
+            float pr, float pg, float pb,
+            float ar, float ag, float ab
+    ) {
+        final Vec3 camRight = resolveCameraRight(cameraState);
+        final Vec3 camUp = resolveCameraUp(cameraState);
+
+        RenderType crownBandType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, crownBandType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float bob = 0.07F * Mth.sin(age * 0.10F);
+            float spin = age * 0.09F;
+            Vec3 coreCenter = new Vec3(0.0D, 1.18D + bob, 0.0D);
+
+            // Orthonormal tilted gyroscopic basis 1 (+24 deg tilt)
+            float tilt1 = 0.42F;
+            Vec3 g1u = new Vec3(Mth.cos(spin), 0.0D, Mth.sin(spin));
+            Vec3 g1v = new Vec3(-Mth.sin(spin) * Mth.cos(tilt1), Mth.sin(tilt1), Mth.cos(spin) * Mth.cos(tilt1));
+            Vec3 g1n = new Vec3(Mth.sin(spin) * Mth.sin(tilt1), Mth.cos(tilt1), -Mth.cos(spin) * Mth.sin(tilt1));
+            renderOrientedFiligreeBand(
+                    m, vc, coreCenter, g1u, g1v, g1n,
+                    -0.08F, 0.08F, 0.50F, 0.52F,
+                    20, spin * 1.15F, 4.0F,
+                    ar, ag, ab, vfxAlpha(state.materia, 0.90F)
+            );
+
+            // Orthonormal counter-tilted gyroscopic basis 2 (-27 deg tilt)
+            float spin2 = -spin * 1.3F;
+            float tilt2 = -0.47F;
+            Vec3 g2u = new Vec3(Mth.cos(spin2), 0.0D, Mth.sin(spin2));
+            Vec3 g2v = new Vec3(-Mth.sin(spin2) * Mth.cos(tilt2), Mth.sin(tilt2), Mth.cos(spin2) * Mth.cos(tilt2));
+            Vec3 g2n = new Vec3(Mth.sin(spin2) * Mth.sin(tilt2), Mth.cos(tilt2), -Mth.cos(spin2) * Mth.sin(tilt2));
+            renderOrientedFiligreeBand(
+                    m, vc, coreCenter, g2u, g2v, g2n,
+                    -0.07F, 0.07F, 0.41F, 0.43F,
+                    20, spin2 * 1.25F, 4.0F,
+                    pr, pg, pb, vfxAlpha(state.materia, 0.85F)
+            );
+        });
+
+        RenderType atlasType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, atlasType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float bob = 0.07F * Mth.sin(age * 0.10F);
+            float spin = age * 0.09F;
+            Vec3 coreCenter = new Vec3(0.0D, 1.18D + bob, 0.0D);
+
+            float tilt1 = 0.42F;
+            Vec3 g1u = new Vec3(Mth.cos(spin), 0.0D, Mth.sin(spin));
+            Vec3 g1v = new Vec3(-Mth.sin(spin) * Mth.cos(tilt1), Mth.sin(tilt1), Mth.cos(spin) * Mth.cos(tilt1));
+            renderCastCircleAtlasCell(
+                    m, vc, coreCenter, g1u, g1v,
+                    0.64F, spin * 0.90F, 0, 0,
+                    ar, ag, ab, vfxAlpha(state.materia, 0.90F)
+            );
+
+            float spin2 = -spin * 1.3F;
+            float tilt2 = -0.47F;
+            Vec3 g2u = new Vec3(Mth.cos(spin2), 0.0D, Mth.sin(spin2));
+            Vec3 g2v = new Vec3(-Mth.sin(spin2) * Mth.cos(tilt2), Mth.sin(tilt2), Mth.cos(spin2) * Mth.cos(tilt2));
+            renderCastCircleAtlasCell(
+                    m, vc, coreCenter, g2u, g2v,
+                    0.52F, spin2 * 1.35F, 0, 1,
+                    pr, pg, pb, vfxAlpha(state.materia, 0.86F)
+            );
+
+            // Forward-aiming focusing lens rosette aligned with turret yaw
+            float yawRad = (180.0F - state.yRot) * Mth.DEG_TO_RAD;
+            Vec3 aimFwd = new Vec3(-Mth.sin(yawRad), 0.0D, Mth.cos(yawRad));
+            Vec3 aimRight = new Vec3(aimFwd.z, 0.0D, -aimFwd.x);
+            Vec3 aimUp = new Vec3(0.0D, 1.0D, 0.0D);
+            boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(state.materia);
+            renderCastCircleAtlasCell(
+                    m, vc, coreCenter.add(aimFwd.scale(0.46D)), aimRight, aimUp,
+                    0.24F, spin * 1.80F, 1, 1,
+                    darkBlend ? ar : 1.0F, darkBlend ? ag : 1.0F, darkBlend ? ab : 1.0F,
+                    vfxAlpha(state.materia, 0.95F)
+            );
+        });
+
+        RenderType sparkType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, sparkType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float bob = 0.07F * Mth.sin(age * 0.10F);
+            Vec3 coreCenter = new Vec3(0.0D, 1.18D + bob, 0.0D);
+
+            for (int i = 0; i < 6; i++) {
+                float orbAng = age * 0.11F * ((i & 1) == 0 ? 1.0F : -1.2F) + (float) (Math.PI * 2.0D * i / 6.0D);
+                double oy = 0.22D * Mth.sin(age * 0.19F + i * 1.15F);
+                double rad = 0.66D + 0.08D * Mth.cos(age * 0.15F + i);
+                Vec3 glintPos = coreCenter.add(Mth.cos(orbAng) * rad, oy, Mth.sin(orbAng) * rad);
+                float size = 0.09F + 0.03F * Mth.sin(age * 0.30F + i * 1.4F);
+                int cell = i & 3;
+                renderSparkFlairCell(
+                        m, vc, glintPos, camRight, camUp,
+                        size, age * 0.14F + i, cell & 1, (cell >>> 1) & 1,
+                        (i % 2 == 0) ? ar : pr, (i % 2 == 0) ? ag : pg, (i % 2 == 0) ? ab : pb,
+                        vfxAlpha(state.materia, 0.92F)
+                );
+            }
+        });
+    }
+
+    /**
+     * Submits the Phantom Decoy's pulsing {@code CAST_CIRCLE_ATLAS_TEXTURE} mirage core
+     * and rising {@code ARCANE_SPARK_FLAIR_TEXTURE} cyclone glints.
+     */
+    private static void submitDecoyMirageCoreAndGlints(
+            EidolonRenderState state,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            @Nullable CameraRenderState cameraState,
+            float pr, float pg, float pb,
+            float ar, float ag, float ab
+    ) {
+        final Vec3 camRight = resolveCameraRight(cameraState);
+        final Vec3 camUp = resolveCameraUp(cameraState);
+
+        RenderType atlasType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, atlasType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float flicker = 0.78F + 0.22F * Mth.sin(age * 0.30F);
+            float pulse = 0.90F + 0.16F * Mth.sin(age * 0.28F);
+            Vec3 mirageCore = new Vec3(0.0D, 1.06D + 0.04D * Mth.sin(age * 0.20F), 0.0D);
+
+            // Pulsing camera-aligned Starburst Filigree Rosette (1,1) inside the cyclone eye
+            renderCastCircleAtlasCell(
+                    m, vc, mirageCore, camRight, camUp,
+                    0.38F * pulse, age * 0.08F, 1, 1,
+                    ar, ag, ab, vfxAlpha(state.materia, 0.92F * flicker)
+            );
+
+            // Intersecting tilted Dodecagram Crest (1,0) encircling the mirage heart
+            float spin = -age * 0.10F;
+            float tilt = 0.52F;
+            Vec3 du = new Vec3(Mth.cos(spin), 0.0D, Mth.sin(spin));
+            Vec3 dv = new Vec3(-Mth.sin(spin) * Mth.cos(tilt), Mth.sin(tilt), Mth.cos(spin) * Mth.cos(tilt));
+            renderCastCircleAtlasCell(
+                    m, vc, mirageCore, du, dv,
+                    0.48F * pulse, spin * 1.25F, 1, 0,
+                    pr, pg, pb, vfxAlpha(state.materia, 0.84F * flicker)
+            );
+        });
+
+        RenderType sparkType = SpellVfxRenderTypes.spellEnergyForEssence(
+                state.materia, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE
+        );
+        collector.submitCustomGeometry(poseStack, sparkType, (pose, vc) -> {
+            Matrix4f m = pose.pose();
+            float age = state.ageInTicks;
+            float flicker = 0.78F + 0.22F * Mth.sin(age * 0.30F);
+
+            for (int i = 0; i < 4; i++) {
+                float rise = (age * 0.036F + i * 0.25F) % 1.0F;
+                float ang = age * 0.16F + i * Mth.HALF_PI + rise * 2.4F;
+                double rad = 0.32D + 0.42D * rise;
+                Vec3 pos = new Vec3(Mth.cos(ang) * rad, 0.18D + rise * 1.70D, Mth.sin(ang) * rad);
+                float env = Mth.sin(rise * Mth.PI);
+                renderSparkFlairCell(
+                        m, vc, pos, camRight, camUp,
+                        0.085F + 0.03F * env, age * 0.15F + i, i & 1, (i >>> 1) & 1,
+                        ar, ag, ab, vfxAlpha(state.materia, 0.88F * env * flicker)
+                );
+            }
+        });
+    }
+
+    private static Vec3 resolveCameraRight(@Nullable CameraRenderState cameraState) {
+        if (cameraState != null && cameraState.orientation != null) {
+            Vector3f v = cameraState.orientation.transform(new Vector3f(1.0F, 0.0F, 0.0F));
+            return new Vec3(v.x, v.y, v.z);
+        }
+        return new Vec3(1.0D, 0.0D, 0.0D);
+    }
+
+    private static Vec3 resolveCameraUp(@Nullable CameraRenderState cameraState) {
+        if (cameraState != null && cameraState.orientation != null) {
+            Vector3f v = cameraState.orientation.transform(new Vector3f(0.0F, 1.0F, 0.0F));
+            return new Vec3(v.x, v.y, v.z);
+        }
+        return new Vec3(0.0D, 1.0D, 0.0D);
+    }
+
+    private static float vfxAlpha(@Nullable EssenceType essence, float baseAlpha) {
+        boolean nonAdditive = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(essence)
+                || ShaderModCompatBridge.isShaderPackActive();
+        return Mth.clamp(nonAdditive ? baseAlpha : baseAlpha * 0.62F, 0.0F, 1.0F);
+    }
+
+    private static void renderPlanarCircleQuad(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, Vec3 basisU, Vec3 basisV,
+            float radius, float spinRad,
+            float u0, float v0, float u1, float v1,
+            float r, float g, float b, float a
+    ) {
+        float c = Mth.cos(spinRad);
+        float s = Mth.sin(spinRad);
+        Vec3 rotU = basisU.scale(c).add(basisV.scale(s));
+        Vec3 rotV = basisV.scale(c).subtract(basisU.scale(s));
+
+        Vec3 p0 = center.subtract(rotU.scale(radius)).subtract(rotV.scale(radius));
+        Vec3 p1 = center.subtract(rotU.scale(radius)).add(rotV.scale(radius));
+        Vec3 p2 = center.add(rotU.scale(radius)).add(rotV.scale(radius));
+        Vec3 p3 = center.add(rotU.scale(radius)).subtract(rotV.scale(radius));
+
+        emitDoubleSidedQuadUv(mat, vc, p0, p1, p2, p3, u0, v0, u1, v1, r, g, b, a);
+    }
+
+    private static void renderCastCircleAtlasCell(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, Vec3 basisU, Vec3 basisV,
+            float radius, float spinRad,
+            int col, int row,
+            float r, float g, float b, float a
+    ) {
+        int cx = col & 1;
+        int cy = row & 1;
+        float u0 = (cx * 64.0F + 2.0F) / 128.0F;
+        float u1 = (cx * 64.0F + 62.0F) / 128.0F;
+        float v0 = (cy * 64.0F + 2.0F) / 128.0F;
+        float v1 = (cy * 64.0F + 62.0F) / 128.0F;
+        renderPlanarCircleQuad(mat, vc, center, basisU, basisV, radius, spinRad, u0, v0, u1, v1, r, g, b, a);
+    }
+
+    private static void renderSparkFlairCell(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, Vec3 camRight, Vec3 camUp,
+            float halfSize, float rollRad,
+            int col, int row,
+            float r, float g, float b, float a
+    ) {
+        int cx = col & 1;
+        int cy = row & 1;
+        float u0 = (cx * 32.0F + 2.0F) / 64.0F;
+        float u1 = (cx * 32.0F + 30.0F) / 64.0F;
+        float v0 = (cy * 32.0F + 2.0F) / 64.0F;
+        float v1 = (cy * 32.0F + 30.0F) / 64.0F;
+        renderPlanarCircleQuad(mat, vc, center, camRight, camUp, halfSize, rollRad, u0, v0, u1, v1, r, g, b, a);
+    }
+
+    private static void renderOrientedFiligreeBand(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, Vec3 axisU, Vec3 axisV, Vec3 axisN,
+            float botOffset, float topOffset,
+            float rBot, float rTop,
+            int sides, float spinOffset, float uRepeats,
+            float r, float g, float b, float a
+    ) {
+        Vec3 botCenter = center.add(axisN.scale(botOffset));
+        Vec3 topCenter = center.add(axisN.scale(topOffset));
+        float vBot = 30.0F / 32.0F;
+        float vTop = 2.0F / 32.0F;
+
+        for (int i = 0; i < sides; i++) {
+            float f0 = i / (float) sides;
+            float f1 = (i + 1) / (float) sides;
+            float a0 = spinOffset + f0 * Mth.TWO_PI;
+            float a1 = spinOffset + f1 * Mth.TWO_PI;
+            Vec3 d0 = axisU.scale(Mth.cos(a0)).add(axisV.scale(Mth.sin(a0)));
+            Vec3 d1 = axisU.scale(Mth.cos(a1)).add(axisV.scale(Mth.sin(a1)));
+
+            Vec3 b0 = botCenter.add(d0.scale(rBot));
+            Vec3 b1 = botCenter.add(d1.scale(rBot));
+            Vec3 t1 = topCenter.add(d1.scale(rTop));
+            Vec3 t0 = topCenter.add(d0.scale(rTop));
+
+            float u0 = f0 * uRepeats;
+            float u1 = f1 * uRepeats;
+            emitDoubleSidedQuadUv4(
+                    mat, vc, b0, b1, t1, t0,
+                    u0, vBot, u1, vBot, u1, vTop, u0, vTop,
+                    r, g, b, a
+            );
+        }
+    }
+
+    private static void renderHelicalFunnelBand(
+            Matrix4f mat, VertexConsumer vc,
+            float y0, float y1,
+            float r0, float r1,
+            float tiltX, float tiltZ,
+            int segs,
+            float uTiles, float uScroll, float uHelixTwist,
+            float vBot, float vTop,
+            float r, float g, float b, float a
+    ) {
+        for (int i = 0; i < segs; i++) {
+            float f0 = i / (float) segs;
+            float f1 = (i + 1) / (float) segs;
+            float a0 = f0 * Mth.TWO_PI;
+            float a1 = f1 * Mth.TWO_PI;
+
+            double dy0 = tiltX * Mth.cos(a0) + tiltZ * Mth.sin(a0);
+            double dy1 = tiltX * Mth.cos(a1) + tiltZ * Mth.sin(a1);
+
+            Vec3 b0 = new Vec3(Mth.cos(a0) * r0, y0 + dy0, Mth.sin(a0) * r0);
+            Vec3 b1 = new Vec3(Mth.cos(a1) * r0, y0 + dy1, Mth.sin(a1) * r0);
+            Vec3 t1 = new Vec3(Mth.cos(a1) * r1, y1 + dy1, Mth.sin(a1) * r1);
+            Vec3 t0 = new Vec3(Mth.cos(a0) * r1, y1 + dy0, Mth.sin(a0) * r1);
+
+            float uB0 = f0 * uTiles + uScroll;
+            float uB1 = f1 * uTiles + uScroll;
+            float uT1 = uB1 + uHelixTwist;
+            float uT0 = uB0 + uHelixTwist;
+
+            emitDoubleSidedQuadUv4(
+                    mat, vc, b0, b1, t1, t0,
+                    uB0, vBot, uB1, vBot, uT1, vTop, uT0, vTop,
+                    r, g, b, a
+            );
+        }
+    }
+
+    private static void renderTexturedSweptArcBlade(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, float radius, float startAng, float arcSpan, float maxThick,
+            float r, float g, float b, float a
+    ) {
+        renderOrientedCrescentArc(
+                mat, vc, center,
+                new Vec3(1.0D, 0.0D, 0.0D),
+                new Vec3(0.0D, 0.0D, 1.0D),
+                radius, startAng, arcSpan, maxThick,
+                r, g, b, a
+        );
+    }
+
+    private static void renderOrientedCrescentArc(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 center, Vec3 axisU, Vec3 axisV,
+            float radius, float startAng, float arcSpan, float maxThick,
+            float r, float g, float b, float a
+    ) {
+        int segs = 12;
+        float vInner = 3.0F / 32.0F;
+        float vOuter = 29.0F / 32.0F;
+        for (int i = 0; i < segs; i++) {
+            float t0 = i / (float) segs;
+            float t1 = (i + 1) / (float) segs;
+            float a0 = startAng + t0 * arcSpan;
+            float a1 = startAng + t1 * arcSpan;
+            float w0 = maxThick * Mth.sin(t0 * Mth.PI);
+            float w1 = maxThick * Mth.sin(t1 * Mth.PI);
+            Vec3 d0 = axisU.scale(Mth.cos(a0)).add(axisV.scale(Mth.sin(a0)));
+            Vec3 d1 = axisU.scale(Mth.cos(a1)).add(axisV.scale(Mth.sin(a1)));
+            Vec3 in0 = center.add(d0.scale(radius - w0));
+            Vec3 out0 = center.add(d0.scale(radius + w0 * 0.35F));
+            Vec3 out1 = center.add(d1.scale(radius + w1 * 0.35F));
+            Vec3 in1 = center.add(d1.scale(radius - w1));
+            float u0 = 0.05F + 0.90F * t0;
+            float u1 = 0.05F + 0.90F * t1;
+            emitDoubleSidedQuadUv4(
+                    mat, vc, in0, out0, out1, in1,
+                    u0, vInner, u0, vOuter, u1, vOuter, u1, vInner,
+                    r, g, b, a
+            );
+        }
+    }
+
     private static void renderOpenFrustumWall(
             Matrix4f mat, VertexConsumer vc,
             float y0, float y1, float r0, float r1,
@@ -6299,13 +6940,19 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             float r, float g, float b, float a
     ) {
         for (int i = 0; i < sides; i++) {
-            float a0 = rotOffset + (float) (Math.PI * 2.0D * i / sides);
-            float a1 = rotOffset + (float) (Math.PI * 2.0D * (i + 1) / sides);
+            float f0 = i / (float) sides;
+            float f1 = (i + 1) / (float) sides;
+            float a0 = rotOffset + f0 * Mth.TWO_PI;
+            float a1 = rotOffset + f1 * Mth.TWO_PI;
             Vec3 b0 = new Vec3(Mth.cos(a0) * r0, y0, Mth.sin(a0) * r0);
             Vec3 b1 = new Vec3(Mth.cos(a1) * r0, y0, Mth.sin(a1) * r0);
             Vec3 t1 = new Vec3(Mth.cos(a1) * r1, y1, Mth.sin(a1) * r1);
             Vec3 t0 = new Vec3(Mth.cos(a0) * r1, y1, Mth.sin(a0) * r1);
-            emitDoubleSidedQuad(mat, vc, b0, b1, t1, t0, r, g, b, a);
+            emitDoubleSidedQuadUv4(
+                    mat, vc, b0, b1, t1, t0,
+                    f0 * 2.0F, 0.84F, f1 * 2.0F, 0.84F, f1 * 2.0F, 0.16F, f0 * 2.0F, 0.16F,
+                    r, g, b, a
+            );
         }
     }
 
@@ -6326,13 +6973,29 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             Vec3 out0 = center.add(Mth.cos(a0) * (radius + w0 * 0.35F), 0.0D, Mth.sin(a0) * (radius + w0 * 0.35F));
             Vec3 out1 = center.add(Mth.cos(a1) * (radius + w1 * 0.35F), 0.0D, Mth.sin(a1) * (radius + w1 * 0.35F));
             Vec3 in1 = center.add(Mth.cos(a1) * (radius - w1), 0.0D, Mth.sin(a1) * (radius - w1));
-            emitDoubleSidedQuad(mat, vc, in0, out0, out1, in1, r, g, b, a);
+            float u0 = 0.08F + 0.84F * t0;
+            float u1 = 0.08F + 0.84F * t1;
+            emitDoubleSidedQuadUv4(
+                    mat, vc, in0, out0, out1, in1,
+                    u0, 0.16F, u0, 0.84F, u1, 0.84F, u1, 0.16F,
+                    r, g, b, a
+            );
         }
     }
 
     private static void renderOctahedron(
             Matrix4f mat, VertexConsumer vc, Vec3 center,
             float radius, float halfHeight, float rotY,
+            float r, float g, float b, float a
+    ) {
+        renderOctahedronUv(mat, vc, center, radius, halfHeight, rotY,
+                0.18F, 0.16F, 0.82F, 0.84F, r, g, b, a);
+    }
+
+    private static void renderOctahedronUv(
+            Matrix4f mat, VertexConsumer vc, Vec3 center,
+            float radius, float halfHeight, float rotY,
+            float u0, float v0, float u1, float v1,
             float r, float g, float b, float a
     ) {
         Vec3 top = center.add(0.0D, halfHeight, 0.0D);
@@ -6343,8 +7006,8 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             float a1 = rotY + (float) (Math.PI * 2.0D * (i + 1) / sides);
             Vec3 w0 = center.add(Mth.cos(a0) * radius, 0.0D, Mth.sin(a0) * radius);
             Vec3 w1 = center.add(Mth.cos(a1) * radius, 0.0D, Mth.sin(a1) * radius);
-            emitDoubleSidedQuad(mat, vc, top, w0, w1, top, r, g, b, a);
-            emitDoubleSidedQuad(mat, vc, bot, w1, w0, bot, r * 0.88F, g * 0.88F, b * 0.88F, a);
+            emitDoubleSidedQuadUv(mat, vc, top, w0, w1, top, u0, v0, u1, v1, r, g, b, a);
+            emitDoubleSidedQuadUv(mat, vc, bot, w1, w0, bot, u0, v0, u1, v1, r * 0.88F, g * 0.88F, b * 0.88F, a);
         }
     }
 
@@ -6355,13 +7018,19 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             float r, float g, float b, float a
     ) {
         for (int i = 0; i < sides; i++) {
-            float a0 = rotOffset + (float) (Math.PI * 2.0D * i / sides);
-            float a1 = rotOffset + (float) (Math.PI * 2.0D * (i + 1) / sides);
+            float f0 = i / (float) sides;
+            float f1 = (i + 1) / (float) sides;
+            float a0 = rotOffset + f0 * Mth.TWO_PI;
+            float a1 = rotOffset + f1 * Mth.TWO_PI;
             Vec3 b0 = new Vec3(Mth.cos(a0) * r0, y0, Mth.sin(a0) * r0);
             Vec3 b1 = new Vec3(Mth.cos(a1) * r0, y0, Mth.sin(a1) * r0);
             Vec3 t1 = new Vec3(Mth.cos(a1) * r1, y1, Mth.sin(a1) * r1);
             Vec3 t0 = new Vec3(Mth.cos(a0) * r1, y1, Mth.sin(a0) * r1);
-            emitDoubleSidedQuad(mat, vc, b0, b1, t1, t0, r, g, b, a);
+            emitDoubleSidedQuadUv4(
+                    mat, vc, b0, b1, t1, t0,
+                    f0 * 2.0F, 0.84F, f1 * 2.0F, 0.84F, f1 * 2.0F, 0.16F, f0 * 2.0F, 0.16F,
+                    r, g, b, a
+            );
         }
         // Top cap
         Vec3 topCenter = new Vec3(0.0D, y1, 0.0D);
@@ -6370,7 +7039,8 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             float a1 = rotOffset + (float) (Math.PI * 2.0D * (i + 1) / sides);
             Vec3 t0 = new Vec3(Mth.cos(a0) * r1, y1, Mth.sin(a0) * r1);
             Vec3 t1 = new Vec3(Mth.cos(a1) * r1, y1, Mth.sin(a1) * r1);
-            emitDoubleSidedQuad(mat, vc, topCenter, t0, t1, topCenter, r * 1.1F, g * 1.1F, b * 1.1F, a);
+            emitDoubleSidedQuadUv(mat, vc, topCenter, t0, t1, topCenter,
+                    0.22F, 0.22F, 0.78F, 0.78F, r * 1.1F, g * 1.1F, b * 1.1F, a);
         }
     }
 
@@ -6381,14 +7051,19 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             float r, float g, float b, float a
     ) {
         for (int i = 0; i < segs; i++) {
-            float a0 = (float) (Math.PI * 2.0D * i / segs);
-            float a1 = (float) (Math.PI * 2.0D * (i + 1) / segs);
+            float f0 = i / (float) segs;
+            float f1 = (i + 1) / (float) segs;
+            float a0 = f0 * Mth.TWO_PI;
+            float a1 = f1 * Mth.TWO_PI;
             Vec3 d0 = u.scale(Mth.cos(a0)).add(v.scale(Mth.sin(a0)));
             Vec3 d1 = u.scale(Mth.cos(a1)).add(v.scale(Mth.sin(a1)));
-            emitDoubleSidedQuad(mat, vc,
+            emitDoubleSidedQuadUv4(
+                    mat, vc,
                     center.add(d0.scale(rIn)), center.add(d0.scale(rOut)),
                     center.add(d1.scale(rOut)), center.add(d1.scale(rIn)),
-                    r, g, b, a);
+                    f0 * 4.0F, 0.16F, f0 * 4.0F, 0.84F, f1 * 4.0F, 0.84F, f1 * 4.0F, 0.16F,
+                    r, g, b, a
+            );
         }
     }
 
@@ -6397,27 +7072,48 @@ public class SpellEidolonRenderer extends EntityRenderer<SpellEidolonEntity, Spe
             Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
             float r, float g, float b, float a
     ) {
+        emitDoubleSidedQuadUv(mat, vc, v0, v1, v2, v3, 0.16F, 0.16F, 0.84F, 0.84F, r, g, b, a);
+    }
+
+    private static void emitDoubleSidedQuadUv(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
+            float u0, float vUv0, float u1, float vUv1,
+            float r, float g, float b, float a
+    ) {
+        emitDoubleSidedQuadUv4(mat, vc, v0, v1, v2, v3, u0, vUv0, u0, vUv1, u1, vUv1, u1, vUv0, r, g, b, a);
+    }
+
+    private static void emitDoubleSidedQuadUv4(
+            Matrix4f mat, VertexConsumer vc,
+            Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
+            float u0, float vt0,
+            float u1, float vt1,
+            float u2, float vt2,
+            float u3, float vt3,
+            float r, float g, float b, float a
+    ) {
         float cr = Mth.clamp(r, 0.0F, 1.0F);
         float cg = Mth.clamp(g, 0.0F, 1.0F);
         float cb = Mth.clamp(b, 0.0F, 1.0F);
         float ca = Mth.clamp(a, 0.0F, 1.0F);
 
         vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(cr, cg, cb, ca).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u0, vt0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(cr, cg, cb, ca).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u1, vt1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(cr, cg, cb, ca).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u2, vt2).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(cr, cg, cb, ca).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u3, vt3).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
 
         vc.addVertex(mat, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(cr, cg, cb, ca).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u3, vt3).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, -1.0F, 0.0F);
         vc.addVertex(mat, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(cr, cg, cb, ca).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u2, vt2).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, -1.0F, 0.0F);
         vc.addVertex(mat, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(cr, cg, cb, ca).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u1, vt1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, -1.0F, 0.0F);
         vc.addVertex(mat, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(cr, cg, cb, ca).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(cr, cg, cb, ca).setUv(u0, vt0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, -1.0F, 0.0F);
     }
 }

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "entropica:dust_crusted_bergs"
+    "entropica:dust_crusted_bergs",
+    "entropica:cragged_scree",
+    "entropica:dust_scoured_alpine"
   ]
 }

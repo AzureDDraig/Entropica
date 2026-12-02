@@ -11,6 +11,7 @@ public class ModCommands {
             EssenceNodeCommands.register(dispatcher);
             GrotSummonCommands.register(dispatcher);
             VeilFoxCommands.register(dispatcher);
+            MistWolfCommands.register(dispatcher);
             SupernovaCommand.register(dispatcher);
             ConstellationCommand.register(dispatcher);
             GravityCommands.register(dispatcher);

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:eclipse_ridge_bastion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 21032101,
+    "spacing": 16,
+    "separation": 6
+  }
+}

@@ -519,6 +519,82 @@ public class EntropicaConfigImpl {
     public static boolean getEnableShaderpackAdaptiveAttenuation() {
         return data.biomeSettings == null || data.biomeSettings.enableShaderpackAdaptiveAttenuation == null || data.biomeSettings.enableShaderpackAdaptiveAttenuation.value;
     }
+    public static int getBiomeFogThicknessPercent() {
+        return data.biomeSettings != null && data.biomeSettings.biomeFogThicknessPercent != null
+                ? data.biomeSettings.biomeFogThicknessPercent.value
+                : 100;
+    }
+    public static int getBiomeVolumetricMistThicknessPercent() {
+        return data.biomeSettings != null && data.biomeSettings.biomeVolumetricMistThicknessPercent != null
+                ? data.biomeSettings.biomeVolumetricMistThicknessPercent.value
+                : 100;
+    }
+    public static int getBiomeVolumetricFogRenderDistanceBlocks() {
+        return data.biomeSettings != null && data.biomeSettings.biomeVolumetricFogRenderDistanceBlocks != null
+                ? data.biomeSettings.biomeVolumetricFogRenderDistanceBlocks.value
+                : 136;
+    }
+    public static int getBiomeVolumetricFogQuality() {
+        return data.biomeSettings != null && data.biomeSettings.biomeVolumetricFogQuality != null
+                ? data.biomeSettings.biomeVolumetricFogQuality.value
+                : 2;
+    }
+    public static int getBiomeWaterEffectIntensityPercent() {
+        return data.biomeSettings != null && data.biomeSettings.biomeWaterEffectIntensityPercent != null
+                ? data.biomeSettings.biomeWaterEffectIntensityPercent.value
+                : 100;
+    }
+    public static boolean getEnableBiomeCloudLightning() {
+        if (!getEnableBiomeCustomSky()) {
+            return false;
+        }
+        return data.biomeSettings == null || data.biomeSettings.enableBiomeCloudLightning == null || data.biomeSettings.enableBiomeCloudLightning.value;
+    }
+    public static boolean getEnableBiomeEclipseEffects() {
+        if (!getEnableBiomeCustomSky()) {
+            return false;
+        }
+        return data.biomeSettings == null || data.biomeSettings.enableBiomeEclipseEffects == null || data.biomeSettings.enableBiomeEclipseEffects.value;
+    }
+    public static boolean getEnableBiomeSunHiding() {
+        if (!getEnableBiomeCustomSky()) {
+            return false;
+        }
+        return data.biomeSettings == null || data.biomeSettings.enableBiomeSunHiding == null || data.biomeSettings.enableBiomeSunHiding.value;
+    }
+    public static int getBiomeCloudLightningIntensityPercent() {
+        return data.biomeSettings != null && data.biomeSettings.biomeCloudLightningIntensityPercent != null
+                ? data.biomeSettings.biomeCloudLightningIntensityPercent.value
+                : 100;
+    }
+    public static int getBiomeEclipseEffectIntensityPercent() {
+        return data.biomeSettings != null && data.biomeSettings.biomeEclipseEffectIntensityPercent != null
+                ? data.biomeSettings.biomeEclipseEffectIntensityPercent.value
+                : 100;
+    }
+    public static int getBiomeSunHideStrengthPercent() {
+        return data.biomeSettings != null && data.biomeSettings.biomeSunHideStrengthPercent != null
+                ? data.biomeSettings.biomeSunHideStrengthPercent.value
+                : 100;
+    }
+    public static int getGeyserVolumetricRenderLevel() {
+        return data != null && data.biomeSettings != null && data.biomeSettings.geyserVolumetricRenderLevel != null
+                ? data.biomeSettings.geyserVolumetricRenderLevel.value
+                : 85;
+    }
+    public static boolean getEnableVoidFissureCarver() {
+        return data == null || data.biomeSettings == null || data.biomeSettings.enableVoidFissureCarver == null
+                || data.biomeSettings.enableVoidFissureCarver.value;
+    }
+    public static int getVoidFissureFrequencyPercent() {
+        return data != null && data.biomeSettings != null && data.biomeSettings.voidFissureFrequencyPercent != null
+                ? data.biomeSettings.voidFissureFrequencyPercent.value
+                : 100;
+    }
+    public static boolean getVoidFissureBreachBedrock() {
+        return data == null || data.biomeSettings == null || data.biomeSettings.voidFissureBreachBedrock == null
+                || data.biomeSettings.voidFissureBreachBedrock.value;
+    }
     public static boolean getBiomeEnabled(EntropicaBiome biome) {
         if (biome == null) return false;
         return data.biomeSettings == null || data.biomeSettings.isBiomeEnabled(biome);
@@ -572,6 +648,78 @@ public class EntropicaConfigImpl {
         );
         public BooleanOption enableShaderpackAdaptiveAttenuation = new BooleanOption(
                 "If true, automatically attenuates volumetric mist and water reflection/parallax alpha when an Iris or Oculus shaderpack is active so shader SSR water and HDR bloom never double-brighten. Default: true",
+                true
+        );
+        public IntOption biomeFogThicknessPercent = new IntOption(
+                "Percentage (0% - 250%) controlling how thick custom biome distance fog is. 0 = clear vanilla view distance, 100 = balanced default, 250 = extra-thick fog. Min: 0, Max: 250, Default: 100",
+                0, 250, 100
+        );
+        public IntOption biomeVolumetricMistThicknessPercent = new IntOption(
+                "Percentage (0% - 250%) controlling the opacity and height of low-lying rolling volumetric mist in Entropica biomes. 0 = off, 100 = balanced default, 250 = dense deep mist. Min: 0, Max: 250, Default: 100",
+                0, 250, 100
+        );
+        @SerializedName(value = "biomeVolumetricFogRenderDistanceBlocks", alternate = {"biome_volumetric_fog_render_distance_blocks"})
+        public IntOption biomeVolumetricFogRenderDistanceBlocks = new IntOption(
+                "Maximum horizontal distance (in blocks, 32 - 192) at which volumetric biome fog banks render, allowing mist-shrouded biomes to be seen from afar before entering them. Min: 32, Max: 192, Default: 136",
+                32, 192, 136
+        );
+        @SerializedName(value = "biomeVolumetricFogQuality", alternate = {"biome_volumetric_fog_quality"})
+        public IntOption biomeVolumetricFogQuality = new IntOption(
+                "Volumetric fog detail tier (1 = Fast, 2 = High Volumetric [Default], 3 = Ultra Volumetric). Min: 1, Max: 3, Default: 2",
+                1, 3, 2
+        );
+        public IntOption biomeWaterEffectIntensityPercent = new IntOption(
+                "Percentage (0% - 250%) controlling the brightness and richness of custom biome water reflections and Astral starlight-sky water. 0 = off, 100 = balanced default, 250 = maximum vividness. Min: 0, Max: 250, Default: 100",
+                0, 250, 100
+        );
+        @SerializedName(value = "enableBiomeCloudLightning", alternate = {"enable_biome_cloud_lightning"})
+        public BooleanOption enableBiomeCloudLightning = new BooleanOption(
+                "If true (and enableBiomeCustomSky is true), enables multi-deck inter-cloud lightning discharges and storm-cloud illumination in storm/lightning Entropica biomes (Sodium & Iris shader compatible). Default: true",
+                true
+        );
+        @SerializedName(value = "enableBiomeEclipseEffects", alternate = {"enable_biome_eclipse_effects"})
+        public BooleanOption enableBiomeEclipseEffects = new BooleanOption(
+                "If true (and enableBiomeCustomSky is true), enables celestial-tracked solar/twilight eclipse umbral discs, Baily's beads, and coronal streamers in Eclipse Entropica biomes (Sodium & Iris shader compatible). Default: true",
+                true
+        );
+        @SerializedName(value = "enableBiomeSunHiding", alternate = {"enable_biome_sun_hiding"})
+        public BooleanOption enableBiomeSunHiding = new BooleanOption(
+                "If true (and enableBiomeCustomSky is true), smoothly fades harsh vanilla sun glare and orange dawn/dusk horizon glare in sun-veiled or eclipsed Entropica biomes while keeping clear, cloud-free skies. Default: true",
+                true
+        );
+        @SerializedName(value = "biomeCloudLightningIntensityPercent", alternate = {"biome_cloud_lightning_intensity_percent"})
+        public IntOption biomeCloudLightningIntensityPercent = new IntOption(
+                "Percentage (0% - 250%) controlling the brightness and glow strength of overhead cloud-to-cloud lightning arcs in Entropica biomes. 0 = off, 100 = balanced default, 250 = vivid supercell discharges. Min: 0, Max: 250, Default: 100",
+                0, 250, 100
+        );
+        @SerializedName(value = "biomeEclipseEffectIntensityPercent", alternate = {"biome_eclipse_effect_intensity_percent"})
+        public IntOption biomeEclipseEffectIntensityPercent = new IntOption(
+                "Percentage (0% - 250%) controlling the prominence and corona brightness of custom biome solar/twilight eclipses. 0 = off, 100 = balanced default, 250 = dramatic blazing corona. Min: 0, Max: 250, Default: 100",
+                0, 250, 100
+        );
+        @SerializedName(value = "biomeSunHideStrengthPercent", alternate = {"biome_sun_hide_strength_percent"})
+        public IntOption biomeSunHideStrengthPercent = new IntOption(
+                "Percentage (0% - 250%) scaling how strongly sun-veiled and eclipsed Entropica biomes fade raw sun glare in clear skies. 0 = vanilla sun always visible, 100 = biome default, 250 = rapid full sun occlusion. Min: 0, Max: 250, Default: 100",
+                0, 250, 100
+        );
+        @SerializedName(value = "geyserVolumetricRenderLevel", alternate = {"geyser_volumetric_render_level"})
+        public IntOption geyserVolumetricRenderLevel = new IntOption(
+                "Slider (0 - 100) controlling geyser and fumarole steam/water rendering from Basic Particles Only (0) through Hybrid (1 - 69) to Full Volumetric Billowing Steam & Water Clouds (70 - 100). Min: 0, Max: 100, Default: 85",
+                0, 100, 85
+        );
+        @SerializedName(value = "enableVoidFissureCarver", alternate = {"enable_void_fissure_carver"})
+        public BooleanOption enableVoidFissureCarver = new BooleanOption(
+                "Master toggle for Entropica's custom Void-Cracked Alpine fissure carver (entropica:void_bedrock_fissure). Default: true",
+                true
+        );
+        @SerializedName(value = "voidFissureFrequencyPercent", alternate = {"void_fissure_frequency_percent"})
+        public IntOption voidFissureFrequencyPercent = new IntOption(
+                "Percentage (0% - 250%) scaling how frequently deep Void Fissures carve through Void-Cracked Alpine peaks. 0 = disabled, 100 = default, 250 = dense rift networks. Min: 0, Max: 250, Default: 100",
+                0, 250, 100
+        );
+        @SerializedName(value = "voidFissureBreachBedrock", alternate = {"void_fissure_breach_bedrock"})
+        public BooleanOption voidFissureBreachBedrock = new BooleanOption(
+                "When true, Void-Cracked Alpine fissures slice all the way through the world-bottom Bedrock layer (minY) into the open Void while keeping surrounding Flat/Vanilla Bedrock intact. When false, fissures stop at minY + 1. Default: true",
                 true
         );
         public LinkedHashMap<String, BooleanOption> polar_frozen = createZoneMap(EntropicaBiome.ClimateZone.POLAR_FROZEN);
@@ -704,6 +852,109 @@ public class EntropicaConfigImpl {
                 );
             }
             enableShaderpackAdaptiveAttenuation.validate();
+            if (biomeFogThicknessPercent == null) {
+                biomeFogThicknessPercent = new IntOption(
+                        "Percentage (0% - 250%) controlling how thick custom biome distance fog is. 0 = clear vanilla view distance, 100 = balanced default, 250 = extra-thick fog. Min: 0, Max: 250, Default: 100",
+                        0, 250, 100
+                );
+            }
+            biomeFogThicknessPercent.validate();
+            if (biomeVolumetricMistThicknessPercent == null) {
+                biomeVolumetricMistThicknessPercent = new IntOption(
+                        "Percentage (0% - 250%) controlling the opacity and height of low-lying rolling volumetric mist in Entropica biomes. 0 = off, 100 = balanced default, 250 = dense deep mist. Min: 0, Max: 250, Default: 100",
+                        0, 250, 100
+                );
+            }
+            biomeVolumetricMistThicknessPercent.validate();
+            if (biomeVolumetricFogRenderDistanceBlocks == null) {
+                biomeVolumetricFogRenderDistanceBlocks = new IntOption(
+                        "Maximum horizontal distance (in blocks, 32 - 192) at which volumetric biome fog banks render, allowing mist-shrouded biomes to be seen from afar before entering them. Min: 32, Max: 192, Default: 136",
+                        32, 192, 136
+                );
+            }
+            biomeVolumetricFogRenderDistanceBlocks.validate();
+            if (biomeVolumetricFogQuality == null) {
+                biomeVolumetricFogQuality = new IntOption(
+                        "Volumetric fog detail tier (1 = Fast, 2 = High Volumetric [Default], 3 = Ultra Volumetric). Min: 1, Max: 3, Default: 2",
+                        1, 3, 2
+                );
+            }
+            biomeVolumetricFogQuality.validate();
+            if (biomeWaterEffectIntensityPercent == null) {
+                biomeWaterEffectIntensityPercent = new IntOption(
+                        "Percentage (0% - 250%) controlling the brightness and richness of custom biome water reflections and Astral starlight-sky water. 0 = off, 100 = balanced default, 250 = maximum vividness. Min: 0, Max: 250, Default: 100",
+                        0, 250, 100
+                );
+            }
+            biomeWaterEffectIntensityPercent.validate();
+            if (enableBiomeCloudLightning == null) {
+                enableBiomeCloudLightning = new BooleanOption(
+                        "If true (and enableBiomeCustomSky is true), enables multi-deck inter-cloud lightning discharges and storm-cloud illumination in storm/lightning Entropica biomes (Sodium & Iris shader compatible). Default: true",
+                        true
+                );
+            }
+            enableBiomeCloudLightning.validate();
+            if (enableBiomeEclipseEffects == null) {
+                enableBiomeEclipseEffects = new BooleanOption(
+                        "If true (and enableBiomeCustomSky is true), enables celestial-tracked solar/twilight eclipse umbral discs, Baily's beads, and coronal streamers in Eclipse Entropica biomes (Sodium & Iris shader compatible). Default: true",
+                        true
+                );
+            }
+            enableBiomeEclipseEffects.validate();
+            if (enableBiomeSunHiding == null) {
+                enableBiomeSunHiding = new BooleanOption(
+                        "If true (and enableBiomeCustomSky is true), smoothly fades harsh vanilla sun glare and orange dawn/dusk horizon glare in sun-veiled or eclipsed Entropica biomes while keeping clear, cloud-free skies. Default: true",
+                        true
+                );
+            }
+            enableBiomeSunHiding.validate();
+            if (biomeCloudLightningIntensityPercent == null) {
+                biomeCloudLightningIntensityPercent = new IntOption(
+                        "Percentage (0% - 250%) controlling the brightness and glow strength of overhead cloud-to-cloud lightning arcs in Entropica biomes. 0 = off, 100 = balanced default, 250 = vivid supercell discharges. Min: 0, Max: 250, Default: 100",
+                        0, 250, 100
+                );
+            }
+            biomeCloudLightningIntensityPercent.validate();
+            if (biomeEclipseEffectIntensityPercent == null) {
+                biomeEclipseEffectIntensityPercent = new IntOption(
+                        "Percentage (0% - 250%) controlling the prominence and corona brightness of custom biome solar/twilight eclipses. 0 = off, 100 = balanced default, 250 = dramatic blazing corona. Min: 0, Max: 250, Default: 100",
+                        0, 250, 100
+                );
+            }
+            biomeEclipseEffectIntensityPercent.validate();
+            if (biomeSunHideStrengthPercent == null) {
+                biomeSunHideStrengthPercent = new IntOption(
+                        "Percentage (0% - 250%) scaling how strongly sun-veiled and eclipsed Entropica biomes fade raw sun glare in clear skies. 0 = vanilla sun always visible, 100 = biome default, 250 = rapid full sun occlusion. Min: 0, Max: 250, Default: 100",
+                        0, 250, 100
+                );
+            }
+            biomeSunHideStrengthPercent.validate();
+            if (geyserVolumetricRenderLevel == null) {
+                geyserVolumetricRenderLevel = new IntOption(
+                        "Slider (0 - 100) controlling geyser and fumarole steam/water rendering from Basic Particles Only (0) through Hybrid (1 - 69) to Full Volumetric Billowing Steam & Water Clouds (70 - 100). Min: 0, Max: 100, Default: 85",
+                        0, 100, 85
+                );
+            }
+            geyserVolumetricRenderLevel.validate();
+            if (enableVoidFissureCarver == null) {
+                enableVoidFissureCarver = new BooleanOption(
+                        "Master toggle for Entropica's custom Void-Cracked Alpine fissure carver (entropica:void_bedrock_fissure). Default: true",
+                        true
+                );
+            }
+            if (voidFissureFrequencyPercent == null) {
+                voidFissureFrequencyPercent = new IntOption(
+                        "Percentage (0% - 250%) scaling how frequently deep Void Fissures carve through Void-Cracked Alpine peaks. 0 = disabled, 100 = default, 250 = dense rift networks. Min: 0, Max: 250, Default: 100",
+                        0, 250, 100
+                );
+            }
+            voidFissureFrequencyPercent.validate();
+            if (voidFissureBreachBedrock == null) {
+                voidFissureBreachBedrock = new BooleanOption(
+                        "When true, Void-Cracked Alpine fissures slice all the way through the world-bottom Bedrock layer (minY) into the open Void while keeping surrounding Flat/Vanilla Bedrock intact. When false, fissures stop at minY + 1. Default: true",
+                        true
+                );
+            }
             polar_frozen = validateZoneMap(polar_frozen, EntropicaBiome.ClimateZone.POLAR_FROZEN);
             cold_alpine_boreal = validateZoneMap(cold_alpine_boreal, EntropicaBiome.ClimateZone.COLD_ALPINE_BOREAL);
             temperate_plains_forests = validateZoneMap(temperate_plains_forests, EntropicaBiome.ClimateZone.TEMPERATE_PLAINS_FORESTS);

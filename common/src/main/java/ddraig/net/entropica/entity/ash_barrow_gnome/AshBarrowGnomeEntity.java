@@ -82,10 +82,10 @@ public class AshBarrowGnomeEntity extends PathfinderMob {
             SynchedEntityData.defineId(AshBarrowGnomeEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_SHOVEL_SWIPE = 4;
-    private static final byte EVENT_DIG_GRIND = 61;
-    private static final byte EVENT_HIDE = 62;
-    private static final byte EVENT_UNHIDE = 63;
-    private static final byte EVENT_HURT_STAGGER = 64;
+    private static final byte EVENT_DIG_GRIND = 71;
+    private static final byte EVENT_HIDE = 72;
+    private static final byte EVENT_UNHIDE = 73;
+    private static final byte EVENT_HURT_STAGGER = 74;
 
     private static final int ATTACK_DURATION_TICKS = 25;    // 1.25s animation
     private static final int DIG_DURATION_TICKS = 40;       // 2.00s animation

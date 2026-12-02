@@ -1,0 +1,82 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "minecraft:potion_contents",
+    "cases": [
+      {
+        "when": [
+          "entropica:aura_crest",
+          "entropica:long_aura_crest"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/aura_crest_splash_potion"
+        }
+      },
+      {
+        "when": [
+          "entropica:boreal_vigor",
+          "entropica:long_boreal_vigor"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/boreal_vigor_splash_potion"
+        }
+      },
+      {
+        "when": [
+          "entropica:bastion_poise",
+          "entropica:long_bastion_poise"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/bastion_poise_splash_potion"
+        }
+      },
+      {
+        "when": [
+          "entropica:umbral_aegis",
+          "entropica:long_umbral_aegis",
+          "entropica:strong_umbral_aegis"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/umbral_aegis_splash_potion"
+        }
+      },
+      {
+        "when": [
+          "entropica:vapor_veil",
+          "entropica:long_vapor_veil",
+          "entropica:strong_vapor_veil"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/vapor_veil_splash_potion"
+        }
+      },
+      {
+        "when": [
+          "entropica:mire_ward",
+          "entropica:long_mire_ward",
+          "entropica:strong_mire_ward"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/mire_ward_splash_potion"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/splash_potion",
+      "tints": [
+        {
+          "type": "minecraft:potion",
+          "default": -13083194
+        }
+      ]
+    }
+  }
+}

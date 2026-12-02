@@ -18,20 +18,112 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.List;
 
 /**
- * Custom 3D procedural world-space spell VFX renderer.
- * Renders multi-layered emissive beams, chain-lightning arcs, shockwave domes,
- * rotating arcane seals, crescent slashes, vortex cones, orbital skyfall pillars,
- * dimensional blink rifts, ward shells, and summoning ritual columns at full frame rate.
+ * Custom 3D procedural &amp; pixel-art textured world-space spell VFX renderer.
+ * Renders ornate multi-layer spellcasting filigree circles, beams, chain tethers,
+ * shockwave domes, arcane seals, crescent slashes, vortex cones, overhead skyfall rifts,
+ * 3D volumetric blink clouds, ward hex shells, and summoning ritual columns at full frame rate.
  */
 public final class SpellWorldVfxRenderer {
 
+    /** Retained strictly for Pass 1 opaque pitch-black event-horizon / occultation singularity cores. */
     private static final ResourceLocation WHITE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final int FULL_LIGHT = 15728880;
     private static final int NO_OVERLAY = OverlayTexture.NO_OVERLAY;
+
+    // Active UV routing state for existing 3D procedural helpers (single-threaded Render Thread)
+    private static boolean useAxialScrollUv = false;
+    private static Vec3 activeAxisOrigin = Vec3.ZERO;
+    private static Vec3 activeAxisDir = new Vec3(0.0D, 0.0D, 1.0D);
+    private static float activeAxialScale = 0.55F;
+    private static float activeAxialScroll = 0.0F;
+    private static float activeStripV0 = 0.14F;
+    private static float activeStripV1 = 0.86F;
+
+    private static boolean useShellTileUv = false;
+    private static boolean shellClampVerticalV = false;
+    private static float activeShellTileU = 1.0F;
+    private static float activeShellTileV = 1.0F;
+    private static float activeShellScrollU = 0.0F;
+    private static float activeShellScrollV = 0.0F;
+
+    private static final class VfxBufferRouter {
+        final MultiBufferSource.BufferSource bufferSource;
+        final Camera camera;
+        final Vec3 camPos;
+        final Vec3 camRight;
+        final Vec3 camUp;
+        final Vec3 camFwd;
+        private RenderType activeType;
+        private VertexConsumer activeVc;
+
+        VfxBufferRouter(MultiBufferSource.BufferSource bufferSource, Camera camera) {
+            this.bufferSource = bufferSource;
+            this.camera = camera;
+            this.camPos = camera.getPosition();
+            Quaternionf rot = camera.rotation();
+            Vector3f cr = new Vector3f();
+            Vector3f cu = new Vector3f();
+            Vector3f cf = new Vector3f();
+            rot.transform(1.0F, 0.0F, 0.0F, cr);
+            rot.transform(0.0F, 1.0F, 0.0F, cu);
+            rot.transform(0.0F, 0.0F, -1.0F, cf);
+            this.camRight = new Vec3(cr.x, cr.y, cr.z);
+            this.camUp = new Vec3(cu.x, cu.y, cu.z);
+            this.camFwd = new Vec3(cf.x, cf.y, cf.z);
+        }
+
+        VertexConsumer vc(RenderType type) {
+            if (this.activeVc == null || this.activeType != type) {
+                this.activeType = type;
+                this.activeVc = this.bufferSource.getBuffer(type);
+            }
+            return this.activeVc;
+        }
+
+        void flushAll() {
+            this.activeType = null;
+            this.activeVc = null;
+            this.bufferSource.endBatch();
+        }
+    }
+
+    private static void resetDefaultInteriorUv() {
+        useAxialScrollUv = false;
+        useShellTileUv = false;
+        shellClampVerticalV = false;
+        activeStripV0 = 0.14F;
+        activeStripV1 = 0.86F;
+    }
+
+    private static void setAxialStripUv(Vec3 origin, Vec3 unitDir, float uScale, float uScroll, float v0, float v1) {
+        useAxialScrollUv = true;
+        useShellTileUv = false;
+        shellClampVerticalV = false;
+        activeAxisOrigin = origin;
+        activeAxisDir = unitDir;
+        activeAxialScale = uScale;
+        activeAxialScroll = uScroll;
+        activeStripV0 = v0;
+        activeStripV1 = v1;
+    }
+
+    private static void setShellTileUv(float tileU, float tileV, float scrollU, float scrollV, boolean clampVerticalV) {
+        useAxialScrollUv = false;
+        useShellTileUv = true;
+        shellClampVerticalV = clampVerticalV;
+        activeShellTileU = tileU;
+        activeShellTileV = tileV;
+        activeShellScrollU = scrollU;
+        activeShellScrollV = scrollV;
+        activeStripV0 = 0.14F;
+        activeStripV1 = 0.86F;
+    }
 
     private SpellWorldVfxRenderer() {
     }
@@ -52,18 +144,20 @@ public final class SpellWorldVfxRenderer {
         double gameTime = mc.level.getGameTime() + partialTick;
 
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        RenderType emissiveType = RenderType.entityTranslucentEmissive(WHITE_TEXTURE);
         RenderType solidBlackType = RenderType.entitySolid(WHITE_TEXTURE);
 
         poseStack.pushPose();
         poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
         Matrix4f matrix = poseStack.last().pose();
 
-        // Pass 1: Pitch-black event-horizon cores for Void / Eschaton / Singularity beams & rifts
+        // Pass 1: Pitch-black event-horizon & occultation cores for Void / Umbral / Eclipse / Eschaton / Singularity
+        resetDefaultInteriorUv();
         boolean drewSolid = false;
+        Vec3 flatRight = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 flatFwd = new Vec3(0.0D, 0.0D, 1.0D);
         for (SpellWorldVfxManager.ActiveVfxInstance inst : events) {
+            float progress = Mth.clamp((inst.ageTicks + partialTick) / (float) inst.maxTicks, 0.0F, 1.0F);
             if (isDarkSingularityMateria(inst.essence)) {
-                float progress = Mth.clamp((inst.ageTicks + partialTick) / (float) inst.maxTicks, 0.0F, 1.0F);
                 if (inst.vfxType == SpellVfxEventPayload.VFX_BEAM) {
                     VertexConsumer solidVc = bufferSource.getBuffer(solidBlackType);
                     float fade = computeEnvelope(progress, 0.12F, 0.55F);
@@ -71,13 +165,56 @@ public final class SpellWorldVfxRenderer {
                             0.02F, 0.01F, 0.03F, 1.0F, 0);
                     drewSolid = true;
                 } else if (inst.vfxType == SpellVfxEventPayload.VFX_BLINK_RIFT) {
+                    // Keep #8 Umbral & #33 Abyss arrival strictly zero-fog & zero-portal!
+                    if (!isStealthDepartureOnlyBlink(inst.essence)) {
+                        VertexConsumer solidVc = bufferSource.getBuffer(solidBlackType);
+                        float fade = computeEnvelope(progress, 0.15F, 0.50F);
+                        renderVerticalDiamondPortalFill(matrix, solidVc, inst.start.add(0.0D, 1.0D, 0.0D),
+                                camera, 0.34F * fade, 0.95F * fade, 0.01F, 0.0F, 0.02F, 1.0F, 0);
+                        renderVerticalDiamondPortalFill(matrix, solidVc, inst.endOrDir.add(0.0D, 1.0D, 0.0D),
+                                camera, 0.34F * fade, 0.95F * fade, 0.01F, 0.0F, 0.02F, 1.0F, 0);
+                        drewSolid = true;
+                    }
+                } else if (inst.vfxType == SpellVfxEventPayload.VFX_CHAIN_ARC && inst.essence == EssenceType.VOID) {
                     VertexConsumer solidVc = bufferSource.getBuffer(solidBlackType);
-                    float fade = computeEnvelope(progress, 0.15F, 0.50F);
-                    renderVerticalDiamondPortalFill(matrix, solidVc, inst.start.add(0.0D, 1.0D, 0.0D),
-                            camera, 0.34F * fade, 0.95F * fade, 0.01F, 0.0F, 0.02F, 1.0F, 0);
-                    renderVerticalDiamondPortalFill(matrix, solidVc, inst.endOrDir.add(0.0D, 1.0D, 0.0D),
-                            camera, 0.34F * fade, 0.95F * fade, 0.01F, 0.0F, 0.02F, 1.0F, 0);
+                    float fade = computeEnvelope(progress, 0.05F, 0.52F);
+                    Vec3 span = inst.endOrDir.subtract(inst.start);
+                    if (span.lengthSqr() > 0.01D) {
+                        Vec3 fwd = span.normalize();
+                        Vec3 rgt = buildPerpendicularRight(fwd);
+                        Vec3 up = rgt.cross(fwd).normalize();
+                        renderOrientedRing(matrix, solidVc, inst.start, rgt, up, 0.0F, 0.17F * fade, 14,
+                                0.01F, 0.0F, 0.02F, 1.0F);
+                        renderOrientedRing(matrix, solidVc, inst.endOrDir, rgt, up, 0.0F, 0.18F * fade, 14,
+                                0.01F, 0.0F, 0.02F, 1.0F);
+                        drewSolid = true;
+                    }
+                }
+            }
+            if (isDarkOccultationSkyfallMateria(inst.essence)) {
+                if (inst.vfxType == SpellVfxEventPayload.VFX_SKYFALL_PILLAR) {
+                    VertexConsumer solidVc = bufferSource.getBuffer(solidBlackType);
+                    float inFrac = Math.min(0.10F, 10.0F / Math.max(1, inst.maxTicks));
+                    float outFrac = Math.max(0.74F, 1.0F - (20.0F / Math.max(1, inst.maxTicks)));
+                    float fade = computeEnvelope(progress, inFrac, outFrac);
+                    Vec3 gateCenter = resolveSkyfallGateCenter(inst);
+                    float gateRad = resolveSkyfallGateRadius(inst);
+                    float eyeRad = gateRad * 0.33F * (0.55F + 0.45F * fade);
+                    renderOrientedRing(matrix, solidVc, gateCenter.add(0.0D, 0.02D, 0.0D), flatRight, flatFwd,
+                            0.0F, eyeRad, 24, 0.01F, 0.005F, 0.02F, 1.0F);
                     drewSolid = true;
+                } else if (inst.vfxType == SpellVfxEventPayload.VFX_SKYFALL_PSEUDOBLOCK) {
+                    int fallTicks = Math.max(1, inst.accentRgb);
+                    float elapsed = inst.ageTicks + partialTick;
+                    float fallT = Mth.clamp(elapsed / (float) fallTicks, 0.0F, 1.0F);
+                    if (fallT < 1.0F) {
+                        VertexConsumer solidVc = bufferSource.getBuffer(solidBlackType);
+                        float gateFade = computeEnvelope(fallT, 0.10F, 0.82F);
+                        float eyeRad = 0.42F * (0.60F + 0.40F * gateFade);
+                        renderOrientedRing(matrix, solidVc, inst.start.add(0.0D, 0.37D, 0.0D), flatRight, flatFwd,
+                                0.0F, eyeRad, 18, 0.01F, 0.005F, 0.02F, 1.0F);
+                        drewSolid = true;
+                    }
                 }
             }
         }
@@ -86,7 +223,7 @@ public final class SpellWorldVfxRenderer {
         }
 
         // Pass 1.5: Skyfall 3D Pseudoblock Monoliths & Barricades (VFX_SKYFALL_PSEUDOBLOCK)
-        // Rendered via BlockRenderDispatcher BEFORE acquiring emissiveType VertexConsumer so block sheet buffers flush cleanly!
+        // Rendered via BlockRenderDispatcher BEFORE textured spell passes so block sheet buffers flush cleanly!
         boolean drewPseudoblocks = false;
         var blockRenderer = mc.getBlockRenderer();
         for (SpellWorldVfxManager.ActiveVfxInstance inst : events) {
@@ -124,9 +261,10 @@ public final class SpellWorldVfxRenderer {
             bufferSource.endBatch();
         }
 
-        // Pass 2: Translucent-Emissive 3D Procedural Geometry
-        VertexConsumer vc = bufferSource.getBuffer(emissiveType);
+        // Pass 2: Multi-Texture Pixel-Art & Volumetric Spell VFX Geometry
+        VfxBufferRouter router = new VfxBufferRouter(bufferSource, camera);
         for (SpellWorldVfxManager.ActiveVfxInstance inst : events) {
+            resetDefaultInteriorUv();
             float progress = Mth.clamp((inst.ageTicks + partialTick) / (float) inst.maxTicks, 0.0F, 1.0F);
             boolean isPseudoblock = inst.vfxType == SpellVfxEventPayload.VFX_SKYFALL_PSEUDOBLOCK;
             int pRgb = (isPseudoblock || inst.essence.isDynamic())
@@ -146,35 +284,37 @@ public final class SpellWorldVfxRenderer {
 
             switch (inst.vfxType) {
                 case SpellVfxEventPayload.VFX_BEAM ->
-                        renderBeam(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderBeam(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_CHAIN_ARC ->
-                        renderChainArc(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderChainArc(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_RADIAL_NOVA ->
-                        renderRadialNova(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderRadialNova(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_PROJECTILE_IMPACT ->
-                        renderProjectileImpact(matrix, vc, inst, progress, pr, pg, pb, ar, ag, ab);
+                        renderProjectileImpact(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_ARCANE_SEAL ->
-                        renderArcaneSeal(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderArcaneSeal(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_CRESCENT_SLASH ->
-                        renderCrescentSlash(matrix, vc, inst, progress, pr, pg, pb, ar, ag, ab);
+                        renderCrescentSlash(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_VORTEX_CONE ->
-                        renderVortexCone(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderVortexCone(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_SKYFALL_PILLAR ->
-                        renderSkyfallPillar(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderSkyfallPillar(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_BLINK_RIFT ->
-                        renderBlinkRift(matrix, vc, camera, inst, progress, pr, pg, pb, ar, ag, ab);
+                        renderBlinkRift(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_WARD_SHELL ->
-                        renderWardShell(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderWardShell(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_SUMMON_PILLAR ->
-                        renderSummonPillar(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderSummonPillar(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_TORNADO_VORTEX ->
-                        renderTornadoVortex(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderTornadoVortex(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_GEYSER_PLUME ->
-                        renderGeyserPlume(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderGeyserPlume(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_VACUUM_SPHERE ->
-                        renderVacuumSphere(matrix, vc, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderVacuumSphere(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 case SpellVfxEventPayload.VFX_SKYFALL_PSEUDOBLOCK ->
-                        renderSkyfallPseudoblockAura(matrix, vc, inst, partialTick, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                        renderSkyfallPseudoblockAura(matrix, router, inst, partialTick, (float) gameTime, pr, pg, pb, ar, ag, ab);
+                case SpellVfxEventPayload.VFX_CAST_CIRCLE ->
+                        renderCastCircle(matrix, router, inst, progress, (float) gameTime, pr, pg, pb, ar, ag, ab);
                 default -> {
                 }
             }
@@ -182,11 +322,158 @@ public final class SpellWorldVfxRenderer {
 
         // Pass 3: Persistent Entity-Tracked 3D Ward & Aegis Barrier Shells (with dynamic Hit-Flare & Shatter!)
         for (SpellWardClientManager.WardInstance ward : activeWards) {
-            renderPersistentEntityWard(mc, matrix, vc, ward, partialTick, (float) gameTime);
+            resetDefaultInteriorUv();
+            renderPersistentEntityWard(mc, matrix, router, ward, partialTick, (float) gameTime);
         }
 
+        resetDefaultInteriorUv();
         poseStack.popPose();
-        bufferSource.endBatch(emissiveType);
+        router.flushAll();
+    }
+
+    // =========================================================================
+    // 0. ORNATE SPELLCASTING CIRCLES, MUZZLE FLAIR & FILIGREE (VFX_CAST_CIRCLE)
+    // =========================================================================
+
+    private static void renderCastCircle(
+            Matrix4f matrix,
+            VfxBufferRouter router,
+            SpellWorldVfxManager.ActiveVfxInstance inst,
+            float progress,
+            float gameTime,
+            float pr, float pg, float pb,
+            float ar, float ag, float ab
+    ) {
+        Vec3 axis = inst.endOrDir.lengthSqr() > 1.0E-4D
+                ? inst.endOrDir.normalize()
+                : new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 right = buildPerpendicularRight(axis);
+        Vec3 up = right.cross(axis).normalize();
+
+        float env = computeEnvelope(progress, 0.14F, 0.58F);
+        if (env <= 0.005F) return;
+
+        float popT = Mth.clamp(progress / 0.16F, 0.0F, 1.0F);
+        float easeOut = 1.0F - (1.0F - popT) * (1.0F - popT) * (1.0F - popT);
+        float elasticBloom = 0.55F + 0.45F * easeOut + 0.045F * Mth.sin(popT * (float) Math.PI);
+        float radius = inst.radiusOrScale * elasticBloom * (0.92F + 0.08F * env);
+
+        boolean isMuzzle = Math.abs(axis.y) < 0.88D || inst.radiusOrScale < 0.98F;
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float spin = gameTime * 0.085F + inst.seed * 0.73F;
+
+        float hotR = darkBlend ? ar : Mth.lerp(0.45F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.45F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.45F, ab, 1.0F);
+
+        RenderType atlasType = SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE);
+        RenderType scrollsType = SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CORNER_SCROLLS_TEXTURE);
+        RenderType runeRingType = SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE);
+        RenderType crownType = SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE);
+        RenderType sparkType = SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE);
+
+        // Pass A: CAST_CIRCLE_ATLAS_TEXTURE counter-rotating parallax discs along +axis
+        VertexConsumer atlasVc = router.vc(atlasType);
+        // Layer 1: Cell (0,0) Grand Astrolabe (+spin, primary color)
+        renderCastAtlasCellDisc(matrix, atlasVc, inst.start.add(axis.scale(0.016D)), right, up,
+                radius, spin, 0, 0, pr, pg, pb, 0.94F * env);
+
+        // Layer 2 (tier >= 2 or muzzle): Cell (1,0) Dodecagram Crest + Cell (1,1) Muzzle Starburst Rosette
+        if (inst.tier >= 2 || isMuzzle) {
+            renderCastAtlasCellDisc(matrix, atlasVc, inst.start.add(axis.scale(0.036D)), right, up,
+                    radius * 0.78F, -spin * 1.35F, 1, 0, hotR, hotG, hotB, 0.92F * env);
+            renderCastAtlasCellDisc(matrix, atlasVc, inst.start.add(axis.scale(0.056D)), right, up,
+                    radius * (isMuzzle ? 0.54F : 0.42F), spin * 0.95F, 1, 1, hotR, hotG, hotB, 0.96F * env);
+        }
+
+        // Layer 3 (tier >= 4): Cell (0,1) Scriptorium Rune-Script Band
+        if (inst.tier >= 4) {
+            renderCastAtlasCellDisc(matrix, atlasVc, inst.start.add(axis.scale(0.046D)), right, up,
+                    radius * 0.58F, spin * 1.8F, 0, 1, ar, ag, ab, 0.90F * env);
+        }
+
+        // Pass B: FILIGREE_CORNER_SCROLLS_TEXTURE blooming outward (1.18x radius, accent color, -spin * 0.5F)
+        VertexConsumer scrollVc = router.vc(scrollsType);
+        float scrollBloom = 0.84F + 0.16F * easeOut;
+        renderPlanarAtlasDisc(matrix, scrollVc, inst.start.add(axis.scale(0.006D)), right, up,
+                radius * 1.18F * scrollBloom, -spin * 0.5F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.88F * env);
+
+        // Pass C (tier >= 4): ARCANE_RUNE_RING_TEXTURE outer glyph ring (1.06x radius)
+        if (inst.tier >= 4) {
+            VertexConsumer runeVc = router.vc(runeRingType);
+            renderPlanarAtlasDisc(matrix, runeVc, inst.start.add(axis.scale(0.026D)), right, up,
+                    radius * 1.06F, -spin * 0.75F,
+                    0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.85F * env);
+        }
+
+        // Pass D: Raised 3D Crown (FILIGREE_CROWN_BAND_TEXTURE wrapped around shallow 16-seg 3D frustum rising along +axis)
+        VertexConsumer crownVc = router.vc(crownType);
+        renderFiligreeCrownCylinder(matrix, crownVc,
+                inst.start.add(axis.scale(0.010D)), axis, right, up,
+                radius * 0.94F, radius * 1.02F, radius * 0.24F,
+                16, 4.0F, spin * 0.55F,
+                0.96F, 0.04F,
+                ar, ag, ab, 0.92F * env, 0.78F * env);
+
+        // Pass E: Orbiting Flair Motes (4 + tier / 2 camera-facing ARCANE_SPARK_FLAIR_TEXTURE glints spiraling outward)
+        VertexConsumer sparkVc = router.vc(sparkType);
+        int moteCount = 4 + inst.tier / 2;
+        for (int m = 0; m < moteCount; m++) {
+            float mCycle = ((progress * 1.25F + m / (float) moteCount) % 1.0F);
+            float mFade = env * Mth.sin(mCycle * (float) Math.PI);
+            if (mFade <= 0.02F) continue;
+            float mAng = spin * 1.4F + (float) (Math.PI * 2.0D * m / moteCount) + mCycle * 1.35F;
+            float mRad = radius * (0.48F + 0.76F * mCycle);
+            double mLift = radius * (0.04D + 0.28D * mCycle);
+            Vec3 motePos = inst.start
+                    .add(right.scale(Mth.cos(mAng) * mRad))
+                    .add(up.scale(Mth.sin(mAng) * mRad))
+                    .add(axis.scale(mLift));
+            float moteSize = Math.max(0.065F, radius * 0.13F) * (0.65F + 0.35F * mFade);
+            boolean useHot = (m % 2 == 0);
+            renderCameraSparkMote(matrix, sparkVc, router, motePos, moteSize,
+                    spin * 2.0F + m, m & 1, (m >>> 1) & 1,
+                    useHot ? hotR : pr, useHot ? hotG : pg, useHot ? hotB : pb, 0.95F * mFade);
+        }
+    }
+
+    private static void renderCastAtlasCellDisc(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 center,
+            Vec3 basisRight,
+            Vec3 basisUp,
+            float radius,
+            float spinRad,
+            int col,
+            int row,
+            float r, float g, float b, float a
+    ) {
+        float u0 = (col * 64.0F + 2.0F) / 128.0F;
+        float u1 = (col * 64.0F + 62.0F) / 128.0F;
+        float v0 = (row * 64.0F + 2.0F) / 128.0F;
+        float v1 = (row * 64.0F + 62.0F) / 128.0F;
+        renderPlanarAtlasDisc(matrix, vc, center, basisRight, basisUp, radius, spinRad, u0, v0, u1, v1, r, g, b, a);
+    }
+
+    private static void renderCameraSparkMote(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            VfxBufferRouter router,
+            Vec3 center,
+            float halfSize,
+            float spinRad,
+            int col,
+            int row,
+            float r, float g, float b, float a
+    ) {
+        if (halfSize <= 0.004F || a <= 0.005F) return;
+        float u0 = (col * 32.0F + 2.0F) / 64.0F;
+        float u1 = (col * 32.0F + 30.0F) / 64.0F;
+        float v0 = (row * 32.0F + 2.0F) / 64.0F;
+        float v1 = (row * 32.0F + 30.0F) / 64.0F;
+        renderPlanarAtlasDisc(matrix, vc, center, router.camRight, router.camUp, halfSize, spinRad, u0, v0, u1, v1, r, g, b, a);
     }
 
     // =========================================================================
@@ -195,7 +482,7 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderBeam(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -208,10 +495,71 @@ public final class SpellWorldVfxRenderer {
 
         boolean channeledSlice = inst.maxTicks <= 4;
         float fade = channeledSlice ? (1.0F - progress * 0.25F) : computeEnvelope(progress, 0.06F, 0.58F);
+        if (fade <= 0.005F) return;
         float pulse = 1.0F + 0.14F * Mth.sin(gameTime * 0.85F + (channeledSlice ? 0.0F : inst.seed));
         float baseR = inst.radiusOrScale * pulse;
 
+        Vec3 fwd = span.normalize();
+        Vec3 right = buildPerpendicularRight(fwd);
+        Vec3 up = right.cross(fwd).normalize();
+
         boolean darkCore = isDarkSingularityMateria(inst.essence);
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.50F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.50F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.50F, ab, 1.0F);
+        float muzzleRot = gameTime * 0.12F;
+
+        // 1. Ornate Muzzle Spell-Circle Rosette + 3D Filigree Crown Collar at inst.start
+        VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+        renderCastAtlasCellDisc(matrix, castVc, inst.start.add(fwd.scale(0.06D)), right, up,
+                baseR * 3.15F, -muzzleRot * 0.85F, 0, 0, pr, pg, pb, 0.88F * fade);
+        renderCastAtlasCellDisc(matrix, castVc, inst.start.add(fwd.scale(0.085D)), right, up,
+                baseR * 2.45F, muzzleRot * 1.25F, 1, 1, hotR, hotG, hotB, 0.94F * fade);
+
+        VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, crownVc,
+                inst.start.add(fwd.scale(0.045D)), fwd, right, up,
+                baseR * 2.15F, baseR * 2.45F, baseR * 1.35F,
+                16, 4.0F, muzzleRot * 0.65F,
+                0.96F, 0.04F,
+                ar, ag, ab, 0.90F * fade, 0.72F * fade);
+
+        // 2. Endpoint Impact Rift Flare & Arcane Spark Flair Glints at inst.endOrDir
+        float impactExpand = channeledSlice ? (1.15F + 0.12F * Mth.sin(gameTime * 0.9F)) : (1.0F + progress * 1.6F);
+        float impactAlpha = channeledSlice ? (0.86F - progress * 0.22F) : (0.82F * (1.0F - progress));
+        if (impactAlpha > 0.01F) {
+            Vec3 endOrigin = inst.endOrDir.subtract(fwd.scale(0.05D));
+            VertexConsumer riftVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.IMPACT_RIFT_TEXTURE));
+            renderPlanarAtlasDisc(matrix, riftVc, endOrigin, right, up,
+                    baseR * 2.75F * impactExpand, -muzzleRot * 1.4F,
+                    0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.90F * impactAlpha);
+            renderPlanarAtlasDisc(matrix, riftVc, endOrigin, router.camRight, router.camUp,
+                    baseR * 2.10F * impactExpand, muzzleRot * 1.1F,
+                    0.0F, 0.0F, 1.0F, 1.0F, hotR, hotG, hotB, 0.85F * impactAlpha);
+
+            VertexConsumer sparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+            int sparkCount = 4 + inst.tier / 2;
+            for (int sp = 0; sp < sparkCount; sp++) {
+                float spCycle = ((gameTime * 0.14F + sp / (float) sparkCount) % 1.0F);
+                float spFade = impactAlpha * Mth.sin(spCycle * (float) Math.PI);
+                float spAng = muzzleRot * 1.6F + (float) (Math.PI * 2.0D * sp / sparkCount);
+                float spRad = baseR * (0.85F + 2.35F * spCycle);
+                Vec3 spPos = endOrigin
+                        .add(right.scale(Mth.cos(spAng) * spRad))
+                        .add(up.scale(Mth.sin(spAng) * spRad))
+                        .subtract(fwd.scale(baseR * 1.4D * spCycle));
+                renderCameraSparkMote(matrix, sparkVc, router, spPos,
+                        Math.max(0.075F, baseR * 0.65F), spAng + spCycle,
+                        sp & 1, (sp >>> 1) & 1,
+                        (sp % 2 == 0) ? hotR : ar, (sp % 2 == 0) ? hotG : ag, (sp % 2 == 0) ? hotB : ab,
+                        0.94F * spFade);
+            }
+        }
+
+        // 3. Main Scrolling BEAM_STREAK_TEXTURE Tubes, Helices & Per-Materia Beam Geometry (u = dist * 0.55F - gameTime * 0.22F)
+        setAxialStripUv(inst.start, fwd, 0.55F, -gameTime * 0.22F, 0.08F, 0.92F);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.BEAM_STREAK_TEXTURE));
 
         // Inner white-hot (or photon-ring) core cylinder
         if (!darkCore) {
@@ -227,10 +575,6 @@ public final class SpellWorldVfxRenderer {
                 pr, pg, pb, 0.46F * fade, FULL_LIGHT);
 
         // Dual counter-rotating 3D helical energy ribbons spiraling down the beam
-        Vec3 fwd = span.normalize();
-        Vec3 right = buildPerpendicularRight(fwd);
-        Vec3 up = right.cross(fwd).normalize();
-
         int strandCount = (inst.essence == EssenceType.PRISMATIC || inst.essence == EssenceType.ENTROPICA) ? 3 : 2;
         int steps = Math.clamp((int) (len * 3.5D), 6, 64);
         float helixRadius = baseR * 1.65F * fade;
@@ -264,8 +608,7 @@ public final class SpellWorldVfxRenderer {
             }
         }
 
-        // Muzzle arcane ring & impact shock-ring perpendicular to beam
-        float muzzleRot = gameTime * 0.12F;
+        // Muzzle arcane ring & star perpendicular to beam
         renderOrientedRing(matrix, vc, inst.start.add(fwd.scale(0.08D)), right, up,
                 baseR * 1.8F, baseR * 2.5F, 16, ar, ag, ab, 0.80F * fade);
         renderOrientedStarPolygon(matrix, vc, inst.start.add(fwd.scale(0.09D)), right, up,
@@ -2521,20 +2864,19 @@ public final class SpellWorldVfxRenderer {
             }
         }
 
-        float impactExpand = channeledSlice ? (1.15F + 0.12F * Mth.sin(gameTime * 0.9F)) : (1.0F + progress * 1.6F);
-        float impactAlpha = channeledSlice ? (0.86F - progress * 0.22F) : (0.82F * (1.0F - progress));
         renderOrientedRing(matrix, vc, inst.endOrDir.subtract(fwd.scale(0.05D)), right, up,
                 baseR * 1.4F * impactExpand, baseR * 2.4F * impactExpand, 18,
                 pr, pg, pb, impactAlpha);
+        resetDefaultInteriorUv();
     }
 
     // =========================================================================
-    // 2. JAGGED 3D CHAIN ARC / CATENARY SONIC WIND-BRIDGE
+    // 2. SKY-STYLE 3D LIGHTNING & GUIDE-ACCURATE CHAIN TETHERS (VFX_CHAIN_ARC)
     // =========================================================================
 
     private static void renderChainArc(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -2546,9 +2888,110 @@ public final class SpellWorldVfxRenderer {
         if (len < 0.1D) return;
 
         float fade = computeEnvelope(progress, 0.05F, 0.52F);
+        if (fade <= 0.005F) return;
         Vec3 fwd = span.normalize();
         Vec3 right = buildPerpendicularRight(fwd);
         Vec3 up = right.cross(fwd).normalize();
+
+        // #8 Umbral (and stealth shadow sub-Materia): whisper-faint 0.22F alpha silent shadow thread (never loud lightning!)
+        if (isUmbralShadowMateria(inst.essence)
+                || inst.essence == EssenceType.SILENCE
+                || inst.essence == EssenceType.SHADOW
+                || inst.essence == EssenceType.CONCEALMENT) {
+            int row = SpellVfxRenderTypes.resolveChainTetherRow(inst.essence);
+            float v0 = (row * 32.0F + 2.0F) / 256.0F;
+            float v1 = (row * 32.0F + 30.0F) / 256.0F;
+            setAxialStripUv(inst.start, fwd, 0.58F, -gameTime * 0.14F, v0, v1);
+            VertexConsumer umbralVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CHAIN_TETHERS_TEXTURE));
+
+            int steps = Math.clamp((int) (len * 3.6D), 10, 30);
+            double sag = Math.min(0.45D, 0.06D + len * 0.04D);
+            Vec3 prev = null;
+            for (int i = 0; i <= steps; i++) {
+                float t = i / (float) steps;
+                float env = Mth.sin(t * (float) Math.PI);
+                float drift = 0.05F * env * Mth.sin(t * 7.0F - gameTime * 0.25F + inst.seed);
+                Vec3 pt = inst.start.add(span.scale(t))
+                        .add(0.0D, -sag * env, 0.0D)
+                        .add(right.scale(drift));
+                if (prev != null) {
+                    renderCrossSegment(matrix, umbralVc, prev, pt, 0.065F * fade, 0.129F, 0.102F, 0.129F, 0.22F * fade);
+                    renderCrossSegment(matrix, umbralVc, prev, pt, 0.028F * fade, 0.42F, 0.28F, 0.68F, 0.18F * fade);
+                }
+                prev = pt;
+            }
+            resetDefaultInteriorUv();
+            return;
+        }
+
+        // #10 Void: zero-arc twin Micro-Wormhole Endpoint Rings (no connecting lightning bolt!)
+        if (inst.essence == EssenceType.VOID) {
+            float spin = gameTime * 0.12F + inst.seed;
+            VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+            renderCastAtlasCellDisc(matrix, castVc, inst.start, right, up, 0.48F * fade, spin, 0, 0,
+                    0.780F, 0.490F, 1.000F, 0.94F * fade);
+            renderCastAtlasCellDisc(matrix, castVc, inst.endOrDir, right, up, 0.52F * fade, -spin * 1.25F, 0, 0,
+                    0.780F, 0.490F, 1.000F, 0.96F * fade);
+
+            VertexConsumer shockVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE));
+            renderPlanarAtlasDisc(matrix, shockVc, inst.start.add(fwd.scale(0.02D)), right, up, 0.42F * fade, -spin * 0.85F,
+                    0.0F, 0.0F, 1.0F, 1.0F, 0.255F, 0.188F, 0.306F, 0.92F * fade);
+            renderPlanarAtlasDisc(matrix, shockVc, inst.endOrDir.subtract(fwd.scale(0.02D)), right, up, 0.45F * fade, spin * 0.85F,
+                    0.0F, 0.0F, 1.0F, 1.0F, 0.255F, 0.188F, 0.306F, 0.92F * fade);
+
+            VertexConsumer riftVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.IMPACT_RIFT_TEXTURE));
+            renderPlanarAtlasDisc(matrix, riftVc, inst.start, router.camRight, router.camUp, 0.36F * fade, spin * 0.5F,
+                    0.0F, 0.0F, 1.0F, 1.0F, 0.780F, 0.490F, 1.000F, 0.88F * fade);
+            renderPlanarAtlasDisc(matrix, riftVc, inst.endOrDir, router.camRight, router.camUp, 0.38F * fade, -spin * 0.5F,
+                    0.0F, 0.0F, 1.0F, 1.0F, 0.780F, 0.490F, 1.000F, 0.90F * fade);
+            resetDefaultInteriorUv();
+            return;
+        }
+
+        // #12 Lightning / #43 Static / #27 Astral: Sky-style 3D kinked voltaic bolts & side forks wrapped in VOLTAIC_CORE_TEXTURE
+        if (isGalvanicLightningMateria(inst.essence)
+                || isGalvanicStaticMateria(inst.essence)
+                || isCosmicAstralMateria(inst.essence)
+                || inst.essence == EssenceType.KINETIC
+                || inst.essence == EssenceType.VOLT) {
+            boolean astral = isCosmicAstralMateria(inst.essence);
+            boolean staticMat = isGalvanicStaticMateria(inst.essence);
+            float spin = gameTime * 0.15F + inst.seed;
+
+            if (astral) {
+                VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+                renderCastAtlasCellDisc(matrix, castVc, inst.start, right, up, 0.44F * fade, spin, 0, 0,
+                        0.255F, 0.188F, 0.306F, 0.92F * fade);
+                renderCastAtlasCellDisc(matrix, castVc, inst.endOrDir, right, up, 0.48F * fade, -spin * 1.2F, 0, 0,
+                        1.000F, 0.902F, 0.000F, 0.95F * fade);
+            }
+
+            VertexConsumer sparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+            renderCameraSparkMote(matrix, sparkVc, router, inst.start, 0.18F * fade, spin * 1.8F, 0, 0,
+                    1.0F, 0.96F, 0.65F, 0.92F * fade);
+            renderCameraSparkMote(matrix, sparkVc, router, inst.endOrDir, 0.22F * fade, -spin * 1.8F, 1, 1,
+                    1.0F, 0.96F, 0.65F, 0.96F * fade);
+
+            setAxialStripUv(inst.start, fwd, 0.72F, -gameTime * 0.32F, 0.06F, 0.94F);
+            VertexConsumer boltVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.VOLTAIC_CORE_TEXTURE));
+            float outerR = astral ? 0.255F : 1.000F;
+            float outerG = astral ? 0.188F : 0.902F;
+            float outerB = astral ? 0.306F : 0.000F;
+            float coreR = staticMat ? 0.529F : 1.000F;
+            float coreG = staticMat ? 0.553F : (astral ? 0.902F : 1.000F);
+            float coreB = staticMat ? 0.635F : (astral ? 0.000F : 0.960F);
+            emitJaggedBolt3D(matrix, boltVc, inst.start, inst.endOrDir, right, up, fwd, len,
+                    gameTime, inst.seed, fade, outerR, outerG, outerB, coreR, coreG, coreB);
+            resetDefaultInteriorUv();
+            return;
+        }
+
+        // All other Materia: wrap custom 3D chain geometry in exact CHAIN_TETHERS_TEXTURE row!
+        int tetherRow = SpellVfxRenderTypes.resolveChainTetherRow(inst.essence);
+        float tetherV0 = (tetherRow * 32.0F + 2.0F) / 256.0F;
+        float tetherV1 = (tetherRow * 32.0F + 30.0F) / 256.0F;
+        setAxialStripUv(inst.start, fwd, 0.62F, -gameTime * 0.20F, tetherV0, tetherV1);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CHAIN_TETHERS_TEXTURE));
 
         // Air / Aura Sonic Leap Chains: graceful upward-arching catenary Vacuum Wind-Bridge (Guide Sec 3.9 & 6.2)!
         if (isAerodynamicMateria(inst.essence)) {
@@ -3213,6 +3656,59 @@ public final class SpellWorldVfxRenderer {
 
             prev = curr;
         }
+        resetDefaultInteriorUv();
+    }
+
+    private static void emitJaggedBolt3D(
+            Matrix4f matrix,
+            VertexConsumer boltVc,
+            Vec3 start,
+            Vec3 end,
+            Vec3 right,
+            Vec3 up,
+            Vec3 fwd,
+            double len,
+            float gameTime,
+            int seed,
+            float fade,
+            float outerR, float outerG, float outerB,
+            float coreR, float coreG, float coreB
+    ) {
+        Vec3 span = end.subtract(start);
+        int segs = Math.clamp((int) (len * 3.4D), 8, 28);
+        int flickerFrame = (int) (gameTime * 1.20F) + seed * 19;
+        float maxJitter = (float) Math.min(0.58D, len * 0.13D);
+
+        for (int bolt = 0; bolt < 2; bolt++) {
+            Vec3 prev = start;
+            for (int i = 1; i <= segs; i++) {
+                float t = (float) i / segs;
+                Vec3 curr;
+                if (i == segs) {
+                    curr = end;
+                } else {
+                    float envelope = Mth.sin(t * (float) Math.PI);
+                    float jR = (hashFloat(flickerFrame + bolt * 31, i * 3) - 0.5F) * 2.0F * maxJitter * envelope;
+                    float jU = (hashFloat(flickerFrame + bolt * 31, i * 3 + 1) - 0.5F) * 2.0F * maxJitter * envelope;
+                    curr = start.add(span.scale(t)).add(right.scale(jR)).add(up.scale(jU));
+                }
+                renderCrossSegment(matrix, boltVc, prev, curr, (bolt == 0 ? 0.125F : 0.078F) * fade,
+                        outerR, outerG, outerB, 0.88F * fade);
+                renderCrossSegment(matrix, boltVc, prev, curr, (bolt == 0 ? 0.054F : 0.032F) * fade,
+                        coreR, coreG, coreB, 0.99F * fade);
+
+                // Sky-style 3D kinked branching side forks
+                if (bolt == 0 && i % 3 == 0 && len > 1.3D) {
+                    float fR = (hashFloat(flickerFrame, i * 11) - 0.5F) * maxJitter * 2.5F;
+                    float fU = (hashFloat(flickerFrame, i * 13) - 0.5F) * maxJitter * 2.5F;
+                    Vec3 forkMid = curr.add(fwd.scale(len * 0.10D)).add(right.scale(fR * 0.55F)).add(up.scale(fU * 0.55F));
+                    Vec3 forkTip = forkMid.add(fwd.scale(len * 0.11D)).add(right.scale(fR * 0.65F)).add(up.scale(fU * 0.65F));
+                    renderCrossSegment(matrix, boltVc, curr, forkMid, 0.062F * fade, coreR, coreG, coreB, 0.88F * fade);
+                    renderCrossSegment(matrix, boltVc, forkMid, forkTip, 0.036F * fade, outerR, outerG, outerB, 0.72F * fade);
+                }
+                prev = curr;
+            }
+        }
     }
 
     // =========================================================================
@@ -3221,7 +3717,7 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderRadialNova(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -3231,25 +3727,54 @@ public final class SpellWorldVfxRenderer {
         float expandProg = Mth.clamp(progress / 0.38F, 0.0F, 1.0F);
         float eased = 1.0F - (1.0F - expandProg) * (1.0F - expandProg) * (1.0F - expandProg);
         float fade = computeEnvelope(progress, 0.04F, 0.54F);
+        if (fade <= 0.005F) return;
         float curRadius = inst.radiusOrScale * (0.16F + 0.76F * eased + 0.14F * progress);
 
-        // 1. Expanding 3D hemispherical energy dome
-        renderHemisphereShell(matrix, vc, inst.start, curRadius, 8, 22, pr, pg, pb, 0.36F * fade);
-
-        // 2. Crisp expanding double shock-ring near ground level
         Vec3 ground = inst.start.add(0.0D, 0.08D, 0.0D);
         Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
         Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
-        float ringThick = Math.max(0.18F, curRadius * 0.12F);
-        renderOrientedRing(matrix, vc, ground, right, forward,
-                Math.max(0.05F, curRadius - ringThick), curRadius + ringThick * 0.35F, 28,
-                ar, ag, ab, 0.84F * fade);
-        renderOrientedRing(matrix, vc, ground.add(0.0D, 0.02D, 0.0D), right, forward,
-                Math.max(0.02F, curRadius - ringThick * 0.45F), curRadius, 28,
-                1.0F, 1.0F, 1.0F, 0.72F * fade);
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.50F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.50F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.50F, ab, 1.0F);
 
-        // 3. Rotating inscribed star seal inside the blast
-        renderOrientedStarPolygon(matrix, vc, ground.add(0.0D, 0.03D, 0.0D), right, forward,
+        // 1. Planar SHOCKWAVE_RING_TEXTURE expanding ground shockwaves + basal ARCANE_RUNE_RING_TEXTURE blast sigil
+        VertexConsumer shockVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, shockVc, ground, right, forward,
+                curRadius * 1.06F, gameTime * 0.05F + inst.seed,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.90F * fade);
+        renderPlanarAtlasDisc(matrix, shockVc, ground.add(0.0D, 0.02D, 0.0D), right, forward,
+                curRadius * 0.88F, -gameTime * 0.07F - inst.seed,
+                0.0F, 0.0F, 1.0F, 1.0F, hotR, hotG, hotB, 0.78F * fade);
+
+        VertexConsumer runeVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, runeVc, ground.add(0.0D, 0.03D, 0.0D), right, forward,
+                curRadius * 0.78F, gameTime * 0.08F + inst.seed,
+                0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.72F * fade);
+
+        // 2. Outward radiating ARCANE_SPARK_FLAIR_TEXTURE burst motes
+        VertexConsumer sparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+        int burstMotes = 6 + inst.tier / 2;
+        for (int m = 0; m < burstMotes; m++) {
+            float mAng = (float) (Math.PI * 2.0D * m / burstMotes) + inst.seed * 0.41F + progress * 0.65F;
+            float mDist = curRadius * (0.68F + 0.34F * (m % 2));
+            double mHeight = 0.22D + 0.55D * Mth.sin(expandProg * (float) Math.PI) * (1 + (m % 3)) * 0.35D;
+            Vec3 mPos = ground.add(Mth.cos(mAng) * mDist, mHeight, Mth.sin(mAng) * mDist);
+            renderCameraSparkMote(matrix, sparkVc, router, mPos,
+                    Math.max(0.11F, inst.radiusOrScale * 0.065F) * fade, mAng + progress * 2.0F,
+                    m & 1, (m >>> 1) & 1,
+                    (m % 2 == 0) ? hotR : pr, (m % 2 == 0) ? hotG : pg, (m % 2 == 0) ? hotB : pb,
+                    0.92F * fade);
+        }
+
+        // 3. Expanding 3D hemispherical energy dome mapped to VORTEX_PLUME_TEXTURE + custom per-Materia nova waves
+        setShellTileUv(3.0F, 1.0F, gameTime * 0.055F + inst.seed * 0.1F, 0.0F, true);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.VORTEX_PLUME_TEXTURE));
+        renderHemisphereShell(matrix, vc, inst.start, curRadius, 8, 22, pr, pg, pb, 0.38F * fade);
+        resetDefaultInteriorUv();
+
+        // Rotating inscribed star seal inside the blast
+        renderOrientedStarPolygon(matrix, vc, ground.add(0.0D, 0.035D, 0.0D), right, forward,
                 curRadius * 0.78F, (isAerodynamicMateria(inst.essence) || isTectonicMateria(inst.essence)) ? 8 : 6,
                 gameTime * 0.08F + inst.seed, pr, pg, pb, 0.62F * fade);
 
@@ -4440,15 +4965,17 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderProjectileImpact(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
+            float gameTime,
             float pr, float pg, float pb,
             float ar, float ag, float ab
     ) {
         float surgeProg = Mth.clamp(progress / 0.36F, 0.0F, 1.0F);
         float eased = 1.0F - (1.0F - surgeProg) * (1.0F - surgeProg) * (1.0F - surgeProg);
         float fade = computeEnvelope(progress, 0.04F, 0.52F);
+        if (fade <= 0.005F) return;
         float maxR = inst.radiusOrScale * (0.95F + inst.tier * 0.08F);
         float curR = maxR * (0.15F + 0.76F * eased + 0.14F * progress);
 
@@ -4456,17 +4983,55 @@ public final class SpellWorldVfxRenderer {
         Vec3 right = buildPerpendicularRight(normal);
         Vec3 up = right.cross(normal).normalize();
 
-        // Primary oriented shockwave ring
-        renderOrientedRing(matrix, vc, inst.start.add(normal.scale(0.05D)), right, up,
-                curR * 0.70F, curR, 20, pr, pg, pb, 0.85F * fade);
-        renderOrientedRing(matrix, vc, inst.start.add(normal.scale(0.06D)), right, up,
-                curR * 0.80F, curR * 0.94F, 20, 1.0F, 1.0F, 1.0F, 0.78F * fade);
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.50F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.50F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.50F, ab, 1.0F);
+
+        // 1. Oriented planar SHOCKWAVE_RING_TEXTURE impact shockwaves
+        VertexConsumer shockVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, shockVc, inst.start.add(normal.scale(0.05D)), right, up,
+                curR * 1.06F, inst.seed * 0.45F + progress * 0.85F,
+                0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.90F * fade);
+        renderPlanarAtlasDisc(matrix, shockVc, inst.start.add(normal.scale(0.065D)), right, up,
+                curR * 0.86F, -inst.seed * 0.35F - progress * 1.15F,
+                0.0F, 0.0F, 1.0F, 1.0F, hotR, hotG, hotB, 0.82F * fade);
+
+        // 2. IMPACT_RIFT_TEXTURE burst tear (oriented + camera-facing)
+        VertexConsumer riftVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.IMPACT_RIFT_TEXTURE));
+        float riftScale = maxR * (0.48F + 0.42F * eased);
+        renderPlanarAtlasDisc(matrix, riftVc, inst.start.add(normal.scale(0.08D)), right, up,
+                riftScale, inst.seed * 0.7F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.92F * fade);
+        renderPlanarAtlasDisc(matrix, riftVc, inst.start.add(normal.scale(0.12D)), router.camRight, router.camUp,
+                riftScale * 0.82F, -inst.seed * 0.5F + progress * 0.6F,
+                0.0F, 0.0F, 1.0F, 1.0F, hotR, hotG, hotB, 0.88F * fade);
+
+        // 3. Flying ARCANE_SPARK_FLAIR_TEXTURE impact glints
+        VertexConsumer sparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+        int sparkCount = 5 + inst.tier / 2;
+        for (int sp = 0; sp < sparkCount; sp++) {
+            float spAng = (float) (Math.PI * 2.0D * sp / sparkCount) + inst.seed * 0.37F;
+            Vec3 spRad = right.scale(Mth.cos(spAng)).add(up.scale(Mth.sin(spAng)));
+            double dist = curR * (0.35D + 0.65D * progress);
+            double lift = maxR * (0.14D + 0.55D * progress * (1.0D - 0.55D * progress));
+            Vec3 spPos = inst.start.add(spRad.scale(dist)).add(normal.scale(lift));
+            renderCameraSparkMote(matrix, sparkVc, router, spPos,
+                    Math.max(0.085F, maxR * 0.11F) * fade, spAng + gameTime * 0.18F,
+                    sp & 1, (sp >>> 1) & 1,
+                    (sp % 2 == 0) ? hotR : pr, (sp % 2 == 0) ? hotG : pg, (sp % 2 == 0) ? hotB : pb,
+                    0.94F * fade);
+        }
+
+        // 4. Solid 3D per-Materia impact crowns, shards, stalagmites & skulls (interior safe UVs on WARD_HEX_TEXTURE)
+        resetDefaultInteriorUv();
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.WARD_HEX_TEXTURE));
 
         // Flash core octahedron during first half of impact
         if (progress < 0.65F) {
             float flashFade = 1.0F - (progress / 0.65F);
-            renderOctahedron(matrix, vc, inst.start, maxR * 0.34F * flashFade, 1.0F, 1.0F, 1.0F, 0.92F * flashFade);
-            renderOctahedron(matrix, vc, inst.start, maxR * 0.52F * flashFade, ar, ag, ab, 0.55F * flashFade);
+            renderOctahedron(matrix, vc, inst.start, maxR * 0.30F * flashFade, hotR, hotG, hotB, 0.90F * flashFade);
+            renderOctahedron(matrix, vc, inst.start, maxR * 0.46F * flashFade, ar, ag, ab, 0.55F * flashFade);
         }
 
         if (isAerodynamicMateria(inst.essence)) {
@@ -4701,7 +5266,7 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderArcaneSeal(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -4711,31 +5276,74 @@ public final class SpellWorldVfxRenderer {
         float inFrac = Math.min(0.12F, 8.0F / inst.maxTicks);
         float outFrac = Math.max(0.76F, 1.0F - (12.0F / inst.maxTicks));
         float fade = computeEnvelope(progress, inFrac, outFrac);
+        if (fade <= 0.005F) return;
         float r = inst.radiusOrScale;
         Vec3 base = inst.start.add(0.0D, 0.05D, 0.0D);
         Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
         Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 sealUpAxis = new Vec3(0.0D, 1.0D, 0.0D);
 
         float rotOuter = gameTime * 0.035F + inst.seed;
         float rotInner = -gameTime * 0.055F - inst.seed;
         float pulse = 0.85F + 0.15F * Mth.sin(gameTime * 0.18F + inst.seed);
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.45F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.45F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.45F, ab, 1.0F);
 
-        // Outer & Inner Runic Rings
-        renderOrientedRing(matrix, vc, base, right, forward,
-                r * 0.93F, r, 32, pr, pg, pb, 0.72F * fade * pulse);
-        renderOrientedRing(matrix, vc, base.add(0.0D, 0.01D, 0.0D), right, forward,
-                r * 0.66F, r * 0.71F, 28, ar, ag, ab, 0.68F * fade * pulse);
+        // 1. Counter-rotating planar ARCANE_RUNE_RING_TEXTURE + RITUAL_INNER_SIGIL_TEXTURE + outer FILIGREE_CORNER_SCROLLS_TEXTURE
+        VertexConsumer runeVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, runeVc, base, right, forward,
+                r * 1.02F, rotOuter,
+                0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.88F * fade * pulse);
+
+        VertexConsumer sigilVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.RITUAL_INNER_SIGIL_TEXTURE));
+        renderPlanarAtlasDisc(matrix, sigilVc, base.add(0.0D, 0.015D, 0.0D), right, forward,
+                r * 0.84F, rotInner,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.85F * fade * pulse);
+
+        VertexConsumer scrollVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CORNER_SCROLLS_TEXTURE));
+        renderPlanarAtlasDisc(matrix, scrollVc, base.add(0.0D, 0.008D, 0.0D), right, forward,
+                r * 1.16F, -rotOuter * 0.65F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.80F * fade * pulse);
+
+        // 2. Raised 3D FILIGREE_CROWN_BAND_TEXTURE cylindrical lace collar around seal perimeter
+        VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        float crownH = Math.clamp(r * 0.22F, 0.28F, 0.72F) * (0.85F + 0.15F * pulse);
+        float crownTiles = Math.max(4.0F, Math.round(r * 2.5F));
+        renderFiligreeCrownCylinder(matrix, crownVc,
+                base, sealUpAxis, right, forward,
+                r * 0.96F, r * 1.02F, crownH,
+                24, crownTiles, rotOuter * 0.50F,
+                0.96F, 0.04F,
+                pr, pg, pb, 0.86F * fade, 0.68F * fade);
+
+        // 3. Gently ascending ARCANE_SPARK_FLAIR_TEXTURE motes around the seal
+        VertexConsumer sparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+        int moteCount = 6 + inst.tier / 2;
+        for (int m = 0; m < moteCount; m++) {
+            float mCycle = ((gameTime * 0.035F + m / (float) moteCount) % 1.0F);
+            float mFade = fade * Mth.sin(mCycle * (float) Math.PI);
+            float mAng = rotOuter * 1.2F + (float) (Math.PI * 2.0D * m / moteCount);
+            double mRad = r * (0.68D + 0.28D * (m % 2));
+            Vec3 mPos = base.add(Mth.cos(mAng) * mRad, 0.12D + mCycle * 0.95D, Mth.sin(mAng) * mRad);
+            renderCameraSparkMote(matrix, sparkVc, router, mPos,
+                    Math.max(0.08F, r * 0.065F), mAng + gameTime * 0.12F,
+                    m & 1, (m >>> 1) & 1,
+                    (m % 2 == 0) ? hotR : pr, (m % 2 == 0) ? hotG : pg, (m % 2 == 0) ? hotB : pb,
+                    0.88F * mFade);
+        }
+
+        // 4. Custom per-Materia 3D totems, crystals, roots & skulls (interior safe UVs on WARD_HEX_TEXTURE)
+        resetDefaultInteriorUv();
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.WARD_HEX_TEXTURE));
 
         // Counter-rotating Hexagram / Octagram Star Geometry (8-pointed Celestial Wind-Rose for Air & Octagonal Bedrock Compass for Earth!)
         int points = (isAerodynamicMateria(inst.essence) || isTectonicMateria(inst.essence) || inst.tier >= 6) ? 8 : 6;
-        renderOrientedStarPolygon(matrix, vc, base.add(0.0D, 0.015D, 0.0D), right, forward,
-                r * 0.93F, points, rotOuter, ar, ag, ab, 0.65F * fade);
-        renderOrientedStarPolygon(matrix, vc, base.add(0.0D, 0.02D, 0.0D), right, forward,
-                r * 0.67F, points, rotInner, 1.0F, 1.0F, 1.0F, 0.55F * fade);
-
-        // Soft vertical rising mana curtain around perimeter
-        renderVerticalAuraCurtain(matrix, vc, base, r * 0.97F, 0.48F + 0.12F * pulse, 24,
-                pr, pg, pb, 0.28F * fade);
+        renderOrientedStarPolygon(matrix, vc, base.add(0.0D, 0.022D, 0.0D), right, forward,
+                r * 0.92F, points, rotOuter, ar, ag, ab, 0.58F * fade);
+        renderOrientedStarPolygon(matrix, vc, base.add(0.0D, 0.026D, 0.0D), right, forward,
+                r * 0.66F, points, rotInner, hotR, hotG, hotB, 0.48F * fade);
 
         // Air / Aura Pressurized Updraft Seal: inner eye ring + 4 gently curling helical wind wisps!
         if (isAerodynamicMateria(inst.essence)) {
@@ -5614,15 +6222,53 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderCrescentSlash(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
+            float gameTime,
             float pr, float pg, float pb,
             float ar, float ag, float ab
     ) {
         Vec3 fwd = inst.endOrDir.lengthSqr() > 1.0E-4D ? inst.endOrDir.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
         Vec3 flatRight = buildPerpendicularRight(fwd);
         Vec3 flatUp = flatRight.cross(fwd).normalize();
+
+        float slashBaseFade = computeEnvelope(progress, 0.04F, 0.54F);
+        if (slashBaseFade <= 0.005F) return;
+        boolean slashDarkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float slashHotR = slashDarkBlend ? ar : Mth.lerp(0.50F, ar, 1.0F);
+        float slashHotG = slashDarkBlend ? ag : Mth.lerp(0.50F, ag, 1.0F);
+        float slashHotB = slashDarkBlend ? ab : Mth.lerp(0.50F, ab, 1.0F);
+
+        // 1. Trailing ARCANE_SPARK_FLAIR_TEXTURE glints + planar SLASH_PLANAR_TEXTURE flash accent
+        float slashTilt0 = (float) Math.toRadians((inst.seed % 2 == 0) ? 24.0F : -24.0F);
+        Vec3 slashPlaneRight0 = flatRight.scale(Mth.cos(slashTilt0)).add(flatUp.scale(Mth.sin(slashTilt0))).normalize();
+        float slashReach0 = inst.radiusOrScale * (0.86F + 0.30F * progress);
+        Vec3 slashOrigin0 = inst.start.add(fwd.scale(0.55D * progress));
+
+        VertexConsumer slashPlanarVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SLASH_PLANAR_TEXTURE));
+        renderPlanarAtlasDisc(matrix, slashPlanarVc, slashOrigin0.add(fwd.scale(slashReach0 * 0.42D)),
+                slashPlaneRight0, fwd, slashReach0 * 0.72F, (progress - 0.5F) * 0.85F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.42F * slashBaseFade);
+
+        VertexConsumer slashSparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+        int slashSparkCount = 6 + inst.tier / 2;
+        for (int sp = 0; sp < slashSparkCount; sp++) {
+            float spFrac = (sp + 0.5F) / slashSparkCount;
+            float spAng = (spFrac - 0.5F) * 2.4F + (progress - 0.5F) * 0.65F;
+            Vec3 spDir = fwd.scale(Mth.cos(spAng)).add(slashPlaneRight0.scale(Mth.sin(spAng))).normalize();
+            Vec3 spPos = slashOrigin0.add(spDir.scale(slashReach0 * (0.82F + 0.20F * hashFloat(sp, inst.seed))));
+            float spProf = Mth.sin(spFrac * (float) Math.PI);
+            renderCameraSparkMote(matrix, slashSparkVc, router, spPos,
+                    Math.max(0.08F, inst.radiusOrScale * 0.075F) * spProf, spAng + gameTime * 0.22F,
+                    sp & 1, (sp >>> 1) & 1,
+                    (sp % 2 == 0) ? slashHotR : pr, (sp % 2 == 0) ? slashHotG : pg, (sp % 2 == 0) ? slashHotB : pb,
+                    0.94F * slashBaseFade * spProf);
+        }
+
+        // 2. Bind SLASH_CRESCENT_TEXTURE for swept crescent blade arcs & custom per-Materia 3D teeth
+        resetDefaultInteriorUv();
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SLASH_CRESCENT_TEXTURE));
 
         boolean airBlade = isAerodynamicMateria(inst.essence) || isTempestStormMateria(inst.essence);
         boolean hydroWave = isHydroMateria(inst.essence) || isMiracleOasisMateria(inst.essence);
@@ -5717,12 +6363,20 @@ public final class SpellWorldVfxRenderer {
                 float edgeG = botanicalWhip ? 1.00F : (tectonicCleave ? 0.196F : (glacialCleave ? 0.863F : (infernalCleave ? 0.820F : (umbralCleave ? 0.14F : (necroticCleave ? 0.878F : ag)))));
                 float edgeB = botanicalWhip ? 0.23F : (tectonicCleave ? 0.078F : (glacialCleave ? 0.949F : (infernalCleave ? 0.361F : (umbralCleave ? 0.34F : (necroticCleave ? 0.533F : ab)))));
 
-                emitDoubleSidedQuad(matrix, vc,
+                boolean revSweep = (layer == 1 && !hydroWave);
+                float su0 = Mth.lerp(revSweep ? (1.0F - t0) : t0, 0.04F, 0.96F);
+                float su1 = Mth.lerp(revSweep ? (1.0F - t1) : t1, 0.04F, 0.96F);
+
+                emitDoubleSidedQuadUv(matrix, vc,
                         pIn0, pOut0, pOut1, pIn1,
-                        bodyR, bodyG, bodyB, ((hydroWave || botanicalWhip || tectonicCleave || glacialCleave || infernalCleave || umbralCleave || necroticCleave) ? 0.72F : 0.18F) * fade * prof0,
-                        edgeR, edgeG, edgeB, 0.92F * fade * prof0,
-                        edgeR, edgeG, edgeB, 0.92F * fade * prof1,
-                        bodyR, bodyG, bodyB, ((hydroWave || botanicalWhip || tectonicCleave || glacialCleave || infernalCleave || umbralCleave || necroticCleave) ? 0.72F : 0.18F) * fade * prof1);
+                        su0, 0.06F,
+                        su0, 0.94F,
+                        su1, 0.94F,
+                        su1, 0.06F,
+                        bodyR, bodyG, bodyB, ((hydroWave || botanicalWhip || tectonicCleave || glacialCleave || infernalCleave || umbralCleave || necroticCleave) ? 0.78F : 0.42F) * fade * prof0,
+                        edgeR, edgeG, edgeB, 0.95F * fade * prof0,
+                        edgeR, edgeG, edgeB, 0.95F * fade * prof1,
+                        bodyR, bodyG, bodyB, ((hydroWave || botanicalWhip || tectonicCleave || glacialCleave || infernalCleave || umbralCleave || necroticCleave) ? 0.78F : 0.42F) * fade * prof1);
 
                 // White-hot razor cutting rim / foaming whitewater lip / virulent Poison Ivy sap edge / amber fault seam / twilight shadow rim / bleached bone rim
                 float rimFrac = hydroWave ? 0.14F : ((tectonicCleave || glacialCleave || infernalCleave || umbralCleave || necroticCleave) ? 0.13F : (botanicalWhip ? 0.11F : 0.085F));
@@ -5731,12 +6385,16 @@ public final class SpellWorldVfxRenderer {
                 float tipR = botanicalWhip ? 0.78F : (glacialCleave ? 0.94F : (umbralCleave ? 0.56F : (necroticCleave ? 0.902F : 1.0F)));
                 float tipG = tectonicCleave ? 0.78F : (infernalCleave ? 0.94F : (umbralCleave ? 0.36F : (necroticCleave ? 0.875F : 1.0F)));
                 float tipB = botanicalWhip ? 0.42F : (tectonicCleave ? 0.48F : (infernalCleave ? 0.62F : (necroticCleave ? 0.812F : 1.0F)));
-                emitDoubleSidedQuad(matrix, vc,
+                emitDoubleSidedQuadUv(matrix, vc,
                         pRim0, pOut0, pOut1, pRim1,
-                        hydroWave ? 0.88F : tipR, hydroWave ? 0.98F : tipG, botanicalWhip ? 0.28F : tipB, 0.88F * fade * prof0,
-                        tipR, tipG, tipB, 0.98F * fade * prof0,
-                        tipR, tipG, tipB, 0.98F * fade * prof1,
-                        hydroWave ? 0.88F : tipR, hydroWave ? 0.98F : tipG, botanicalWhip ? 0.28F : tipB, 0.88F * fade * prof1);
+                        su0, 0.68F,
+                        su0, 0.92F,
+                        su1, 0.92F,
+                        su1, 0.68F,
+                        hydroWave ? 0.88F : tipR, hydroWave ? 0.98F : tipG, botanicalWhip ? 0.28F : tipB, 0.90F * fade * prof0,
+                        tipR, tipG, tipB, 0.99F * fade * prof0,
+                        tipR, tipG, tipB, 0.99F * fade * prof1,
+                        hydroWave ? 0.88F : tipR, hydroWave ? 0.98F : tipG, botanicalWhip ? 0.28F : tipB, 0.90F * fade * prof1);
 
                 // Section 6.4 Poison Ivy Slash: jagged 3D thorn barbs jutting outward off the thorny crescent cleave!
                 if (isMiracleOasisMateria(inst.essence) && layer == 0 && i > 1 && i < segs - 1 && i % 3 == 0) {
@@ -6133,7 +6791,7 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderVortexCone(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -6145,13 +6803,52 @@ public final class SpellWorldVfxRenderer {
         Vec3 up = right.cross(fwd).normalize();
 
         float fade = computeEnvelope(progress, 0.07F, 0.56F);
+        if (fade <= 0.005F) return;
         float maxRange = inst.radiusOrScale;
         float coneTan = 0.56F; // ~29-degree half-angle (60-degree full cone)
         float coneSurge = Mth.clamp(progress / 0.26F, 0.0F, 1.0F);
         float activeReach = maxRange * (0.42F + 0.58F * (1.0F - (1.0F - coneSurge) * (1.0F - coneSurge)));
+        Vec3 muzzle = inst.start.add(fwd.scale(0.32D));
+        boolean coneDark = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float coneHotR = coneDark ? ar : Mth.lerp(0.45F, ar, 1.0F);
+        float coneHotG = coneDark ? ag : Mth.lerp(0.45F, ag, 1.0F);
+        float coneHotB = coneDark ? ab : Mth.lerp(0.45F, ab, 1.0F);
 
-        // 1. Continuous Volumetric Hurricane Funnel Sheath (multi-band translucent cone wall!)
+        // 0. Spinning CAST_CIRCLE_ATLAS_TEXTURE filigree throat ring + FILIGREE_CROWN_BAND_TEXTURE nozzle collar at cone origin!
+        VertexConsumer coneCastVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+        renderCastAtlasCellDisc(matrix, coneCastVc, muzzle, right, up,
+                0.48F + inst.tier * 0.03F, gameTime * 0.16F + inst.seed, 0, 0, pr, pg, pb, 0.92F * fade);
+        renderCastAtlasCellDisc(matrix, coneCastVc, muzzle.add(fwd.scale(0.03D)), right, up,
+                0.34F + inst.tier * 0.02F, -gameTime * 0.22F, 1, 1, coneHotR, coneHotG, coneHotB, 0.94F * fade);
+
+        VertexConsumer coneCrownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, coneCrownVc,
+                inst.start.add(fwd.scale(0.26D)), fwd, right, up,
+                0.28F, 0.42F, 0.24F, 16, 4.0F, gameTime * 0.12F,
+                0.96F, 0.04F, ar, ag, ab, 0.88F * fade, 0.72F * fade);
+
+        // 1. Counter-scrolling ELEMENTAL_WISPS_TEXTURE inner vortex wisp funnel
+        setShellTileUv(2.0F, 1.0F, -gameTime * 0.14F - inst.seed * 0.1F, 0.0F, true);
+        VertexConsumer wispVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ELEMENTAL_WISPS_TEXTURE));
         int wallBands = 6;
+        for (int b = 0; b < wallBands; b++) {
+            float t0 = b / (float) wallBands;
+            float t1 = (b + 1) / (float) wallBands;
+            float d0 = 0.30F + t0 * activeReach;
+            float d1 = 0.30F + t1 * activeReach;
+            float r0 = d0 * coneTan * 0.76F;
+            float r1 = d1 * coneTan * 0.76F;
+            float a0 = fade * (0.44F - 0.26F * t0);
+            float a1 = fade * (0.44F - 0.26F * t1);
+            renderOrientedFrustumBand(matrix, wispVc,
+                    inst.start.add(fwd.scale(d0)), inst.start.add(fwd.scale(d1)),
+                    right, up, r0, r1, 18,
+                    coneHotR, coneHotG, coneHotB, a0, Math.max(0.03F * fade, a1));
+        }
+
+        // 2. Main VORTEX_PLUME_TEXTURE outer funnel sheath & custom per-Materia cone plumes
+        setShellTileUv(3.0F, 1.0F, gameTime * 0.11F + inst.seed * 0.1F, 0.0F, true);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.VORTEX_PLUME_TEXTURE));
         for (int b = 0; b < wallBands; b++) {
             float t0 = b / (float) wallBands;
             float t1 = (b + 1) / (float) wallBands;
@@ -6159,19 +6856,15 @@ public final class SpellWorldVfxRenderer {
             float d1 = 0.30F + t1 * activeReach;
             float r0 = d0 * coneTan * 0.94F;
             float r1 = d1 * coneTan * 0.94F;
-            float a0 = fade * (0.36F - 0.24F * t0);
-            float a1 = fade * (0.36F - 0.24F * t1);
+            float a0 = fade * (0.46F - 0.28F * t0);
+            float a1 = fade * (0.46F - 0.28F * t1);
             renderOrientedFrustumBand(matrix, vc,
                     inst.start.add(fwd.scale(d0)), inst.start.add(fwd.scale(d1)),
                     right, up, r0, r1, 22,
                     (b % 2 == 0) ? pr : ar, (b % 2 == 0) ? pg : ag, (b % 2 == 0) ? pb : ab,
                     a0, Math.max(0.03F * fade, a1));
         }
-
-        // 2. Spinning muzzle Wind-Rose seal at hand / origin
-        Vec3 muzzle = inst.start.add(fwd.scale(0.32D));
-        renderOrientedRing(matrix, vc, muzzle, right, up, 0.16F, 0.24F, 18, ar, ag, ab, 0.86F * fade);
-        renderOrientedStarPolygon(matrix, vc, muzzle, right, up, 0.23F, 8, -gameTime * 0.24F, 1.0F, 1.0F, 1.0F, 0.78F * fade);
+        resetDefaultInteriorUv();
 
         // 3. 7 forward-surging sonic compression hoops expanding continuously along the cone
         int ringCount = 7;
@@ -7599,7 +8292,7 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderSkyfallPillar(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -7611,10 +8304,20 @@ public final class SpellWorldVfxRenderer {
         float inFrac = Math.min(0.10F, 10.0F / Math.max(1, inst.maxTicks));
         float outFrac = Math.max(0.74F, 1.0F - (20.0F / Math.max(1, inst.maxTicks)));
         float fade = computeEnvelope(progress, inFrac, outFrac);
+        if (fade <= 0.005F) return;
         float radius = inst.radiusOrScale;
 
         Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
         Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
+
+        // Render overhead SKYFALL_RIFTS_TEXTURE gate + 3D SKYFALL_RIM_CURTAIN_TEXTURE collar + ground filigree target ring for EVERY Skyfall!
+        Vec3 skyGateCenter = resolveSkyfallGateCenter(inst);
+        float skyGateRad = resolveSkyfallGateRadius(inst);
+        renderSkyfallOverheadGateAndTarget(matrix, router, inst.essence, ground, skyGateCenter, skyGateRad,
+                fade, gameTime, inst.seed, pr, pg, pb, ar, ag, ab, true);
+
+        resetDefaultInteriorUv();
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.PILLAR_CORE_TEXTURE));
 
         // Section 6.3 Monsoon Cloudburst: dense tier-scaled 3D downpour (overhead dark-azure monsoon canopy, angled rain sheets & puddle ripples)!
         if (isHydroMateria(inst.essence)) {
@@ -8010,14 +8713,28 @@ public final class SpellWorldVfxRenderer {
             float hauntRad = Math.max(4.0F, radius);
             double riftH = resolveTierScaledSkyfallHeight(ground, inst.tier, 9.0D);
             Vec3 riftCenter = new Vec3(ground.x, ground.y + riftH, ground.z);
+            Vec3 worldUp = new Vec3(0.0D, 1.0D, 0.0D);
 
-            // 1. Ghostly aerial ossuary & soul-ectoplasm rift overhead
+            // 1. Ghostly aerial ossuary & soul-ectoplasm rift overhead ringed by 8 clutching skeletal ribs
             renderOrientedRing(matrix, vc, riftCenter, right, forward, hauntRad * 0.72F, hauntRad * 1.02F, 28,
-                    0.302F, 0.392F, 0.325F, 0.82F * fade);
-            renderOrientedRing(matrix, vc, riftCenter.add(0.0D, -0.10D, 0.0D), right, forward, 0.0F, hauntRad * 0.90F, 28,
-                    0.369F, 0.878F, 0.533F, 0.42F * fade);
-            renderOrientedStarPolygon(matrix, vc, riftCenter.add(0.0D, -0.14D, 0.0D), right, forward,
-                    hauntRad * 0.92F, 8, -gameTime * 0.04F + inst.seed, 0.902F, 0.875F, 0.812F, 0.80F * fade);
+                    0.302F, 0.392F, 0.325F, 0.84F * fade);
+            renderOrientedRing(matrix, vc, riftCenter.add(0.0D, -0.08D, 0.0D), right, forward, hauntRad * 0.42F, hauntRad * 0.88F, 28,
+                    0.235F, 0.910F, 0.847F, 0.36F * fade);
+            renderOrientedRing(matrix, vc, riftCenter.add(0.0D, -0.12D, 0.0D), right, forward, 0.0F, hauntRad * 0.76F, 28,
+                    0.369F, 0.878F, 0.533F, 0.38F * fade);
+            renderOrientedStarPolygon(matrix, vc, riftCenter.add(0.0D, -0.15D, 0.0D), right, forward,
+                    hauntRad * 0.92F, 8, -gameTime * 0.045F + inst.seed, 0.902F, 0.875F, 0.812F, 0.82F * fade);
+
+            for (int rIdx = 0; rIdx < 8; rIdx++) {
+                float rAng = (float) (Math.PI * 2.0D * rIdx / 8.0D) + gameTime * 0.03F;
+                Vec3 rDir = new Vec3(Mth.cos(rAng), 0.0D, Mth.sin(rAng));
+                Vec3 rTang = new Vec3(-Mth.sin(rAng), 0.0D, Mth.cos(rAng));
+                Vec3 ribOrigin = riftCenter.add(rDir.scale(hauntRad * 0.92D)).add(0.0D, -0.08D, 0.0D);
+                Vec3 ribAxis = rDir.scale(-0.55D).subtract(worldUp.scale(0.83D)).normalize();
+                Vec3 ribBend = rDir.scale(-0.85D).add(worldUp.scale(0.28D)).normalize();
+                renderSkeletalRibSpike(matrix, vc, ribOrigin, ribAxis, ribBend, rTang,
+                        Math.max(0.085F, hauntRad * 0.022F), Math.max(0.85F, hauntRad * 0.24F), 0.88F * fade);
+            }
 
             // Ground grave-haunt perimeter ring
             renderOrientedRing(matrix, vc, ground.add(0.0D, 0.05D, 0.0D), right, forward,
@@ -8025,35 +8742,94 @@ public final class SpellWorldVfxRenderer {
             renderOrientedRing(matrix, vc, ground.add(0.0D, 0.07D, 0.0D), right, forward,
                     hauntRad * 0.96F, hauntRad * 1.02F, 34, 0.369F, 0.878F, 0.533F, 0.72F * fade);
 
-            // 2. 14 swooping 3D hooded spectral wraiths dive-bombing along helical arcs!
-            int wraithCount = 14;
-            for (int w = 0; w < wraithCount; w++) {
-                float diveCycle = ((gameTime * (0.055F + 0.012F * (w % 3)) + hashFloat(w, 61)) % 1.0F);
-                float rFrac = (float) Math.sqrt((w + 0.5D) / wraithCount) * 0.88F;
-                float baseAng = w * 2.39996F + inst.seed * 0.21F;
-                float swoopAng = baseAng + diveCycle * 2.15F * ((w % 2 == 0) ? 1.0F : -1.0F);
-                double wx = ground.x + Mth.cos(swoopAng) * hauntRad * rFrac;
-                double wz = ground.z + Mth.sin(swoopAng) * hauntRad * rFrac;
-                double wy = Mth.lerp(diveCycle * diveCycle, riftCenter.y - 0.35D, ground.y + 0.38D);
+            // 2. 14 flying/swooping 3D tombstone spectral skulls (#4D6453 cranium + cheekbones + snapping jaw +
+            //    soul-cyan/ectoplasmic eye sockets) & orbiting/trailing 3D femur/rib bones banking down from the rift!
+            int skullCount = 14;
+            for (int s = 0; s < skullCount; s++) {
+                float diveCycle = ((gameTime * (0.055F + 0.012F * (s % 3)) + hashFloat(s, 61)) % 1.0F);
+                float rFrac = (float) Math.sqrt((s + 0.5D) / skullCount) * 0.88F;
+                float turnSign = (s % 2 == 0) ? 1.0F : -1.0F;
+                float baseAng = s * 2.39996F + inst.seed * 0.21F;
+                float swoopAng = baseAng + diveCycle * 2.15F * turnSign;
+                double sx = ground.x + Mth.cos(swoopAng) * hauntRad * rFrac;
+                double sz = ground.z + Mth.sin(swoopAng) * hauntRad * rFrac;
+                double sy = Mth.lerp(diveCycle * diveCycle, riftCenter.y - 0.35D, ground.y + 0.42D);
 
-                Vec3 wraithPos = new Vec3(wx, wy, wz);
-                Vec3 diveDir = new Vec3(-Mth.sin(swoopAng) * 0.45D, -0.88D, Mth.cos(swoopAng) * 0.45D).normalize();
-                Vec3 wRight = buildPerpendicularRight(diveDir);
-                Vec3 wUp = diveDir.cross(wRight).normalize();
-                float wAlpha = fade * (diveCycle < 0.92F ? 1.0F : (1.0F - (diveCycle - 0.92F) / 0.08F));
+                Vec3 skullPos = new Vec3(sx, sy, sz);
+                Vec3 diveDir = new Vec3(-Mth.sin(swoopAng) * 0.48D * turnSign, -0.86D, Mth.cos(swoopAng) * 0.48D * turnSign).normalize();
+                Vec3 baseRight = buildPerpendicularRight(diveDir);
+                Vec3 baseUp = diveDir.cross(baseRight).normalize();
 
-                renderSpectralSkullHead(matrix, vc, wraithPos, diveDir, wRight, wUp, 0.20F, wAlpha);
-                // Tattered #4D6453 wraith shroud & streaming #5EE088 soul-ectoplasm tail behind the swooping skull!
-                Vec3 shroudMid = wraithPos.subtract(diveDir.scale(0.65D));
-                Vec3 shroudTail = wraithPos.subtract(diveDir.scale(1.65D)).add(wRight.scale(0.14D * Mth.sin(gameTime * 0.3F + w)));
-                renderCrossSegment(matrix, vc, wraithPos, shroudMid, 0.22F, 0.302F, 0.392F, 0.325F, 0.86F * wAlpha);
-                renderCrossSegment(matrix, vc, shroudMid, shroudTail, 0.13F, 0.369F, 0.878F, 0.533F, 0.82F * wAlpha);
+                // Bank into the helical dive arc while chattering/snapping the lower jaw!
+                float bankRoll = 0.42F * turnSign * Mth.sin(diveCycle * (float) Math.PI);
+                float cosB = Mth.cos(bankRoll);
+                float sinB = Mth.sin(bankRoll);
+                Vec3 bankedRight = baseRight.scale(cosB).add(baseUp.scale(sinB)).normalize();
+                Vec3 bankedUp = baseUp.scale(cosB).subtract(baseRight.scale(sinB)).normalize();
+
+                float sAlpha = fade * (diveCycle < 0.92F ? 1.0F : (1.0F - (diveCycle - 0.92F) / 0.08F));
+                float jawSnap = Mth.abs(Mth.sin(gameTime * 0.44F + s * 1.37F));
+
+                renderFlyingTombstoneSkull(matrix, vc, skullPos, diveDir, bankedRight, bankedUp, 0.24F, jawSnap, sAlpha);
+
+                // Orbiting & trailing 3D spectral femur bones + curved rib shards spiraling in the skull's wake
+                for (int b = 0; b < 2; b++) {
+                    float boneOrbit = gameTime * 0.34F + s * 1.9F + b * (float) Math.PI;
+                    double trailBack = 0.48D + b * 0.44D;
+                    double orbitR = 0.24D + 0.08D * b;
+                    Vec3 radial = bankedRight.scale(Mth.cos(boneOrbit) * orbitR)
+                            .add(bankedUp.scale(Mth.sin(boneOrbit) * orbitR));
+                    Vec3 boneCenter = skullPos.subtract(diveDir.scale(trailBack)).add(radial);
+                    Vec3 boneAxis = bankedRight.scale(-Mth.sin(boneOrbit) * 0.72D)
+                            .add(bankedUp.scale(Mth.cos(boneOrbit) * 0.52D))
+                            .subtract(diveDir.scale(0.46D))
+                            .normalize();
+                    renderSpectralFemurBone(matrix, vc, boneCenter, boneAxis, 0.42F, 0.036F, 0.92F * sAlpha);
+                }
+
+                float ribSpin = -gameTime * 0.28F + s * 1.15F;
+                Vec3 ribAnchor = skullPos.subtract(diveDir.scale(0.34D));
+                Vec3 ribOut = bankedRight.scale(Mth.cos(ribSpin)).add(bankedUp.scale(Mth.sin(ribSpin))).normalize();
+                Vec3 ribTang = diveDir.cross(ribOut).normalize();
+                renderSkeletalRibSpike(matrix, vc, ribAnchor.add(ribOut.scale(0.14D)),
+                        ribOut.scale(0.70D).subtract(diveDir.scale(0.71D)).normalize(),
+                        ribOut.scale(-0.82D).subtract(diveDir.scale(0.40D)).normalize(),
+                        ribTang, 0.034F, 0.46F, 0.88F * sAlpha);
+
+                // Ectoplasmic soul-cyan & soul-green slipstream filament trailing from the diving skull
+                Vec3 wakeMid = skullPos.subtract(diveDir.scale(0.58D));
+                Vec3 wakeTail = skullPos.subtract(diveDir.scale(1.38D))
+                        .add(bankedRight.scale(0.12D * Mth.sin(gameTime * 0.32F + s)));
+                renderCrossSegment(matrix, vc, skullPos.subtract(diveDir.scale(0.16D)), wakeMid,
+                        0.085F, 0.235F, 0.910F, 0.847F, 0.84F * sAlpha);
+                renderCrossSegment(matrix, vc, wakeMid, wakeTail,
+                        0.052F, 0.369F, 0.878F, 0.533F, 0.72F * sAlpha);
 
                 if (diveCycle > 0.78F) {
                     float impT = (diveCycle - 0.78F) / 0.22F;
                     float impR = 0.25F + impT * 1.05F;
-                    renderOrientedRing(matrix, vc, new Vec3(wx, ground.y + 0.05D, wz), right, forward,
-                            impR * 0.76F, impR, 14, 0.369F, 0.878F, 0.533F, (1.0F - impT) * 0.88F * fade);
+                    renderOrientedRing(matrix, vc, new Vec3(sx, ground.y + 0.05D, sz), right, forward,
+                            impR * 0.76F, impR, 14, 0.235F, 0.910F, 0.847F, (1.0F - impT) * 0.88F * fade);
+                }
+            }
+
+            // 3. Swirling cyclone of 10 loose spectral bone shards & curved ribs orbiting beneath the aerial rift
+            int looseBoneCount = 10;
+            for (int lb = 0; lb < looseBoneCount; lb++) {
+                float orbitAng = -gameTime * (0.075F + 0.015F * (lb % 3)) + (float) (Math.PI * 2.0D * lb / looseBoneCount);
+                double bandFrac = 0.28D + 0.56D * hashFloat(lb, 109);
+                double bandR = hauntRad * (0.34D + 0.52D * hashFloat(lb, 173));
+                double bx = ground.x + Mth.cos(orbitAng) * bandR;
+                double bz = ground.z + Mth.sin(orbitAng) * bandR;
+                double by = Mth.lerp(bandFrac, ground.y + 0.85D, riftCenter.y - 0.55D)
+                        + 0.22D * Mth.sin(gameTime * 0.18F + lb);
+                Vec3 bPos = new Vec3(bx, by, bz);
+                Vec3 tang = new Vec3(-Mth.sin(orbitAng), 0.18D * Mth.cos(gameTime * 0.22F + lb), Mth.cos(orbitAng)).normalize();
+                if ((lb & 1) == 0) {
+                    renderSpectralFemurBone(matrix, vc, bPos, tang, 0.52F, 0.042F, 0.86F * fade);
+                } else {
+                    Vec3 radIn = new Vec3(-Mth.cos(orbitAng), 0.25D, -Mth.sin(orbitAng)).normalize();
+                    renderSkeletalRibSpike(matrix, vc, bPos, tang, radIn, worldUp, 0.040F, 0.56F, 0.86F * fade);
                 }
             }
             return;
@@ -9533,16 +10309,16 @@ public final class SpellWorldVfxRenderer {
         float pulse = 0.92F + 0.08F * Mth.sin(gameTime * 0.32F + inst.seed);
         float beamWidth = Math.max(0.26F, radius * 0.28F) * pulse * (0.35F + 0.65F * fade);
 
-        // Overhead Celestial Sky-Rift Crown at skyTop so looking up reveals the open heavens!
+        // Overhead Celestial Sky-Rift Crown at skyTop + PILLAR_CORE_TEXTURE orbital sky column
         float crownRad = Math.max(beamWidth * 2.8F, radius * 0.88F);
         renderOrientedRing(matrix, vc, skyTop, right, forward, crownRad * 0.86F, crownRad, 30, pr, pg, pb, 0.80F * fade);
-        renderOrientedRing(matrix, vc, skyTop.add(0.0D, -0.12D, 0.0D), right, forward,
-                crownRad * 0.45F, crownRad * 0.56F, 24, ar, ag, ab, 0.75F * fade);
         renderOrientedStarPolygon(matrix, vc, skyTop.add(0.0D, -0.06D, 0.0D), right, forward,
                 crownRad * 0.86F, 8, gameTime * 0.05F + inst.seed, 1.0F, 1.0F, 1.0F, 0.72F * fade);
 
-        renderTube(matrix, vc, currentBottom, skyTop, beamWidth * 0.46F, 10, 1.0F, 1.0F, 1.0F, 0.94F * fade, FULL_LIGHT);
-        renderTube(matrix, vc, currentBottom, skyTop, beamWidth * 1.15F, 12, pr, pg, pb, 0.52F * fade, FULL_LIGHT);
+        renderTubeUv(matrix, vc, currentBottom, skyTop, beamWidth * 0.46F, 10,
+                0.0F, 1.0F, 0.05F, 0.95F, true, -gameTime * 0.06F, 1.0F, 1.0F, 1.0F, 0.94F * fade, FULL_LIGHT);
+        renderTubeUv(matrix, vc, currentBottom, skyTop, beamWidth * 1.15F, 12,
+                0.0F, 2.0F, 0.05F, 0.95F, true, gameTime * 0.045F, pr, pg, pb, 0.62F * fade, FULL_LIGHT);
 
         // 4 continuously cascading sky halo collars descending the orbital beam
         for (int c = 0; c < 4; c++) {
@@ -9553,69 +10329,455 @@ public final class SpellWorldVfxRenderer {
                     beamWidth * 1.45F, beamWidth * 2.25F, 22, ar, ag, ab, 0.74F * cFade);
         }
 
-        // Ground impact dome & repeating shockwave rings once beam touches down
+        // Ground impact dome & repeating SHOCKWAVE_RING_TEXTURE rings once beam touches down
         if (elapsedTicks >= 6.0F) {
             renderHemisphereShell(matrix, vc, ground, radius * 0.68F * pulse, 6, 20, pr, pg, pb, 0.26F * fade);
-            renderOrientedRing(matrix, vc, ground.add(0.0D, 0.05D, 0.0D), right, forward,
-                    radius * 0.92F, radius * 1.00F, 30, pr, pg, pb, 0.66F * fade);
-
+            VertexConsumer shockVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE));
             for (int w = 0; w < 2; w++) {
                 float wt = ((gameTime * 0.045F + w * 0.5F) % 1.0F);
                 float shockR = radius * (0.22F + 0.82F * (1.0F - (1.0F - wt) * (1.0F - wt)));
-                float wAlpha = (1.0F - wt) * 0.82F * fade;
-                renderOrientedRing(matrix, vc, ground.add(0.0D, 0.06D, 0.0D), right, forward,
-                        shockR * 0.82F, shockR, 28, ar, ag, ab, wAlpha);
+                float wAlpha = (1.0F - wt) * 0.86F * fade;
+                renderPlanarAtlasDisc(matrix, shockVc, ground.add(0.0D, 0.06D + w * 0.01D, 0.0D), right, forward,
+                        shockR, gameTime * 0.04F * (w == 0 ? 1.0F : -1.0F),
+                        0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, wAlpha);
             }
         }
     }
 
+    private static void renderSkyfallOverheadGateAndTarget(
+            Matrix4f matrix,
+            VfxBufferRouter router,
+            EssenceType essence,
+            Vec3 ground,
+            Vec3 gateCenter,
+            float gateRad,
+            float fade,
+            float gameTime,
+            int seed,
+            float pr, float pg, float pb,
+            float ar, float ag, float ab,
+            boolean includeGroundSeal
+    ) {
+        if (gateRad <= 0.05F || fade <= 0.005F) return;
+        Vec3 flatRight = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 flatFwd = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 downAxis = new Vec3(0.0D, -1.0D, 0.0D);
+        Vec3 upAxis = new Vec3(0.0D, 1.0D, 0.0D);
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.45F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.45F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.45F, ab, 1.0F);
+        float spin = gameTime * 0.032F + seed * 0.53F;
+
+        // 1. Overhead SKYFALL_RIFTS_TEXTURE 3x2 cell (strict 2px guard inset: (col*64+2)/192 .. (col*64+62)/192, (row*64+2)/128 .. (row*64+62)/128)
+        int cell = SpellVfxRenderTypes.resolveSkyfallRiftCell(essence);
+        int col = cell % 3;
+        int row = cell / 3;
+        float u0 = (col * 64.0F + 2.0F) / 192.0F;
+        float u1 = (col * 64.0F + 62.0F) / 192.0F;
+        float v0 = (row * 64.0F + 2.0F) / 128.0F;
+        float v1 = (row * 64.0F + 62.0F) / 128.0F;
+
+        VertexConsumer riftVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(essence, SpellVfxRenderTypes.SKYFALL_RIFTS_TEXTURE));
+        renderPlanarAtlasDisc(matrix, riftVc, gateCenter, flatRight, flatFwd,
+                gateRad * 1.05F, spin, u0, v0, u1, v1, pr, pg, pb, 0.94F * fade);
+        renderPlanarAtlasDisc(matrix, riftVc, gateCenter.add(0.0D, -0.06D, 0.0D), flatRight, flatFwd,
+                gateRad * 0.84F, -spin * 1.35F, u0, v0, u1, v1, hotR, hotG, hotB, 0.86F * fade);
+
+        // 2. Ornate CAST_CIRCLE_ATLAS_TEXTURE framing astrolabe around the overhead Skyfall gate
+        VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+        renderCastAtlasCellDisc(matrix, castVc, gateCenter.add(0.0D, -0.025D, 0.0D), flatRight, flatFwd,
+                gateRad * 1.12F, -spin * 0.75F, 0, 0, ar, ag, ab, 0.80F * fade);
+
+        // 3. 3D cylindrical hanging underside collar using SKYFALL_RIM_CURTAIN_TEXTURE
+        VertexConsumer curtainVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(essence, SpellVfxRenderTypes.SKYFALL_RIM_CURTAIN_TEXTURE));
+        float curtainH = Math.clamp(gateRad * 0.28F, 0.52F, 2.40F);
+        float curtainTiles = Math.max(4.0F, Math.round(gateRad * 1.5F));
+        renderFiligreeCrownCylinder(matrix, curtainVc,
+                gateCenter, downAxis, flatRight, flatFwd,
+                gateRad * 0.96F, gateRad * 0.90F, curtainH,
+                24, curtainTiles, spin * 0.55F,
+                0.04F, 0.96F,
+                pr, pg, pb, 0.90F * fade, 0.66F * fade);
+
+        // 4. Ground filigree target ring (ARCANE_RUNE_RING_TEXTURE + FILIGREE_CORNER_SCROLLS_TEXTURE + raised 3D FILIGREE_CROWN_BAND_TEXTURE)
+        if (includeGroundSeal) {
+            Vec3 floorPos = ground.add(0.0D, 0.045D, 0.0D);
+            VertexConsumer runeVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(essence, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+            renderPlanarAtlasDisc(matrix, runeVc, floorPos, flatRight, flatFwd,
+                    gateRad * 1.01F, -spin * 0.90F,
+                    0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.82F * fade);
+
+            VertexConsumer scrollVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(essence, SpellVfxRenderTypes.FILIGREE_CORNER_SCROLLS_TEXTURE));
+            renderPlanarAtlasDisc(matrix, scrollVc, floorPos.add(0.0D, 0.01D, 0.0D), flatRight, flatFwd,
+                    gateRad * 1.13F, spin * 0.60F,
+                    0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.76F * fade);
+
+            VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+            float floorCrownH = Math.clamp(gateRad * 0.14F, 0.24F, 0.68F);
+            renderFiligreeCrownCylinder(matrix, crownVc,
+                    floorPos, upAxis, flatRight, flatFwd,
+                    gateRad * 0.97F, gateRad * 1.02F, floorCrownH,
+                    24, curtainTiles, -spin * 0.50F,
+                    0.96F, 0.04F,
+                    ar, ag, ab, 0.82F * fade, 0.62F * fade);
+        }
+    }
+
     // =========================================================================
-    // 9. DIMENSIONAL BLINK RIFT & WARP STREAK
+    // 9. VOLUMETRIC BLINK CLOUD-PUFFS, MIST CORRIDOR & WORMHOLE RIFTS
     // =========================================================================
 
     private static void renderBlinkRift(
             Matrix4f matrix,
-            VertexConsumer vc,
-            Camera camera,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
+            float gameTime,
             float pr, float pg, float pb,
             float ar, float ag, float ab
     ) {
+        // #8 Umbral & #33 Abyss: strictly zero-fog at arrival (depOnly whisper-faint departure shadow sink at most!)
+        if (isStealthDepartureOnlyBlink(inst.essence)) {
+            float depFade = computeEnvelope(progress, 0.06F, 0.48F);
+            if (depFade <= 0.005F) return;
+            Vec3 depFloor = inst.start.add(0.0D, 0.035D, 0.0D);
+            Vec3 flatRight = new Vec3(1.0D, 0.0D, 0.0D);
+            Vec3 flatFwd = new Vec3(0.0D, 0.0D, 1.0D);
+            VertexConsumer depVc = router.vc(SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+            renderPlanarAtlasDisc(matrix, depVc, depFloor, flatRight, flatFwd,
+                    0.72F * (1.0F - 0.35F * progress), -gameTime * 0.06F + inst.seed,
+                    0.0F, 0.0F, 1.0F, 1.0F, 0.14F, 0.11F, 0.18F, 0.24F * depFade);
+            return;
+        }
+
         boolean persistentTwoWayWormhole = inst.essence == EssenceType.VOID && inst.maxTicks >= 80;
         float fade = persistentTwoWayWormhole
                 ? computeEnvelope(progress, 0.06F, 0.88F)
                 : computeEnvelope(progress, 0.08F, 0.56F);
+        if (fade <= 0.005F) return;
         float openScale = persistentTwoWayWormhole
                 ? (0.72F + 0.28F * fade)
-                : (0.35F + 0.65F * fade);
+                : (0.45F + 0.55F * fade);
         Vec3 depCenter = inst.start.add(0.0D, 1.05D, 0.0D);
         Vec3 arrCenter = inst.endOrDir.add(0.0D, 1.05D, 0.0D);
+        Vec3 flatRight = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 flatFwd = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 upAxis = new Vec3(0.0D, 1.0D, 0.0D);
 
-        if (persistentTwoWayWormhole) {
-            // Section 6.11 Wormhole Transit: twin full-height 5-second two-way cosmic wormhole doorways (#41304E)!
-            renderVerticalDiamondPortalRim(matrix, vc, depCenter, camera, 0.72F * openScale, 1.52F * openScale,
-                    0.255F, 0.188F, 0.306F, 0.780F, 0.490F, 1.000F, fade);
-            renderVerticalDiamondPortalRim(matrix, vc, arrCenter, camera, 0.72F * openScale, 1.52F * openScale,
-                    0.255F, 0.188F, 0.306F, 0.780F, 0.490F, 1.000F, fade);
-            // Dark event-horizon portal interiors
-            renderOctahedron(matrix, vc, depCenter, 0.32F * openScale, 0.045F, 0.025F, 0.070F, 0.94F * fade);
-            renderOctahedron(matrix, vc, arrCenter, 0.32F * openScale, 0.045F, 0.025F, 0.070F, 0.94F * fade);
-            if (depCenter.distanceToSqr(arrCenter) > 0.25D) {
-                renderCrossSegment(matrix, vc, depCenter, arrCenter, 0.045F * openScale, 0.255F, 0.188F, 0.306F, 0.45F * fade);
-                renderCrossSegment(matrix, vc, depCenter, arrCenter, 0.018F * openScale, 0.780F, 0.490F, 1.000F, 0.72F * fade);
+        // #10 Void: crisp 2-way cosmic wormholes framed with IMPACT_RIFT_TEXTURE + subtle BLINK_CLOUD_PUFF_TEXTURE abyssal rim puffs!
+        if (inst.essence == EssenceType.VOID) {
+            float spin = gameTime * 0.08F + inst.seed;
+            float riftW = (persistentTwoWayWormhole ? 0.92F : 0.68F) * openScale;
+            float riftH = (persistentTwoWayWormhole ? 1.62F : 1.32F) * openScale;
+
+            VertexConsumer riftVc = router.vc(SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.IMPACT_RIFT_TEXTURE));
+            renderVerticalRiftFrame(matrix, riftVc, depCenter, router.camera, riftW, riftH, 0.780F, 0.490F, 1.000F, 0.96F * fade);
+            renderVerticalRiftFrame(matrix, riftVc, arrCenter, router.camera, riftW, riftH, 0.780F, 0.490F, 1.000F, 0.96F * fade);
+
+            VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+            renderCastAtlasCellDisc(matrix, castVc, inst.start.add(0.0D, 0.04D, 0.0D), flatRight, flatFwd,
+                    0.85F * openScale, spin, 0, 0, 0.780F, 0.490F, 1.000F, 0.88F * fade);
+            renderCastAtlasCellDisc(matrix, castVc, inst.endOrDir.add(0.0D, 0.04D, 0.0D), flatRight, flatFwd,
+                    0.85F * openScale, -spin, 0, 0, 0.780F, 0.490F, 1.000F, 0.88F * fade);
+
+            if (!persistentTwoWayWormhole && depCenter.distanceToSqr(arrCenter) > 0.25D) {
+                VertexConsumer wakeVc = router.vc(SpellVfxRenderTypes.spellVolumetricFog(SpellVfxRenderTypes.BLINK_MIST_WAKE_TEXTURE));
+                float wakeLen = (float) depCenter.distanceTo(arrCenter);
+                renderCrossSegmentUv(matrix, wakeVc, depCenter, arrCenter, 0.24F * openScale,
+                        -gameTime * 0.06F, wakeLen * 0.35F - gameTime * 0.06F, 0.08F, 0.92F,
+                        0.38F, 0.22F, 0.56F, 0.46F * fade);
             }
+
+            // Subtle abyssal rim puffs hugging the outer doorway perimeter (center stays crystal-clear!)
+            VertexConsumer puffVc = router.vc(SpellVfxRenderTypes.spellVolumetricFog(SpellVfxRenderTypes.BLINK_CLOUD_PUFF_TEXTURE));
+            emitBlinkVolumetricPuffs(matrix, puffVc, router, inst, progress, gameTime, fade,
+                    0.133F, 0.043F, 0.231F, 0.557F, 0.267F, 0.925F, true);
             return;
         }
 
-        renderVerticalDiamondPortalRim(matrix, vc, depCenter, camera, 0.48F * openScale, 1.18F * openScale, pr, pg, pb, ar, ag, ab, fade);
-        renderVerticalDiamondPortalRim(matrix, vc, arrCenter, camera, 0.54F * openScale, 1.28F * openScale, pr, pg, pb, ar, ag, ab, fade);
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.45F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.45F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.45F, ab, 1.0F);
+        float spin = gameTime * 0.09F + inst.seed;
 
-        // Sleek warp-streak ribbon connecting departure & arrival
+        // 1. Departure & Arrival Filigree Ground Circles + Phase Rift Flashes
+        Vec3 depFloor = inst.start.add(0.0D, 0.04D, 0.0D);
+        Vec3 arrFloor = inst.endOrDir.add(0.0D, 0.04D, 0.0D);
+        float circleRad = (0.78F + inst.tier * 0.04F) * openScale;
+
+        VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+        renderCastAtlasCellDisc(matrix, castVc, depFloor, flatRight, flatFwd, circleRad, spin, 0, 0, pr, pg, pb, 0.88F * fade);
+        renderCastAtlasCellDisc(matrix, castVc, arrFloor, flatRight, flatFwd, circleRad * 1.08F, -spin * 1.15F, 0, 0, pr, pg, pb, 0.92F * fade);
+        renderCastAtlasCellDisc(matrix, castVc, arrFloor.add(0.0D, 0.015D, 0.0D), flatRight, flatFwd, circleRad * 0.72F, spin * 1.4F, 1, 0, hotR, hotG, hotB, 0.86F * fade);
+
+        VertexConsumer scrollVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CORNER_SCROLLS_TEXTURE));
+        renderPlanarAtlasDisc(matrix, scrollVc, depFloor.add(0.0D, 0.008D, 0.0D), flatRight, flatFwd,
+                circleRad * 1.16F, -spin * 0.65F, 0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.80F * fade);
+        renderPlanarAtlasDisc(matrix, scrollVc, arrFloor.add(0.0D, 0.008D, 0.0D), flatRight, flatFwd,
+                circleRad * 1.22F, spin * 0.65F, 0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.84F * fade);
+
+        VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, crownVc, depFloor, upAxis, flatRight, flatFwd,
+                circleRad * 0.95F, circleRad * 1.02F, 0.24F * openScale, 16, 4.0F, spin * 0.5F,
+                0.96F, 0.04F, ar, ag, ab, 0.84F * fade, 0.66F * fade);
+        renderFiligreeCrownCylinder(matrix, crownVc, arrFloor, upAxis, flatRight, flatFwd,
+                circleRad * 1.02F, circleRad * 1.10F, 0.28F * openScale, 16, 4.0F, -spin * 0.5F,
+                0.96F, 0.04F, ar, ag, ab, 0.88F * fade, 0.70F * fade);
+
+        VertexConsumer riftVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.IMPACT_RIFT_TEXTURE));
+        renderVerticalRiftFrame(matrix, riftVc, depCenter, router.camera, 0.48F * openScale, 1.08F * openScale, pr, pg, pb, 0.72F * fade);
+        renderVerticalRiftFrame(matrix, riftVc, arrCenter, router.camera, 0.54F * openScale, 1.18F * openScale, hotR, hotG, hotB, 0.78F * fade);
+
+        // 2. BLINK_MIST_WAKE_TEXTURE 3D volumetric fog corridor connecting departure & arrival
+        float[] shade = resolveBlinkVolumetricShading(inst.essence, pr, pg, pb, ar, ag, ab);
         if (depCenter.distanceToSqr(arrCenter) > 0.25D) {
-            renderCrossSegment(matrix, vc, depCenter, arrCenter, 0.08F * openScale, pr, pg, pb, 0.52F * fade);
-            renderCrossSegment(matrix, vc, depCenter, arrCenter, 0.03F * openScale, 1.0F, 1.0F, 1.0F, 0.86F * fade);
+            VertexConsumer wakeVc = router.vc(SpellVfxRenderTypes.spellVolumetricFog(SpellVfxRenderTypes.BLINK_MIST_WAKE_TEXTURE));
+            float wakeLen = (float) depCenter.distanceTo(arrCenter);
+            float uStart = -gameTime * 0.055F;
+            float uEnd = uStart + Math.max(0.65F, wakeLen * 0.28F);
+            float midR = Mth.lerp(0.5F, shade[0], shade[3]);
+            float midG = Mth.lerp(0.5F, shade[1], shade[4]);
+            float midB = Mth.lerp(0.5F, shade[2], shade[5]);
+            renderCrossSegmentUv(matrix, wakeVc, depCenter, arrCenter, 0.52F * openScale,
+                    uStart, uEnd, 0.08F, 0.92F, midR, midG, midB, 0.48F * fade);
+            renderCrossSegmentUv(matrix, wakeVc, depCenter.add(0.0D, -0.32D, 0.0D), arrCenter.add(0.0D, -0.32D, 0.0D), 0.42F * openScale,
+                    uStart + 0.35F, uEnd + 0.35F, 0.08F, 0.92F, shade[0], shade[1], shade[2], 0.38F * fade);
         }
+
+        // 3. 26 Back-to-Front Camera-Sorted 3D Volumetric Cloud Puffs (BLINK_CLOUD_PUFF_TEXTURE, world-Y botRGB -> topRGB self-shading!)
+        VertexConsumer puffVc = router.vc(SpellVfxRenderTypes.spellVolumetricFog(SpellVfxRenderTypes.BLINK_CLOUD_PUFF_TEXTURE));
+        emitBlinkVolumetricPuffs(matrix, puffVc, router, inst, progress, gameTime, fade,
+                shade[0], shade[1], shade[2], shade[3], shade[4], shade[5], false);
+    }
+
+    private static void renderVerticalRiftFrame(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 center,
+            Camera camera,
+            float halfW,
+            float halfH,
+            float r, float g, float b, float a
+    ) {
+        Vec3 toCam = camera.getPosition().subtract(center);
+        Vec3 horiz = new Vec3(toCam.x, 0.0D, toCam.z);
+        Vec3 right = horiz.lengthSqr() > 1.0E-4D ? new Vec3(-horiz.z, 0.0D, horiz.x).normalize() : new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 p0 = center.subtract(right.scale(halfW)).add(0.0D, -halfH, 0.0D);
+        Vec3 p1 = center.add(right.scale(halfW)).add(0.0D, -halfH, 0.0D);
+        Vec3 p2 = center.add(right.scale(halfW)).add(0.0D, halfH, 0.0D);
+        Vec3 p3 = center.subtract(right.scale(halfW)).add(0.0D, halfH, 0.0D);
+        emitDoubleSidedQuadUv(matrix, vc, p0, p1, p2, p3,
+                0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F,
+                r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
+    }
+
+    private static void emitBlinkVolumetricPuffs(
+            Matrix4f matrix,
+            VertexConsumer puffVc,
+            VfxBufferRouter router,
+            SpellWorldVfxManager.ActiveVfxInstance inst,
+            float progress,
+            float gameTime,
+            float fade,
+            float botR, float botG, float botB,
+            float topR, float topG, float topB,
+            boolean rimOnlyWormhole
+    ) {
+        int puffCount = rimOnlyWormhole ? 8 : 26;
+        double[] px = new double[puffCount];
+        double[] py = new double[puffCount];
+        double[] pz = new double[puffCount];
+        float[] pRad = new float[puffCount];
+        float[] pSpin = new float[puffCount];
+        float[] pAlpha = new float[puffCount];
+        double[] distSq = new double[puffCount];
+        int[] order = new int[puffCount];
+
+        Vec3 span = inst.endOrDir.subtract(inst.start);
+        boolean hasCorridor = span.lengthSqr() > 0.36D;
+        float billow = 0.62F + 0.56F * Mth.sin(Math.min(1.0F, progress * 1.25F) * (float) (Math.PI * 0.5D));
+
+        for (int i = 0; i < puffCount; i++) {
+            order[i] = i;
+            float h1 = hashFloat(inst.seed * 31 + i, 101);
+            float h2 = hashFloat(inst.seed * 31 + i, 211);
+            float h3 = hashFloat(inst.seed * 31 + i, 307);
+
+            Vec3 anchor;
+            double radialSpread;
+            double baseLift;
+            if (rimOnlyWormhole) {
+                anchor = (i < 4) ? inst.start : inst.endOrDir;
+                int local = i & 3;
+                float ang = (float) (Math.PI * 0.5D * local) + progress * 0.55F;
+                radialSpread = 0.72D;
+                baseLift = 0.55D + (local % 2) * 0.85D;
+                px[i] = anchor.x + Mth.cos(ang) * radialSpread;
+                py[i] = anchor.y + baseLift + 0.14D * progress;
+                pz[i] = anchor.z + Mth.sin(ang) * radialSpread;
+                pRad[i] = (0.44F + 0.18F * h1) * billow;
+                pAlpha[i] = 0.36F * fade;
+            } else if (i < 12) {
+                // 12 Departure phase-cloud billows
+                anchor = inst.start;
+                float ang = (float) (Math.PI * 2.0D * i / 12.0D) + h1 * 0.55F + progress * (i % 2 == 0 ? 0.45F : -0.45F);
+                radialSpread = (0.22D + 0.62D * h2) * (0.75D + 0.65D * progress);
+                baseLift = 0.28D + 1.45D * h3 + 0.42D * progress;
+                px[i] = anchor.x + Mth.cos(ang) * radialSpread;
+                py[i] = anchor.y + baseLift;
+                pz[i] = anchor.z + Mth.sin(ang) * radialSpread;
+                pRad[i] = (0.54F + 0.42F * h1) * billow;
+                pAlpha[i] = (0.58F + 0.24F * h2) * fade;
+            } else if (i < 22 || !hasCorridor) {
+                // 10 Arrival phase-cloud billows parting around the caster
+                int k = i - 12;
+                anchor = inst.endOrDir;
+                float ang = (float) (Math.PI * 2.0D * k / 10.0D) + h1 * 0.50F - progress * (k % 2 == 0 ? 0.42F : -0.42F);
+                radialSpread = (0.26D + 0.68D * h2) * (0.70D + 0.72D * progress);
+                baseLift = 0.26D + 1.48D * h3 + 0.36D * progress;
+                px[i] = anchor.x + Mth.cos(ang) * radialSpread;
+                py[i] = anchor.y + baseLift;
+                pz[i] = anchor.z + Mth.sin(ang) * radialSpread;
+                pRad[i] = (0.56F + 0.44F * h1) * billow;
+                pAlpha[i] = (0.56F + 0.24F * h2) * fade;
+            } else {
+                // 4 Mid-corridor wake cloud billows
+                float wt = (i - 21) / 5.0F;
+                Vec3 mid = inst.start.add(span.scale(wt));
+                px[i] = mid.x + (h1 - 0.5D) * 0.45D;
+                py[i] = mid.y + 0.65D + 0.75D * h2 + 0.25D * progress;
+                pz[i] = mid.z + (h3 - 0.5D) * 0.45D;
+                pRad[i] = (0.48F + 0.34F * h1) * billow;
+                pAlpha[i] = 0.46F * fade;
+            }
+
+            pSpin[i] = h2 * ((float) Math.PI * 2.0F) + ((i & 1) == 0 ? 1.0F : -1.0F) * (gameTime * 0.025F);
+            double dx = px[i] - router.camPos.x;
+            double dy = py[i] - router.camPos.y;
+            double dz = pz[i] - router.camPos.z;
+            distSq[i] = dx * dx + dy * dy + dz * dz;
+
+            // Smooth camera-eye proximity fade so blinking into arrival fog never pops at the near plane!
+            float dist3D = (float) Math.sqrt(distSq[i]);
+            float prox = Mth.clamp((dist3D - 0.35F) / 1.35F, 0.0F, 1.0F);
+            prox = prox * prox * (3.0F - 2.0F * prox);
+            pAlpha[i] *= prox;
+        }
+
+        // Strict back-to-front 3D sort (descending distSq)
+        for (int i = 1; i < puffCount; i++) {
+            int key = order[i];
+            double keyDist = distSq[key];
+            int j = i - 1;
+            while (j >= 0 && distSq[order[j]] < keyDist) {
+                order[j + 1] = order[j];
+                j--;
+            }
+            order[j + 1] = key;
+        }
+
+        int quad = SpellVfxRenderTypes.resolveBlinkPuffQuadrant(inst.essence);
+        int qx = quad & 1;
+        int qy = (quad >>> 1) & 1;
+        // Inset by 0.04F inside the 0.5x0.5 quadrant (on top of the 10px alpha=0 guard border)
+        float uMin = qx * 0.5F + 0.04F;
+        float uMax = qx * 0.5F + 0.46F;
+        float vMin = qy * 0.5F + 0.04F;
+        float vMax = qy * 0.5F + 0.46F;
+
+        Vec3 cRight = router.camRight;
+        Vec3 cUp = router.camUp;
+
+        for (int s = 0; s < puffCount; s++) {
+            int idx = order[s];
+            float alpha = Mth.clamp(pAlpha[idx], 0.0F, 0.92F);
+            float rad = pRad[idx];
+            if (alpha <= 0.008F || rad <= 0.02F) continue;
+
+            float cosS = Mth.cos(pSpin[idx]);
+            float sinS = Mth.sin(pSpin[idx]);
+            Vec3 uVec = cRight.scale(cosS * rad).add(cUp.scale(sinS * rad));
+            Vec3 vVec = cUp.scale(cosS * rad).subtract(cRight.scale(sinS * rad));
+
+            Vec3 center = new Vec3(px[idx], py[idx], pz[idx]);
+            Vec3 c0 = center.subtract(uVec).subtract(vVec);
+            Vec3 c1 = center.add(uVec).subtract(vVec);
+            Vec3 c2 = center.add(uVec).add(vVec);
+            Vec3 c3 = center.subtract(uVec).add(vVec);
+
+            float invDiam = 0.5F / Math.max(0.20F, rad);
+            float t0 = Mth.clamp(0.5F + (float) (c0.y - center.y) * invDiam, 0.0F, 1.0F);
+            float t1 = Mth.clamp(0.5F + (float) (c1.y - center.y) * invDiam, 0.0F, 1.0F);
+            float t2 = Mth.clamp(0.5F + (float) (c2.y - center.y) * invDiam, 0.0F, 1.0F);
+            float t3 = Mth.clamp(0.5F + (float) (c3.y - center.y) * invDiam, 0.0F, 1.0F);
+
+            boolean flipU = (idx & 1) != 0;
+            boolean flipV = (idx & 2) != 0;
+            float uL = flipU ? uMax : uMin;
+            float uR = flipU ? uMin : uMax;
+            float vB = flipV ? vMin : vMax;
+            float vT = flipV ? vMax : vMin;
+
+            puffVc.addVertex(matrix, (float) c0.x, (float) c0.y, (float) c0.z)
+                    .setColor(Mth.lerp(t0, botR, topR), Mth.lerp(t0, botG, topG), Mth.lerp(t0, botB, topB), alpha)
+                    .setUv(uL, vB).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+            puffVc.addVertex(matrix, (float) c1.x, (float) c1.y, (float) c1.z)
+                    .setColor(Mth.lerp(t1, botR, topR), Mth.lerp(t1, botG, topG), Mth.lerp(t1, botB, topB), alpha)
+                    .setUv(uR, vB).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+            puffVc.addVertex(matrix, (float) c2.x, (float) c2.y, (float) c2.z)
+                    .setColor(Mth.lerp(t2, botR, topR), Mth.lerp(t2, botG, topG), Mth.lerp(t2, botB, topB), alpha)
+                    .setUv(uR, vT).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+            puffVc.addVertex(matrix, (float) c3.x, (float) c3.y, (float) c3.z)
+                    .setColor(Mth.lerp(t3, botR, topR), Mth.lerp(t3, botG, topG), Mth.lerp(t3, botB, topB), alpha)
+                    .setUv(uL, vT).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+        }
+    }
+
+    /**
+     * Resolves world-Y volumetric cloud self-shading {@code [botR, botG, botB, topR, topG, topB]}
+     * matching {@code VoidFissureOutpourRenderer} vertical self-shading conventions.
+     */
+    private static float[] resolveBlinkVolumetricShading(
+            EssenceType essence,
+            float pr, float pg, float pb,
+            float ar, float ag, float ab
+    ) {
+        return switch (essence) {
+            // Glowing #FF6818 ember base -> #2A222B dark char-smoke crown
+            case OBLIVION, NETHER, PYRE, MAGMA, CATACLYSM, IGNIS, FERVOR, HEAT ->
+                    new float[]{1.000F, 0.408F, 0.094F, 0.165F, 0.133F, 0.169F};
+            // Phantasmal cyan soul-ember base -> dark slate soul-smoke crown
+            case SOULFIRE ->
+                    new float[]{0.114F, 0.941F, 0.898F, 0.106F, 0.173F, 0.196F};
+            // Shadowed #8C7352 dune base -> sunlit #E8D8B8 desert sand crown
+            case ARID, DUST, MIRAGE, DESOLATION ->
+                    new float[]{0.549F, 0.451F, 0.322F, 0.910F, 0.847F, 0.722F};
+            // Bioluminescent #34A853 marsh-vapor base -> #142E28 dark bog-mist crown
+            case MIASMA, BLIGHT, SPORE, UNDEAD, WRAITH, BARROW ->
+                    new float[]{0.204F, 0.659F, 0.325F, 0.078F, 0.180F, 0.157F};
+            // Cool #6898B8 underside -> bright #DCEEFF steam/sea-mist crown
+            case VAPOR, WATER, OASIS, SPRING, GENESIS, FLOW ->
+                    new float[]{0.408F, 0.596F, 0.722F, 0.863F, 0.933F, 1.000F};
+            // Sub-zero #4B86B4 cryo shadow -> #EEFAFF diamond hoarfrost crown
+            case FROZEN, GLACIAL, TAIGA, RIME, TERMINUS, AURORA, STASIS, FROST ->
+                    new float[]{0.294F, 0.525F, 0.706F, 0.933F, 0.980F, 1.000F};
+            // Stormcloud #2E4068 base -> ionized #FFF49C lightning-lit crown
+            case LIGHTNING, STATIC, STORM, ASTRAL, KINETIC, VOLT ->
+                    new float[]{0.180F, 0.251F, 0.408F, 1.000F, 0.957F, 0.612F};
+            // Deep forest #1A4D28 base -> sunlit #98E878 canopy mist
+            case NATURE, OVERGROWTH, SYLVAN, EMPYREAN, GROWTH, PRIMAL ->
+                    new float[]{0.102F, 0.302F, 0.157F, 0.596F, 0.910F, 0.471F};
+            default -> new float[]{
+                    Mth.clamp(pr * 0.55F, 0.05F, 1.0F),
+                    Mth.clamp(pg * 0.55F, 0.05F, 1.0F),
+                    Mth.clamp(pb * 0.62F, 0.05F, 1.0F),
+                    Mth.clamp(Mth.lerp(0.42F, ar, 1.0F), 0.12F, 1.0F),
+                    Mth.clamp(Mth.lerp(0.42F, ag, 1.0F), 0.12F, 1.0F),
+                    Mth.clamp(Mth.lerp(0.42F, ab, 1.0F), 0.12F, 1.0F)
+            };
+        };
     }
 
     // =========================================================================
@@ -9624,7 +10786,7 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderWardShell(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -9634,22 +10796,50 @@ public final class SpellWorldVfxRenderer {
         float inFrac = Math.min(0.12F, 10.0F / Math.max(1, inst.maxTicks));
         float outFrac = Math.max(0.62F, 1.0F - (18.0F / Math.max(1, inst.maxTicks)));
         float fade = computeEnvelope(progress, inFrac, outFrac);
+        if (fade <= 0.005F) return;
         float r = inst.radiusOrScale;
         Vec3 center = inst.start.add(0.0D, 0.9D, 0.0D);
-
+        Vec3 wardFloor = inst.start.add(0.0D, 0.04D, 0.0D);
+        Vec3 wardFlatX = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 wardFlatZ = new Vec3(0.0D, 0.0D, 1.0D);
         float rot = gameTime * 0.06F + inst.seed;
         Vec3 rx = new Vec3(Mth.cos(rot), 0.0D, Mth.sin(rot));
         Vec3 rz = new Vec3(-Mth.sin(rot), 0.0D, Mth.cos(rot));
         Vec3 ry = new Vec3(0.0D, 1.0D, 0.0D);
+
+        // 0. Base ARCANE_RUNE_RING_TEXTURE + raised 3D FILIGREE_CROWN_BAND_TEXTURE frame!
+        VertexConsumer wardRuneVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, wardRuneVc, wardFloor, wardFlatX, wardFlatZ,
+                r * 1.04F, -rot * 0.85F, 0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.84F * fade);
+
+        VertexConsumer wardCrownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, wardCrownVc,
+                wardFloor, ry, wardFlatX, wardFlatZ,
+                r * 0.96F, r * 1.03F, Math.clamp(r * 0.22F, 0.24F, 0.62F),
+                20, 4.0F, rot * 0.55F, 0.96F, 0.04F,
+                ar, ag, ab, 0.84F * fade, 0.66F * fade);
+
+        // Overlay WARD_FLARE_TEXTURE during initial barrier surge or fade-out shatter
+        if (progress < 0.28F || progress > 0.80F) {
+            float surgeAlpha = progress < 0.28F ? (1.0F - progress / 0.28F) : ((progress - 0.80F) / 0.20F);
+            setShellTileUv(3.0F, 2.0F, -gameTime * 0.025F, 0.0F, false);
+            VertexConsumer flareVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.WARD_FLARE_TEXTURE));
+            renderHemisphereShell(matrix, flareVc, center, r * 0.99F, 5, 16, ar, ag, ab, 0.36F * surgeAlpha * fade);
+        }
+
+        // Tile WARD_HEX_TEXTURE across upper & lower shells + custom per-Materia ward structures
+        setShellTileUv(4.0F, 2.0F, gameTime * 0.010F, 0.0F, false);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.WARD_HEX_TEXTURE));
 
         // 3 orthogonal rotating runic meridian hoops
         renderOrientedRing(matrix, vc, center, rx, rz, r * 0.94F, r, 24, pr, pg, pb, 0.65F * fade);
         renderOrientedRing(matrix, vc, center, rx, ry, r * 0.94F, r, 24, ar, ag, ab, 0.58F * fade);
         renderOrientedRing(matrix, vc, center, rz, ry, r * 0.94F, r, 24, 1.0F, 1.0F, 1.0F, 0.48F * fade);
 
-        // Soft upper + lower dome shimmer
-        renderHemisphereShell(matrix, vc, center, r * 0.96F, 5, 16, pr, pg, pb, 0.20F * fade);
-        renderLowerHemisphereShell(matrix, vc, center, r * 0.96F, 4, 16, pr, pg, pb, 0.14F * fade);
+        // Soft upper + lower dome shimmer with tiled hexagonal crystalline weave
+        renderHemisphereShell(matrix, vc, center, r * 0.96F, 5, 16, pr, pg, pb, 0.32F * fade);
+        renderLowerHemisphereShell(matrix, vc, center, r * 0.96F, 4, 16, pr, pg, pb, 0.24F * fade);
+        resetDefaultInteriorUv();
 
         // Air / Aura Slipstream Wind-Wall: 4 orbiting razor wind-blade crescents & ground Wind-Rose!
         if (isAerodynamicMateria(inst.essence)) {
@@ -9842,7 +11032,7 @@ public final class SpellWorldVfxRenderer {
     private static void renderPersistentEntityWard(
             Minecraft mc,
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWardClientManager.WardInstance ward,
             float partialTick,
             float gameTime
@@ -9919,6 +11109,53 @@ public final class SpellWorldVfxRenderer {
             ringAlpha = Mth.clamp(Mth.lerp(flare01, 0.54F, 0.98F) * env * lowShieldPulse, 0.0F, 0.99F);
             groundSealAlpha = Mth.clamp(Mth.lerp(flare01, 0.46F, 0.94F) * env, 0.0F, 0.98F);
         }
+
+        // 0. Base ARCANE_RUNE_RING_TEXTURE + raised 3D FILIGREE_CROWN_BAND_TEXTURE frame + WARD_FLARE_TEXTURE hit/shatter overlay!
+        Vec3 wardBasePos = feetPos.add(0.0D, 0.038D, 0.0D);
+        Vec3 wardBaseX = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 wardBaseZ = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 wardBaseUp = new Vec3(0.0D, 1.0D, 0.0D);
+        float wardBaseSpin = gameTime * 0.055F + ward.entityId * 1.37F;
+
+        VertexConsumer wardRuneVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(ward.primaryMateria, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, wardRuneVc, wardBasePos, wardBaseX, wardBaseZ,
+                baseRadius * 1.08F, -wardBaseSpin * 0.9F,
+                0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, groundSealAlpha * 0.90F);
+
+        VertexConsumer wardCrownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(ward.primaryMateria, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, wardCrownVc,
+                wardBasePos, wardBaseUp, wardBaseX, wardBaseZ,
+                baseRadius * 0.98F, baseRadius * 1.05F, Math.clamp(baseRadius * 0.22F, 0.20F, 0.48F),
+                18, 4.0F, wardBaseSpin * 0.55F, 0.96F, 0.04F,
+                ar, ag, ab, groundSealAlpha * 0.86F, groundSealAlpha * 0.65F);
+
+        if (flare01 > 0.04F || ward.isShattering()) {
+            float flareShellAlpha = ward.isShattering()
+                    ? Mth.clamp(0.68F * env, 0.0F, 0.95F)
+                    : Mth.clamp((localFirstPerson ? 0.28F : 0.56F) * flare01 * env, 0.0F, 0.92F);
+            setShellTileUv(3.0F, 2.0F, -gameTime * 0.025F, 0.0F, false);
+            VertexConsumer flareVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(ward.primaryMateria, SpellVfxRenderTypes.WARD_FLARE_TEXTURE));
+            renderHemisphereShell(matrix, flareVc, center, r * 0.99F, 5, 18,
+                    ar * 0.50F + 0.50F, ag * 0.50F + 0.50F, ab * 0.50F + 0.50F, flareShellAlpha);
+            renderLowerHemisphereShell(matrix, flareVc, center, r * 0.99F, 4, 18,
+                    ar, ag, ab, flareShellAlpha * 0.78F);
+
+            if (ward.isShattering()) {
+                VertexConsumer shSparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(ward.primaryMateria, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+                for (int sp = 0; sp < 8; sp++) {
+                    float spAng = (float) (Math.PI * 2.0D * sp / 8.0D) + ward.entityId * 0.4F;
+                    double spLift = ((sp % 3) - 1) * (baseRadius * 0.35D);
+                    Vec3 spPos = center.add(Mth.cos(spAng) * r * 1.04D, spLift, Mth.sin(spAng) * r * 1.04D);
+                    renderCameraSparkMote(matrix, shSparkVc, router, spPos,
+                            0.14F * env, spAng + shatterOutward * 2.4F, sp & 1, (sp >>> 1) & 1,
+                            1.0F, 0.98F, 0.92F, 0.95F * env);
+                }
+            }
+        }
+
+        // Tile WARD_HEX_TEXTURE across persistent 3D barrier shells, cryo-prisms & custom per-Materia shields
+        setShellTileUv(4.0F, 2.0F, gameTime * 0.008F, 0.0F, false);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.WARD_HEX_TEXTURE));
 
         // Special Full-Body 3D Solid Crystalline Ice Block Encasement (#5 Frozen Stasis — Flash-Freeze, Frost Nova, Cryo-Ray, Glacial Eidolon)!
         // Stationary chiseled hexagonal Glacial Cyan (#98DCF2) & Permafrost Blue (#2C82C9) crystal prism encasing the frozen victim!
@@ -10020,9 +11257,10 @@ public final class SpellWorldVfxRenderer {
             return;
         }
 
-        // 1. Continuous 3D Upper + Lower Barrier Dome Shell
-        renderHemisphereShell(matrix, vc, center, r * 0.97F, 5, 18, sr, sg, sb, upperShellAlpha);
-        renderLowerHemisphereShell(matrix, vc, center, r * 0.97F, 4, 18, sr, sg, sb, lowerShellAlpha);
+        // 1. Continuous 3D Upper + Lower Barrier Dome Shell (tiled WARD_HEX_TEXTURE)
+        renderHemisphereShell(matrix, vc, center, r * 0.97F, 5, 18, sr, sg, sb, Math.min(0.95F, upperShellAlpha * 1.35F));
+        renderLowerHemisphereShell(matrix, vc, center, r * 0.97F, 4, 18, sr, sg, sb, Math.min(0.92F, lowerShellAlpha * 1.35F));
+        resetDefaultInteriorUv();
 
         // Inner incandescent core flash dome when absorbing a hit or shattering
         if (flare01 > 0.06F) {
@@ -11449,7 +12687,7 @@ public final class SpellWorldVfxRenderer {
 
     private static void renderSummonPillar(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -11457,42 +12695,86 @@ public final class SpellWorldVfxRenderer {
             float ar, float ag, float ab
     ) {
         float fade = computeEnvelope(progress, 0.08F, 0.58F);
+        if (fade <= 0.005F) return;
         float r = inst.radiusOrScale;
         Vec3 base = inst.start.add(0.0D, 0.05D, 0.0D);
         Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
-        Vec3 forward = new Vec3(0.0D, 0.0D, 0.0D).add(0.0D, 0.0D, 1.0D);
+        Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 upAxis = new Vec3(0.0D, 1.0D, 0.0D);
 
-        // Ground ritual circle + inscribed star
-        renderOrientedRing(matrix, vc, base, right, forward, r * 0.90F, r, 28, pr, pg, pb, 0.82F * fade);
-        renderOrientedStarPolygon(matrix, vc, base.add(0.0D, 0.015D, 0.0D), right, forward,
-                r * 0.90F, isAerodynamicMateria(inst.essence) ? 8 : 6, gameTime * 0.07F + inst.seed, ar, ag, ab, 0.78F * fade);
-
-        // Rising ritual column (reaches full height crisply, then holds luminous sanctuary column)
         float colSurge = Mth.clamp(progress / 0.28F, 0.0F, 1.0F);
         double colH = 3.8D * (0.35F + 0.65F * (1.0F - (1.0F - colSurge) * (1.0F - colSurge)));
+        Vec3 midDeck = base.add(0.0D, colH * 0.46D, 0.0D);
         Vec3 top = base.add(0.0D, colH, 0.0D);
         float colW = 0.35F + 0.65F * fade;
-        renderTube(matrix, vc, base, top, r * 0.32F * colW, 12, pr, pg, pb, 0.38F * fade, FULL_LIGHT);
-        renderTube(matrix, vc, base, top, r * 0.12F * colW, 8, 1.0F, 1.0F, 1.0F, 0.82F * fade, FULL_LIGHT);
+        float spin = gameTime * 0.065F + inst.seed;
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.50F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.50F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.50F, ab, 1.0F);
 
-        // Three continuously ascending halo rings lifting up the summon column
+        // 1. Double-Decked Counter-Rotating Ritual Seal at Base & Mid-Height
+        VertexConsumer runeVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, runeVc, base, right, forward, r * 1.04F, spin,
+                0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.92F * fade);
+        renderPlanarAtlasDisc(matrix, runeVc, midDeck, right, forward, r * 0.82F, -spin * 1.25F,
+                0.0F, 0.0F, 1.0F, 1.0F, pr, pg, pb, 0.84F * fade);
         for (int h = 0; h < 3; h++) {
             float ht = ((gameTime * 0.06F + h / 3.0F) % 1.0F);
             Vec3 hPos = base.add(0.0D, ht * colH, 0.0D);
             float hFade = fade * Mth.sin(ht * (float) Math.PI);
-            renderOrientedRing(matrix, vc, hPos, right, forward,
-                    r * 0.65F, r * 0.84F, 22, ar, ag, ab, 0.78F * hFade);
+            renderPlanarAtlasDisc(matrix, runeVc, hPos, right, forward, r * 0.76F, spin * (h % 2 == 0 ? 1.4F : -1.4F),
+                    0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.78F * hFade);
         }
+
+        VertexConsumer sigilVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.RITUAL_INNER_SIGIL_TEXTURE));
+        renderPlanarAtlasDisc(matrix, sigilVc, base.add(0.0D, 0.015D, 0.0D), right, forward, r * 0.86F, -spin * 1.3F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.88F * fade);
+        renderPlanarAtlasDisc(matrix, sigilVc, midDeck.add(0.0D, 0.015D, 0.0D), right, forward, r * 0.66F, spin * 1.5F,
+                0.0F, 0.0F, 1.0F, 1.0F, hotR, hotG, hotB, 0.82F * fade);
+
+        VertexConsumer scrollVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CORNER_SCROLLS_TEXTURE));
+        renderPlanarAtlasDisc(matrix, scrollVc, base.add(0.0D, 0.008D, 0.0D), right, forward, r * 1.18F, -spin * 0.6F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.84F * fade);
+        renderPlanarAtlasDisc(matrix, scrollVc, midDeck.add(0.0D, 0.008D, 0.0D), right, forward, r * 0.94F, spin * 0.75F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.76F * fade);
+
+        VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, crownVc, base, upAxis, right, forward,
+                r * 0.96F, r * 1.03F, r * 0.26F, 20, 4.0F, spin * 0.55F,
+                0.96F, 0.04F, pr, pg, pb, 0.90F * fade, 0.72F * fade);
+        renderFiligreeCrownCylinder(matrix, crownVc, midDeck, upAxis, right, forward,
+                r * 0.76F, r * 0.82F, r * 0.20F, 18, 4.0F, -spin * 0.65F,
+                0.96F, 0.04F, ar, ag, ab, 0.82F * fade, 0.64F * fade);
+
+        VertexConsumer sparkVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_SPARK_FLAIR_TEXTURE));
+        int moteCount = 6 + inst.tier / 2;
+        for (int m = 0; m < moteCount; m++) {
+            float mCycle = ((gameTime * 0.05F + m / (float) moteCount) % 1.0F);
+            float mFade = fade * Mth.sin(mCycle * (float) Math.PI);
+            float mAng = spin * 1.8F + (float) (Math.PI * 2.0D * m / moteCount) + mCycle * 2.2F;
+            double mRad = r * (0.42D + 0.36D * (1.0F - mCycle));
+            Vec3 mPos = base.add(Mth.cos(mAng) * mRad, mCycle * colH, Mth.sin(mAng) * mRad);
+            renderCameraSparkMote(matrix, sparkVc, router, mPos, 0.11F * fade, mAng, m & 1, (m >>> 1) & 1,
+                    (m % 2 == 0) ? hotR : pr, (m % 2 == 0) ? hotG : pg, (m % 2 == 0) ? hotB : pb, 0.92F * mFade);
+        }
+
+        // 2. Rising Sanctuary Column wrapped in PILLAR_CORE_TEXTURE
+        resetDefaultInteriorUv();
+        VertexConsumer pillarVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.PILLAR_CORE_TEXTURE));
+        renderTubeUv(matrix, pillarVc, base, top, r * 0.36F * colW, 14,
+                0.0F, 2.0F, 0.05F, 0.95F, true, gameTime * 0.04F, pr, pg, pb, 0.56F * fade, FULL_LIGHT);
+        renderTubeUv(matrix, pillarVc, base, top, r * 0.15F * colW, 10,
+                0.0F, 1.0F, 0.05F, 0.95F, true, -gameTime * 0.06F, hotR, hotG, hotB, 0.92F * fade, FULL_LIGHT);
     }
 
     /**
-     * VFX 11: Towering 14-tier Volumetric Supercell Tornado Vortex with a continuous translucent swaying funnel wall,
-     * counter-spinning luminous inner eye-wall column, 6 wide helical slipstream ribbons, 8 orbiting razor wind-crescents,
-     * logarithmic ground suction spiral, and flared upper storm-anvil crown.
+     * VFX 11: Towering 14-tier Volumetric Supercell Tornado Vortex with counter-scrolling VORTEX_PLUME_TEXTURE
+     * and ELEMENTAL_WISPS_TEXTURE funnel walls, CAST_CIRCLE_ATLAS_TEXTURE throat ring, and SLASH_CRESCENT_TEXTURE blades.
      */
     private static void renderTornadoVortex(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -11500,20 +12782,90 @@ public final class SpellWorldVfxRenderer {
             float ar, float ag, float ab
     ) {
         float fade = computeEnvelope(progress, 0.08F, 0.85F);
+        if (fade <= 0.005F) return;
         Vec3 base = inst.start.add(0.0D, 0.06D, 0.0D);
         double totalH = Math.max(5.5D, inst.endOrDir.y - inst.start.y);
         float maxR = Math.max(1.8F, inst.radiusOrScale);
 
         Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
         Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
-
+        Vec3 upAxis = new Vec3(0.0D, 1.0D, 0.0D);
         float baseEyeR = maxR * 0.26F;
+        boolean darkBlend = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = darkBlend ? ar : Mth.lerp(0.50F, ar, 1.0F);
+        float hotG = darkBlend ? ag : Mth.lerp(0.50F, ag, 1.0F);
+        float hotB = darkBlend ? ab : Mth.lerp(0.50F, ab, 1.0F);
 
-        // 1. Ground Wind-Rose eye + 4 logarithmic inward suction spirals across the floor
-        renderOrientedRing(matrix, vc, base, right, forward, baseEyeR * 0.58F, baseEyeR * 1.12F, 26, ar, ag, ab, 0.88F * fade);
-        renderOrientedStarPolygon(matrix, vc, base.add(0.0D, 0.02D, 0.0D), right, forward,
-                maxR * 0.62F, 8, gameTime * 0.18F + inst.seed, pr, pg, pb, 0.66F * fade);
-        renderOrientedRing(matrix, vc, base.add(0.0D, 0.03D, 0.0D), right, forward, maxR * 0.88F, maxR * 1.00F, 32, pr, pg, pb, 0.50F * fade);
+        // Precompute swaying spine centers & radii across 14 vertical tiers
+        int tiers = 14;
+        Vec3[] centers = new Vec3[tiers];
+        float[] outerRadii = new float[tiers];
+        float[] innerRadii = new float[tiers];
+        for (int b = 0; b < tiers; b++) {
+            float t = b / (float) (tiers - 1);
+            double y = t * totalH;
+            double swayAmp = 0.30D * t * maxR * 0.36D;
+            double swayX = Math.sin(gameTime * 0.16D + t * 3.2D + inst.seed) * swayAmp;
+            double swayZ = Math.cos(gameTime * 0.14D + t * 2.8D + inst.seed) * swayAmp;
+            centers[b] = base.add(swayX, y, swayZ);
+            float curve = t * t * 0.68F + t * 0.32F;
+            outerRadii[b] = Mth.lerp(curve, baseEyeR, maxR * 1.08F);
+            innerRadii[b] = outerRadii[b] * 0.48F;
+        }
+
+        // 0. Spinning CAST_CIRCLE_ATLAS_TEXTURE filigree throat ring + FILIGREE_CROWN_BAND_TEXTURE collar at tornado eye
+        VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+        renderCastAtlasCellDisc(matrix, castVc, base, right, forward, maxR * 0.72F, gameTime * 0.16F + inst.seed,
+                0, 0, pr, pg, pb, 0.88F * fade);
+        renderCastAtlasCellDisc(matrix, castVc, base.add(0.0D, 0.02D, 0.0D), right, forward, baseEyeR * 1.35F, -gameTime * 0.24F,
+                1, 1, hotR, hotG, hotB, 0.92F * fade);
+
+        VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, crownVc, base, upAxis, right, forward,
+                baseEyeR * 1.15F, baseEyeR * 1.35F, Math.min(0.65F, baseEyeR * 0.55F),
+                18, 4.0F, gameTime * 0.14F, 0.96F, 0.04F,
+                ar, ag, ab, 0.86F * fade, 0.68F * fade);
+
+        // 1. Counter-scrolling ELEMENTAL_WISPS_TEXTURE inner eye-wall column
+        setShellTileUv(2.0F, 1.0F, -gameTime * 0.18F, 0.0F, true);
+        VertexConsumer wispVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ELEMENTAL_WISPS_TEXTURE));
+        for (int b = 0; b < tiers - 1; b++) {
+            float t0 = b / (float) (tiers - 1);
+            float t1 = (b + 1) / (float) (tiers - 1);
+            float innerA0 = (0.58F - 0.30F * t0) * fade;
+            float innerA1 = (0.58F - 0.30F * t1) * fade;
+            renderOrientedFrustumBand(matrix, wispVc, centers[b], centers[b + 1], right, forward,
+                    innerRadii[b], innerRadii[b + 1], 18,
+                    hotR, hotG, hotB, innerA0, innerA1);
+        }
+
+        // 2. Orbiting SLASH_CRESCENT_TEXTURE razor wind-shear crescents whipping around the cyclone
+        resetDefaultInteriorUv();
+        VertexConsumer slashVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SLASH_CRESCENT_TEXTURE));
+        for (int c = 0; c < 8; c++) {
+            float hFrac = 0.14F + 0.105F * c;
+            int idx = Math.clamp(Math.round(hFrac * (tiers - 1)), 0, tiers - 1);
+            float bladeAng = gameTime * (0.48F - 0.02F * c) + c * 1.35F;
+            float bladeR = outerRadii[idx] * 1.14F;
+            renderSweptWindCrescent(matrix, slashVc, centers[idx], right, forward,
+                    bladeR, bladeAng, 0.95F, Math.max(0.14F, bladeR * 0.10F),
+                    (c % 2 == 0) ? hotR : ar, (c % 2 == 0) ? hotG : ag, (c % 2 == 0) ? hotB : ab,
+                    0.88F * fade);
+        }
+
+        // 3. Main VORTEX_PLUME_TEXTURE outer cyclone wall + storm hoops & helical slipstreams
+        setShellTileUv(3.0F, 1.0F, gameTime * 0.14F, 0.0F, true);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.VORTEX_PLUME_TEXTURE));
+        for (int b = 0; b < tiers - 1; b++) {
+            float t0 = b / (float) (tiers - 1);
+            float t1 = (b + 1) / (float) (tiers - 1);
+            float outerA0 = (0.48F - 0.22F * t0) * fade;
+            float outerA1 = (0.48F - 0.22F * t1) * fade;
+            renderOrientedFrustumBand(matrix, vc, centers[b], centers[b + 1], right, forward,
+                    outerRadii[b], outerRadii[b + 1], 24,
+                    pr, pg, pb, outerA0, outerA1);
+        }
+        resetDefaultInteriorUv();
 
         for (int arm = 0; arm < 4; arm++) {
             float armBase = gameTime * 0.28F + (float) (Math.PI * 0.5D * arm);
@@ -11530,41 +12882,6 @@ public final class SpellWorldVfxRenderer {
             }
         }
 
-        // Precompute swaying spine centers & radii across 14 vertical tiers
-        int tiers = 14;
-        Vec3[] centers = new Vec3[tiers];
-        float[] outerRadii = new float[tiers];
-        float[] innerRadii = new float[tiers];
-        for (int b = 0; b < tiers; b++) {
-            float t = b / (float) (tiers - 1);
-            double y = t * totalH;
-            double swayAmp = 0.30D * t * maxR * 0.36D;
-            double swayX = Math.sin(gameTime * 0.16D + t * 3.2D + inst.seed) * swayAmp;
-            double swayZ = Math.cos(gameTime * 0.14D + t * 2.8D + inst.seed) * swayAmp;
-            centers[b] = base.add(swayX, y, swayZ);
-            float curve = t * t * 0.68F + t * 0.32F;
-            outerRadii[b] = Mth.lerp(curve, baseEyeR, maxR * 1.08F);
-            innerRadii[b] = outerRadii[b] * 0.42F;
-        }
-
-        // 2. Continuous Volumetric Outer Cyclone Wall + Luminous Inner Eye-Wall Core!
-        for (int b = 0; b < tiers - 1; b++) {
-            float t0 = b / (float) (tiers - 1);
-            float t1 = (b + 1) / (float) (tiers - 1);
-            float outerA0 = (0.34F - 0.18F * t0) * fade;
-            float outerA1 = (0.34F - 0.18F * t1) * fade;
-            renderOrientedFrustumBand(matrix, vc, centers[b], centers[b + 1], right, forward,
-                    outerRadii[b], outerRadii[b + 1], 24,
-                    pr, pg, pb, outerA0, outerA1);
-
-            float innerA0 = (0.48F - 0.26F * t0) * fade;
-            float innerA1 = (0.48F - 0.26F * t1) * fade;
-            renderOrientedFrustumBand(matrix, vc, centers[b], centers[b + 1], right, forward,
-                    innerRadii[b], innerRadii[b + 1], 18,
-                    1.0F, 1.0F, 1.0F, innerA0, innerA1);
-        }
-
-        // 3. Tilted counter-rotating storm hoops & flared upper Storm-Anvil Crown
         for (int b = 0; b < tiers; b++) {
             float t = b / (float) (tiers - 1);
             float funnelR = outerRadii[b];
@@ -11584,15 +12901,14 @@ public final class SpellWorldVfxRenderer {
         renderOrientedRing(matrix, vc, crownCenter, right, forward,
                 crownR * 0.92F, crownR * 1.26F, 30, ar, ag, ab, 0.56F * fade);
 
-        // 4. 6 wide helical slipstream ribbons spiraling up the swaying funnel wall
         int segs = 24;
         for (int strand = 0; strand < 6; strand++) {
             float phase0 = gameTime * 0.42F + (float) (Math.PI * 2.0D * strand / 6.0D);
             boolean ivory = (strand % 3 == 0);
             boolean accent = (strand % 3 == 1);
-            float sr = ivory ? 1.0F : (accent ? ar : pr);
-            float sg = ivory ? 1.0F : (accent ? ag : pg);
-            float sb = ivory ? 1.0F : (accent ? ab : pb);
+            float sr = ivory ? hotR : (accent ? ar : pr);
+            float sg = ivory ? hotG : (accent ? ag : pg);
+            float sb = ivory ? hotB : (accent ? ab : pb);
 
             for (int s = 0; s < segs; s++) {
                 float t0 = s / (float) segs;
@@ -11618,26 +12934,15 @@ public final class SpellWorldVfxRenderer {
                 renderCrossSegment(matrix, vc, p0, p1, 0.075F + 0.045F * t0, sr, sg, sb, 0.84F * fade);
             }
         }
-
-        // 5. 8 orbiting razor wind-shear crescents whipping around the cyclone!
-        for (int c = 0; c < 8; c++) {
-            float hFrac = 0.14F + 0.105F * c;
-            int idx = Math.clamp(Math.round(hFrac * (tiers - 1)), 0, tiers - 1);
-            float bladeAng = gameTime * (0.48F - 0.02F * c) + c * 1.35F;
-            float bladeR = outerRadii[idx] * 1.14F;
-            renderSweptWindCrescent(matrix, vc, centers[idx], right, forward,
-                    bladeR, bladeAng, 0.95F, Math.max(0.14F, bladeR * 0.10F),
-                    (c % 2 == 0) ? 1.0F : ar, (c % 2 == 0) ? 1.0F : ag, (c % 2 == 0) ? 1.0F : ab,
-                    0.86F * fade);
-        }
     }
 
     /**
-     * VFX 12: Explosive Flared Cyclone Geyser Plume (14-block Air Geyser Mine & 8-block Concussive Uppercut).
+     * VFX 12: Explosive Flared Cyclone Geyser Plume with counter-scrolling VORTEX_PLUME_TEXTURE
+     * and ELEMENTAL_WISPS_TEXTURE walls, PILLAR_CORE_TEXTURE inner jet, and CAST_CIRCLE_ATLAS_TEXTURE throat seal.
      */
     private static void renderGeyserPlume(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -11647,6 +12952,7 @@ public final class SpellWorldVfxRenderer {
         float inFrac = Math.min(0.08F, 6.0F / Math.max(1, inst.maxTicks));
         float outFrac = Math.max(0.65F, 1.0F - (16.0F / Math.max(1, inst.maxTicks)));
         float fade = computeEnvelope(progress, inFrac, outFrac);
+        if (fade <= 0.005F) return;
         float eruptProg = Mth.clamp((progress * inst.maxTicks) / 9.0F, 0.0F, 1.0F);
         Vec3 base = inst.start.add(0.0D, 0.05D, 0.0D);
         double maxH = Math.max(3.0D, inst.endOrDir.y - inst.start.y);
@@ -11656,17 +12962,53 @@ public final class SpellWorldVfxRenderer {
 
         Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
         Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
-
-        // 1. Ground Wind-Rose eruption seal + double expanding shockwave rings
+        Vec3 geyserUp = new Vec3(0.0D, 1.0D, 0.0D);
         float groundExpand = r * (0.62F + 0.42F * eruptProg);
-        renderOrientedRing(matrix, vc, base, right, forward, groundExpand * 0.80F, groundExpand, 28, pr, pg, pb, 0.88F * fade);
-        renderOrientedRing(matrix, vc, base.add(0.0D, 0.02D, 0.0D), right, forward,
-                groundExpand * 0.50F, groundExpand * 0.62F, 24, ar, ag, ab, 0.82F * fade);
-        renderOrientedStarPolygon(matrix, vc, base.add(0.0D, 0.03D, 0.0D), right, forward,
-                groundExpand * 0.88F, 8, gameTime * 0.22F + inst.seed, 1.0F, 1.0F, 1.0F, 0.78F * fade);
+        boolean geyserDark = SpellVfxRenderTypes.usesDarkNonAdditiveBlend(inst.essence);
+        float hotR = geyserDark ? ar : Mth.lerp(0.50F, ar, 1.0F);
+        float hotG = geyserDark ? ag : Mth.lerp(0.50F, ag, 1.0F);
+        float hotB = geyserDark ? ab : Mth.lerp(0.50F, ab, 1.0F);
 
-        // 2. Flared volumetric cyclone updraft funnel + blazing ivory-white inner jet
+        // 0. Spinning CAST_CIRCLE_ATLAS_TEXTURE throat seal + SHOCKWAVE_RING_TEXTURE + FILIGREE_CROWN_BAND_TEXTURE collar
+        VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+        renderCastAtlasCellDisc(matrix, castVc, base, right, forward, groundExpand * 0.96F, gameTime * 0.18F + inst.seed,
+                0, 0, pr, pg, pb, 0.92F * fade);
+        renderCastAtlasCellDisc(matrix, castVc, base.add(0.0D, 0.02D, 0.0D), right, forward, groundExpand * 0.62F, -gameTime * 0.24F,
+                1, 1, hotR, hotG, hotB, 0.94F * fade);
+
+        VertexConsumer shockVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, shockVc, base.add(0.0D, 0.01D, 0.0D), right, forward, groundExpand * 1.12F, -gameTime * 0.10F,
+                0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, 0.86F * fade);
+
+        VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, crownVc, base, geyserUp, right, forward,
+                groundExpand * 0.78F, groundExpand * 0.90F, Math.min(0.52F, r * 0.32F),
+                18, 4.0F, gameTime * 0.14F, 0.96F, 0.04F,
+                ar, ag, ab, 0.88F * fade, 0.70F * fade);
+
+        // 1. Inner pressurized geyser core column wrapped in PILLAR_CORE_TEXTURE
+        VertexConsumer pillarVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.PILLAR_CORE_TEXTURE));
+        renderTubeUv(matrix, pillarVc, base, top, r * 0.19F * (0.35F + 0.65F * fade), 10,
+                0.0F, 1.0F, 0.05F, 0.95F, true, -gameTime * 0.08F, hotR, hotG, hotB, 0.94F * fade, FULL_LIGHT);
+
+        // 2. Counter-scrolling ELEMENTAL_WISPS_TEXTURE inner updraft funnel
+        setShellTileUv(2.0F, 1.0F, -gameTime * 0.16F, 0.0F, true);
+        VertexConsumer wispVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ELEMENTAL_WISPS_TEXTURE));
         int funnelBands = 6;
+        for (int b = 0; b < funnelBands; b++) {
+            float t0 = b / (float) funnelBands;
+            float t1 = (b + 1) / (float) funnelBands;
+            Vec3 c0 = base.add(0.0D, t0 * currentH, 0.0D);
+            Vec3 c1 = base.add(0.0D, t1 * currentH, 0.0D);
+            float fr0 = r * (0.26F + 0.42F * t0 * t0);
+            float fr1 = r * (0.26F + 0.42F * t1 * t1);
+            renderOrientedFrustumBand(matrix, wispVc, c0, c1, right, forward, fr0, fr1, 18,
+                    hotR, hotG, hotB, (0.52F - 0.26F * t0) * fade, (0.52F - 0.26F * t1) * fade);
+        }
+
+        // 3. Main VORTEX_PLUME_TEXTURE flared cyclone updraft funnel & custom per-Materia geysers
+        setShellTileUv(3.0F, 1.0F, gameTime * 0.13F, 0.0F, true);
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.VORTEX_PLUME_TEXTURE));
         for (int b = 0; b < funnelBands; b++) {
             float t0 = b / (float) funnelBands;
             float t1 = (b + 1) / (float) funnelBands;
@@ -11675,9 +13017,9 @@ public final class SpellWorldVfxRenderer {
             float fr0 = r * (0.34F + 0.52F * t0 * t0);
             float fr1 = r * (0.34F + 0.52F * t1 * t1);
             renderOrientedFrustumBand(matrix, vc, c0, c1, right, forward, fr0, fr1, 20,
-                    pr, pg, pb, (0.46F - 0.24F * t0) * fade, (0.46F - 0.24F * t1) * fade);
+                    pr, pg, pb, (0.56F - 0.26F * t0) * fade, (0.56F - 0.26F * t1) * fade);
         }
-        renderTube(matrix, vc, base, top, r * 0.16F * (0.35F + 0.65F * fade), 10, 1.0F, 1.0F, 1.0F, 0.94F * fade, FULL_LIGHT);
+        resetDefaultInteriorUv();
 
         // 3. 4 fast-rising helical slipstream ribbons spiraling up the geyser
         int steps = 16;
@@ -11784,7 +13126,7 @@ public final class SpellWorldVfxRenderer {
      */
     private static void renderVacuumSphere(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float progress,
             float gameTime,
@@ -11802,24 +13144,88 @@ public final class SpellWorldVfxRenderer {
                 : maxR * (0.28F + 0.72F * (1.0F - (1.0F - outSurge) * (1.0F - outSurge)));
 
         Vec3 center = inst.start.add(0.0D, inward ? 0.9D : 0.35D, 0.0D);
-        // Full 360-degree spherical wind shell (upper + lower hemispheres)
-        renderHemisphereShell(matrix, vc, center, curR, 6, 22, pr, pg, pb, 0.36F * fade);
-        renderLowerHemisphereShell(matrix, vc, center, curR, 5, 22, pr, pg, pb, 0.24F * fade);
-
-        // 3 orthogonal swirling slipstream rings around the sphere
         float spin = gameTime * (inward ? -0.52F : 0.36F) + inst.seed;
+        Vec3 flatX = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 flatZ = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 upAxis = new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 groundBase = inst.start.add(0.0D, 0.04D, 0.0D);
+
+        resetDefaultInteriorUv();
+
+        // 1. Base Arcane Rune Ring + Raised 3D Filigree Crown Collar
+        VertexConsumer runeVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.ARCANE_RUNE_RING_TEXTURE));
+        renderPlanarAtlasDisc(matrix, runeVc, groundBase, flatX, flatZ,
+                curR * 0.92F, spin * 0.45F, 0.0F, 0.0F, 1.0F, 1.0F,
+                ar, ag, ab, 0.72F * fade);
+
+        VertexConsumer crownVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.FILIGREE_CROWN_BAND_TEXTURE));
+        renderFiligreeCrownCylinder(matrix, crownVc, groundBase, upAxis, flatX, flatZ,
+                curR * 0.88F, curR * 0.94F, Math.max(0.18F, curR * 0.16F),
+                16, 4.0F, -spin * 0.35F, 0.96F, 0.04F,
+                pr, pg, pb, 0.68F * fade, 0.18F * fade);
+
+        // 2. Ward Flare Shell Overlay on Initial Surge / Final Implosion Crunch
+        if ((inward && progress > 0.45F) || (!inward && progress < 0.32F)) {
+            float flareAlpha = inward ? ((progress - 0.45F) / 0.55F) : (1.0F - progress / 0.32F);
+            setShellTileUv(3.0F, 2.0F, -gameTime * 0.04F, 0.0F, false);
+            VertexConsumer flareVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.WARD_FLARE_TEXTURE));
+            renderHemisphereShell(matrix, flareVc, center, curR * 1.02F, 5, 18, ar, ag, ab, 0.52F * flareAlpha * fade);
+            renderLowerHemisphereShell(matrix, flareVc, center, curR * 1.02F, 4, 18, ar, ag, ab, 0.36F * flareAlpha * fade);
+            resetDefaultInteriorUv();
+        }
+
+        // 3. Final Vacuum Pop Shockwave Discs when collapsing air pocket snaps shut
+        if (inward && progress >= 0.68F) {
+            float popT = (progress - 0.68F) / 0.32F;
+            float popFade = 1.0F - popT;
+            float popR = maxR * (0.18F + 0.55F * popT);
+            VertexConsumer shockVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE));
+            renderPlanarAtlasDisc(matrix, shockVc, center, flatX, flatZ,
+                    popR, spin, 0.0F, 0.0F, 1.0F, 1.0F,
+                    1.0F, 1.0F, 1.0F, 0.92F * popFade);
+            renderPlanarAtlasDisc(matrix, shockVc, center.add(0.0D, -0.55D, 0.0D), flatX, flatZ,
+                    popR * 1.08F, -spin, 0.0F, 0.0F, 1.0F, 1.0F,
+                    ar, ag, ab, 0.78F * popFade);
+        }
+
+        // 4. Sweeping Razor Gale Crescents on SLASH_CRESCENT_TEXTURE
+        VertexConsumer slashVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SLASH_CRESCENT_TEXTURE));
+        if (inward) {
+            for (int c = 0; c < 4; c++) {
+                float cAng = -spin * 1.55F + (float) (Math.PI * 0.5D * c);
+                renderSweptWindCrescent(matrix, slashVc, center, flatX, flatZ,
+                        Math.max(0.22F, curR * 0.95F), cAng, 1.15F, Math.max(0.12F, curR * 0.11F),
+                        (c & 1) == 0 ? 1.0F : ar, (c & 1) == 0 ? 1.0F : ag, (c & 1) == 0 ? 1.0F : ab,
+                        0.82F * fade);
+            }
+        } else {
+            for (int c = 0; c < 6; c++) {
+                float cAng = spin * 1.35F + (float) (Math.PI * 2.0D * c / 6.0D);
+                double yBand = ((c % 3) - 1) * (curR * 0.28D);
+                float bandR = (float) Math.sqrt(Math.max(0.08D, curR * curR - yBand * yBand)) * 1.05F;
+                renderSweptWindCrescent(matrix, slashVc, center.add(0.0D, yBand, 0.0D),
+                        flatX, flatZ, bandR, cAng, 1.05F, Math.max(0.14F, curR * 0.10F),
+                        (c % 2 == 0) ? 1.0F : ar, (c % 2 == 0) ? 1.0F : ag, (c % 2 == 0) ? 1.0F : ab,
+                        0.88F * fade);
+            }
+        }
+
+        // 5. Full 360-degree WARD_HEX_TEXTURE Spherical Shell + Slipstream Hoops & Vacuum Ribbons
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellTranslucent(SpellVfxRenderTypes.WARD_HEX_TEXTURE));
+        setShellTileUv(4.0F, 2.0F, gameTime * (inward ? -0.025F : 0.018F), 0.0F, false);
+        renderHemisphereShell(matrix, vc, center, curR, 6, 22, pr, pg, pb, 0.42F * fade);
+        renderLowerHemisphereShell(matrix, vc, center, curR, 5, 22, pr, pg, pb, 0.28F * fade);
+        resetDefaultInteriorUv();
+
         Vec3 ux1 = new Vec3(Mth.cos(spin), 0.18D, Mth.sin(spin)).normalize();
         Vec3 uz1 = new Vec3(-Mth.sin(spin), 0.18D, Mth.cos(spin)).normalize();
         renderOrientedRing(matrix, vc, center.add(0.0D, curR * 0.22D, 0.0D), ux1, uz1,
                 curR * 0.90F, curR * 1.02F, 26, ar, ag, ab, 0.86F * fade);
 
         Vec3 ux2 = new Vec3(Mth.cos(-spin), 0.75D, Mth.sin(-spin)).normalize();
-        Vec3 uz2 = ux2.cross(new Vec3(0.0D, 1.0D, 0.0D)).normalize();
+        Vec3 uz2 = ux2.cross(upAxis).normalize();
         renderOrientedRing(matrix, vc, center, ux2, uz2,
                 curR * 0.88F, curR * 0.98F, 24, pr, pg, pb, 0.74F * fade);
-
-        Vec3 flatX = new Vec3(1.0D, 0.0D, 0.0D);
-        Vec3 flatZ = new Vec3(0.0D, 0.0D, 1.0D);
 
         if (inward) {
             // 12 logarithmic 3D inward-spiraling vacuum ribbons twisting into a blazing singularity flash!
@@ -11838,17 +13244,10 @@ public final class SpellWorldVfxRenderer {
                     float ph1 = elev * (1.0F - t1 * 0.65F);
                     Vec3 p0 = center.add(Mth.cos(th0) * Mth.cos(ph0) * sr0, Mth.sin(ph0) * sr0, Mth.sin(th0) * Mth.cos(ph0) * sr0);
                     Vec3 p1 = center.add(Mth.cos(th1) * Mth.cos(ph1) * sr1, Mth.sin(ph1) * sr1, Mth.sin(th1) * Mth.cos(ph1) * sr1);
-                    renderCrossSegment(matrix, vc, p0, p1, 0.048F,
+                    renderCrossSegmentUv(matrix, vc, p0, p1, 0.048F,
+                            t0 - gameTime * 0.18F, t1 - gameTime * 0.18F, 0.14F, 0.86F,
                             ivory ? 1.0F : ar, ivory ? 1.0F : ag, ivory ? 1.0F : ab, 0.88F * fade);
                 }
-            }
-            // 4 inward-sweeping razor wind crescents rushing into the collapsing vacuum core
-            for (int c = 0; c < 4; c++) {
-                float cAng = -spin * 1.55F + (float) (Math.PI * 0.5D * c);
-                renderSweptWindCrescent(matrix, vc, center, flatX, flatZ,
-                        Math.max(0.22F, curR * 0.95F), cAng, 1.15F, Math.max(0.12F, curR * 0.11F),
-                        (c & 1) == 0 ? 1.0F : ar, (c & 1) == 0 ? 1.0F : ag, (c & 1) == 0 ? 1.0F : ab,
-                        0.82F * fade);
             }
 
             float corePulse = 0.20F + 0.38F * progress;
@@ -11859,28 +13258,6 @@ public final class SpellWorldVfxRenderer {
                     voidBlackHole ? 0.070F : 1.0F,
                     0.96F * fade);
             renderOctahedron(matrix, vc, center, maxR * corePulse * 1.45F * fade, ar, ag, ab, 0.66F * fade);
-
-            // Final Vacuum Pop pressure-clap ring when the collapsing air pocket snaps shut!
-            if (progress >= 0.68F) {
-                float popT = (progress - 0.68F) / 0.32F;
-                float popFade = 1.0F - popT;
-                float popR = maxR * (0.14F + 0.48F * popT);
-                renderOrientedRing(matrix, vc, center, flatX, flatZ, popR * 0.82F, popR, 28,
-                        1.0F, 1.0F, 1.0F, 0.92F * popFade);
-                renderOrientedRing(matrix, vc, center.add(0.0D, -0.55D, 0.0D), flatX, flatZ, popR * 0.90F, popR * 1.08F, 26,
-                        ar, ag, ab, 0.78F * popFade);
-            }
-        } else {
-            // Outward Gust Shield: 6 curved sweeping gale-blade crescents orbiting the protective wind bubble!
-            for (int c = 0; c < 6; c++) {
-                float cAng = spin * 1.35F + (float) (Math.PI * 2.0D * c / 6.0D);
-                double yBand = ((c % 3) - 1) * (curR * 0.28D);
-                float bandR = (float) Math.sqrt(Math.max(0.08D, curR * curR - yBand * yBand)) * 1.05F;
-                renderSweptWindCrescent(matrix, vc, center.add(0.0D, yBand, 0.0D),
-                        flatX, flatZ, bandR, cAng, 1.05F, Math.max(0.14F, curR * 0.10F),
-                        (c % 2 == 0) ? 1.0F : ar, (c % 2 == 0) ? 1.0F : ag, (c % 2 == 0) ? 1.0F : ab,
-                        0.88F * fade);
-            }
         }
     }
 
@@ -12129,13 +13506,66 @@ public final class SpellWorldVfxRenderer {
         return desired;
     }
 
+    private static Vec3 resolveSkyfallGateCenter(SpellWorldVfxManager.ActiveVfxInstance inst) {
+        double baseH = switch (inst.essence) {
+            case NATURE -> 8.5D;
+            case UMBRAL, ARID, SPORE -> 8.6D;
+            case WATER, FLOW, UMBRAL_WATER, OVERGROWTH, DUST -> 8.8D;
+            case EARTH, UNDEAD, OASIS, VITAE -> 9.0D;
+            case LIGHTNING, STORM, BLOOD, AMBER -> 9.2D;
+            case VOID -> 9.35D;
+            case BLIGHT -> 9.4D;
+            case TAIGA, AURA -> 9.5D;
+            case NETHER, MAGMA, ECLIPSE, MIRAGE -> 9.6D;
+            case WRAITH -> 9.8D;
+            case VAPOR -> 10.0D;
+            case SOULFIRE, BARROW -> 10.2D;
+            case FROZEN, GLACIAL, RADIANT, NULL_R, NULL_U, DAWN, ABYSS, PYRE -> 10.5D;
+            case ASTRAL, AURORA -> 10.6D;
+            case AEGIS -> 11.0D;
+            case PENUMBRA, RIME, SPRING -> 11.2D;
+            case SYLVAN -> 11.4D;
+            case MIASMA, GENESIS -> 11.6D;
+            case STATIC, OBLIVION -> 11.8D;
+            case AETHER, ENTROPIC, CELESTIAL -> 13.0D;
+            case PRISMATIC -> 13.5D;
+            case EMPYREAN, CATACLYSM, TERMINUS -> 14.5D;
+            case ESCHATON, APOTHEOSIS -> 16.5D;
+            case ENTROPICA -> 17.0D;
+            default -> -1.0D;
+        };
+        if (baseH < 0.0D) {
+            return inst.endOrDir;
+        }
+        return inst.start.add(0.0D, resolveTierScaledSkyfallHeight(inst.start, inst.tier, baseH), 0.0D);
+    }
+
+    private static float resolveSkyfallGateRadius(SpellWorldVfxManager.ActiveVfxInstance inst) {
+        float minR = switch (inst.essence) {
+            case UMBRAL, UNDEAD -> 4.0F;
+            case VOID -> 4.5F;
+            case ARID, LIGHTNING -> 6.0F;
+            case TAIGA, OASIS, VITAE, BLOOD, AURA, AMBER, ECLIPSE -> 6.8F;
+            case DUST, SPORE -> 7.0F;
+            case STORM, OVERGROWTH, BLIGHT, ABYSS, AURORA, MIRAGE, PYRE -> 8.0F;
+            case BARROW, SYLVAN -> 10.0F;
+            case WRAITH, PENUMBRA, RIME, SPRING, STATIC, MIASMA, GENESIS, OBLIVION -> 12.0F;
+            case ASTRAL, SOULFIRE, VAPOR, NULL_R, NULL_U, DAWN, AEGIS, AETHER, ENTROPIC, CELESTIAL, PRISMATIC -> 14.0F;
+            case EMPYREAN, CATACLYSM, TERMINUS -> 16.0F;
+            case ESCHATON, APOTHEOSIS, ENTROPICA -> 20.0F;
+            default -> 1.2F;
+        };
+        return Math.max(minR, inst.radiusOrScale);
+    }
+
     /**
-     * Renders the translucent-emissive Materia aura shell, falling comet wake, and landing shock-ring
+     * Renders the overhead SKYFALL_RIFTS_TEXTURE portal + SKYFALL_RIM_CURTAIN_TEXTURE collar,
+     * falling BEAM_STREAK_TEXTURE comet wake, WARD_HEX_TEXTURE column seams, and landing SHOCKWAVE_RING_TEXTURE
      * around a 3D Skyfall Pseudoblock column ({@link SpellVfxEventPayload#VFX_SKYFALL_PSEUDOBLOCK}).
      */
     private static void renderSkyfallPseudoblockAura(
             Matrix4f matrix,
-            VertexConsumer vc,
+            VfxBufferRouter router,
             SpellWorldVfxManager.ActiveVfxInstance inst,
             float partialTick,
             float gameTime,
@@ -12156,7 +13586,40 @@ public final class SpellWorldVfxRenderer {
         float remTicks = Math.max(0.0F, inst.maxTicks - elapsed);
         float solidifyFlare = remTicks <= 8.0F ? (1.0F + (1.0F - remTicks / 8.0F) * 0.45F) : 1.0F;
 
-        // 4 glowing vertical corner seams & top/bottom framing edges signifying an active magical Pseudoblock
+        Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 targetGround = new Vec3(inst.endOrDir.x + 0.5D, inst.endOrDir.y + 0.04D, inst.endOrDir.z + 0.5D);
+
+        // 1. Overhead Skyfall Rift Portal while descending, or landing Shockwave Ring upon impact!
+        if (fallT < 1.0F) {
+            float gateFade = computeEnvelope(fallT, 0.10F, 0.82F);
+            Vec3 skyOriginGate = inst.start.add(0.0D, 0.35D, 0.0D);
+            renderSkyfallOverheadGateAndTarget(matrix, router, inst.essence, targetGround, skyOriginGate,
+                    1.18F * (0.65F + 0.35F * gateFade), gateFade, gameTime, inst.seed,
+                    pr, pg, pb, ar, ag, ab, false);
+
+            VertexConsumer castVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.CAST_CIRCLE_ATLAS_TEXTURE));
+            renderCastAtlasCellDisc(matrix, castVc, targetGround, right, forward,
+                    0.72F, -gameTime * 0.12F + inst.seed, 0, 0, ar, ag, ab, 0.70F * fallT);
+
+            Vec3 colTopCenter = new Vec3(curX + 0.5D, curY + colH, curZ + 0.5D);
+            Vec3 wakeTip = new Vec3(curX + 0.5D, Math.min(inst.start.y + colH, curY + colH + 2.4D), curZ + 0.5D);
+            VertexConsumer wakeVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.BEAM_STREAK_TEXTURE));
+            float u0 = -gameTime * 0.20F;
+            renderCrossSegmentUv(matrix, wakeVc, colTopCenter, wakeTip, 0.22F, u0, u0 + 1.25F, 0.08F, 0.92F, pr, pg, pb, 0.68F);
+            renderCrossSegmentUv(matrix, wakeVc, colTopCenter, wakeTip, 0.10F, u0, u0 + 1.25F, 0.08F, 0.92F, ar, ag, ab, 0.92F);
+        } else if (elapsed - fallTicks < 14.0F) {
+            float impT = (elapsed - fallTicks) / 14.0F;
+            float impR = 0.65F + 1.25F * impT;
+            float impAlpha = (1.0F - impT) * 0.92F;
+            VertexConsumer shockVc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.SHOCKWAVE_RING_TEXTURE));
+            renderPlanarAtlasDisc(matrix, shockVc, targetGround.add(0.0D, 0.01D, 0.0D), right, forward,
+                    impR, impT * 0.85F, 0.0F, 0.0F, 1.0F, 1.0F, ar, ag, ab, impAlpha);
+        }
+
+        // 2. 4 glowing vertical corner seams & top/bottom framing edges on WARD_HEX_TEXTURE
+        resetDefaultInteriorUv();
+        VertexConsumer vc = router.vc(SpellVfxRenderTypes.spellEnergyForEssence(inst.essence, SpellVfxRenderTypes.WARD_HEX_TEXTURE));
         double pad = 0.025D;
         double[][] corners = {{-pad, -pad}, {1.0D + pad, -pad}, {1.0D + pad, 1.0D + pad}, {-pad, 1.0D + pad}};
         for (int i = 0; i < 4; i++) {
@@ -12167,23 +13630,6 @@ public final class SpellWorldVfxRenderer {
             renderCrossSegment(matrix, vc, b0, t0, 0.026F * solidifyFlare, ar, ag, ab, 0.68F * pulse);
             renderCrossSegment(matrix, vc, b0, b1, 0.022F, pr, pg, pb, 0.58F * pulse);
             renderCrossSegment(matrix, vc, t0, t1, 0.022F, ar, ag, ab, 0.62F * pulse);
-        }
-
-        // Falling comet wake while descending, or brief impact ring right when the pseudoblock column slams into the ground!
-        Vec3 right = new Vec3(1.0D, 0.0D, 0.0D);
-        Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
-        if (fallT < 1.0F) {
-            Vec3 colTopCenter = new Vec3(curX + 0.5D, curY + colH, curZ + 0.5D);
-            Vec3 wakeTip = new Vec3(curX + 0.5D, Math.min(inst.start.y + colH, curY + colH + 2.4D), curZ + 0.5D);
-            renderCrossSegment(matrix, vc, colTopCenter, wakeTip, 0.18F, pr, pg, pb, 0.62F);
-            renderCrossSegment(matrix, vc, colTopCenter, wakeTip, 0.08F, ar, ag, ab, 0.88F);
-            renderOrientedRing(matrix, vc, new Vec3(inst.endOrDir.x + 0.5D, inst.endOrDir.y + 0.04D, inst.endOrDir.z + 0.5D),
-                    right, forward, 0.42F, 0.62F, 12, ar, ag, ab, 0.54F * fallT);
-        } else if (elapsed - fallTicks < 14.0F) {
-            float impT = (elapsed - fallTicks) / 14.0F;
-            float impR = 0.55F + 1.10F * impT;
-            renderOrientedRing(matrix, vc, new Vec3(inst.endOrDir.x + 0.5D, inst.endOrDir.y + 0.05D, inst.endOrDir.z + 0.5D),
-                    right, forward, impR * 0.76F, impR, 16, ar, ag, ab, (1.0F - impT) * 0.88F);
         }
     }
 
@@ -12279,6 +13725,114 @@ public final class SpellWorldVfxRenderer {
             renderOrientedRing(matrix, vc, eyePos, rightDir, upDir, 0.0F, radius * 0.22F, 6,
                     0.369F, 0.878F, 0.533F, 0.98F * alpha);
         }
+    }
+
+    /**
+     * Renders a flying 3D spectral skull for Section 6.10 <i>Spectral Soul Swarm</i> ({@code #4D6453} tombstone
+     * green-grey cranium + sculpted zygomatic cheekbones + snapping hinged lower jaw + glowing soul-cyan /
+     * ectoplasmic eye sockets).
+     */
+    private static void renderFlyingTombstoneSkull(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 center,
+            Vec3 fwdDir,
+            Vec3 rightDir,
+            Vec3 upDir,
+            float radius,
+            float jawSnapOpen,
+            float alpha
+    ) {
+        if (radius <= 0.015F || alpha <= 0.004F) return;
+
+        Vec3 craniumTop = center.add(upDir.scale(radius * 0.98D));
+        Vec3 craniumBase = center.subtract(upDir.scale(radius * 0.32D));
+        Vec3 brow = center.add(fwdDir.scale(radius * 0.98D)).add(upDir.scale(radius * 0.22D));
+        Vec3 occiput = center.subtract(fwdDir.scale(radius * 0.92D)).add(upDir.scale(radius * 0.14D));
+        Vec3 templeR = center.add(rightDir.scale(radius * 0.82D)).add(upDir.scale(radius * 0.28D));
+        Vec3 templeL = center.subtract(rightDir.scale(radius * 0.82D)).add(upDir.scale(radius * 0.28D));
+
+        // Sculpted protruding zygomatic cheekbones & upper maxilla
+        Vec3 cheekR = center.add(fwdDir.scale(radius * 0.58D))
+                .add(rightDir.scale(radius * 0.96D))
+                .subtract(upDir.scale(radius * 0.10D));
+        Vec3 cheekL = center.add(fwdDir.scale(radius * 0.58D))
+                .subtract(rightDir.scale(radius * 0.96D))
+                .subtract(upDir.scale(radius * 0.10D));
+        Vec3 maxilla = center.add(fwdDir.scale(radius * 1.02D)).subtract(upDir.scale(radius * 0.26D));
+
+        // #4D6453 desiccated tombstone green-grey cranium vault + sculpted cheekbones
+        emitDoubleSidedFlatQuad(matrix, vc, craniumTop, templeR, brow, craniumTop, 0.302F, 0.392F, 0.325F, 0.96F * alpha);
+        emitDoubleSidedFlatQuad(matrix, vc, craniumTop, brow, templeL, craniumTop, 0.302F, 0.392F, 0.325F, 0.96F * alpha);
+        emitDoubleSidedFlatQuad(matrix, vc, craniumTop, occiput, templeR, craniumTop, 0.245F, 0.325F, 0.268F, 0.94F * alpha);
+        emitDoubleSidedFlatQuad(matrix, vc, craniumTop, templeL, occiput, craniumTop, 0.245F, 0.325F, 0.268F, 0.94F * alpha);
+        emitDoubleSidedFlatQuad(matrix, vc, brow, templeR, cheekR, maxilla, 0.365F, 0.462F, 0.390F, 0.95F * alpha);
+        emitDoubleSidedFlatQuad(matrix, vc, brow, maxilla, cheekL, templeL, 0.365F, 0.462F, 0.390F, 0.95F * alpha);
+        emitDoubleSidedFlatQuad(matrix, vc, craniumBase, cheekR, occiput, craniumBase, 0.275F, 0.355F, 0.295F, 0.92F * alpha);
+        emitDoubleSidedFlatQuad(matrix, vc, craniumBase, occiput, cheekL, craniumBase, 0.275F, 0.355F, 0.295F, 0.92F * alpha);
+
+        // Bleached bone (#E6DFCF) zygomatic ridge & upper teeth bar
+        renderCrossSegment(matrix, vc, cheekL, maxilla, radius * 0.11F, 0.902F, 0.875F, 0.812F, 0.94F * alpha);
+        renderCrossSegment(matrix, vc, cheekR, maxilla, radius * 0.11F, 0.902F, 0.875F, 0.812F, 0.94F * alpha);
+
+        // Hinged snapping lower mandible chattering open and shut during flight!
+        double jawDrop = radius * (0.48D + 0.56D * Mth.clamp(jawSnapOpen, 0.0F, 1.0F));
+        double jawFwd = radius * (0.86D - 0.14D * Mth.clamp(jawSnapOpen, 0.0F, 1.0F));
+        Vec3 jawHingeL = center.add(fwdDir.scale(radius * 0.16D))
+                .subtract(rightDir.scale(radius * 0.68D))
+                .subtract(upDir.scale(radius * 0.28D));
+        Vec3 jawHingeR = center.add(fwdDir.scale(radius * 0.16D))
+                .add(rightDir.scale(radius * 0.68D))
+                .subtract(upDir.scale(radius * 0.28D));
+        Vec3 chinL = center.add(fwdDir.scale(jawFwd)).subtract(rightDir.scale(radius * 0.26D)).subtract(upDir.scale(jawDrop));
+        Vec3 chinR = center.add(fwdDir.scale(jawFwd)).add(rightDir.scale(radius * 0.26D)).subtract(upDir.scale(jawDrop));
+
+        renderCrossSegment(matrix, vc, jawHingeL, chinL, radius * 0.14F, 0.302F, 0.392F, 0.325F, 0.95F * alpha);
+        renderCrossSegment(matrix, vc, jawHingeR, chinR, radius * 0.14F, 0.302F, 0.392F, 0.325F, 0.95F * alpha);
+        renderCrossSegment(matrix, vc, chinL, chinR, radius * 0.13F, 0.902F, 0.875F, 0.812F, 0.96F * alpha);
+
+        // Glowing soul-cyan (#3CE8D8) & ectoplasmic green (#5EE088) eye sockets + trailing eye wisps
+        for (int side = -1; side <= 1; side += 2) {
+            Vec3 eyePos = center.add(fwdDir.scale(radius * 0.92D))
+                    .add(rightDir.scale(side * radius * 0.38D))
+                    .add(upDir.scale(radius * 0.12D));
+            renderOrientedRing(matrix, vc, eyePos, rightDir, upDir, radius * 0.10F, radius * 0.25F, 6,
+                    0.369F, 0.878F, 0.533F, 0.95F * alpha);
+            renderOrientedRing(matrix, vc, eyePos.add(fwdDir.scale(0.012D)), rightDir, upDir, 0.0F, radius * 0.14F, 6,
+                    0.235F, 0.910F, 0.847F, 0.99F * alpha);
+            Vec3 eyeTrail = eyePos.subtract(fwdDir.scale(radius * 1.45D)).add(upDir.scale(radius * 0.18D));
+            renderCrossSegment(matrix, vc, eyePos, eyeTrail, radius * 0.075F,
+                    0.235F, 0.910F, 0.847F, 0.82F * alpha);
+        }
+    }
+
+    /**
+     * Renders a 3D spectral femur / long-bone shard (ossuary shaft + twin condyle joint knobs at both ends)
+     * orbiting and tumbling around swooping spectral skulls.
+     */
+    private static void renderSpectralFemurBone(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 center,
+            Vec3 axisDir,
+            float length,
+            float shaftHalfWidth,
+            float alpha
+    ) {
+        if (length <= 0.02F || shaftHalfWidth <= 0.006F || alpha <= 0.004F) return;
+        Vec3 perp = buildPerpendicularRight(axisDir);
+        Vec3 endA = center.subtract(axisDir.scale(length * 0.5D));
+        Vec3 endB = center.add(axisDir.scale(length * 0.5D));
+
+        renderCrossSegment(matrix, vc, endA, endB, shaftHalfWidth, 0.302F, 0.392F, 0.325F, 0.92F * alpha);
+        renderCrossSegment(matrix, vc, endA, endB, shaftHalfWidth * 0.62F, 0.902F, 0.875F, 0.812F, 0.95F * alpha);
+
+        float knobR = shaftHalfWidth * 1.55F;
+        double spread = shaftHalfWidth * 1.05D;
+        renderOctahedron(matrix, vc, endA.add(perp.scale(spread)), knobR, 0.902F, 0.875F, 0.812F, 0.94F * alpha);
+        renderOctahedron(matrix, vc, endA.subtract(perp.scale(spread)), knobR, 0.302F, 0.392F, 0.325F, 0.92F * alpha);
+        renderOctahedron(matrix, vc, endB.add(perp.scale(spread)), knobR, 0.902F, 0.875F, 0.812F, 0.94F * alpha);
+        renderOctahedron(matrix, vc, endB.subtract(perp.scale(spread)), knobR, 0.302F, 0.392F, 0.325F, 0.92F * alpha);
     }
 
     private static void renderUmbralShadowNeedle(
@@ -12548,9 +14102,13 @@ public final class SpellWorldVfxRenderer {
             float a0, float a1
     ) {
         if ((r0 <= 0.002F && r1 <= 0.002F) || (a0 <= 0.004F && a1 <= 0.004F)) return;
+        float vBot = useShellTileUv ? (shellClampVerticalV ? 0.08F : activeShellScrollV) : 0.16F;
+        float vTop = useShellTileUv ? (shellClampVerticalV ? 0.92F : (activeShellTileV + activeShellScrollV)) : 0.84F;
         for (int i = 0; i < segments; i++) {
-            float ang0 = (float) (Math.PI * 2.0D * i / segments);
-            float ang1 = (float) (Math.PI * 2.0D * (i + 1) / segments);
+            float f0 = i / (float) segments;
+            float f1 = (i + 1) / (float) segments;
+            float ang0 = (float) (Math.PI * 2.0D * f0);
+            float ang1 = (float) (Math.PI * 2.0D * f1);
             Vec3 d0 = axisU.scale(Mth.cos(ang0)).add(axisV.scale(Mth.sin(ang0)));
             Vec3 d1 = axisU.scale(Mth.cos(ang1)).add(axisV.scale(Mth.sin(ang1)));
 
@@ -12559,11 +14117,22 @@ public final class SpellWorldVfxRenderer {
             Vec3 v11 = c1.add(d1.scale(r1));
             Vec3 v10 = c1.add(d0.scale(r1));
 
-            emitDoubleSidedQuad(matrix, vc, v00, v01, v11, v10,
-                    r, g, b, a0,
-                    r, g, b, a0,
-                    r, g, b, a1,
-                    r, g, b, a1);
+            if (useShellTileUv) {
+                float u0 = f0 * activeShellTileU + activeShellScrollU;
+                float u1 = f1 * activeShellTileU + activeShellScrollU;
+                emitDoubleSidedQuadUv(matrix, vc, v00, v01, v11, v10,
+                        u0, vBot, u1, vBot, u1, vTop, u0, vTop,
+                        r, g, b, a0,
+                        r, g, b, a0,
+                        r, g, b, a1,
+                        r, g, b, a1);
+            } else {
+                emitDoubleSidedQuad(matrix, vc, v00, v01, v11, v10,
+                        r, g, b, a0,
+                        r, g, b, a0,
+                        r, g, b, a1,
+                        r, g, b, a1);
+            }
         }
     }
 
@@ -12599,11 +14168,16 @@ public final class SpellWorldVfxRenderer {
             Vec3 out1 = center.add(d1.scale(radius + w1 * 0.25F));
             Vec3 in1 = center.add(d1.scale(Math.max(0.01F, radius - w1)));
 
-            emitDoubleSidedQuad(matrix, vc, in0, out0, out1, in1,
-                    r, g, b, a * 0.25F * prof0,
+            float u0 = Mth.lerp(t0, 0.06F, 0.94F);
+            float u1 = Mth.lerp(t1, 0.06F, 0.94F);
+            float vIn = Mth.lerp(0.10F, activeStripV0, activeStripV1);
+            float vOut = Mth.lerp(0.92F, activeStripV0, activeStripV1);
+            emitDoubleSidedQuadUv(matrix, vc, in0, out0, out1, in1,
+                    u0, vIn, u0, vOut, u1, vOut, u1, vIn,
+                    r, g, b, a * 0.30F * prof0,
                     1.0F, 1.0F, 1.0F, a * prof0,
                     1.0F, 1.0F, 1.0F, a * prof1,
-                    r, g, b, a * 0.25F * prof1);
+                    r, g, b, a * 0.30F * prof1);
         }
     }
 
@@ -12618,37 +14192,55 @@ public final class SpellWorldVfxRenderer {
     ) {
         if (radius <= 0.02F || a <= 0.005F) return;
         for (int lat = 0; lat < latBands; lat++) {
-            float phi0 = (float) (Math.PI * 0.5D * lat / latBands);
-            float phi1 = (float) (Math.PI * 0.5D * (lat + 1) / latBands);
+            float l0 = (float) lat / latBands;
+            float l1 = (float) (lat + 1) / latBands;
+            float phi0 = (float) (Math.PI * 0.5D * l0);
+            float phi1 = (float) (Math.PI * 0.5D * l1);
 
             float y0 = -Mth.sin(phi0) * radius;
             float r0 = Mth.cos(phi0) * radius;
             float y1 = -Mth.sin(phi1) * radius;
             float r1 = Mth.cos(phi1) * radius;
 
-            float a0 = a * (1.10F - 0.65F * ((float) lat / latBands));
-            float a1 = a * (1.10F - 0.65F * ((float) (lat + 1) / latBands));
+            float a0 = a * (1.10F - 0.65F * l0);
+            float a1 = a * (1.10F - 0.65F * l1);
+
+            float v0 = useShellTileUv ? (shellClampVerticalV ? Mth.lerp(l0, 0.08F, 0.92F) : (l0 * activeShellTileV + activeShellScrollV)) : 0.16F;
+            float v1 = useShellTileUv ? (shellClampVerticalV ? Mth.lerp(l1, 0.08F, 0.92F) : (l1 * activeShellTileV + activeShellScrollV)) : 0.84F;
 
             for (int lon = 0; lon < lonSegs; lon++) {
-                float th0 = (float) (Math.PI * 2.0D * lon / lonSegs);
-                float th1 = (float) (Math.PI * 2.0D * (lon + 1) / lonSegs);
+                float f0 = (float) lon / lonSegs;
+                float f1 = (float) (lon + 1) / lonSegs;
+                float th0 = (float) (Math.PI * 2.0D * f0);
+                float th1 = (float) (Math.PI * 2.0D * f1);
 
                 Vec3 v00 = center.add(Mth.cos(th0) * r0, y0, Mth.sin(th0) * r0);
                 Vec3 v01 = center.add(Mth.cos(th1) * r0, y0, Mth.sin(th1) * r0);
                 Vec3 v11 = center.add(Mth.cos(th1) * r1, y1, Mth.sin(th1) * r1);
                 Vec3 v10 = center.add(Mth.cos(th0) * r1, y1, Mth.sin(th0) * r1);
 
-                emitDoubleSidedQuad(matrix, vc, v00, v01, v11, v10,
-                        r, g, b, a0,
-                        r, g, b, a0,
-                        r, g, b, a1,
-                        r, g, b, a1);
+                if (useShellTileUv) {
+                    float u0 = f0 * activeShellTileU + activeShellScrollU;
+                    float u1 = f1 * activeShellTileU + activeShellScrollU;
+                    emitDoubleSidedQuadUv(matrix, vc, v00, v01, v11, v10,
+                            u0, v0, u1, v0, u1, v1, u0, v1,
+                            r, g, b, a0,
+                            r, g, b, a0,
+                            r, g, b, a1,
+                            r, g, b, a1);
+                } else {
+                    emitDoubleSidedQuad(matrix, vc, v00, v01, v11, v10,
+                            r, g, b, a0,
+                            r, g, b, a0,
+                            r, g, b, a1,
+                            r, g, b, a1);
+                }
             }
         }
     }
 
     // =========================================================================
-    // LOW-LEVEL 3D GEOMETRY PRIMITIVES (DOUBLE-SIDED EMISSIVE MESHES)
+    // LOW-LEVEL 3D GEOMETRY PRIMITIVES (DOUBLE-SIDED TEXTURED & UV-AWARE MESHES)
     // =========================================================================
 
     private static void renderTube(
@@ -12662,7 +14254,21 @@ public final class SpellWorldVfxRenderer {
             int light
     ) {
         Vec3 span = p1.subtract(p0);
-        if (span.lengthSqr() < 1.0E-5D || radius <= 0.001F || a <= 0.005F) return;
+        double spanLenSq = span.lengthSqr();
+        if (spanLenSq < 1.0E-5D || radius <= 0.001F || a <= 0.005F) return;
+
+        if (useAxialScrollUv) {
+            float d0 = (float) p0.subtract(activeAxisOrigin).dot(activeAxisDir);
+            float d1 = (float) p1.subtract(activeAxisOrigin).dot(activeAxisDir);
+            float u0 = d0 * activeAxialScale + activeAxialScroll;
+            float u1 = d1 * activeAxialScale + activeAxialScroll;
+            if (Math.abs(u1 - u0) < 0.12F) {
+                u1 = u0 + (float) Math.sqrt(spanLenSq) * activeAxialScale;
+            }
+            renderTubeUv(matrix, vc, p0, p1, radius, sides,
+                    u0, u1, activeStripV0, activeStripV1, false, 0.0F, r, g, b, a, light);
+            return;
+        }
 
         Vec3 fwd = span.normalize();
         Vec3 right = buildPerpendicularRight(fwd);
@@ -12685,6 +14291,58 @@ public final class SpellWorldVfxRenderer {
         }
     }
 
+    private static void renderTubeUv(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 p0,
+            Vec3 p1,
+            float radius,
+            int sides,
+            float u0, float u1,
+            float v0, float v1,
+            boolean pillarCircumferenceU,
+            float spinU,
+            float r, float g, float b, float a,
+            int light
+    ) {
+        Vec3 span = p1.subtract(p0);
+        if (span.lengthSqr() < 1.0E-5D || radius <= 0.001F || a <= 0.005F) return;
+
+        Vec3 fwd = span.normalize();
+        Vec3 right = buildPerpendicularRight(fwd);
+        Vec3 up = right.cross(fwd).normalize();
+
+        for (int i = 0; i < sides; i++) {
+            float f0 = i / (float) sides;
+            float f1 = (i + 1) / (float) sides;
+            float a0 = (float) (Math.PI * 2.0D * f0);
+            float a1 = (float) (Math.PI * 2.0D * f1);
+
+            Vec3 off0 = right.scale(Mth.cos(a0) * radius).add(up.scale(Mth.sin(a0) * radius));
+            Vec3 off1 = right.scale(Mth.cos(a1) * radius).add(up.scale(Mth.sin(a1) * radius));
+
+            Vec3 v00 = p0.add(off0);
+            Vec3 v01 = p0.add(off1);
+            Vec3 v11 = p1.add(off1);
+            Vec3 v10 = p1.add(off0);
+
+            if (pillarCircumferenceU) {
+                float cu0 = f0 * u1 + spinU;
+                float cu1 = f1 * u1 + spinU;
+                emitQuadUvWithLight(matrix, vc, v00, v01, v11, v10, cu0, v1, cu1, v1, cu1, v0, cu0, v0, r, g, b, a, light);
+                emitQuadUvWithLight(matrix, vc, v10, v11, v01, v00, cu0, v0, cu1, v0, cu1, v1, cu0, v1, r, g, b, a, light);
+            } else {
+                // Seamless C0 triangle wave around circumference inside [v0..v1] so U-seamless beam strips never show longitudinal gaps
+                float tri0 = 1.0F - Math.abs(2.0F * f0 - 1.0F);
+                float tri1 = 1.0F - Math.abs(2.0F * f1 - 1.0F);
+                float cv0 = Mth.lerp(tri0, v0, v1);
+                float cv1 = Mth.lerp(tri1, v0, v1);
+                emitQuadUvWithLight(matrix, vc, v00, v01, v11, v10, u0, cv0, u0, cv1, u1, cv1, u1, cv0, r, g, b, a, light);
+                emitQuadUvWithLight(matrix, vc, v10, v11, v01, v00, u1, cv0, u1, cv1, u0, cv1, u0, cv0, r, g, b, a, light);
+            }
+        }
+    }
+
     private static void renderCrossSegment(
             Matrix4f matrix,
             VertexConsumer vc,
@@ -12694,7 +14352,20 @@ public final class SpellWorldVfxRenderer {
             float r, float g, float b, float a
     ) {
         Vec3 span = p1.subtract(p0);
-        if (span.lengthSqr() < 1.0E-6D || halfWidth <= 0.001F || a <= 0.005F) return;
+        double spanLenSq = span.lengthSqr();
+        if (spanLenSq < 1.0E-6D || halfWidth <= 0.001F || a <= 0.005F) return;
+
+        if (useAxialScrollUv) {
+            float d0 = (float) p0.subtract(activeAxisOrigin).dot(activeAxisDir);
+            float d1 = (float) p1.subtract(activeAxisOrigin).dot(activeAxisDir);
+            float u0 = d0 * activeAxialScale + activeAxialScroll;
+            float u1 = d1 * activeAxialScale + activeAxialScroll;
+            if (Math.abs(u1 - u0) < 0.12F) {
+                u1 = u0 + Math.max(0.25F, (float) Math.sqrt(spanLenSq) * activeAxialScale);
+            }
+            renderCrossSegmentUv(matrix, vc, p0, p1, halfWidth, u0, u1, activeStripV0, activeStripV1, r, g, b, a);
+            return;
+        }
 
         Vec3 fwd = span.normalize();
         Vec3 right = buildPerpendicularRight(fwd).scale(halfWidth);
@@ -12706,6 +14377,108 @@ public final class SpellWorldVfxRenderer {
         emitDoubleSidedFlatQuad(matrix, vc,
                 p0.subtract(up), p0.add(up), p1.add(up), p1.subtract(up),
                 r, g, b, a);
+    }
+
+    private static void renderCrossSegmentUv(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 p0,
+            Vec3 p1,
+            float halfWidth,
+            float u0, float u1,
+            float v0, float v1,
+            float r, float g, float b, float a
+    ) {
+        Vec3 span = p1.subtract(p0);
+        if (span.lengthSqr() < 1.0E-6D || halfWidth <= 0.001F || a <= 0.005F) return;
+
+        Vec3 fwd = span.normalize();
+        Vec3 right = buildPerpendicularRight(fwd).scale(halfWidth);
+        Vec3 up = right.normalize().cross(fwd).normalize().scale(halfWidth);
+
+        emitDoubleSidedQuadUv(matrix, vc,
+                p0.subtract(right), p0.add(right), p1.add(right), p1.subtract(right),
+                u0, v0, u0, v1, u1, v1, u1, v0,
+                r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
+        emitDoubleSidedQuadUv(matrix, vc,
+                p0.subtract(up), p0.add(up), p1.add(up), p1.subtract(up),
+                u0, v0, u0, v1, u1, v1, u1, v0,
+                r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
+    }
+
+    private static void renderPlanarAtlasDisc(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 center,
+            Vec3 basisRight,
+            Vec3 basisUp,
+            float radius,
+            float spinRad,
+            float u0, float v0,
+            float u1, float v1,
+            float r, float g, float b, float a
+    ) {
+        if (radius <= 0.004F || a <= 0.005F) return;
+        float cos = Mth.cos(spinRad);
+        float sin = Mth.sin(spinRad);
+        Vec3 rotRight = basisRight.scale(cos).add(basisUp.scale(sin));
+        Vec3 rotUp = basisUp.scale(cos).subtract(basisRight.scale(sin));
+
+        Vec3 p0 = center.subtract(rotRight.scale(radius)).subtract(rotUp.scale(radius));
+        Vec3 p1 = center.add(rotRight.scale(radius)).subtract(rotUp.scale(radius));
+        Vec3 p2 = center.add(rotRight.scale(radius)).add(rotUp.scale(radius));
+        Vec3 p3 = center.subtract(rotRight.scale(radius)).add(rotUp.scale(radius));
+
+        emitDoubleSidedQuadUv(matrix, vc, p0, p1, p2, p3,
+                u0, v1, u1, v1, u1, v0, u0, v0,
+                r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a);
+    }
+
+    private static void renderFiligreeCrownCylinder(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 baseCenter,
+            Vec3 axis,
+            Vec3 basisRight,
+            Vec3 basisUp,
+            float baseRadius,
+            float topRadius,
+            float height,
+            int segments,
+            float uRepeats,
+            float spinRad,
+            float vAtBase,
+            float vAtTop,
+            float r, float g, float b,
+            float aBase, float aTop
+    ) {
+        if ((baseRadius <= 0.004F && topRadius <= 0.004F) || height <= 0.004F || (aBase <= 0.005F && aTop <= 0.005F)) {
+            return;
+        }
+        Vec3 topCenter = baseCenter.add(axis.scale(height));
+        for (int i = 0; i < segments; i++) {
+            float f0 = i / (float) segments;
+            float f1 = (i + 1) / (float) segments;
+            float ang0 = spinRad + (float) (Math.PI * 2.0D * f0);
+            float ang1 = spinRad + (float) (Math.PI * 2.0D * f1);
+
+            Vec3 d0 = basisRight.scale(Mth.cos(ang0)).add(basisUp.scale(Mth.sin(ang0)));
+            Vec3 d1 = basisRight.scale(Mth.cos(ang1)).add(basisUp.scale(Mth.sin(ang1)));
+
+            Vec3 b0 = baseCenter.add(d0.scale(baseRadius));
+            Vec3 b1 = baseCenter.add(d1.scale(baseRadius));
+            Vec3 t1 = topCenter.add(d1.scale(topRadius));
+            Vec3 t0 = topCenter.add(d0.scale(topRadius));
+
+            float u0 = f0 * uRepeats;
+            float u1 = f1 * uRepeats;
+            emitDoubleSidedQuadUv(matrix, vc, b0, b1, t1, t0,
+                    u0, vAtBase, u1, vAtBase, u1, vAtTop, u0, vAtTop,
+                    r, g, b, aBase,
+                    r, g, b, aBase,
+                    r, g, b, aTop,
+                    r, g, b, aTop);
+        }
     }
 
     private static void renderOrientedRing(
@@ -12773,8 +14546,10 @@ public final class SpellWorldVfxRenderer {
     ) {
         if (radius <= 0.02F || a <= 0.005F) return;
         for (int lat = 0; lat < latBands; lat++) {
-            float phi0 = (float) (Math.PI * 0.5D * lat / latBands);
-            float phi1 = (float) (Math.PI * 0.5D * (lat + 1) / latBands);
+            float l0 = (float) lat / latBands;
+            float l1 = (float) (lat + 1) / latBands;
+            float phi0 = (float) (Math.PI * 0.5D * l0);
+            float phi1 = (float) (Math.PI * 0.5D * l1);
 
             float y0 = Mth.sin(phi0) * radius;
             float r0 = Mth.cos(phi0) * radius;
@@ -12782,23 +14557,39 @@ public final class SpellWorldVfxRenderer {
             float r1 = Mth.cos(phi1) * radius;
 
             // Rim brighter near horizon, softer toward zenith
-            float a0 = a * (1.15F - 0.55F * ((float) lat / latBands));
-            float a1 = a * (1.15F - 0.55F * ((float) (lat + 1) / latBands));
+            float a0 = a * (1.15F - 0.55F * l0);
+            float a1 = a * (1.15F - 0.55F * l1);
+
+            float v0 = useShellTileUv ? (shellClampVerticalV ? Mth.lerp(l0, 0.08F, 0.92F) : (l0 * activeShellTileV + activeShellScrollV)) : 0.16F;
+            float v1 = useShellTileUv ? (shellClampVerticalV ? Mth.lerp(l1, 0.08F, 0.92F) : (l1 * activeShellTileV + activeShellScrollV)) : 0.84F;
 
             for (int lon = 0; lon < lonSegs; lon++) {
-                float th0 = (float) (Math.PI * 2.0D * lon / lonSegs);
-                float th1 = (float) (Math.PI * 2.0D * (lon + 1) / lonSegs);
+                float f0 = (float) lon / lonSegs;
+                float f1 = (float) (lon + 1) / lonSegs;
+                float th0 = (float) (Math.PI * 2.0D * f0);
+                float th1 = (float) (Math.PI * 2.0D * f1);
 
                 Vec3 v00 = center.add(Mth.cos(th0) * r0, y0, Mth.sin(th0) * r0);
                 Vec3 v01 = center.add(Mth.cos(th1) * r0, y0, Mth.sin(th1) * r0);
                 Vec3 v11 = center.add(Mth.cos(th1) * r1, y1, Mth.sin(th1) * r1);
                 Vec3 v10 = center.add(Mth.cos(th0) * r1, y1, Mth.sin(th0) * r1);
 
-                emitDoubleSidedQuad(matrix, vc, v00, v01, v11, v10,
-                        r, g, b, a0,
-                        r, g, b, a0,
-                        r, g, b, a1,
-                        r, g, b, a1);
+                if (useShellTileUv) {
+                    float u0 = f0 * activeShellTileU + activeShellScrollU;
+                    float u1 = f1 * activeShellTileU + activeShellScrollU;
+                    emitDoubleSidedQuadUv(matrix, vc, v00, v01, v11, v10,
+                            u0, v0, u1, v0, u1, v1, u0, v1,
+                            r, g, b, a0,
+                            r, g, b, a0,
+                            r, g, b, a1,
+                            r, g, b, a1);
+                } else {
+                    emitDoubleSidedQuad(matrix, vc, v00, v01, v11, v10,
+                            r, g, b, a0,
+                            r, g, b, a0,
+                            r, g, b, a1,
+                            r, g, b, a1);
+                }
             }
         }
     }
@@ -12926,14 +14717,33 @@ public final class SpellWorldVfxRenderer {
             float r, float g, float b, float a,
             int light
     ) {
+        // Sample safe interior UVs [0.16..0.84] (or inside active atlas row) so alpha=0 strip borders never clip 3D skulls/bones/crystals!
+        float iv0 = Mth.lerp(0.22F, activeStripV0, activeStripV1);
+        float iv1 = Mth.lerp(0.78F, activeStripV0, activeStripV1);
+        emitQuadUvWithLight(matrix, vc, v0, v1, v2, v3,
+                0.16F, iv0, 0.16F, iv1, 0.84F, iv1, 0.84F, iv0,
+                r, g, b, a, light);
+    }
+
+    private static void emitQuadUvWithLight(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
+            float u0, float vv0,
+            float u1, float vv1,
+            float u2, float vv2,
+            float u3, float vv3,
+            float r, float g, float b, float a,
+            int light
+    ) {
         vc.addVertex(matrix, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r, g, b, a).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u0, vv0).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r, g, b, a).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u1, vv1).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r, g, b, a).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u2, vv2).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r, g, b, a).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r, g, b, a).setUv(u3, vv3).setOverlay(NO_OVERLAY).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
     }
 
     private static void emitDoubleSidedQuad(
@@ -12945,23 +14755,46 @@ public final class SpellWorldVfxRenderer {
             float r2, float g2, float b2, float a2,
             float r3, float g3, float b3, float a3
     ) {
+        float iv0 = Mth.lerp(0.22F, activeStripV0, activeStripV1);
+        float iv1 = Mth.lerp(0.78F, activeStripV0, activeStripV1);
+        emitDoubleSidedQuadUv(matrix, vc, v0, v1, v2, v3,
+                0.16F, iv0, 0.16F, iv1, 0.84F, iv1, 0.84F, iv0,
+                r0, g0, b0, a0,
+                r1, g1, b1, a1,
+                r2, g2, b2, a2,
+                r3, g3, b3, a3);
+    }
+
+    private static void emitDoubleSidedQuadUv(
+            Matrix4f matrix,
+            VertexConsumer vc,
+            Vec3 v0, Vec3 v1, Vec3 v2, Vec3 v3,
+            float u0, float vv0,
+            float u1, float vv1,
+            float u2, float vv2,
+            float u3, float vv3,
+            float r0, float g0, float b0, float a0,
+            float r1, float g1, float b1, float a1,
+            float r2, float g2, float b2, float a2,
+            float r3, float g3, float b3, float a3
+    ) {
         vc.addVertex(matrix, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r0, g0, b0, a0).setUv(u0, vv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r1, g1, b1, a1).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r1, g1, b1, a1).setUv(u1, vv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r2, g2, b2, a2).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r2, g2, b2, a2).setUv(u2, vv2).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r3, g3, b3, a3).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r3, g3, b3, a3).setUv(u3, vv3).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
 
         vc.addVertex(matrix, (float) v3.x, (float) v3.y, (float) v3.z)
-                .setColor(r3, g3, b3, a3).setUv(1.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r3, g3, b3, a3).setUv(u3, vv3).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v2.x, (float) v2.y, (float) v2.z)
-                .setColor(r2, g2, b2, a2).setUv(1.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r2, g2, b2, a2).setUv(u2, vv2).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v1.x, (float) v1.y, (float) v1.z)
-                .setColor(r1, g1, b1, a1).setUv(0.0F, 1.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r1, g1, b1, a1).setUv(u1, vv1).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
         vc.addVertex(matrix, (float) v0.x, (float) v0.y, (float) v0.z)
-                .setColor(r0, g0, b0, a0).setUv(0.0F, 0.0F).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
+                .setColor(r0, g0, b0, a0).setUv(u0, vv0).setOverlay(NO_OVERLAY).setLight(FULL_LIGHT).setNormal(0.0F, 1.0F, 0.0F);
     }
 
     private static Vec3 buildPerpendicularRight(Vec3 fwd) {
@@ -12989,6 +14822,20 @@ public final class SpellWorldVfxRenderer {
     private static boolean isDarkSingularityMateria(EssenceType type) {
         return switch (type) {
             case VOID, UMBRAL, NULL_U, OBLIVION, CATACLYSM, ESCHATON, SINGULARITY, VACUUM, OBLIVIATE -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isDarkOccultationSkyfallMateria(EssenceType type) {
+        return switch (type) {
+            case UMBRAL, ECLIPSE, VOID, NULL_U, ENTROPIC, CATACLYSM, ESCHATON, SINGULARITY, OBLIVION, OBLIVIATE -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isStealthDepartureOnlyBlink(EssenceType type) {
+        return switch (type) {
+            case UMBRAL, ABYSS, SILENCE, SHADOW, CONCEALMENT, UMBRAL_WATER -> true;
             default -> false;
         };
     }

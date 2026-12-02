@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "reinforced=false,type=bottom": {
+      "model": "entropica:block/loose_scree_slab"
+    },
+    "reinforced=true,type=bottom": {
+      "model": "entropica:block/loose_scree_slab"
+    },
+    "reinforced=false,type=top": {
+      "model": "entropica:block/loose_scree_slab_top"
+    },
+    "reinforced=true,type=top": {
+      "model": "entropica:block/loose_scree_slab_top"
+    },
+    "reinforced=false,type=double": {
+      "model": "entropica:block/loose_scree_slab_double"
+    },
+    "reinforced=true,type=double": {
+      "model": "entropica:block/loose_scree_slab_double"
+    }
+  }
+}

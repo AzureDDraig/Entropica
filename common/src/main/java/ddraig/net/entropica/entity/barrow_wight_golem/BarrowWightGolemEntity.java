@@ -83,10 +83,10 @@ public class BarrowWightGolemEntity extends Monster {
             SynchedEntityData.defineId(BarrowWightGolemEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_COLUMN_SLAM = 4;
-    private static final byte EVENT_SOULFIRE_BURST = 61;
-    private static final byte EVENT_AWAKEN = 62;
-    private static final byte EVENT_DORMANT_ENTER = 63;
-    private static final byte EVENT_HURT_FLINCH = 64;
+    private static final byte EVENT_SOULFIRE_BURST = 71;
+    private static final byte EVENT_AWAKEN = 72;
+    private static final byte EVENT_DORMANT_ENTER = 73;
+    private static final byte EVENT_HURT_FLINCH = 74;
 
     private static final int COLUMN_SLAM_DURATION_TICKS = 36;    // 1.80s attack
     private static final int SOULFIRE_BURST_DURATION_TICKS = 40; // 2.00s soulfire_burst

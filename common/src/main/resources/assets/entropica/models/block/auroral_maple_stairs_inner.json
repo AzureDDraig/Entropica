@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "entropica:block/auroral_maple_planks",
+    "top": "entropica:block/auroral_maple_planks",
+    "side": "entropica:block/auroral_maple_planks"
+  }
+}

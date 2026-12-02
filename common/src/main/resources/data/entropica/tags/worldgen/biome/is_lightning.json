@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "entropica:static_ice_plains"
+    "entropica:static_ice_plains",
+    "entropica:lightning_peak"
   ]
 }

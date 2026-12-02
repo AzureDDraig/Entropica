@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/oasis_palm_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/oasis_palm_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/oasis_palm_planks"
+    }
+  }
+}

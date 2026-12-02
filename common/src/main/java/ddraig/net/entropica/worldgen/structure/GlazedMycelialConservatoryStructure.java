@@ -31,38 +31,16 @@ public class GlazedMycelialConservatoryStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
         int seaLevel = context.chunkGenerator().getSeaLevel();
         int waterTopY = Math.max(62, seaLevel - 1);
 
-        int centerSurfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int centerFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        // Reject deep ocean trenches while allowing shallow coastal bay shelves & shoreline margins
-        if (centerFloorY < waterTopY - 9 || centerSurfaceY > 96) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestCoastalOrMarineSite(
+                context, 8, 8, waterTopY - 12, 110, 112, 14, 24, 0);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int minSurface = Math.min(centerSurfaceY, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
-        int maxSurface = Math.max(centerSurfaceY, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-        if (maxSurface - minSurface > 8) {
-            return Optional.empty();
-        }
-
-        int avgSurface = (minSurface + maxSurface) / 2;
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int avgSurface = (site.minSurface() + site.maxSurface()) / 2;
         int baseY = Math.max(waterTopY, avgSurface - 1);
 
         if (baseY + 18 >= context.heightAccessor().getMaxY()
@@ -70,9 +48,9 @@ public class GlazedMycelialConservatoryStructure extends Structure {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new GlazedMycelialConservatoryPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new GlazedMycelialConservatoryPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

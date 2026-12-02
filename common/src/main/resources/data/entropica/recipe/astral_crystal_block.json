@@ -6,9 +6,7 @@
     "##"
   ],
   "key": {
-    "#": {
-      "item": "entropica:astral_crystal"
-    }
+    "#": "entropica:astral_crystal"
   },
   "result": {
     "id": "entropica:astral_crystal_block",

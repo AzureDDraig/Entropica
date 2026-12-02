@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:fulgurite_shard",
+    "entropica:aegis_crystal_shard",
+    "entropica:gale_bloom_dandelion"
+  ],
+  "result": {
+    "id": "entropica:tempest_ward_draught_ampoule",
+    "count": 1
+  }
+}

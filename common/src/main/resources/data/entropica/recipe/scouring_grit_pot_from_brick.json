@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "scouring_grit_pot",
+  "pattern": [
+    " F ",
+    "SBS",
+    " S "
+  ],
+  "key": {
+    "F": "minecraft:string",
+    "S": "entropica:scoured_grit_shard",
+    "B": "minecraft:brick"
+  },
+  "result": {
+    "id": "entropica:scouring_grit_pot",
+    "count": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CIC",
+    "IRI",
+    "CBC"
+  ],
+  "key": {
+    "C": "entropica:cracked_barrow_bricks",
+    "I": "minecraft:packed_ice",
+    "R": "minecraft:redstone",
+    "B": "minecraft:bone"
+  },
+  "result": {
+    "id": "entropica:frost_breath_trap",
+    "count": 2
+  }
+}

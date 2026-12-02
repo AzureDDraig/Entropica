@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "entropica:block/starlight_aether_birch_door_bottom",
+    "top": "entropica:block/starlight_aether_birch_door_top"
+  }
+}

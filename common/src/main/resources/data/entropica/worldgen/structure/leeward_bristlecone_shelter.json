@@ -1,0 +1,7 @@
+{
+  "type": "entropica:leeward_bristlecone_shelter",
+  "biomes": "#entropica:has_structure/leeward_bristlecone_shelter",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

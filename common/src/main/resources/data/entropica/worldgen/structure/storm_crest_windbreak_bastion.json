@@ -1,0 +1,7 @@
+{
+  "type": "entropica:storm_crest_windbreak_bastion",
+  "biomes": "#entropica:has_structure/storm_crest_windbreak_bastion",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

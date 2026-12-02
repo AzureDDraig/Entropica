@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:golden_spore_polypore"
+  },
+  "result": {
+    "id": "entropica:golden_spore_polypore_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GPG",
+    "PKS",
+    "GPG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "entropica:gilded_aegis_plate",
+    "K": "entropica:kintsugi_sapphire",
+    "S": "entropica:aegis_plated_stone"
+  },
+  "result": {
+    "id": "entropica:sun_warded_buckler",
+    "count": 1
+  }
+}

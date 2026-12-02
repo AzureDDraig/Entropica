@@ -103,6 +103,10 @@ public final class SpellExecutionEngine {
     private static final ThreadLocal<String> BLINK_CANCELLED_REASON = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> ACTIVE_BLINK_SLOW_FLOW = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<Boolean> ACTIVE_EARTH_BURROW_BOOST = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Integer> VOID_GRAVITY_WELL_SCOPE_DEPTH = ThreadLocal.withInitial(() -> 0);
+    private static final ThreadLocal<Boolean> VOID_GRAVITY_WELL_SPAWNED_IN_SCOPE = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Long> LAST_VOID_GRAVITY_WELL_TICK = ThreadLocal.withInitial(() -> -1L);
+    private static final ThreadLocal<Vec3> LAST_VOID_GRAVITY_WELL_POS = new ThreadLocal<>();
 
     private SpellExecutionEngine() {
     }
@@ -612,6 +616,22 @@ public final class SpellExecutionEngine {
     }
 
     /**
+     * Returns {@code true} if the attacker's primed Undead {@code TOUCH_STRIKE} also carries mutated Undead
+     * {@code SLOW_HEAVY} Flow (Section 6.10 <i>Creeping Tomb-Dust</i>, +0.4 Materia Advantage &amp; exact 50% speed sap).
+     */
+    public static boolean hasPrimedUndeadCreepingTombDust(@Nullable LivingEntity attacker) {
+        if (attacker == null) {
+            return false;
+        }
+        PrimedTouchStrike primed = PRIMED_TOUCH_STRIKES.get(attacker.getUUID());
+        if (primed == null) return false;
+        SpellAssembly spell = primed.spell();
+        return spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY
+                && spell.flowPart().mutationEnabled()
+                && spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), primed.fallbackMateria()) == EssenceType.UNDEAD;
+    }
+
+    /**
      * Returns {@code true} if the attacker currently holds a primed mutated Void {@code TOUCH_STRIKE}
      * (Section 6.11 <i>Spatial Destabilization Strike</i>), so the physical melee swing converts into
      * armor-piercing Void Materia damage (+1 vs Air, -1 vs Earth).
@@ -640,6 +660,7 @@ public final class SpellExecutionEngine {
         PrimedTouchStrike primed = PRIMED_TOUCH_STRIKES.get(attacker.getUUID());
         if (primed == null) return false;
         SpellAssembly spell = primed.spell();
+        if (spell.prefix().enforcesZeroEntityHarm()) return false;
         EssenceType fallback = primed.fallbackMateria();
         for (SubSpellSlot s : primed.touchSlots()) {
             if (s.formPart().form() == SpellDeliveryForm.TOUCH_STRIKE
@@ -1501,10 +1522,11 @@ public final class SpellExecutionEngine {
                     && (formMat == EssenceType.NETHER || formMat == EssenceType.MAGMA);
             boolean aridMummifyDrops = slot.formPart().form() == SpellDeliveryForm.TOUCH_STRIKE
                     && slot.formPart().mutationEnabled()
-                    && formMat == EssenceType.ARID;
+                    && formMat == EssenceType.ARID
+                    && !spell.prefix().enforcesZeroEntityHarm();
             long radiantPurifyUntil = level.getGameTime() + 2L;
             long netherAutoSmeltUntil = level.getGameTime() + 130L;
-            long aridMummifyUntil = level.getGameTime() + 60L;
+            long aridMummifyUntil = level.getGameTime() + 2L;
             if (radiantPurifyDrops) {
                 EntityHelper.getPersistentData(primaryTarget).putLong(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL, radiantPurifyUntil);
             }
@@ -1519,50 +1541,54 @@ public final class SpellExecutionEngine {
                     && slot.formPart().mutationEnabled()
                     && (formMat == EssenceType.OASIS || formMat == EssenceType.SPRING || formMat == EssenceType.GENESIS)
                     && isFriendlyAllyForOasis(attacker, primaryTarget);
-            if (!oasisAllySlot || isCasterBeneficialVerb(slot.primaryEffect().effect())) {
-                deliverSubSpellOnEntity(level, attacker, primaryTarget, direction, spell, slot, fallbackMateria, potency);
-            }
-            if (!oasisAllySlot && (flow == SpellFlowModifier.CHAIN_LEAP || miasmaOrOblivionStrikeChain)) {
-                chainLeapFrom(level, attacker, primaryTarget, spell, slot, fallbackMateria, potency);
-            }
-
             List<LivingEntity> allTouchStruck = new ArrayList<>();
             allTouchStruck.add(primaryTarget);
+            enterVoidGravityWellScope();
+            try {
+                if (!oasisAllySlot || isCasterBeneficialVerb(slot.primaryEffect().effect())) {
+                    deliverSubSpellOnEntity(level, attacker, primaryTarget, direction, spell, slot, fallbackMateria, potency);
+                }
+                if (!oasisAllySlot && (flow == SpellFlowModifier.CHAIN_LEAP || miasmaOrOblivionStrikeChain)) {
+                    chainLeapFrom(level, attacker, primaryTarget, spell, slot, fallbackMateria, potency);
+                }
 
-            // Section 4.4 Cleave Splash: cleaves adjacent enemies (or allies for Oasis Blessing Touch!) within sweeping arc radius at 50% splash potency!
-            for (LivingEntity cleaveTarget : level.getEntitiesOfClass(
-                    LivingEntity.class, primaryTarget.getBoundingBox().inflate(cleaveRad), LivingEntity::isAlive)) {
-                if (cleaveTarget == attacker || cleaveTarget == primaryTarget) continue;
-                if (oasisAllySlot) {
-                    if (!isFriendlyAllyForOasis(attacker, cleaveTarget)) continue;
+                // Section 4.4 Cleave Splash: cleaves adjacent enemies (or allies for Oasis Blessing Touch!) within sweeping arc radius at 50% splash potency!
+                for (LivingEntity cleaveTarget : level.getEntitiesOfClass(
+                        LivingEntity.class, primaryTarget.getBoundingBox().inflate(cleaveRad), LivingEntity::isAlive)) {
+                    if (cleaveTarget == attacker || cleaveTarget == primaryTarget) continue;
+                    if (oasisAllySlot) {
+                        if (!isFriendlyAllyForOasis(attacker, cleaveTarget)) continue;
+                        allTouchStruck.add(cleaveTarget);
+                        continue;
+                    }
+                    if (!isCasterBeneficialVerb(slot.primaryEffect().effect())
+                            && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
+                            cleaveTarget, attacker, spell.hasWardFriendlyFireSafeguard())) {
+                        continue;
+                    }
+                    if (radiantPurifyDrops) {
+                        EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL, radiantPurifyUntil);
+                    }
+                    if (netherAutoSmeltDrops) {
+                        EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, level.getGameTime() + 70L);
+                    }
+                    if (aridMummifyDrops) {
+                        EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_ARID_MUMMIFY_DROPS_UNTIL, aridMummifyUntil);
+                    }
                     allTouchStruck.add(cleaveTarget);
-                    continue;
+                    if (slot.primaryEffect().effect() == SpellCoreEffect.BLINK) {
+                        slot.secondaryEffect().ifPresent(sec -> {
+                            if (sec.effect() != SpellCoreEffect.BLINK) {
+                                executeSingleEffectOnEntity(level, attacker, cleaveTarget, direction, spell, slot, sec,
+                                        SpellPartSlotType.SECONDARY_EFFECT, fallbackMateria, potency * 0.50F);
+                            }
+                        });
+                        continue;
+                    }
+                    deliverSubSpellOnEntity(level, attacker, cleaveTarget, direction, spell, slot, fallbackMateria, potency * 0.50F);
                 }
-                if (!isCasterBeneficialVerb(slot.primaryEffect().effect())
-                        && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                        cleaveTarget, attacker, spell.hasWardFriendlyFireSafeguard())) {
-                    continue;
-                }
-                if (radiantPurifyDrops) {
-                    EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL, radiantPurifyUntil);
-                }
-                if (netherAutoSmeltDrops) {
-                    EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, level.getGameTime() + 70L);
-                }
-                if (aridMummifyDrops) {
-                    EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_ARID_MUMMIFY_DROPS_UNTIL, aridMummifyUntil);
-                }
-                allTouchStruck.add(cleaveTarget);
-                if (slot.primaryEffect().effect() == SpellCoreEffect.BLINK) {
-                    slot.secondaryEffect().ifPresent(sec -> {
-                        if (sec.effect() != SpellCoreEffect.BLINK) {
-                            executeSingleEffectOnEntity(level, attacker, cleaveTarget, direction, spell, slot, sec,
-                                    SpellPartSlotType.SECONDARY_EFFECT, fallbackMateria, potency * 0.50F);
-                        }
-                    });
-                    continue;
-                }
-                deliverSubSpellOnEntity(level, attacker, cleaveTarget, direction, spell, slot, fallbackMateria, potency * 0.50F);
+            } finally {
+                exitVoidGravityWellScope();
             }
 
             MateriaPartMutationHandler formHandler = SpellMutationHandlerRegistry.resolveActive(formMat, slot.formPart().mutationEnabled());
@@ -1573,6 +1599,13 @@ public final class SpellExecutionEngine {
                 for (LivingEntity struckEnt : allTouchStruck) {
                     if (struckEnt.isAlive() && !struckEnt.isDeadOrDying()) {
                         EntityHelper.getPersistentData(struckEnt).remove(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL);
+                    }
+                }
+            }
+            if (aridMummifyDrops) {
+                for (LivingEntity struckEnt : allTouchStruck) {
+                    if (struckEnt.isAlive() && !struckEnt.isDeadOrDying()) {
+                        EntityHelper.getPersistentData(struckEnt).remove(SpellLingeringZoneManager.TAG_ARID_MUMMIFY_DROPS_UNTIL);
                     }
                 }
             }
@@ -2073,6 +2106,7 @@ public final class SpellExecutionEngine {
         if (!spell.hasChanneledBeamForm() && spell.isChanneledHoldCone()) {
             Vec3 lookDir = player.getLookAngle().normalize();
             List<SubSpellSlot> coneSlots = spell.subSpells();
+            boolean pulsedConeCircles = false;
             for (int slotIdx = 0; slotIdx < coneSlots.size(); slotIdx++) {
                 SubSpellSlot slot = coneSlots.get(slotIdx);
                 boolean slotIsTransmute = slotHasEffect(slot, SpellCoreEffect.TRANSMUTE);
@@ -2084,9 +2118,34 @@ public final class SpellExecutionEngine {
                     EssenceType ep = slot.primaryEffect().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
                     EssenceType vp = fm != EssenceType.REGULAR ? fm : ep;
                     EssenceType vs = slot.secondaryEffect().map(s -> s.resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria)).orElse(null);
+                    Vec3 coneOrigin = player.getEyePosition().subtract(0.0D, 0.2D, 0.0D);
                     ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVortexCone(
-                            level, player.getEyePosition().subtract(0.0D, 0.2D, 0.0D), lookDir, cRange, vp, vs, tier
+                            level, coneOrigin, lookDir, cRange, vp, vs, tier
                     );
+                    if (heldTicks % 14 == 0 && !pulsedConeCircles) {
+                        pulsedConeCircles = true;
+                        int clampedTier = Math.clamp(tier, 1, 10);
+                        ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
+                                level,
+                                coneOrigin.add(lookDir.scale(0.45D)),
+                                lookDir,
+                                vp,
+                                vs,
+                                0.46F + clampedTier * 0.04F,
+                                16,
+                                clampedTier
+                        );
+                        ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
+                                level,
+                                player.position().add(0.0D, 0.04D, 0.0D),
+                                new Vec3(0.0D, 1.0D, 0.0D),
+                                vp,
+                                vs,
+                                0.82F + clampedTier * 0.08F,
+                                16,
+                                clampedTier
+                        );
+                    }
                 }
                 if (actionPulse) {
                     if (slotIsTransmute) {
@@ -2118,6 +2177,7 @@ public final class SpellExecutionEngine {
         }
 
         List<SubSpellSlot> slots = spell.subSpells();
+        boolean pulsedBeamCircles = false;
         for (int slotIdx = 0; slotIdx < slots.size(); slotIdx++) {
             SubSpellSlot slot = slots.get(slotIdx);
             SpellDeliveryForm form = slot.formPart().form();
@@ -2204,6 +2264,33 @@ public final class SpellExecutionEngine {
                     ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastChanneledBeamSlice(
                             level, ray.origin(), effectiveEnd, vPrimary, vSecondary, tier, 3
                     );
+                    if (heldTicks % 14 == 0 && !pulsedBeamCircles) {
+                        pulsedBeamCircles = true;
+                        int clampedTier = Math.clamp(tier, 1, 10);
+                        Vec3 muzzleDir = ray.direction().lengthSqr() > 1.0E-4D
+                                ? ray.direction().normalize()
+                                : player.getLookAngle();
+                        ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
+                                level,
+                                ray.origin().add(muzzleDir.scale(0.24D)),
+                                muzzleDir,
+                                vPrimary,
+                                vSecondary,
+                                0.44F + clampedTier * 0.04F,
+                                16,
+                                clampedTier
+                        );
+                        ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
+                                level,
+                                player.position().add(0.0D, 0.04D, 0.0D),
+                                new Vec3(0.0D, 1.0D, 0.0D),
+                                vPrimary,
+                                vSecondary,
+                                0.82F + clampedTier * 0.08F,
+                                16,
+                                clampedTier
+                        );
+                    }
                 }
 
                 if (actionPulse) {
@@ -2756,6 +2843,33 @@ public final class SpellExecutionEngine {
                 pedestalPos.getX() + 0.5D, pedestalPos.getY() + 1.12D, pedestalPos.getZ() + 0.5D,
                 6, 0.12D, 0.12D, 0.12D, 0.02D);
 
+        if (!isSilentStealthSpell(spell, fallbackMateria) && !spell.subSpells().isEmpty()) {
+            SubSpellSlot firstSlot = spell.subSpells().getFirst();
+            boolean matSpec = spell.materiaSpecific();
+            EssenceType pMat = firstSlot.primaryEffect().resolveEffectiveMateria(matSpec, fallbackMateria);
+            EssenceType fMat = firstSlot.formPart().resolveEffectiveMateria(matSpec, fallbackMateria);
+            EssenceType vPrimary = fMat != EssenceType.REGULAR ? fMat : pMat;
+            EssenceType sMat = firstSlot.secondaryEffect()
+                    .map(s -> s.resolveEffectiveMateria(matSpec, fallbackMateria))
+                    .orElse(pMat != vPrimary ? pMat : null);
+            int pedTier = Math.clamp(spell.getEffectiveTier(), 1, 10);
+            Vec3 pedestalTopCenter = new Vec3(
+                    pedestalPos.getX() + 0.5D,
+                    pedestalPos.getY() + 1.05D,
+                    pedestalPos.getZ() + 0.5D
+            );
+            ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
+                    level,
+                    pedestalTopCenter,
+                    new Vec3(0.0D, 1.0D, 0.0D),
+                    vPrimary,
+                    sMat,
+                    0.78F + pedTier * 0.05F,
+                    24,
+                    pedTier
+            );
+        }
+
         executeSpellAssembly(level, casterProxy, spell, fallbackMateria, mountedApparatus, null);
 
         List<BlockPos> linkedPositions = pedestal.getLinkedInventories();
@@ -2929,15 +3043,28 @@ public final class SpellExecutionEngine {
             level.playSound(null, caster.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 0.85F, 1.2F);
             SubSpellSlot first = slots.getFirst();
             EssenceType pMat = first.primaryEffect().resolveEffectiveMateria(materiaSpecific, fallbackMateria);
-            EssenceType sMat = first.secondaryEffect().map(s -> s.resolveEffectiveMateria(materiaSpecific, fallbackMateria)).orElse(null);
+            EssenceType formMat = first.formPart().resolveEffectiveMateria(materiaSpecific, fallbackMateria);
+            EssenceType vPrimary = formMat != EssenceType.REGULAR ? formMat : pMat;
+            EssenceType sMat = first.secondaryEffect()
+                    .map(s -> s.resolveEffectiveMateria(materiaSpecific, fallbackMateria))
+                    .orElse(pMat != vPrimary ? pMat : null);
             ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnCastMuzzleBurst(
                     level,
                     caster.getEyePosition().subtract(0.0D, 0.18D, 0.0D),
                     caster.getLookAngle(),
-                    pMat,
+                    vPrimary,
                     sMat,
                     spell.getEffectiveTier()
             );
+            if (!ddraig.net.entropica.spell.mutation.element.ApexEschatonSingularityHelper.isPedestalOrNullCaster(caster)) {
+                ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCasterFootCircle(
+                        level,
+                        caster.position(),
+                        vPrimary,
+                        sMat,
+                        spell.getEffectiveTier()
+                );
+            }
         }
 
         EssenceType flowMateria = flowBinding.resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
@@ -3135,6 +3262,30 @@ public final class SpellExecutionEngine {
                     apparatusRange
             );
             return;
+        }
+
+        // 4c. Section 6.11 Void-Warp Phasing Flow across Chain, Bifurcate, Trifurcate, and sequenced Multi-Cast:
+        // Jump via micro-wormholes directly onto wall-occluded targets in the forward aim cone regardless of line-of-sight!
+        if (flowBinding.mutationEnabled()
+                && flowMateria == EssenceType.VOID
+                && spell.prefix() != SpellPrefix.UTILITY
+                && (trigger == SpellTriggerType.ON_ENTITY_HIT || trigger == SpellTriggerType.ON_RELEASE)) {
+            double warpRange = Math.max(1.5D, flowBinding.travelDistanceMeters())
+                    * apparatusRange
+                    * spell.flawProfile().getRangeAndRadiusMultiplier();
+            List<LivingEntity> coneTargets = findVoidWarpConeTargets(level, caster, warpRange, spell);
+            if (!coneTargets.isEmpty()) {
+                if (flow == SpellFlowModifier.DOUBLE_BIFURCATE || flow == SpellFlowModifier.TRIPLE_TRIFURCATE) {
+                    executeVoidWarpSplitRelay(
+                            level, caster, flow, flowHandler, coneTargets,
+                            spell, fallbackMateria, apparatusPotency, apparatusRange
+                    );
+                    return;
+                } else if (flow == SpellFlowModifier.CHAIN_LEAP || (flow == SpellFlowModifier.SINGLE && slots.size() > 1)) {
+                    executeVoidWarpRelay(level, caster, spell, fallbackMateria, apparatusPotency, apparatusRange, flowMateria);
+                    return;
+                }
+            }
         }
 
         // 5. Carrier Payload Flows, Triggered Shells & Point-of-Contact Multi-Cast (Double 2x .. Octuple 8x):
@@ -3453,23 +3604,29 @@ public final class SpellExecutionEngine {
             }
 
             // Section 3.4 & 6.11 Wall Phasing Synergy: Tier 4+ spells, Void-Warp Phasing Flow, OR Starlight-Sonar-revealed
-            // targets can be warped directly behind solid walls into hidden rooms!
+            // targets can be warped directly behind solid walls into hidden rooms across a forward aim cone!
             boolean fullVoidWallPhase = tier >= 4
                     || (spell.flowPart().mutationEnabled() && flowMateria == EssenceType.VOID);
             boolean canBypassWalls = fullVoidWallPhase
                     || (spell.flowPart().mutationEnabled() && MateriaFamilyTier.hasVoidCreationHeritage(flowMateria));
-            if (bestEntity == null && canBypassWalls && blockHit.getType() == HitResult.Type.BLOCK) {
+            if (bestEntity == null && canBypassWalls) {
                 AABB fullBox = new AABB(start, maxEnd).inflate(1.5D);
                 double wallBest = Double.MAX_VALUE;
                 for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, fullBox, LivingEntity::isAlive)) {
                     if (cand == caster || (!fullVoidWallPhase && !cand.hasEffect(MobEffects.GLOWING))) continue;
-                    Optional<Vec3> clip = cand.getBoundingBox().inflate(0.65D).clip(start, maxEnd);
+                    Optional<Vec3> clip = cand.getBoundingBox().inflate(0.85D).clip(start, maxEnd);
                     if (clip.isPresent()) {
                         double dSq = start.distanceToSqr(clip.get());
                         if (dSq < wallBest) {
                             wallBest = dSq;
                             bestEntity = cand;
                         }
+                    }
+                }
+                if (bestEntity == null && fullVoidWallPhase) {
+                    List<LivingEntity> coneTargets = findVoidWarpConeTargets(level, caster, maxRange, spell);
+                    if (!coneTargets.isEmpty()) {
+                        bestEntity = coneTargets.getFirst();
                     }
                 }
             }
@@ -3567,6 +3724,104 @@ public final class SpellExecutionEngine {
                 effectivePotency,
                 apparatusRange
         );
+
+        if (spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP && bestEntity != null) {
+            chainLeapMultiCastFrom(level, caster, bestEntity, spell, fallbackMateria, effectivePotency, apparatusRange);
+        }
+    }
+
+    private static List<LivingEntity> findVoidWarpConeTargets(
+            ServerLevel level,
+            LivingEntity caster,
+            double maxRange,
+            SpellAssembly spell
+    ) {
+        Vec3 eye = caster.getEyePosition();
+        Vec3 look = caster.getLookAngle().normalize();
+        double maxRangeSq = (maxRange + 0.75D) * (maxRange + 0.75D);
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+        AABB coneBox = caster.getBoundingBox().expandTowards(look.scale(maxRange)).inflate(Math.max(3.5D, maxRange * 0.65D));
+        List<LivingEntity> candidates = new ArrayList<>();
+        for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, coneBox, LivingEntity::isAlive)) {
+            if (cand == caster) continue;
+            if (!spell.prefix().enforcesZeroEntityHarm()
+                    && (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(cand, caster, wardSafe)
+                    || (cand instanceof SpellEidolonEntity eid && eid.isFriendlyTo(caster)))) {
+                continue;
+            }
+            Vec3 toCand = cand.getBoundingBox().getCenter().subtract(eye);
+            double dSq = toCand.lengthSqr();
+            if (dSq > maxRangeSq || dSq < 1.0E-4D) continue;
+            double dot = toCand.scale(1.0D / Math.sqrt(dSq)).dot(look);
+            if (dot >= 0.70D || (dSq <= 9.0D && dot >= 0.45D)) {
+                candidates.add(cand);
+            }
+        }
+        candidates.sort((a, b) -> {
+            boolean aHostile = a instanceof net.minecraft.world.entity.monster.Enemy || a == caster.getLastHurtMob();
+            boolean bHostile = b instanceof net.minecraft.world.entity.monster.Enemy || b == caster.getLastHurtMob();
+            if (aHostile != bHostile) {
+                return aHostile ? -1 : 1;
+            }
+            return Double.compare(a.distanceToSqr(eye), b.distanceToSqr(eye));
+        });
+        return candidates;
+    }
+
+    private static void executeVoidWarpSplitRelay(
+            ServerLevel level,
+            LivingEntity caster,
+            SpellFlowModifier flow,
+            @Nullable MateriaPartMutationHandler flowHandler,
+            List<LivingEntity> coneTargets,
+            SpellAssembly spell,
+            @Nullable EssenceType fallbackMateria,
+            float apparatusPotency,
+            float apparatusRange
+    ) {
+        if (!consumeDynamicTriggerFeeForPayload(level, caster, spell, fallbackMateria)) {
+            return;
+        }
+        int branchCount = flow == SpellFlowModifier.TRIPLE_TRIFURCATE ? 3 : 2;
+        if (flowHandler != null) {
+            flowHandler.onFlowMultiCastOrigin(level, caster, flow, branchCount, spell);
+        }
+        int tier = spell.getEffectiveTier();
+        Vec3 look = caster.getLookAngle().normalize();
+        Vec3 handRift = caster.getEyePosition().subtract(0.0D, 0.2D, 0.0D).add(look.scale(0.55D));
+        float branchPotency = apparatusPotency * (flow == SpellFlowModifier.TRIPLE_TRIFURCATE ? 0.55F : 0.70F);
+        int strikeBranches = Math.min(branchCount, coneTargets.size());
+        float concentratedMult = coneTargets.size() < branchCount
+                ? ((float) branchCount / (float) strikeBranches)
+                : 1.0F;
+
+        for (int i = 0; i < strikeBranches; i++) {
+            LivingEntity target = coneTargets.get(i);
+            if (!target.isAlive()) continue;
+            if (target.isBlocking() && !spell.prefix().enforcesZeroEntityHarm()) {
+                if (target instanceof Player bp && !bp.getUseItem().isEmpty()) {
+                    bp.getCooldowns().addCooldown(bp.getUseItem(), 60);
+                }
+                target.stopUsingItem();
+            }
+            Vec3 contactPos = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
+            Vec3 branchDir = contactPos.subtract(handRift).lengthSqr() > 1.0E-4D
+                    ? contactPos.subtract(handRift).normalize()
+                    : look;
+            ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastBlinkRift(
+                    level, handRift, contactPos, EssenceType.VOID, tier
+            );
+            ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVacuumSphere(
+                    level, contactPos.subtract(0.0D, 0.75D, 0.0D), 1.35D, true, EssenceType.VOID, null, 18, tier
+            );
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL, contactPos.x, contactPos.y, contactPos.z,
+                    16, 0.28D, 0.28D, 0.28D, 0.06D);
+            level.playSound(null, target.blockPosition(), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.80F, 1.30F);
+            executeContactMultiCast(
+                    level, caster, null, contactPos, target, target.blockPosition(), Direction.UP,
+                    branchDir, spell, fallbackMateria, branchPotency * concentratedMult, apparatusRange
+            );
+        }
     }
 
     private static void launchFlowCarrierPayloads(
@@ -3652,7 +3907,9 @@ public final class SpellExecutionEngine {
             }
         }
 
-        if (launchDirs.size() > 1 && flowHandler != null) {
+        if (launchDirs.size() > 1 && flowHandler != null
+                && ddraig.net.entropica.spell.mutation.SpellMutationRegistry.isHandlerFlowMutationApplicable(
+                        spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria), flow)) {
             flowHandler.onFlowMultiCastOrigin(level, caster, flow, launchDirs.size(), spell);
         }
 
@@ -3858,6 +4115,8 @@ public final class SpellExecutionEngine {
                     .map(s -> s.resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria))
                     .orElse(effPrimary != vPrimary ? effPrimary : null);
 
+            enterVoidGravityWellScope();
+            try {
             switch (form) {
                 case PROJECTILE -> {
                     if (!silent) {
@@ -3880,6 +4139,9 @@ public final class SpellExecutionEngine {
                         deliverSubSpellOnBlock(level, caster, effectiveBlockPos, effectiveFace, spell, slot, fallbackMateria, apparatusPotency);
                         if (formHandler != null && hookProj != null
                                 && !(formMateria == EssenceType.WATER && level.getBlockState(effectiveBlockPos).isAir())) {
+                            if (formMateria == EssenceType.VOID && hookProj.isWallPhasing()) {
+                                ddraig.net.entropica.spell.mutation.element.VoidSpellMutationHandler.markProjectileMaxRangeCollapse(hookProj);
+                            }
                             formHandler.onProjectileHitBlockFromForm(
                                     level, hookProj, caster,
                                     new BlockHitResult(contactPos, effectiveFace, effectiveBlockPos, false),
@@ -3909,7 +4171,11 @@ public final class SpellExecutionEngine {
                             ? contactPos.subtract(beamOrigin).normalize()
                             : resolveContactOutwardDirection(level, caster, contactPos, directHit, unitDir, surfaceNormal, maxReach, spell);
                     Vec3 beamEnd = beamOrigin.add(beamDir.scale(maxReach));
-                    boolean wallPhasing = formMutation.mutated() && formMutation.wallPhasing() && spell.prefix() != SpellPrefix.UTILITY;
+                    SpellMutationProfile contactFlowMutation = spell.flowPart().resolveMutation(spell.materiaSpecific(), fallbackMateria);
+                    boolean wallPhasing = ((formMutation.mutated() && formMutation.wallPhasing())
+                            || (contactFlowMutation.mutated() && contactFlowMutation.wallPhasing())
+                            || spell.flowPart().isVoidWarpAuthorized(spell.materiaSpecific(), fallbackMateria))
+                            && spell.prefix() != SpellPrefix.UTILITY;
                     boolean hydroCutterBeam = formMateria == EssenceType.WATER && formMutation.mutated();
                     ClipContext.Block bBlockClip = hydroCutterBeam ? ClipContext.Block.COLLIDER : ClipContext.Block.OUTLINE;
                     ClipContext.Fluid bFluidClip = (formMateria == EssenceType.WATER || !slotHasEffect(slot, SpellCoreEffect.TRANSMUTE))
@@ -4022,6 +4288,13 @@ public final class SpellExecutionEngine {
                             }
                         }
                     }
+                    if (slot.formPart().mutationEnabled() && vPrimary == EssenceType.ARID) {
+                        for (LivingEntity struckEnt : struck) {
+                            if (struckEnt.isAlive() && !struckEnt.isDeadOrDying()) {
+                                EntityHelper.getPersistentData(struckEnt).remove(SpellLingeringZoneManager.TAG_ARID_MUMMIFY_DROPS_UNTIL);
+                            }
+                        }
+                    }
                 }
                 case RADIAL_BURST -> {
                     double radius = resolveEffectiveRadialBurstRadius(
@@ -4094,6 +4367,12 @@ public final class SpellExecutionEngine {
                     boolean radiantCleansingCone = formMutation.mutated() && formMateria == EssenceType.RADIANT;
                     boolean vitaeRejuvenationCone = formMutation.mutated() && (formMateria == EssenceType.VITAE || formMateria == EssenceType.SPRING || formMateria == EssenceType.GENESIS || formMateria == EssenceType.CELESTIAL);
                     boolean auraGaleDelugeCone = formMutation.mutated() && formMateria == EssenceType.AURA;
+                    if (slotHasMutatedVoidKinetic(spell, slot, fallbackMateria)) {
+                        Vec3 coneEpicenter = directHit != null
+                                ? directHit.position().add(0.0D, 0.35D, 0.0D)
+                                : contactPos.add(coneDir.scale(Math.min(4.0D, coneRange * 0.5D))).add(0.0D, 0.35D, 0.0D);
+                        spawnSingleVoidGravityWell(level, caster, coneEpicenter, tier, spell);
+                    }
                     List<LivingEntity> hitTargets = new ArrayList<>();
                     if (directHit instanceof LivingEntity directLiv && directLiv.isAlive()) {
                         hitTargets.add(directLiv);
@@ -4202,6 +4481,9 @@ public final class SpellExecutionEngine {
                     }
                 }
             }
+            } finally {
+                exitVoidGravityWellScope();
+            }
         }
     }
 
@@ -4303,6 +4585,10 @@ public final class SpellExecutionEngine {
         visited.add(firstTarget.getUUID());
         List<LivingEntity> frontier = List.of(firstTarget);
 
+        if (flowMutated && flowMateria == EssenceType.ARID && spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP) {
+            applyAridSiroccoChainSegment(level, caster, caster.getBoundingBox().getCenter(), firstTarget, spell);
+        }
+
         for (int step = 0; step < leaps && !frontier.isEmpty(); step++) {
             List<LivingEntity> nextFrontier = new ArrayList<>();
             int branchesPerAnchor = entropicQuintupleChain ? 5 : (trinityQuadChain ? 4 : (lightningBranching ? 2 : 1));
@@ -4379,6 +4665,14 @@ public final class SpellExecutionEngine {
                     );
                     if (flowHandler != null) {
                         flowHandler.onChainLeapStep(level, caster, anchor, next, spell, firstSlot);
+                        if (flowMutated && flowMateria == EssenceType.ARID && spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP) {
+                            applyAridSiroccoChainSegment(level, caster, anchor.getBoundingBox().getCenter(), next, spell);
+                        }
+                        if (flowMutated && flowMateria == EssenceType.UMBRAL) {
+                            boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+                            EntityHelper.getPersistentData(anchor).putBoolean("SpellUmbralChainWardSafe", wardSafe);
+                            EntityHelper.getPersistentData(next).putBoolean("SpellUmbralChainWardSafe", wardSafe);
+                        }
                     }
                     nextFrontier.add(next);
                     if (++branched >= branchesPerAnchor) break;
@@ -4554,11 +4848,30 @@ public final class SpellExecutionEngine {
                 boolean auraGaleDelugeCone = formMutation.mutated() && formMateria == EssenceType.AURA;
                 AABB box = caster.getBoundingBox().expandTowards(direction.scale(coneRange)).inflate(coneRange * 0.55D);
                 List<LivingEntity> hitTargets = new ArrayList<>();
-                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box)) {
-                    if (target == caster || !target.isAlive()) continue;
-                    Vec3 toTarget = target.getEyePosition().subtract(caster.getEyePosition()).normalize();
-                    if (toTarget.dot(direction) >= 0.55D) {
-                        hitTargets.add(target);
+                enterVoidGravityWellScope();
+                try {
+                    for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box)) {
+                        if (target == caster || !target.isAlive()) continue;
+                        Vec3 toTarget = target.getEyePosition().subtract(caster.getEyePosition()).normalize();
+                        if (toTarget.dot(direction) >= 0.55D) {
+                            hitTargets.add(target);
+                        }
+                    }
+                    if (slotHasMutatedVoidKinetic(spell, slot, fallbackMateria)) {
+                        Vec3 coneEpicenter;
+                        if (!hitTargets.isEmpty()) {
+                            Vec3 sum = Vec3.ZERO;
+                            for (LivingEntity ht : hitTargets) {
+                                sum = sum.add(ht.position());
+                            }
+                            coneEpicenter = sum.scale(1.0D / hitTargets.size()).add(0.0D, 0.35D, 0.0D);
+                        } else {
+                            coneEpicenter = caster.getEyePosition().add(direction.scale(Math.min(4.0D, coneRange * 0.5D)));
+                        }
+                        spawnSingleVoidGravityWell(level, caster, coneEpicenter, tier, spell);
+                    }
+                    for (LivingEntity target : hitTargets) {
+                        if (!target.isAlive()) continue;
                         boolean protectConeAlly = (radiantCleansingCone
                                 && ddraig.net.entropica.spell.mutation.element.RadiantSpellMutationHandler.isFriendlyRecipientPublic(caster, target))
                                 || ((vitaeRejuvenationCone || auraGaleDelugeCone) && isFriendlyAllyForOasis(caster, target));
@@ -4566,23 +4879,25 @@ public final class SpellExecutionEngine {
                             deliverSubSpellOnEntity(level, caster, target, direction, spell, slot, fallbackMateria, apparatusPotency);
                         }
                     }
-                }
-                if (hitTargets.isEmpty() && slotSelfTargetsCasterWhenNoEntityHit(spell, slot)) {
-                    deliverSubSpellOnEntity(level, caster, caster, direction, spell, slot, fallbackMateria, apparatusPotency);
-                }
-                if (hasItemTargetingVerb(slot)) {
-                    for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
-                        if (!item.isAlive()) continue;
-                        Vec3 toItem = item.position().subtract(caster.getEyePosition()).normalize();
-                        if (toItem.dot(direction) >= 0.50D) {
-                            deliverSubSpellOnEntity(level, caster, item, direction, spell, slot, fallbackMateria, apparatusPotency);
+                    if (hitTargets.isEmpty() && slotSelfTargetsCasterWhenNoEntityHit(spell, slot)) {
+                        deliverSubSpellOnEntity(level, caster, caster, direction, spell, slot, fallbackMateria, apparatusPotency);
+                    }
+                    if (hasItemTargetingVerb(slot)) {
+                        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
+                            if (!item.isAlive()) continue;
+                            Vec3 toItem = item.position().subtract(caster.getEyePosition()).normalize();
+                            if (toItem.dot(direction) >= 0.50D) {
+                                deliverSubSpellOnEntity(level, caster, item, direction, spell, slot, fallbackMateria, apparatusPotency);
+                            }
                         }
                     }
+                    if (hasKineticVerb(slot)) {
+                        sweepLooseObjectsAndProjectiles(level, caster, box, caster.getEyePosition(), direction, tier, true);
+                    }
+                    deliverConeBlocks(level, caster, direction, coneRange, spell, slot, fallbackMateria, apparatusPotency);
+                } finally {
+                    exitVoidGravityWellScope();
                 }
-                if (hasKineticVerb(slot)) {
-                    sweepLooseObjectsAndProjectiles(level, caster, box, caster.getEyePosition(), direction, tier, true);
-                }
-                deliverConeBlocks(level, caster, direction, coneRange, spell, slot, fallbackMateria, apparatusPotency);
                 if (formHandler != null) {
                     formHandler.onConeFormCast(level, caster, direction, coneRange, hitTargets, spell, slot, fallbackMateria, apparatusPotency);
                 }
@@ -4781,7 +5096,11 @@ public final class SpellExecutionEngine {
             );
         }
 
-        deliverRadialArea(level, caster, origin, radius, direction, spell, slot, fallbackMateria, apparatusPotency);
+        // Section 6.10 Necrotic Shroud, Section 6.11 Zero-G Levitation Aura & Section 6.12 Sandstorm Veil:
+        // activating an Undead, Void, or Arid Aura grants the shroud without firing an unintended one-shot radial burst!
+        if (!(formMutation.mutated() && (formMateria == EssenceType.UNDEAD || formMateria == EssenceType.VOID || formMateria == EssenceType.ARID))) {
+            deliverRadialArea(level, caster, origin, radius, direction, spell, slot, fallbackMateria, apparatusPotency);
+        }
 
         if (!anchored && caster != null) {
             if (formHandler != null) {
@@ -4889,7 +5208,10 @@ public final class SpellExecutionEngine {
         List<LivingEntity> entities = srv.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive);
 
         for (LivingEntity ent : entities) {
-            if (formMateria == EssenceType.NATURE || formMateria == EssenceType.EARTH || formMateria == EssenceType.RADIANT) {
+            if (formMateria == EssenceType.NATURE || formMateria == EssenceType.EARTH
+                    || formMateria == EssenceType.RADIANT || formMateria == EssenceType.UMBRAL
+                    || formMateria == EssenceType.UNDEAD || formMateria == EssenceType.VOID
+                    || formMateria == EssenceType.ARID) {
                 double dx = ent.getX() - center.x;
                 double dz = ent.getZ() - center.z;
                 if (dx * dx + dz * dz > radius * radius) {
@@ -4968,16 +5290,30 @@ public final class SpellExecutionEngine {
                         aTag.putLong(SpellLingeringZoneManager.TAG_RADIANT_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_RADIANT_SHROUD_UNTIL).orElse(0L)));
                         SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.55F, null);
                     }
-                    case UMBRAL, VESPER -> aTag.putLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L)));
-                    case UNDEAD -> aTag.putLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL).orElse(0L)));
+                    case UMBRAL, VESPER -> {
+                        ent.removeEffect(MobEffects.GLOWING);
+                        aTag.remove(SpellLingeringZoneManager.TAG_RADIANT_HALO_REVEAL_UNTIL);
+                        aTag.putLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L)));
+                    }
+                    case UNDEAD -> {
+                        aTag.putLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL).orElse(0L)));
+                        aTag.putInt("SpellWardTier", tier);
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.55F, null);
+                    }
                     case VOID -> {
                         ent.resetFallDistance();
-                        aTag.putLong(SpellLingeringZoneManager.TAG_VOID_ZERO_G_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_VOID_ZERO_G_UNTIL).orElse(0L)));
+                        aTag.putLong(SpellLingeringZoneManager.TAG_VOID_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_VOID_SHROUD_UNTIL).orElse(0L)));
+                        aTag.putInt("SpellWardTier", tier);
                         ent.addEffect(new MobEffectInstance(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ddraig.net.entropica.registry.ModEffects.WEIGHTLESSNESS.get()), 25, 0, true, false));
                         ent.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 25, 2, true, false));
                         ent.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 25, 0, true, false));
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.55F, null);
                     }
-                    case ARID -> aTag.putLong(SpellLingeringZoneManager.TAG_ARID_VEIL_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_ARID_VEIL_UNTIL).orElse(0L)));
+                    case ARID -> {
+                        aTag.putLong(SpellLingeringZoneManager.TAG_ARID_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_ARID_SHROUD_UNTIL).orElse(0L)));
+                        aTag.putInt("SpellWardTier", tier);
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.55F, null);
+                    }
                     case LIGHTNING -> aTag.putLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL).orElse(0L)));
                     case MAGMA -> aTag.putLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)));
                     case STORM -> aTag.putLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L)));
@@ -5261,11 +5597,24 @@ public final class SpellExecutionEngine {
                 }
                 SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.0F, null);
             } else if (!SpellCombatReactionEngine.isProtectedFromOffensiveSpell(ent, owner, wardSafeguard)) {
-                if (formMateria == EssenceType.UMBRAL || formMateria == EssenceType.VESPER) {
+                if (formMateria == EssenceType.VESPER) {
                     ent.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, true, false));
-                } else if (formMateria == EssenceType.UNDEAD && !ent.getType().is(EntityTypeTags.UNDEAD)
-                        && (ent instanceof net.minecraft.world.entity.monster.Enemy || (ent instanceof Mob m && m.getTarget() == owner))) {
-                    SpellCombatReactionEngine.hurtWithPureMateria(srv, ent, srv.damageSources().indirectMagic(owner, owner), 1.0F);
+                } else if (formMateria == EssenceType.UNDEAD
+                        && elapsed > 0 && elapsed % 20 == 0
+                        && (spell == null || !spell.prefix().enforcesZeroEntityHarm())
+                        && !ent.getType().is(EntityTypeTags.UNDEAD)
+                        && (ent instanceof net.minecraft.world.entity.monster.Enemy
+                            || (ent instanceof Mob m && m.getTarget() != null
+                                && (m.getTarget() == owner || (owner != null && m.getTarget().isAlliedTo(owner))))
+                            || (owner != null && (ent == owner.getLastHurtByMob() || ent == owner.getLastHurtMob())))) {
+                    if (zNow - aTag.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_DRAIN_TICK).orElse(-100L) >= 20L) {
+                        aTag.putLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_DRAIN_TICK, zNow);
+                        SpellCombatReactionEngine.hurtWithPureMateria(
+                                srv, ent, owner != null ? srv.damageSources().indirectMagic(owner, owner) : srv.damageSources().magic(), 1.0F
+                        );
+                        srv.sendParticles(ParticleTypes.SOUL, ent.getX(), ent.getY(0.65D), ent.getZ(),
+                                2, 0.15D, 0.2D, 0.15D, 0.02D);
+                    }
                 } else if (formMateria == EssenceType.BARROW && (ent instanceof Monster || (owner != null && ent == owner.getLastHurtMob()))) {
                     ent.addEffect(new MobEffectInstance(MobEffects.WITHER, 35, 0));
                     ent.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 0));
@@ -5314,6 +5663,45 @@ public final class SpellExecutionEngine {
         BlockPos cPos = BlockPos.containing(center);
         if (formMateria == EssenceType.RADIANT || formMateria == EssenceType.RADIANT_FIRE) {
             SpellLingeringZoneManager.pacifyRadiantSanctuaryField(srv, owner, center, radius);
+        } else if (formMateria == EssenceType.ARID) {
+            srv.sendParticles(
+                    new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
+                    center.x, center.y + 0.75D, center.z, 10, radius * 0.45D, 0.55D, radius * 0.45D, 0.03D
+            );
+        } else if (formMateria == EssenceType.UMBRAL) {
+            srv.sendParticles(ParticleTypes.SMOKE, center.x, center.y + 0.65D, center.z,
+                    8, 1.45D, 0.55D, 1.45D, 0.012D);
+            srv.sendParticles(
+                    ddraig.net.entropica.client.particle.TimedTintableParticleOption.linear(
+                            ddraig.net.entropica.registry.ModParticles.TINTABLE_MIST.get(), 0x211A21, 26, 1.55F, 0.20F),
+                    center.x, center.y + 0.75D, center.z,
+                    6, 1.55D, 0.50D, 1.55D, 0.010D
+            );
+            if (spell == null || !spell.prefix().enforcesZeroEntityHarm()) {
+                AABB blindBox = new AABB(
+                        center.x - 3.0D, center.y - 1.5D, center.z - 3.0D,
+                        center.x + 3.0D, center.y + 3.5D, center.z + 3.0D
+                );
+                for (LivingEntity foe : srv.getEntitiesOfClass(LivingEntity.class, blindBox, LivingEntity::isAlive)) {
+                    if (foe == owner
+                            || (owner != null && (foe.isAlliedTo(owner) || isFriendlyAllyForOasis(owner, foe)))
+                            || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, wardSafeguard)) {
+                        continue;
+                    }
+                    double fdx = foe.getX() - center.x;
+                    double fdz = foe.getZ() - center.z;
+                    if (fdx * fdx + fdz * fdz > 9.0D) {
+                        continue;
+                    }
+                    boolean hostileFoe = foe instanceof net.minecraft.world.entity.monster.Enemy
+                            || (foe instanceof Mob m && m.getTarget() != null
+                                    && (m.getTarget() == owner || (owner != null && m.getTarget().isAlliedTo(owner))))
+                            || (foe instanceof Player && owner != null && foe != owner);
+                    if (hostileFoe) {
+                        foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, true, false));
+                    }
+                }
+            }
         }
         if (formMateria == EssenceType.NETHER || formMateria == EssenceType.PYRE || formMateria == EssenceType.RADIANT_FIRE) {
             ddraig.net.entropica.spell.mutation.element.NetherSpellMutationHandler
@@ -5465,8 +5853,14 @@ public final class SpellExecutionEngine {
         Vec3 end = start.add(direction.scale(maxReach));
 
         boolean voidFlowPhase = spell.flowPart().isVoidWarpAuthorized(spell.materiaSpecific(), fallbackMateria);
-        boolean wallPhasing = ((formMutation.mutated() && formMutation.wallPhasing()) || voidFlowPhase)
+        SpellMutationProfile rayFlowMutation = spell.flowPart().resolveMutation(spell.materiaSpecific(), fallbackMateria);
+        boolean wallPhasing = ((formMutation.mutated() && formMutation.wallPhasing())
+                || (rayFlowMutation.mutated() && rayFlowMutation.wallPhasing())
+                || voidFlowPhase)
                 && spell.prefix() != SpellPrefix.UTILITY;
+
+        enterVoidGravityWellScope();
+        try {
 
         EssenceType formMat = slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
         boolean hydroCutterBeam = formMat == EssenceType.WATER && formMutation.mutated();
@@ -5524,13 +5918,14 @@ public final class SpellExecutionEngine {
                 && slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.NETHER;
         boolean aridRayTouchMummify = slot.formPart().form() == SpellDeliveryForm.TOUCH_STRIKE
                 && slot.formPart().mutationEnabled()
-                && slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.ARID;
+                && slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.ARID
+                && !spell.prefix().enforcesZeroEntityHarm();
         boolean vitaeLifeTether = slot.formPart().form() == SpellDeliveryForm.BEAM
                 && slot.formPart().mutationEnabled()
                 && formMat == EssenceType.VITAE;
         long radiantRayPurifyUntil = level.getGameTime() + 2L;
         long netherRaySmeltUntil = level.getGameTime() + 130L;
-        long aridRayMummifyUntil = level.getGameTime() + 60L;
+        long aridRayMummifyUntil = level.getGameTime() + 2L;
         for (LivingEntity target : hitEntities) {
             if (radiantRayTouchPurify) {
                 EntityHelper.getPersistentData(target).putLong(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL, radiantRayPurifyUntil);
@@ -5635,6 +6030,16 @@ public final class SpellExecutionEngine {
                     EntityHelper.getPersistentData(struckEnt).remove(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL);
                 }
             }
+        }
+        if (aridRayTouchMummify) {
+            for (LivingEntity struckEnt : allRayTouchStruck) {
+                if (struckEnt.isAlive() && !struckEnt.isDeadOrDying()) {
+                    EntityHelper.getPersistentData(struckEnt).remove(SpellLingeringZoneManager.TAG_ARID_MUMMIFY_DROPS_UNTIL);
+                }
+            }
+        }
+        } finally {
+            exitVoidGravityWellScope();
         }
     }
 
@@ -5841,6 +6246,10 @@ public final class SpellExecutionEngine {
         visited.add(firstTarget.getUUID());
         List<LivingEntity> frontier = List.of(firstTarget);
 
+        if (flowMutated && flowMateria == EssenceType.ARID && spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP) {
+            applyAridSiroccoChainSegment(level, caster, caster.getBoundingBox().getCenter(), firstTarget, spell);
+        }
+
         for (int step = 0; step < leaps && !frontier.isEmpty(); step++) {
             List<LivingEntity> nextFrontier = new ArrayList<>();
             int branchesPerAnchor = entropicQuintupleChain ? 5 : (trinityQuadChain ? 4 : (lightningBranching ? 2 : 1));
@@ -5930,12 +6339,57 @@ public final class SpellExecutionEngine {
                     deliverSubSpellOnEntity(level, caster, next, hopDir, spell, slot, fallbackMateria, apparatusPotency * hopPotencyMult);
                     if (flowHandler != null) {
                         flowHandler.onChainLeapStep(level, caster, anchor, next, spell, slot);
+                        if (flowMutated && flowMateria == EssenceType.ARID && spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP) {
+                            applyAridSiroccoChainSegment(level, caster, anchor.getBoundingBox().getCenter(), next, spell);
+                        }
+                        if (flowMutated && flowMateria == EssenceType.UMBRAL) {
+                            boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+                            EntityHelper.getPersistentData(anchor).putBoolean("SpellUmbralChainWardSafe", wardSafe);
+                            EntityHelper.getPersistentData(next).putBoolean("SpellUmbralChainWardSafe", wardSafe);
+                        }
                     }
                     nextFrontier.add(next);
                     if (++branched >= branchesPerAnchor) break;
                 }
             }
             frontier = nextFrontier;
+        }
+    }
+
+    /**
+     * Section 6.12 <i>Sirocco Leaping Chains</i> (`Flow: Chains`): sweeps loose {@link ItemEntity} stacks along
+     * every jump segment (including the initial {@code caster -> firstTarget} path) straight to {@code caster},
+     * and inflicts exact {@code 1.5s} ({@code 30t}) {@code Blindness} on each hit hostile/unprotected mob!
+     */
+    private static void applyAridSiroccoChainSegment(
+            ServerLevel level,
+            LivingEntity caster,
+            Vec3 fromCenter,
+            LivingEntity target,
+            SpellAssembly spell
+    ) {
+        Vec3 toCenter = target.getBoundingBox().getCenter();
+        ddraig.net.entropica.spell.mutation.element.AridSpellMutationHandler.sweepLooseItemsAlongJumpPath(
+                level, caster, fromCenter, toCenter
+        );
+        Vec3 segSpan = toCenter.subtract(fromCenter);
+        double segLen = segSpan.length();
+        Vec3 segDir = segLen > 1.0E-4D ? segSpan.scale(1.0D / segLen) : new Vec3(0.0D, 0.0D, 1.0D);
+        AABB pathBox = new AABB(fromCenter, toCenter).inflate(2.25D);
+        Vec3 casterGoal = caster.position().add(0.0D, 0.55D, 0.0D);
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, pathBox, Entity::isAlive)) {
+            Vec3 rel = item.position().subtract(fromCenter);
+            double proj = Math.clamp(rel.dot(segDir), 0.0D, segLen);
+            if (item.position().distanceToSqr(fromCenter.add(segDir.scale(proj))) <= 5.0625D) {
+                item.setNoPickUpDelay();
+                item.teleportTo(casterGoal.x, casterGoal.y, casterGoal.z);
+            }
+        }
+        if (target.isAlive()
+                && !spell.prefix().enforcesZeroEntityHarm()
+                && !(target instanceof SpellEidolonEntity eid && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster)))
+                && !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(target, caster, spell.hasWardFriendlyFireSafeguard())) {
+            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
         }
     }
 
@@ -5959,6 +6413,12 @@ public final class SpellExecutionEngine {
                 || slot.primaryEffect().effect() == SpellCoreEffect.RESTORATION
                 || slot.primaryEffect().effect() == SpellCoreEffect.FLIGHT;
         boolean casterHitInEntityLoop = false;
+
+        enterVoidGravityWellScope();
+        try {
+        if (slotHasMutatedVoidKinetic(spell, slot, fallbackMateria) && apparatusPotency > 0.30F) {
+            spawnSingleVoidGravityWell(level, caster, center.add(0.0D, 0.35D, 0.0D), spell.getEffectiveTier(), spell);
+        }
 
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, area)) {
             if (!entity.isAlive()) continue;
@@ -6030,6 +6490,9 @@ public final class SpellExecutionEngine {
             if (!alreadyTriggeredOnCaster) {
                 deliverSubSpellOnBlock(level, caster, centerBlock, Direction.UP, spell, slot, fallbackMateria, apparatusPotency);
             }
+        }
+        } finally {
+            exitVoidGravityWellScope();
         }
     }
 
@@ -6143,6 +6606,10 @@ public final class SpellExecutionEngine {
                         }
                     }
                     case KINETIC -> {
+                        if (effectMutation.mutated() && effectMateria == EssenceType.VOID) {
+                            spawnSingleVoidGravityWell(level, caster, living.position().add(0.0D, 0.35D, 0.0D), tier, spell);
+                            break;
+                        }
                         double strength = (0.55D + tier * 0.18D)
                                 * effectMutation.potencyMultiplier()
                                 * Math.max(0.33F, apparatusPotency)
@@ -6230,7 +6697,11 @@ public final class SpellExecutionEngine {
                     default -> {
                     }
                 }
-                if (effHandler != null) {
+                if (effHandler != null
+                        && !(effect == SpellCoreEffect.RESTORATION && (usesUndeadMetabolicTransfusionReplacement(effectMateria, effectMutation.mutated())
+                                || usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())))
+                        && !((effect == SpellCoreEffect.KINETIC || effect == SpellCoreEffect.GRAVITY)
+                                && effectMutation.mutated() && effectMateria == EssenceType.VOID)) {
                     effHandler.onEffectAppliedToEntity(level, caster, living, direction, effect, tier, spell);
                 }
             }
@@ -6271,6 +6742,15 @@ public final class SpellExecutionEngine {
                 }
             }
             case KINETIC, GRAPPLE -> {
+                // Section 6.11 Gravity Well: Void-mutated Kinetic replaces caster-yank / push with 1 stationary Gravity Well at impact!
+                if (effect == SpellCoreEffect.KINETIC && effectMutation.mutated() && effectMateria == EssenceType.VOID) {
+                    if (living != caster && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
+                            living, caster, spell.hasWardFriendlyFireSafeguard())) {
+                        return;
+                    }
+                    spawnSingleVoidGravityWell(level, caster, living.position().add(0.0D, 0.35D, 0.0D), tier, spell);
+                    break;
+                }
                 // Sneaking in Combat with GRAPPLE zips the caster toward the struck target instead of pulling them!
                 if (effect == SpellCoreEffect.GRAPPLE && caster != null && living != caster && caster.isShiftKeyDown()) {
                     performGrappleTetherToPoint(
@@ -6429,7 +6909,11 @@ public final class SpellExecutionEngine {
             }
         }
 
-        if (effHandler != null) {
+        if (effHandler != null
+                && !(effect == SpellCoreEffect.RESTORATION && (usesUndeadMetabolicTransfusionReplacement(effectMateria, effectMutation.mutated())
+                        || usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())))
+                && !((effect == SpellCoreEffect.KINETIC || effect == SpellCoreEffect.GRAVITY)
+                        && effectMutation.mutated() && effectMateria == EssenceType.VOID)) {
             effHandler.onEffectAppliedToEntity(level, caster, living, direction, effect, tier, spell);
         }
     }
@@ -6497,7 +6981,9 @@ public final class SpellExecutionEngine {
             case RESTORATION -> {
                 if (caster != null && caster.position().distanceToSqr(Vec3.atCenterOf(pos)) <= 20.25D) {
                     applySpellRestoration(level, caster, caster, spell, effectBinding, effectMateria, effectMutation, 1.0F, true);
-                    if (effHandler != null) {
+                    if (effHandler != null
+                            && !usesUndeadMetabolicTransfusionReplacement(effectMateria, effectMutation.mutated())
+                            && !usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())) {
                         effHandler.onEffectAppliedToEntity(level, caster, caster, Vec3.atLowerCornerOf(hitFace.getUnitVec3i()), effect, tier, spell);
                     }
                 }
@@ -6511,9 +6997,7 @@ public final class SpellExecutionEngine {
                     Vec3 wellPos = state.isAir()
                             ? Vec3.atCenterOf(pos)
                             : Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(hitFace.getUnitVec3i()).scale(0.85D));
-                    ddraig.net.entropica.spell.mutation.element.VoidSpellMutationHandler.spawnGravityWell(
-                            level, caster, wellPos, tier, spell
-                    );
+                    spawnSingleVoidGravityWell(level, caster, wellPos, tier, spell);
                     break;
                 }
                 // Section 6.13 Magnetic Railgun: casting a Lightning-mutated Kinetic spell into open space / ground launches caster horizontally forward!
@@ -6572,7 +7056,10 @@ public final class SpellExecutionEngine {
                         || effectMateria == EssenceType.CELESTIAL
                         || effectMateria == EssenceType.EMPYREAN
                         || effectMateria == EssenceType.APOTHEOSIS;
-                if (effHandler != null && effHandler.onBreakBlock(level, caster, pos, state, tier)) {
+                // Section 6.10 Necrotic Fossilization & Section 6.12 Petrofaction & Desiccation apply strictly to TRANSMUTE;
+                // BREAK with UNDEAD or ARID mines blocks normally!
+                if (effHandler != null && effectMateria != EssenceType.UNDEAD && effectMateria != EssenceType.ARID
+                        && effHandler.onBreakBlock(level, caster, pos, state, tier)) {
                     if (radiantLineageExcavate) {
                         ddraig.net.entropica.spell.mutation.element.RadiantSpellMutationHandler
                                 .onRadiantLineageExcavateBlock(level, caster, pos, tier);
@@ -6887,10 +7374,40 @@ public final class SpellExecutionEngine {
                 || subMode.equals("purify")
                 || isDedicatedCleansingMateria(effectMateria)
                 || SpellCombatReactionEngine.hasActiveMutatedHexPublic(living, EssenceType.RADIANT)
-                || SpellCombatReactionEngine.hasActiveMutatedHexPublic(living, EssenceType.NETHER)) {
+                || SpellCombatReactionEngine.hasActiveMutatedHexPublic(living, EssenceType.NETHER)
+                || (SpellCombatReactionEngine.hasActiveMutatedHexPublic(living, EssenceType.ARID)
+                        && !usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated()))) {
             SpellCombatReactionEngine.purifyHexesAndNegativeEffects(living);
         } else if (effectMateria != null && effectMateria != EssenceType.REGULAR) {
             SpellCombatReactionEngine.checkElementalHexCounterCleanse(living, effectMateria);
+        }
+
+        // Section 6.10 Metabolic Transfusion: when RESTORATION is mutated with EssenceType.UNDEAD,
+        // replace free baseline Restoration healing and overheal food gain strictly with Metabolic Transfusion!
+        if (usesUndeadMetabolicTransfusionReplacement(effectMateria, effectMutation.mutated())) {
+            onUndeadMetabolicTransfusion(
+                    level,
+                    caster != null ? caster : living,
+                    living,
+                    caster != null ? caster.getLookAngle() : new Vec3(0.0D, 1.0D, 0.0D),
+                    tier,
+                    spell
+            );
+            return;
+        }
+
+        // Section 6.12 Mineral Cauterization: when RESTORATION is mutated with EssenceType.ARID,
+        // replace free baseline Restoration healing and overheal food gain strictly with Mineral Cauterization!
+        if (usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())) {
+            onAridMineralCauterization(
+                    level,
+                    caster != null ? caster : living,
+                    living,
+                    caster != null ? caster.getLookAngle() : new Vec3(0.0D, 1.0D, 0.0D),
+                    tier,
+                    spell
+            );
+            return;
         }
 
         if (subMode.equals("mending") || subMode.equals("flow")) {
@@ -6913,6 +7430,42 @@ public final class SpellExecutionEngine {
         }
 
         level.sendParticles(ParticleTypes.HEART, living.getX(), living.getY(0.85D), living.getZ(), 5, 0.3D, 0.3D, 0.3D, 0.05D);
+    }
+
+    public static boolean usesUndeadMetabolicTransfusionReplacement(@Nullable EssenceType effectMateria, boolean mutated) {
+        return effectMateria == EssenceType.UNDEAD && mutated;
+    }
+
+    public static boolean usesAridMineralCauterizationReplacement(@Nullable EssenceType effectMateria, boolean mutated) {
+        return effectMateria == EssenceType.ARID && mutated;
+    }
+
+    public static void onUndeadMetabolicTransfusion(
+            ServerLevel level,
+            @Nullable LivingEntity caster,
+            LivingEntity target,
+            Vec3 direction,
+            int tier,
+            SpellAssembly spell
+    ) {
+        MateriaPartMutationHandler handler = SpellMutationHandlerRegistry.resolveActive(EssenceType.UNDEAD, true);
+        if (handler != null) {
+            handler.onEffectAppliedToEntity(level, caster, target, direction, SpellCoreEffect.RESTORATION, tier, spell);
+        }
+    }
+
+    public static void onAridMineralCauterization(
+            ServerLevel level,
+            @Nullable LivingEntity caster,
+            LivingEntity target,
+            Vec3 direction,
+            int tier,
+            SpellAssembly spell
+    ) {
+        MateriaPartMutationHandler handler = SpellMutationHandlerRegistry.resolveActive(EssenceType.ARID, true);
+        if (handler != null) {
+            handler.onEffectAppliedToEntity(level, caster, target, direction, SpellCoreEffect.RESTORATION, tier, spell);
+        }
     }
 
     private static boolean isDedicatedCleansingMateria(@Nullable EssenceType materia) {
@@ -7384,6 +7937,13 @@ public final class SpellExecutionEngine {
         final Vec3 departurePos = new Vec3(caster.getX(), caster.getY(), caster.getZ());
         final Vec3 arrivalPos = new Vec3(target.getX(), target.getY(), target.getZ());
 
+        if (mutated && (materia == EssenceType.UMBRAL || materia == EssenceType.NULL_U)) {
+            EntityHelper.getPersistentData(caster).putLong(
+                    SpellLingeringZoneManager.TAG_SILENT_VIBRATION_UNTIL, level.getGameTime() + 100L);
+            EntityHelper.getPersistentData(target).putLong(
+                    SpellLingeringZoneManager.TAG_SILENT_VIBRATION_UNTIL, level.getGameTime() + 100L);
+        }
+
         caster.teleportTo(arrivalPos.x, arrivalPos.y, arrivalPos.z);
         caster.resetFallDistance();
         target.teleportTo(departurePos.x, departurePos.y, departurePos.z);
@@ -7789,6 +8349,19 @@ public final class SpellExecutionEngine {
     }
 
     /**
+     * Resolves the effective max range (in blocks) for {@code #8 Umbral} <i>Shadow-Step</i> across Tiers 1–10:
+     * works in any light level, granting {@code +35%} ({@code 1.35x}) range when stepping into dim shadows ({@code <= 9})
+     * and {@code +50%} ({@code 1.50x}) range when stepping from one shadow ({@code <= 9}) into another ({@code <= 9}).
+     */
+    public static double resolveShadowStepRangeBlocks(int tier, boolean fromShadow, boolean toShadow, float rangeScale) {
+        double base = tier <= 3 ? 16.0D : 16.0D + (tier - 3) * 2.5D;
+        if (toShadow) {
+            base *= fromShadow ? 1.50D : 1.35D;
+        }
+        return base * Math.max(0.25D, rangeScale);
+    }
+
+    /**
      * Resolves the effective max range (in blocks) for {@code #4 Earth} <i>Burrow Step</i> across Tiers 1–10,
      * applying a {@code +25%} ({@code 1.25x}) range boost when burrowing through or emerging onto stone or soil/dirt.
      */
@@ -7950,7 +8523,8 @@ public final class SpellExecutionEngine {
             return false;
         }
 
-        if (mutated && (materia == EssenceType.DUST || materia == EssenceType.SPORE
+        if (mutated && (materia == EssenceType.UMBRAL || materia == EssenceType.NULL_U
+                || materia == EssenceType.DUST || materia == EssenceType.SPORE
                 || materia == EssenceType.AURA || materia == EssenceType.CATACLYSM)) {
             EntityHelper.getPersistentData(caster).putLong(
                     SpellLingeringZoneManager.TAG_SILENT_VIBRATION_UNTIL, level.getGameTime() + 100L);
@@ -9151,5 +9725,79 @@ public final class SpellExecutionEngine {
             effHandler.onBlinkCast(level, caster, departurePos, caster.position(), tier);
         }
         return true;
+    }
+
+    /**
+     * Velocity-aware single-tick teleport jump detector for {@code #10 Void} <i>Spacetime Anchoring Curse</i>
+     * (delegates to {@link SpellLingeringZoneManager#isUnauthorizedSpacetimeTeleportJump(Vec3, Vec3, Vec3)}).
+     */
+    public static boolean isUnauthorizedSpacetimeTeleportJump(Vec3 prevPos, Vec3 currentPos, Vec3 velocity) {
+        return SpellLingeringZoneManager.isUnauthorizedSpacetimeTeleportJump(prevPos, currentPos, velocity);
+    }
+
+    private static void enterVoidGravityWellScope() {
+        int depth = VOID_GRAVITY_WELL_SCOPE_DEPTH.get();
+        if (depth == 0) {
+            VOID_GRAVITY_WELL_SPAWNED_IN_SCOPE.set(false);
+        }
+        VOID_GRAVITY_WELL_SCOPE_DEPTH.set(depth + 1);
+    }
+
+    private static void exitVoidGravityWellScope() {
+        int depth = Math.max(0, VOID_GRAVITY_WELL_SCOPE_DEPTH.get() - 1);
+        VOID_GRAVITY_WELL_SCOPE_DEPTH.set(depth);
+        if (depth == 0) {
+            VOID_GRAVITY_WELL_SPAWNED_IN_SCOPE.set(false);
+        }
+    }
+
+    private static void spawnSingleVoidGravityWell(
+            ServerLevel level,
+            @Nullable LivingEntity caster,
+            Vec3 wellPos,
+            int tier,
+            SpellAssembly spell
+    ) {
+        if (VOID_GRAVITY_WELL_SCOPE_DEPTH.get() > 0 && VOID_GRAVITY_WELL_SPAWNED_IN_SCOPE.get()) {
+            return;
+        }
+        long now = level.getGameTime();
+        Vec3 prevPos = LAST_VOID_GRAVITY_WELL_POS.get();
+        if (LAST_VOID_GRAVITY_WELL_TICK.get() == now
+                && prevPos != null
+                && prevPos.distanceToSqr(wellPos) <= 12.25D
+                && SpellLingeringZoneManager.getActiveZoneCount(level.dimension()) > 0) {
+            if (VOID_GRAVITY_WELL_SCOPE_DEPTH.get() > 0) {
+                VOID_GRAVITY_WELL_SPAWNED_IN_SCOPE.set(true);
+            }
+            return;
+        }
+        if (VOID_GRAVITY_WELL_SCOPE_DEPTH.get() > 0) {
+            VOID_GRAVITY_WELL_SPAWNED_IN_SCOPE.set(true);
+        }
+        LAST_VOID_GRAVITY_WELL_TICK.set(now);
+        LAST_VOID_GRAVITY_WELL_POS.set(wellPos);
+        ddraig.net.entropica.spell.mutation.element.VoidSpellMutationHandler.spawnGravityWell(
+                level, caster, wellPos, tier, spell
+        );
+    }
+
+    private static boolean slotHasMutatedVoidKinetic(
+            SpellAssembly spell,
+            @Nullable SubSpellSlot slot,
+            @Nullable EssenceType fallbackMateria
+    ) {
+        if (slot == null) {
+            return false;
+        }
+        if (slot.primaryEffect().effect() == SpellCoreEffect.KINETIC
+                && slot.primaryEffect().mutationEnabled()
+                && slot.primaryEffect().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.VOID) {
+            return true;
+        }
+        return slot.secondaryEffect().isPresent()
+                && slot.secondaryEffect().get().effect() == SpellCoreEffect.KINETIC
+                && slot.secondaryEffect().get().mutationEnabled()
+                && slot.secondaryEffect().get().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.VOID;
     }
 }

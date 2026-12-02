@@ -1,5 +1,6 @@
 package ddraig.net.entropica.block;
 
+import ddraig.net.entropica.registry.ModBlocks;
 import ddraig.net.entropica.registry.ModParticles;
 import ddraig.net.entropica.registry.ModPotions;
 import net.minecraft.core.BlockPos;
@@ -22,19 +23,21 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class VitaeOrchidBlock extends DoublePlantBlock implements BonemealableBlock {
+public class VitaeOrchidBlock extends BushBlock implements BonemealableBlock {
     public static final BooleanProperty HAS_NECTAR = BooleanProperty.create("has_nectar");
 
     public VitaeOrchidBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER).setValue(HAS_NECTAR, true));
+        this.registerDefaultState(this.stateDefinition.any().setValue(HAS_NECTAR, true));
     }
 
     @Override
@@ -42,10 +45,15 @@ public class VitaeOrchidBlock extends DoublePlantBlock implements BonemealableBl
         if (EntropicaFloraGroundHelper.isIceOrSnowLayer(state)) {
             return false;
         }
+        String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
         return super.mayPlaceOn(state, level, pos)
+                || state.is(Blocks.CALCITE)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.TUFF)
                 || EntropicaFloraGroundHelper.isSolidSnowBlock(state)
-                || (ddraig.net.entropica.registry.ModBlocks.VITAE_SPRING_STONE.isBound()
-                && state.is(ddraig.net.entropica.registry.ModBlocks.VITAE_SPRING_STONE.get()));
+                || "vitae_spring_stone".equals(path)
+                || "aureate_calcite".equals(path)
+                || "aegis_plated_stone".equals(path);
     }
 
 
@@ -62,6 +70,10 @@ public class VitaeOrchidBlock extends DoublePlantBlock implements BonemealableBl
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+        if (ModBlocks.TALL_VITAE_ORCHID.isBound() && level.getBlockState(pos.above()).canBeReplaced()) {
+            DoublePlantBlock.placeAt(level, ModBlocks.TALL_VITAE_ORCHID.get().defaultBlockState(), pos, 3);
+            return;
+        }
         popResource(level, pos, new ItemStack(this.asItem()));
     }
 

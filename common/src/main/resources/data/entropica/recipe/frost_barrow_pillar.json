@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "B"
+  ],
+  "key": {
+    "B": "entropica:barrow_stone_bricks"
+  },
+  "result": {
+    "id": "entropica:frost_barrow_pillar",
+    "count": 2
+  }
+}

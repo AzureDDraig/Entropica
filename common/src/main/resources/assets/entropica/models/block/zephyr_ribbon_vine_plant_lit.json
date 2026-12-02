@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "entropica:block/zephyr_ribbon_vine_plant_lit"
+  }
+}

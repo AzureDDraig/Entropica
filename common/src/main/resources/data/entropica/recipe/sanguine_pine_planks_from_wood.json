@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:sanguine_pine_wood"
+  ],
+  "result": {
+    "id": "entropica:sanguine_pine_planks",
+    "count": 4
+  }
+}

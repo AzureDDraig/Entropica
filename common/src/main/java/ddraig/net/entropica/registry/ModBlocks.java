@@ -231,7 +231,7 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> VIS_VITAE_ANCHOR = BLOCKS.register("vis_vitae_anchor", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).destroyTime(3.0f).requiresCorrectToolForDrops()));
     public static final RegistrySupplier<Block> VIS_VITAE_CONDENSER = BLOCKS.register("vis_vitae_condenser", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.METAL).destroyTime(3.0f).requiresCorrectToolForDrops()));
     public static final RegistrySupplier<Block> VIS_VITAE_VACUUM = BLOCKS.register("vis_vitae_vacuum", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.METAL).destroyTime(2.5f).requiresCorrectToolForDrops()));
-    public static final RegistrySupplier<Block> VITAE_BARREL = BLOCKS.register("vitae_barrel", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.5f)));
+    public static final RegistrySupplier<Block> VITAE_BARREL = BLOCKS.register("vitae_barrel", name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.5f).sound(SoundType.WOOD)));
 
     // Materia Network
     public static final RegistrySupplier<MateriaFilterBlock> MATERIA_FILTER = BLOCKS.register("materia_filter", name -> new MateriaFilterBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).destroyTime(1.5f).requiresCorrectToolForDrops().noOcclusion()));
@@ -274,26 +274,44 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> STRIPPED_RUBBER_LOG = BLOCKS.register("stripped_rubber_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_RUBBER_WOOD = BLOCKS.register("stripped_rubber_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> RUBBER_PLANKS = BLOCKS.register("rubber_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final net.minecraft.world.level.block.grower.TreeGrower RUBBER_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_rubber",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_rubber_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "rubber_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> RUBBER_LEAVES = BLOCKS.register("rubber_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> RUBBER_SAPLING = BLOCKS.register("rubber_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> RUBBER_SAPLING = BLOCKS.register("rubber_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(RUBBER_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
     public static final RegistrySupplier<Block> SHIMMERPETAL = BLOCKS.register("shimmerpetal", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(state -> 10).noOcclusion()));
 
     
     // --- Astral-Veil Willow Set ---
+    public static final net.minecraft.world.level.block.grower.TreeGrower ASTRAL_VEIL_WILLOW_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_astral_veil_willow",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_astral_veil_willow_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "astral_veil_willow_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_LOG = BLOCKS.register("astral_veil_willow_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).destroyTime(2.0f).sound(SoundType.WOOD).lightLevel(state -> 3)));
     public static final RegistrySupplier<Block> STRIPPED_ASTRAL_VEIL_WILLOW_LOG = BLOCKS.register("stripped_astral_veil_willow_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).destroyTime(2.0f).sound(SoundType.WOOD).lightLevel(state -> 4)));
     public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_PLANKS = BLOCKS.register("astral_veil_willow_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_LEAVES = BLOCKS.register("astral_veil_willow_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_SAPLING = BLOCKS.register("astral_veil_willow_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_SAPLING = BLOCKS.register("astral_veil_willow_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(ASTRAL_VEIL_WILLOW_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
     public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_VINES = BLOCKS.register("astral_veil_willow_vines", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak().sound(SoundType.VINE).noOcclusion()));
 
     // --- Void-Blight Mangrove Set ---
+    public static final net.minecraft.world.level.block.grower.TreeGrower VOID_BLIGHT_MANGROVE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_void_blight_mangrove",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_void_blight_mangrove_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "void_blight_mangrove_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_LOG = BLOCKS.register("void_blight_mangrove_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_VOID_BLIGHT_MANGROVE_LOG = BLOCKS.register("stripped_void_blight_mangrove_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_PLANKS = BLOCKS.register("void_blight_mangrove_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_LEAVES = BLOCKS.register("void_blight_mangrove_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
     public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_ROOT = BLOCKS.register("void_blight_mangrove_root", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).destroyTime(0.7f).sound(SoundType.WOOD)));
-    public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_SAPLING = BLOCKS.register("void_blight_mangrove_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_SAPLING = BLOCKS.register("void_blight_mangrove_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(VOID_BLIGHT_MANGROVE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
 
     // --- Silver Pine Wood Set & Rimebloom ---
     public static final RegistrySupplier<Block> SILVER_PINE_LOG = BLOCKS.register("silver_pine_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
@@ -301,8 +319,18 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> STRIPPED_SILVER_PINE_LOG = BLOCKS.register("stripped_silver_pine_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_SILVER_PINE_WOOD = BLOCKS.register("stripped_silver_pine_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> SILVER_PINE_PLANKS = BLOCKS.register("silver_pine_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
-    public static final RegistrySupplier<Block> SILVER_PINE_LEAVES = BLOCKS.register("silver_pine_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> SILVER_PINE_SAPLING = BLOCKS.register("silver_pine_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final net.minecraft.world.level.block.grower.TreeGrower SILVER_PINE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_silver_pine",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("entropica", "cathedral_silver_pine"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("entropica", "tall_boreal_silver_pine"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> SILVER_PINE_LEAVES = BLOCKS.register("silver_pine_leaves", name -> new ddraig.net.entropica.block.biome19.SilverPineLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> SILVER_PINE_SAPLING = BLOCKS.register("silver_pine_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(SILVER_PINE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
 
     // --- Amber-Wood Set ---
     public static final RegistrySupplier<Block> AMBER_LOG = BLOCKS.register("amber_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
@@ -310,8 +338,14 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> STRIPPED_AMBER_LOG = BLOCKS.register("stripped_amber_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_AMBER_WOOD = BLOCKS.register("stripped_amber_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> AMBER_PLANKS = BLOCKS.register("amber_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final net.minecraft.world.level.block.grower.TreeGrower AMBER_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_amber",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_amber_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "amber_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> AMBER_LEAVES = BLOCKS.register("amber_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> AMBER_SAPLING = BLOCKS.register("amber_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> AMBER_SAPLING = BLOCKS.register("amber_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(AMBER_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
 
         public static final RegistrySupplier<Block> AEGIS_ROSE = BLOCKS.register("aegis_rose", name -> new ddraig.net.entropica.block.EntropicaFlowerBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).noCollision().instabreak().sound(SoundType.GRASS).lightLevel(state -> 6).noOcclusion()));
     
@@ -530,8 +564,14 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_WOOD = BLOCKS.register("pyre_ash_cedar_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_PYRE_ASH_CEDAR_WOOD = BLOCKS.register("stripped_pyre_ash_cedar_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_PLANKS = BLOCKS.register("pyre_ash_cedar_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final net.minecraft.world.level.block.grower.TreeGrower PYRE_ASH_CEDAR_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_pyre_ash_cedar",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_pyre_ash_cedar_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "pyre_ash_cedar_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_LEAVES = BLOCKS.register("pyre_ash_cedar_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_SAPLING = BLOCKS.register("pyre_ash_cedar_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_SAPLING = BLOCKS.register("pyre_ash_cedar_sapling", name -> new ddraig.net.entropica.block.trees.SoulfireAshSaplingBlock(PYRE_ASH_CEDAR_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
     public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_STAIRS = BLOCKS.register("pyre_ash_cedar_stairs", name -> new StairBlock(ModBlocks.PYRE_ASH_CEDAR_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_SLAB = BLOCKS.register("pyre_ash_cedar_slab", name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_VERTICAL_SLAB = BLOCKS.register("pyre_ash_cedar_vertical_slab", name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
@@ -544,8 +584,14 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_WOOD = BLOCKS.register("abyssal_spore_cypress_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_ABYSSAL_SPORE_CYPRESS_WOOD = BLOCKS.register("stripped_abyssal_spore_cypress_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_PLANKS = BLOCKS.register("abyssal_spore_cypress_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final net.minecraft.world.level.block.grower.TreeGrower ABYSSAL_SPORE_CYPRESS_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_abyssal_spore_cypress",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_abyssal_spore_cypress_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "abyssal_spore_cypress_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_LEAVES = BLOCKS.register("abyssal_spore_cypress_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_SAPLING = BLOCKS.register("abyssal_spore_cypress_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_SAPLING = BLOCKS.register("abyssal_spore_cypress_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(ABYSSAL_SPORE_CYPRESS_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
     public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_STAIRS = BLOCKS.register("abyssal_spore_cypress_stairs", name -> new StairBlock(ModBlocks.ABYSSAL_SPORE_CYPRESS_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_SLAB = BLOCKS.register("abyssal_spore_cypress_slab", name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_VERTICAL_SLAB = BLOCKS.register("abyssal_spore_cypress_vertical_slab", name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).destroyTime(2.0f).sound(SoundType.WOOD)));
@@ -558,8 +604,14 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_WOOD = BLOCKS.register("starlight_aether_birch_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_STARLIGHT_AETHER_BIRCH_WOOD = BLOCKS.register("stripped_starlight_aether_birch_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_PLANKS = BLOCKS.register("starlight_aether_birch_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final net.minecraft.world.level.block.grower.TreeGrower STARLIGHT_AETHER_BIRCH_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_starlight_aether_birch",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_starlight_aether_birch_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "starlight_aether_birch_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_LEAVES = BLOCKS.register("starlight_aether_birch_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_SAPLING = BLOCKS.register("starlight_aether_birch_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_SAPLING = BLOCKS.register("starlight_aether_birch_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(STARLIGHT_AETHER_BIRCH_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
     public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_STAIRS = BLOCKS.register("starlight_aether_birch_stairs", name -> new StairBlock(ModBlocks.STARLIGHT_AETHER_BIRCH_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_SLAB = BLOCKS.register("starlight_aether_birch_slab", name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_VERTICAL_SLAB = BLOCKS.register("starlight_aether_birch_vertical_slab", name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).destroyTime(2.0f).sound(SoundType.WOOD)));
@@ -572,8 +624,14 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_WOOD = BLOCKS.register("blood_root_iron_oak_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> STRIPPED_BLOOD_ROOT_IRON_OAK_WOOD = BLOCKS.register("stripped_blood_root_iron_oak_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_PLANKS = BLOCKS.register("blood_root_iron_oak_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final net.minecraft.world.level.block.grower.TreeGrower BLOOD_ROOT_IRON_OAK_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_blood_root_iron_oak",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_blood_root_iron_oak_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "blood_root_iron_oak_tree"))),
+                    java.util.Optional.empty());
     public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_LEAVES = BLOCKS.register("blood_root_iron_oak_leaves", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
-    public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_SAPLING = BLOCKS.register("blood_root_iron_oak_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_SAPLING = BLOCKS.register("blood_root_iron_oak_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(BLOOD_ROOT_IRON_OAK_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
     public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_STAIRS = BLOCKS.register("blood_root_iron_oak_stairs", name -> new StairBlock(ModBlocks.BLOOD_ROOT_IRON_OAK_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_SLAB = BLOCKS.register("blood_root_iron_oak_slab", name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_VERTICAL_SLAB = BLOCKS.register("blood_root_iron_oak_vertical_slab", name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
@@ -589,7 +647,13 @@ public class ModBlocks {
     public static final RegistrySupplier<Block> MATERIA_ECHO_PLANKS = BLOCKS.register("materia_echo_planks", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> MATERIA_ECHO_LEAVES = BLOCKS.register("materia_echo_leaves", name -> new ddraig.net.entropica.block.MateriaEchoLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).randomTicks().noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
 
-    public static final RegistrySupplier<Block> MATERIA_ECHO_SAPLING = BLOCKS.register("materia_echo_sapling", name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()));
+    public static final net.minecraft.world.level.block.grower.TreeGrower MATERIA_ECHO_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_materia_echo",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "great_materia_echo_tree"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath("entropica", "materia_echo_tree"))),
+                    java.util.Optional.empty());
+    public static final RegistrySupplier<Block> MATERIA_ECHO_SAPLING = BLOCKS.register("materia_echo_sapling", name -> new net.minecraft.world.level.block.SaplingBlock(MATERIA_ECHO_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
     public static final RegistrySupplier<Block> MATERIA_ECHO_STAIRS = BLOCKS.register("materia_echo_stairs", name -> new StairBlock(ModBlocks.MATERIA_ECHO_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> MATERIA_ECHO_SLAB = BLOCKS.register("materia_echo_slab", name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
     public static final RegistrySupplier<Block> MATERIA_ECHO_VERTICAL_SLAB = BLOCKS.register("materia_echo_vertical_slab", name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.WOOD)));
@@ -2068,5 +2132,1905 @@ public class ModBlocks {
                     .sound(SoundType.LANTERN)
                     .randomTicks()
                     .lightLevel(s -> 15)));
+
+    // ==========================================
+    // BIOME 18: 2.18 AURA-GLAZED PEAK
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome18.CloudBankBlock> CLOUD_BANK_BLOCK = BLOCKS.register("cloud_bank_block",
+            name -> new ddraig.net.entropica.block.biome18.CloudBankBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.SNOW)
+                    .strength(0.35F)
+                    .sound(SoundType.WOOL)
+                    .noOcclusion()
+                    .lightLevel(s -> 3)
+                    .isViewBlocking((s, g, p) -> false)
+                    .isSuffocating((s, g, p) -> false)));
+
+    // ==========================================
+    // BIOME 19: 3.19 SILVER-PINE TAIGA
+    // ==========================================
+    public static final RegistrySupplier<Block> POTTED_SILVER_PINE_SAPLING = BLOCKS.register("potted_silver_pine_sapling",
+            name -> new FlowerPotBlock(ModBlocks.SILVER_PINE_SAPLING.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_SPRUCE_SAPLING)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome19.SilverNeedleCarpetBlock> SILVER_NEEDLE_CARPET = BLOCKS.register("silver_needle_carpet",
+            name -> new ddraig.net.entropica.block.biome19.SilverNeedleCarpetBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.PLANT)
+                    .strength(0.15F)
+                    .sound(SoundType.MOSS_CARPET)
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .isValidSpawn((s, g, p, e) -> false)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome19.SilverPineLanternBlock> SILVER_PINE_LANTERN = BLOCKS.register("silver_pine_lantern",
+            name -> new ddraig.net.entropica.block.biome19.SilverPineLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .noOcclusion()
+                    .strength(2.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome19.SilverWintergreenBlock> SILVER_WINTERGREEN = BLOCKS.register("silver_wintergreen",
+            name -> new ddraig.net.entropica.block.biome19.SilverWintergreenBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.PLANT)
+                    .noCollision()
+                    .noOcclusion()
+                    .randomTicks()
+                    .instabreak()
+                    .sound(SoundType.SWEET_BERRY_BUSH)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 2)));
+
+    public static final RegistrySupplier<Block> POTTED_SILVER_WINTERGREEN = BLOCKS.register("potted_silver_wintergreen",
+            name -> new FlowerPotBlock(ModBlocks.SILVER_WINTERGREEN.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 2)));
+
+    // ==========================================
+    // BIOME 20: 3.20 CRAGGED SCREE BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome20.LooseScreeSlabBlock> LOOSE_SCREE_SLAB = BLOCKS.register("loose_scree_slab",
+            name -> new ddraig.net.entropica.block.biome20.LooseScreeSlabBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(0.75F, 1.5F)
+                    .sound(SoundType.GRAVEL)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome20.QuartzRubbleBlock> QUARTZ_RUBBLE = BLOCKS.register("quartz_rubble",
+            name -> new ddraig.net.entropica.block.biome20.QuartzRubbleBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(0.85F, 2.0F)
+                    .sound(SoundType.GRAVEL)
+                    .lightLevel(s -> 2)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome20.AegisScreeLanternBlock> AEGIS_SCREE_LANTERN = BLOCKS.register("aegis_scree_lantern",
+            name -> new ddraig.net.entropica.block.biome20.AegisScreeLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .noOcclusion()
+                    .strength(3.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome20.QuartzSaxifrageBlock> QUARTZ_SAXIFRAGE = BLOCKS.register("quartz_saxifrage",
+            name -> new ddraig.net.entropica.block.biome20.QuartzSaxifrageBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.QUARTZ)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 3)));
+
+    public static final RegistrySupplier<Block> POTTED_QUARTZ_SAXIFRAGE = BLOCKS.register("potted_quartz_saxifrage",
+            name -> new FlowerPotBlock(ModBlocks.QUARTZ_SAXIFRAGE.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 3)));
+
+    // ==========================================
+    // BIOME 21: 3.21 SHADED RIDGE BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.VoidQuartzBlock> VOID_QUARTZ_BLOCK = BLOCKS.register("void_quartz_block",
+            name -> new ddraig.net.entropica.block.biome21.VoidQuartzBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .destroyTime(1.5F)
+                    .explosionResistance(6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(s -> 4)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock> SMALL_VOID_QUARTZ_BUD = BLOCKS.register("small_void_quartz_bud",
+            name -> new ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock(4.0F, 4.0F, false, BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .forceSolidOn()
+                    .noOcclusion()
+                    .destroyTime(1.5F)
+                    .explosionResistance(1.5F)
+                    .sound(SoundType.AMETHYST_CLUSTER)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(s -> 1)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock> MEDIUM_VOID_QUARTZ_BUD = BLOCKS.register("medium_void_quartz_bud",
+            name -> new ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock(7.0F, 3.0F, false, BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .forceSolidOn()
+                    .noOcclusion()
+                    .destroyTime(1.5F)
+                    .explosionResistance(1.5F)
+                    .sound(SoundType.AMETHYST_CLUSTER)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(s -> 2)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock> LARGE_VOID_QUARTZ_BUD = BLOCKS.register("large_void_quartz_bud",
+            name -> new ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock(11.0F, 3.0F, false, BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .forceSolidOn()
+                    .noOcclusion()
+                    .destroyTime(1.5F)
+                    .explosionResistance(1.5F)
+                    .sound(SoundType.AMETHYST_CLUSTER)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(s -> 3)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock> VOID_QUARTZ_CLUSTER = BLOCKS.register("void_quartz_cluster",
+            name -> new ddraig.net.entropica.block.biome21.VoidQuartzClusterBlock(13.0F, 3.0F, true, BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .forceSolidOn()
+                    .noOcclusion()
+                    .destroyTime(1.5F)
+                    .explosionResistance(1.5F)
+                    .sound(SoundType.AMETHYST_CLUSTER)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(s -> 4)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.BuddingVoidQuartzBlock> BUDDING_VOID_QUARTZ = BLOCKS.register("budding_void_quartz",
+            name -> new ddraig.net.entropica.block.biome21.BuddingVoidQuartzBlock(
+                    BlockBehaviour.Properties.of()
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .mapColor(MapColor.COLOR_PURPLE)
+                            .randomTicks()
+                            .destroyTime(1.5F)
+                            .explosionResistance(1.5F)
+                            .sound(SoundType.AMETHYST)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                            .requiresCorrectToolForDrops()
+                            .lightLevel(s -> 4),
+                    () -> SMALL_VOID_QUARTZ_BUD.get(),
+                    () -> MEDIUM_VOID_QUARTZ_BUD.get(),
+                    () -> LARGE_VOID_QUARTZ_BUD.get(),
+                    () -> VOID_QUARTZ_CLUSTER.get()));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.EclipseRidgeLanternBlock> ECLIPSE_RIDGE_LANTERN = BLOCKS.register("eclipse_ridge_lantern",
+            name -> new ddraig.net.entropica.block.biome21.EclipseRidgeLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DEEPSLATE)
+                    .noOcclusion()
+                    .strength(3.5F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome21.PenumbraBellwortBlock> PENUMBRA_BELLWORT = BLOCKS.register("penumbra_bellwort",
+            name -> new ddraig.net.entropica.block.biome21.PenumbraBellwortBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 3)));
+
+    public static final RegistrySupplier<Block> POTTED_PENUMBRA_BELLWORT = BLOCKS.register("potted_penumbra_bellwort",
+            name -> new FlowerPotBlock(ModBlocks.PENUMBRA_BELLWORT.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 3)));
+
+    // ==========================================
+    // BIOME 22: 3.22 VAPOROUS ALPINE BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome22.GeyserSinterBlock> GEYSER_SINTER = BLOCKS.register("geyser_sinter",
+            name -> new ddraig.net.entropica.block.biome22.GeyserSinterBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.TERRACOTTA_WHITE)
+                    .destroyTime(1.4F)
+                    .explosionResistance(5.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.CALCITE)
+                    .lightLevel(s -> 1)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome22.GeyserSpoutBlock> GEYSER_SPOUT = BLOCKS.register("geyser_spout",
+            name -> new ddraig.net.entropica.block.biome22.GeyserSpoutBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.TERRACOTTA_WHITE)
+                    .randomTicks()
+                    .destroyTime(1.8F)
+                    .explosionResistance(6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.CALCITE)
+                    .lightLevel(s -> 3)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome22.AlpineVaporLanternBlock> ALPINE_VAPOR_LANTERN = BLOCKS.register("alpine_vapor_lantern",
+            name -> new ddraig.net.entropica.block.biome22.AlpineVaporLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .strength(3.5F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome22.AlpineMistBellBlock> ALPINE_MIST_BELL = BLOCKS.register("alpine_mist_bell",
+            name -> new ddraig.net.entropica.block.biome22.AlpineMistBellBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PINK)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 4)));
+
+    public static final RegistrySupplier<Block> POTTED_ALPINE_MIST_BELL = BLOCKS.register("potted_alpine_mist_bell",
+            name -> new FlowerPotBlock(ModBlocks.ALPINE_MIST_BELL.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 4)));
+
+    // ==========================================
+    // BIOME 23: 3.23 BOREAL HEATH BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome23.RottenPeatBlock> ROTTEN_PEAT = BLOCKS.register("rotten_peat",
+            name -> new ddraig.net.entropica.block.biome23.RottenPeatBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(0.65F)
+                    .randomTicks()
+                    .sound(SoundType.ROOTED_DIRT)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome23.BorealHeatherBlock> BOREAL_HEATHER = BLOCKS.register("boreal_heather",
+            name -> new ddraig.net.entropica.block.biome23.BorealHeatherBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_MAGENTA)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 3)));
+
+    public static final RegistrySupplier<Block> POTTED_BOREAL_HEATHER = BLOCKS.register("potted_boreal_heather",
+            name -> new FlowerPotBlock(ModBlocks.BOREAL_HEATHER.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 3)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome23.PeatWardLanternBlock> PEAT_WARD_LANTERN = BLOCKS.register("peat_ward_lantern",
+            name -> new ddraig.net.entropica.block.biome23.PeatWardLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .strength(3.0F, 8.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    // ==========================================
+    // BIOME 25: 3.25 FROST-TOMB BARROW ANCIENT TOMB BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome25.FrostBarrowPillarBlock> FROST_BARROW_PILLAR = BLOCKS.register("frost_barrow_pillar",
+            name -> new ddraig.net.entropica.block.biome25.FrostBarrowPillarBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE_BRICKS)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome25.ChiseledFrostBarrowStoneBlock> CHISELED_FROST_BARROW_STONE = BLOCKS.register("chiseled_frost_barrow_stone",
+            name -> new ddraig.net.entropica.block.biome25.ChiseledFrostBarrowStoneBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(2.0F, 6.5F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE_BRICKS)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome25.FrostBreathTrapBlock> FROST_BREATH_TRAP = BLOCKS.register("frost_breath_trap",
+            name -> new ddraig.net.entropica.block.biome25.FrostBreathTrapBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(2.2F, 7.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE_BRICKS)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome25.BarrowBurialUrnBlock> BARROW_BURIAL_URN = BLOCKS.register("barrow_burial_urn",
+            name -> new ddraig.net.entropica.block.biome25.BarrowBurialUrnBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .noOcclusion()
+                    .strength(1.0F, 3.0F)
+                    .sound(SoundType.DECORATED_POT)));
+
+    // ==========================================
+    // BIOME 26: 3.26 VOID-CRACKED ALPINE BLOCKS & FLORA
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome26.VoidStonePillarBlock> VOID_STONE_PILLAR = BLOCKS.register("void_stone_pillar",
+            name -> new ddraig.net.entropica.block.biome26.VoidStonePillarBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(3.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE_TILES)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome26.ChiseledVoidStoneBlock> CHISELED_VOID_STONE = BLOCKS.register("chiseled_void_stone",
+            name -> new ddraig.net.entropica.block.biome26.ChiseledVoidStoneBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(3.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE_TILES)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome26.VoidGravityTrapBlock> VOID_GRAVITY_TRAP = BLOCKS.register("void_gravity_trap",
+            name -> new ddraig.net.entropica.block.biome26.VoidGravityTrapBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(3.2F, 9.5F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE_TILES)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome26.FissuredVoidRockBlock> FISSURED_VOID_ROCK = BLOCKS.register("fissured_void_rock",
+            name -> new ddraig.net.entropica.block.biome26.FissuredVoidRockBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(2.8F, 8.5F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE)
+                    .lightLevel(s -> 2)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome26.VoidWeaverVineBlock> VOID_WEAVER_VINE = BLOCKS.register("void_weaver_vine",
+            name -> new ddraig.net.entropica.block.biome26.VoidWeaverVineBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .noCollision()
+                    .noOcclusion()
+                    .randomTicks()
+                    .strength(0.2F)
+                    .sound(SoundType.CAVE_VINES)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 5)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome26.NullFieldBrambleBlock> NULL_FIELD_BRAMBLE = BLOCKS.register("null_field_bramble",
+            name -> new ddraig.net.entropica.block.biome26.NullFieldBrambleBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.SWEET_BERRY_BUSH)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
+    public static final RegistrySupplier<Block> POTTED_NULL_FIELD_BRAMBLE = BLOCKS.register("potted_null_field_bramble",
+            name -> new FlowerPotBlock(ModBlocks.NULL_FIELD_BRAMBLE.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // BIOME 27: 3.27 LUMINOUS CRAGS BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome27.AureateCalciteBlock> AUREATE_CALCITE = BLOCKS.register("aureate_calcite",
+            name -> new ddraig.net.entropica.block.biome27.AureateCalciteBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.TERRACOTTA_YELLOW)
+                    .strength(1.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.CALCITE)
+                    .lightLevel(s -> 5)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome27.GoldVeinedAegisCrystalBlock> GOLD_VEINED_AEGIS_CRYSTAL = BLOCKS.register("gold_veined_aegis_crystal",
+            name -> new ddraig.net.entropica.block.biome27.GoldVeinedAegisCrystalBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.GOLD)
+                    .strength(1.8F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(s -> 11)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome27.GoldVeinedAegisClusterBlock> GOLD_VEINED_AEGIS_CLUSTER = BLOCKS.register("gold_veined_aegis_cluster",
+            name -> new ddraig.net.entropica.block.biome27.GoldVeinedAegisClusterBlock(7.0F, 3.0F, BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DIAMOND)
+                    .forceSolidOn()
+                    .noOcclusion()
+                    .strength(1.5F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST_CLUSTER)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 11)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome27.KintsugiSapphireOreBlock> KINTSUGI_SAPPHIRE_ORE = BLOCKS.register("kintsugi_sapphire_ore",
+            name -> new ddraig.net.entropica.block.biome27.KintsugiSapphireOreBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.STONE)
+                    .strength(3.2F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE)
+                    .lightLevel(s -> 4)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome27.KintsugiSapphireBlock> KINTSUGI_SAPPHIRE_BLOCK = BLOCKS.register("kintsugi_sapphire_block",
+            name -> new ddraig.net.entropica.block.biome27.KintsugiSapphireBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.LAPIS)
+                    .strength(4.5F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(s -> 11)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome27.LuminousCragLanternBlock> LUMINOUS_CRAG_LANTERN = BLOCKS.register("luminous_crag_lantern",
+            name -> new ddraig.net.entropica.block.biome27.LuminousCragLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.GOLD)
+                    .noOcclusion()
+                    .strength(3.0F, 8.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    // ==========================================
+    // BIOME 28: 3.28 STORM-SWEPT RIDGES BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome28.WindShearedFulguriteBlock> WIND_SHEARED_FULGURITE = BLOCKS.register("wind_sheared_fulgurite",
+            name -> new ddraig.net.entropica.block.biome28.WindShearedFulguriteBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(2.4F, 8.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.GLASS)
+                    .lightLevel(s -> 3)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome28.ChargedFulguriteBlock> CHARGED_FULGURITE = BLOCKS.register("charged_fulgurite",
+            name -> new ddraig.net.entropica.block.biome28.ChargedFulguriteBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DIAMOND)
+                    .strength(2.8F, 9.5F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(s -> 10)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome28.StormRidgeLanternBlock> STORM_RIDGE_LANTERN = BLOCKS.register("storm_ridge_lantern",
+            name -> new ddraig.net.entropica.block.biome28.StormRidgeLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .noOcclusion()
+                    .strength(3.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome28.FulguriteBrambleBlock> FULGURITE_BRAMBLE = BLOCKS.register("fulgurite_bramble",
+            name -> new ddraig.net.entropica.block.biome28.FulguriteBrambleBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.SWEET_BERRY_BUSH)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> s.getValue(ddraig.net.entropica.block.biome28.FulguriteBrambleBlock.PULSED) ? 6 : 4)));
+
+    public static final RegistrySupplier<Block> POTTED_FULGURITE_BRAMBLE = BLOCKS.register("potted_fulgurite_bramble",
+            name -> new FlowerPotBlock(ModBlocks.FULGURITE_BRAMBLE.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 4)));
+
+    // ==========================================
+    // BIOME 29: 3.29 SPORE-WOOD ALPINE BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome29.MycelialTaigaLoamBlock> MYCELIAL_TAIGA_LOAM = BLOCKS.register("mycelial_taiga_loam",
+            name -> new ddraig.net.entropica.block.biome29.MycelialTaigaLoamBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.PODZOL)
+                    .strength(0.75F, 1.5F)
+                    .sound(SoundType.ROOTED_DIRT)
+                    .randomTicks()
+                    .lightLevel(s -> 2)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome29.GoldenSporePolyporeBlock> GOLDEN_SPORE_POLYPORE = BLOCKS.register("golden_spore_polypore",
+            name -> new ddraig.net.entropica.block.biome29.GoldenSporePolyporeBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.GOLD)
+                    .strength(0.65F, 2.0F)
+                    .sound(SoundType.FUNGUS)
+                    .lightLevel(s -> s.getValue(ddraig.net.entropica.block.biome29.GoldenSporePolyporeBlock.PULSED) ? 7 : 5)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome29.GoldenSporePolyporeSlabBlock> GOLDEN_SPORE_POLYPORE_SLAB = BLOCKS.register("golden_spore_polypore_slab",
+            name -> new ddraig.net.entropica.block.biome29.GoldenSporePolyporeSlabBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.GOLD)
+                    .strength(0.65F, 2.0F)
+                    .sound(SoundType.FUNGUS)
+                    .lightLevel(s -> 5)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome29.SporeWardenLanternBlock> SPORE_WARDEN_LANTERN = BLOCKS.register("spore_warden_lantern",
+            name -> new ddraig.net.entropica.block.biome29.SporeWardenLanternBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.GOLD)
+                    .noOcclusion()
+                    .strength(3.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.LANTERN)
+                    .randomTicks()
+                    .lightLevel(s -> 15)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome29.YellowSporePodBlock> YELLOW_SPORE_POD = BLOCKS.register("yellow_spore_pod",
+            name -> new ddraig.net.entropica.block.biome29.YellowSporePodBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_YELLOW)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.FUNGUS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 4)));
+
+    public static final RegistrySupplier<Block> POTTED_YELLOW_SPORE_POD = BLOCKS.register("potted_yellow_spore_pod",
+            name -> new FlowerPotBlock(ModBlocks.YELLOW_SPORE_POD.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 4)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome29.GoldenPineBeardBlock> GOLDEN_PINE_BEARD = BLOCKS.register("golden_pine_beard",
+            name -> new ddraig.net.entropica.block.biome29.GoldenPineBeardBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_LIGHT_GREEN)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .randomTicks()
+                    .sound(SoundType.VINE)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 3)));
+
+    // ==========================================
+    // BIOME 30: 3.30 MIRAGE PEAKS BLOCKS (PURE MIRAGE + TAIGA, 0 AEGIS, 0 SEDGE)
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome30.VitreousStoneBlock> VITREOUS_STONE = BLOCKS.register("vitreous_stone",
+            name -> new ddraig.net.entropica.block.biome30.VitreousStoneBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.CALCITE)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome30.MirageStrataStoneBlock> MIRAGE_STRATA_STONE = BLOCKS.register("mirage_strata_stone",
+            name -> new ddraig.net.entropica.block.biome30.MirageStrataStoneBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.STONE)
+                    .strength(1.6F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE)));
+
+    public static final RegistrySupplier<SlabBlock> MIRAGE_STRATA_SLAB = BLOCKS.register("mirage_strata_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.STONE)
+                    .strength(1.6F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome30.ShimmeringMirageBlossomBlock> SHIMMERING_MIRAGE_BLOSSOM = BLOCKS.register("shimmering_mirage_blossom",
+            name -> new ddraig.net.entropica.block.biome30.ShimmeringMirageBlossomBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DIAMOND)
+                    .noCollision()
+                    .noOcclusion()
+                    .instabreak()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .lightLevel(s -> 7)));
+
+    public static final RegistrySupplier<Block> POTTED_SHIMMERING_MIRAGE_BLOSSOM = BLOCKS.register("potted_shimmering_mirage_blossom",
+            name -> new FlowerPotBlock(ModBlocks.SHIMMERING_MIRAGE_BLOSSOM.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 7)));
+
+    // ==========================================
+    // ARID SPELLCRAFT: PETRIFIED WOOD BLOCKS
+    // ==========================================
+    public static final RegistrySupplier<Block> PETRIFIED_LOG = BLOCKS.register("petrified_log", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(SoundType.BASALT)));
+    public static final RegistrySupplier<Block> PETRIFIED_WOOD = BLOCKS.register("petrified_wood", name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(SoundType.BASALT)));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #1/18: AMBER-RESIN PINE (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower AMBER_PINE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_amber_pine",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "twin_crown_amber_pine"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "ponderosa_amber_pine"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> AMBER_PINE_LOG = BLOCKS.register("amber_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BROWN).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_AMBER_PINE_LOG = BLOCKS.register("stripped_amber_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_WOOD = BLOCKS.register("amber_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BROWN).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_AMBER_PINE_WOOD = BLOCKS.register("stripped_amber_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_PLANKS = BLOCKS.register("amber_pine_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_STAIRS = BLOCKS.register("amber_pine_stairs",
+            name -> new StairBlock(ModBlocks.AMBER_PINE_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_SLAB = BLOCKS.register("amber_pine_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_VERTICAL_SLAB = BLOCKS.register("amber_pine_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_FENCE = BLOCKS.register("amber_pine_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_FENCE_GATE = BLOCKS.register("amber_pine_fence_gate",
+            name -> new FenceGateBlock(WoodType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_DOOR = BLOCKS.register("amber_pine_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_TRAPDOOR = BLOCKS.register("amber_pine_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_BUTTON = BLOCKS.register("amber_pine_button",
+            name -> new ButtonBlock(BlockSetType.SPRUCE, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_PRESSURE_PLATE = BLOCKS.register("amber_pine_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_CHEST = BLOCKS.register("amber_pine_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "amber_pine_chest"))).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "amber_pine"));
+    public static final RegistrySupplier<Block> AMBER_PINE_BARREL = BLOCKS.register("amber_pine_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_PINE_LEAVES = BLOCKS.register("amber_pine_leaves",
+            name -> new ddraig.net.entropica.block.trees.AmberPineLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> AMBER_PINE_SAPLING = BLOCKS.register("amber_pine_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(AMBER_PINE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_AMBER_PINE_SAPLING = BLOCKS.register("potted_amber_pine_sapling",
+            name -> new FlowerPotBlock(ModBlocks.AMBER_PINE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_SPRUCE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #2/18: BARROW BLACK-PINE (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower BARROW_PINE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_barrow_pine",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "weeping_barrow_pine"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "sentinel_barrow_pine"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> BARROW_PINE_LOG = BLOCKS.register("barrow_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_BARROW_PINE_LOG = BLOCKS.register("stripped_barrow_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_GRAY).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_WOOD = BLOCKS.register("barrow_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_BARROW_PINE_WOOD = BLOCKS.register("stripped_barrow_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_GRAY).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_PLANKS = BLOCKS.register("barrow_pine_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_STAIRS = BLOCKS.register("barrow_pine_stairs",
+            name -> new StairBlock(ModBlocks.BARROW_PINE_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_SLAB = BLOCKS.register("barrow_pine_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_VERTICAL_SLAB = BLOCKS.register("barrow_pine_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_FENCE = BLOCKS.register("barrow_pine_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_FENCE_GATE = BLOCKS.register("barrow_pine_fence_gate",
+            name -> new FenceGateBlock(WoodType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_DOOR = BLOCKS.register("barrow_pine_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_TRAPDOOR = BLOCKS.register("barrow_pine_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_BUTTON = BLOCKS.register("barrow_pine_button",
+            name -> new ButtonBlock(BlockSetType.SPRUCE, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_PRESSURE_PLATE = BLOCKS.register("barrow_pine_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_CHEST = BLOCKS.register("barrow_pine_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "barrow_pine_chest"))).mapColor(MapColor.COLOR_BLACK).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "barrow_pine"));
+    public static final RegistrySupplier<Block> BARROW_PINE_BARREL = BLOCKS.register("barrow_pine_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BARROW_PINE_LEAVES = BLOCKS.register("barrow_pine_leaves",
+            name -> new ddraig.net.entropica.block.trees.BarrowPineLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> BARROW_PINE_SAPLING = BLOCKS.register("barrow_pine_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(BARROW_PINE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_BARROW_PINE_SAPLING = BLOCKS.register("potted_barrow_pine_sapling",
+            name -> new FlowerPotBlock(ModBlocks.BARROW_PINE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_SPRUCE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #3/18: BRISTLECONE CRAG-PINE (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower BRISTLECONE_PINE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_bristlecone_pine",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_banner_bristlecone_pine"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "windswept_banner_bristlecone_pine"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_LOG = BLOCKS.register("bristlecone_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_BRISTLECONE_PINE_LOG = BLOCKS.register("stripped_bristlecone_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_WOOD = BLOCKS.register("bristlecone_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_BRISTLECONE_PINE_WOOD = BLOCKS.register("stripped_bristlecone_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_PLANKS = BLOCKS.register("bristlecone_pine_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_STAIRS = BLOCKS.register("bristlecone_pine_stairs",
+            name -> new StairBlock(ModBlocks.BRISTLECONE_PINE_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_SLAB = BLOCKS.register("bristlecone_pine_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_VERTICAL_SLAB = BLOCKS.register("bristlecone_pine_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_FENCE = BLOCKS.register("bristlecone_pine_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_FENCE_GATE = BLOCKS.register("bristlecone_pine_fence_gate",
+            name -> new FenceGateBlock(WoodType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_DOOR = BLOCKS.register("bristlecone_pine_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_TRAPDOOR = BLOCKS.register("bristlecone_pine_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_BUTTON = BLOCKS.register("bristlecone_pine_button",
+            name -> new ButtonBlock(BlockSetType.SPRUCE, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_PRESSURE_PLATE = BLOCKS.register("bristlecone_pine_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_CHEST = BLOCKS.register("bristlecone_pine_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "bristlecone_pine_chest"))).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "bristlecone_pine"));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_BARREL = BLOCKS.register("bristlecone_pine_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_LEAVES = BLOCKS.register("bristlecone_pine_leaves",
+            name -> new ddraig.net.entropica.block.trees.BristleconePineLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> BRISTLECONE_PINE_SAPLING = BLOCKS.register("bristlecone_pine_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(BRISTLECONE_PINE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_BRISTLECONE_PINE_SAPLING = BLOCKS.register("potted_bristlecone_pine_sapling",
+            name -> new FlowerPotBlock(ModBlocks.BRISTLECONE_PINE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_SPRUCE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #4/18: ASTRAL STAR-PINE (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower ASTRAL_PINE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_astral_pine",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "cathedral_trio_astral_pine"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "chandelier_astral_pine"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> ASTRAL_PINE_LOG = BLOCKS.register("astral_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_ASTRAL_PINE_LOG = BLOCKS.register("stripped_astral_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_WOOD = BLOCKS.register("astral_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_ASTRAL_PINE_WOOD = BLOCKS.register("stripped_astral_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_PLANKS = BLOCKS.register("astral_pine_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_STAIRS = BLOCKS.register("astral_pine_stairs",
+            name -> new StairBlock(ModBlocks.ASTRAL_PINE_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_SLAB = BLOCKS.register("astral_pine_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_VERTICAL_SLAB = BLOCKS.register("astral_pine_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_FENCE = BLOCKS.register("astral_pine_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_FENCE_GATE = BLOCKS.register("astral_pine_fence_gate",
+            name -> new FenceGateBlock(WoodType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_DOOR = BLOCKS.register("astral_pine_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_TRAPDOOR = BLOCKS.register("astral_pine_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_BUTTON = BLOCKS.register("astral_pine_button",
+            name -> new ButtonBlock(BlockSetType.SPRUCE, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_PRESSURE_PLATE = BLOCKS.register("astral_pine_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_CHEST = BLOCKS.register("astral_pine_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "astral_pine_chest"))).mapColor(MapColor.COLOR_LIGHT_BLUE).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "astral_pine"));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_BARREL = BLOCKS.register("astral_pine_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_LIGHT_BLUE).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_LEAVES = BLOCKS.register("astral_pine_leaves",
+            name -> new ddraig.net.entropica.block.trees.AstralPineLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).destroyTime(0.2f).sound(SoundType.GRASS).lightLevel(s -> 2).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> ASTRAL_PINE_SAPLING = BLOCKS.register("astral_pine_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(ASTRAL_PINE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_ASTRAL_PINE_SAPLING = BLOCKS.register("potted_astral_pine_sapling",
+            name -> new FlowerPotBlock(ModBlocks.ASTRAL_PINE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_SPRUCE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #5/18: SANGUINE RED-PINE (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower SANGUINE_PINE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_sanguine_pine",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_craggy_sanguine_pine"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "craggy_sanguine_pine"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> SANGUINE_PINE_LOG = BLOCKS.register("sanguine_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BLACK).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_SANGUINE_PINE_LOG = BLOCKS.register("stripped_sanguine_pine_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_WOOD = BLOCKS.register("sanguine_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BLACK).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_SANGUINE_PINE_WOOD = BLOCKS.register("stripped_sanguine_pine_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_PLANKS = BLOCKS.register("sanguine_pine_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_STAIRS = BLOCKS.register("sanguine_pine_stairs",
+            name -> new StairBlock(ModBlocks.SANGUINE_PINE_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_SLAB = BLOCKS.register("sanguine_pine_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_VERTICAL_SLAB = BLOCKS.register("sanguine_pine_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_FENCE = BLOCKS.register("sanguine_pine_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_FENCE_GATE = BLOCKS.register("sanguine_pine_fence_gate",
+            name -> new FenceGateBlock(WoodType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_DOOR = BLOCKS.register("sanguine_pine_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_TRAPDOOR = BLOCKS.register("sanguine_pine_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_BUTTON = BLOCKS.register("sanguine_pine_button",
+            name -> new ButtonBlock(BlockSetType.SPRUCE, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_PRESSURE_PLATE = BLOCKS.register("sanguine_pine_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_CHEST = BLOCKS.register("sanguine_pine_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "sanguine_pine_chest"))).mapColor(MapColor.CRIMSON_STEM).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "sanguine_pine"));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_BARREL = BLOCKS.register("sanguine_pine_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.CRIMSON_STEM).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_LEAVES = BLOCKS.register("sanguine_pine_leaves",
+            name -> new ddraig.net.entropica.block.trees.SanguinePineLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.NETHER).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> SANGUINE_PINE_SAPLING = BLOCKS.register("sanguine_pine_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(SANGUINE_PINE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.NETHER).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_SANGUINE_PINE_SAPLING = BLOCKS.register("potted_sanguine_pine_sapling",
+            name -> new FlowerPotBlock(ModBlocks.SANGUINE_PINE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_SPRUCE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #6/18: VERDANT CANOPY-PARASOL GIANT MUSHROOM (6 BLOCKS + POTTED MUSHROOM)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower VERDANT_PARASOL_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_verdant_parasol",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "grand_umbrella_verdant_parasol"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "pagoda_verdant_parasol"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> VERDANT_PARASOL_STEM = BLOCKS.register("verdant_parasol_stem",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GLOW_LICHEN).strength(1.2f, 2.0f).sound(SoundType.STEM).ignitedByLava()));
+    public static final RegistrySupplier<Block> VERDANT_PARASOL_HYPHAE = BLOCKS.register("verdant_parasol_hyphae",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GLOW_LICHEN).strength(1.2f, 2.0f).sound(SoundType.STEM).ignitedByLava()));
+    public static final RegistrySupplier<Block> VERDANT_PARASOL_CAP_BLOCK = BLOCKS.register("verdant_parasol_cap_block",
+            name -> new ddraig.net.entropica.block.trees.SporeMushroomCapBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.EMERALD).strength(0.4f).sound(SoundType.WOOD).ignitedByLava(), 0x38855D, 0x8CF0CF));
+    public static final RegistrySupplier<Block> VERDANT_PARASOL_PORE_BLOCK = BLOCKS.register("verdant_parasol_pore_block",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GLOW_LICHEN).strength(0.3f).sound(SoundType.FUNGUS).ignitedByLava()));
+    public static final RegistrySupplier<Block> VERDANT_PARASOL_GILL_BLOCK = BLOCKS.register("verdant_parasol_gill_block",
+            name -> new ddraig.net.entropica.block.trees.SporeMushroomGillBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WARPED_WART_BLOCK).strength(0.3f).sound(SoundType.FUNGUS).lightLevel(s -> 10).ignitedByLava(), 0x72DBBA, 0x99F2D4));
+    public static final RegistrySupplier<Block> VERDANT_PARASOL_MUSHROOM = BLOCKS.register("verdant_parasol_mushroom",
+            name -> new ddraig.net.entropica.block.trees.SporeGiantMushroomPlantBlock(VERDANT_PARASOL_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.EMERALD).noCollision().randomTicks().instabreak().sound(SoundType.FUNGUS).lightLevel(s -> 3).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_VERDANT_PARASOL_MUSHROOM = BLOCKS.register("potted_verdant_parasol_mushroom",
+            name -> new FlowerPotBlock(ModBlocks.VERDANT_PARASOL_MUSHROOM.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_RED_MUSHROOM).setId(ResourceKey.create(Registries.BLOCK, name)).lightLevel(s -> 3)));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #7/18: ABYSSAL LANTERN-CAP GIANT MUSHROOM (6 BLOCKS + POTTED MUSHROOM)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower ABYSSAL_LANTERN_CAP_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_abyssal_lantern_cap",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "medusa_dome_abyssal_lantern_cap"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "bell_abyssal_lantern_cap"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> ABYSSAL_LANTERN_CAP_STEM = BLOCKS.register("abyssal_lantern_cap_stem",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.DEEPSLATE).strength(1.4f, 2.5f).sound(SoundType.STEM)));
+    public static final RegistrySupplier<Block> ABYSSAL_LANTERN_CAP_HYPHAE = BLOCKS.register("abyssal_lantern_cap_hyphae",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.DEEPSLATE).strength(1.4f, 2.5f).sound(SoundType.STEM)));
+    public static final RegistrySupplier<Block> ABYSSAL_LANTERN_CAP_BLOCK = BLOCKS.register("abyssal_lantern_cap_block",
+            name -> new ddraig.net.entropica.block.trees.SporeMushroomCapBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).strength(0.4f).sound(SoundType.SLIME_BLOCK).lightLevel(s -> 4), 0x4B4778, 0x6CE0BA));
+    public static final RegistrySupplier<Block> ABYSSAL_LANTERN_CAP_PORE_BLOCK = BLOCKS.register("abyssal_lantern_cap_pore_block",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WARPED_HYPHAE).strength(0.3f).sound(SoundType.FUNGUS)));
+    public static final RegistrySupplier<Block> ABYSSAL_LANTERN_CAP_GILL_BLOCK = BLOCKS.register("abyssal_lantern_cap_gill_block",
+            name -> new ddraig.net.entropica.block.trees.SporeMushroomGillBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WARPED_WART_BLOCK).strength(0.3f).sound(SoundType.FUNGUS).lightLevel(s -> 13), 0x3DB59E, 0x94FAE2));
+    public static final RegistrySupplier<Block> ABYSSAL_LANTERN_CAP_MUSHROOM = BLOCKS.register("abyssal_lantern_cap_mushroom",
+            name -> new ddraig.net.entropica.block.trees.SporeGiantMushroomPlantBlock(ABYSSAL_LANTERN_CAP_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).noCollision().randomTicks().instabreak().sound(SoundType.FUNGUS).lightLevel(s -> 6).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_ABYSSAL_LANTERN_CAP_MUSHROOM = BLOCKS.register("potted_abyssal_lantern_cap_mushroom",
+            name -> new FlowerPotBlock(ModBlocks.ABYSSAL_LANTERN_CAP_MUSHROOM.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_WARPED_FUNGUS).setId(ResourceKey.create(Registries.BLOCK, name)).lightLevel(s -> 6)));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #8/18: OCHRE DUNE-BOLETE GIANT MUSHROOM (6 BLOCKS + POTTED MUSHROOM)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower OCHRE_BOLETE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_ochre_bolete",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_badlands_ochre_bolete"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "badlands_ochre_bolete"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> OCHRE_BOLETE_STEM = BLOCKS.register("ochre_bolete_stem",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(1.5f, 3.0f).sound(SoundType.WOOD).ignitedByLava()));
+    public static final RegistrySupplier<Block> OCHRE_BOLETE_HYPHAE = BLOCKS.register("ochre_bolete_hyphae",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(1.5f, 3.0f).sound(SoundType.WOOD).ignitedByLava()));
+    public static final RegistrySupplier<Block> OCHRE_BOLETE_CAP_BLOCK = BLOCKS.register("ochre_bolete_cap_block",
+            name -> new ddraig.net.entropica.block.trees.SporeMushroomCapBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_YELLOW).strength(0.5f).sound(SoundType.WOOD).ignitedByLava(), 0xB88232, 0xE0E372));
+    public static final RegistrySupplier<Block> OCHRE_BOLETE_PORE_BLOCK = BLOCKS.register("ochre_bolete_pore_block",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(0.4f).sound(SoundType.FUNGUS).ignitedByLava()));
+    public static final RegistrySupplier<Block> OCHRE_BOLETE_TUBE_BLOCK = BLOCKS.register("ochre_bolete_tube_block",
+            name -> new ddraig.net.entropica.block.trees.SporeMushroomGillBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).strength(0.4f).sound(SoundType.SPONGE).lightLevel(s -> 5).ignitedByLava(), 0xA8AC3D, 0xE0E372));
+    public static final RegistrySupplier<Block> OCHRE_BOLETE_MUSHROOM = BLOCKS.register("ochre_bolete_mushroom",
+            name -> new ddraig.net.entropica.block.trees.SporeGiantMushroomPlantBlock(OCHRE_BOLETE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_YELLOW).noCollision().randomTicks().instabreak().sound(SoundType.FUNGUS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_OCHRE_BOLETE_MUSHROOM = BLOCKS.register("potted_ochre_bolete_mushroom",
+            name -> new FlowerPotBlock(ModBlocks.OCHRE_BOLETE_MUSHROOM.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_BROWN_MUSHROOM).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #9/18: AUREATE BLOSSOM-PEAR (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower AUREATE_PEAR_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_aureate_pear",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_arch_aureate_pear"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "glade_arch_aureate_pear"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> AUREATE_PEAR_LOG = BLOCKS.register("aureate_pear_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_AUREATE_PEAR_LOG = BLOCKS.register("stripped_aureate_pear_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_WOOD = BLOCKS.register("aureate_pear_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_AUREATE_PEAR_WOOD = BLOCKS.register("stripped_aureate_pear_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_PLANKS = BLOCKS.register("aureate_pear_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_STAIRS = BLOCKS.register("aureate_pear_stairs",
+            name -> new StairBlock(ModBlocks.AUREATE_PEAR_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_SLAB = BLOCKS.register("aureate_pear_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_VERTICAL_SLAB = BLOCKS.register("aureate_pear_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_FENCE = BLOCKS.register("aureate_pear_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_FENCE_GATE = BLOCKS.register("aureate_pear_fence_gate",
+            name -> new FenceGateBlock(WoodType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_DOOR = BLOCKS.register("aureate_pear_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_TRAPDOOR = BLOCKS.register("aureate_pear_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_BUTTON = BLOCKS.register("aureate_pear_button",
+            name -> new ButtonBlock(BlockSetType.CHERRY, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_PRESSURE_PLATE = BLOCKS.register("aureate_pear_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_CHEST = BLOCKS.register("aureate_pear_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "aureate_pear_chest"))).mapColor(MapColor.GOLD).destroyTime(2.5f).sound(SoundType.CHERRY_WOOD),
+                    "aureate_pear"));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_BARREL = BLOCKS.register("aureate_pear_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).destroyTime(2.5f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_LEAVES = BLOCKS.register("aureate_pear_leaves",
+            name -> new ddraig.net.entropica.block.trees.AureatePearLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).destroyTime(0.2f).sound(SoundType.CHERRY_LEAVES).lightLevel(s -> 2).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> AUREATE_PEAR_SAPLING = BLOCKS.register("aureate_pear_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(AUREATE_PEAR_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.GOLD).noCollision().randomTicks().instabreak().sound(SoundType.CHERRY_SAPLING).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_AUREATE_PEAR_SAPLING = BLOCKS.register("potted_aureate_pear_sapling",
+            name -> new FlowerPotBlock(ModBlocks.AUREATE_PEAR_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_CHERRY_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #10/18: BLIGHT-THORN HAWTHORN (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower BLIGHT_THORN_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_blight_thorn",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_mire_thorn_blight_hawthorn"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "mire_thorn_blight_hawthorn"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> BLIGHT_THORN_LOG = BLOCKS.register("blight_thorn_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_BLIGHT_THORN_LOG = BLOCKS.register("stripped_blight_thorn_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_WOOD = BLOCKS.register("blight_thorn_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_BLIGHT_THORN_WOOD = BLOCKS.register("stripped_blight_thorn_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_PLANKS = BLOCKS.register("blight_thorn_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_STAIRS = BLOCKS.register("blight_thorn_stairs",
+            name -> new StairBlock(ModBlocks.BLIGHT_THORN_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_SLAB = BLOCKS.register("blight_thorn_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_VERTICAL_SLAB = BLOCKS.register("blight_thorn_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_FENCE = BLOCKS.register("blight_thorn_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_FENCE_GATE = BLOCKS.register("blight_thorn_fence_gate",
+            name -> new FenceGateBlock(WoodType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_DOOR = BLOCKS.register("blight_thorn_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_TRAPDOOR = BLOCKS.register("blight_thorn_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_BUTTON = BLOCKS.register("blight_thorn_button",
+            name -> new ButtonBlock(BlockSetType.MANGROVE, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_PRESSURE_PLATE = BLOCKS.register("blight_thorn_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_CHEST = BLOCKS.register("blight_thorn_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "blight_thorn_chest"))).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "blight_thorn"));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_BARREL = BLOCKS.register("blight_thorn_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_LEAVES = BLOCKS.register("blight_thorn_leaves",
+            name -> new ddraig.net.entropica.block.trees.BlightThornLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> BLIGHT_THORN_SAPLING = BLOCKS.register("blight_thorn_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(BLIGHT_THORN_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_BLIGHT_THORN_SAPLING = BLOCKS.register("potted_blight_thorn_sapling",
+            name -> new FlowerPotBlock(ModBlocks.BLIGHT_THORN_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_DARK_OAK_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #11/18: SEPULCHER WEEPING-YEW (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower SEPULCHER_YEW_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_sepulcher_yew",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "churchyard_sepulcher_yew"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "cloister_twin_sepulcher_yew"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_LOG = BLOCKS.register("sepulcher_yew_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_SEPULCHER_YEW_LOG = BLOCKS.register("stripped_sepulcher_yew_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_WOOD = BLOCKS.register("sepulcher_yew_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_SEPULCHER_YEW_WOOD = BLOCKS.register("stripped_sepulcher_yew_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_PLANKS = BLOCKS.register("sepulcher_yew_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_STAIRS = BLOCKS.register("sepulcher_yew_stairs",
+            name -> new StairBlock(ModBlocks.SEPULCHER_YEW_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_SLAB = BLOCKS.register("sepulcher_yew_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_VERTICAL_SLAB = BLOCKS.register("sepulcher_yew_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_FENCE = BLOCKS.register("sepulcher_YEW_fence".toLowerCase(),
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_FENCE_GATE = BLOCKS.register("sepulcher_yew_fence_gate",
+            name -> new FenceGateBlock(WoodType.PALE_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_DOOR = BLOCKS.register("sepulcher_yew_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.PALE_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_TRAPDOOR = BLOCKS.register("sepulcher_yew_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.PALE_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_BUTTON = BLOCKS.register("sepulcher_yew_button",
+            name -> new ButtonBlock(BlockSetType.PALE_OAK, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_PRESSURE_PLATE = BLOCKS.register("sepulcher_yew_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.PALE_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_CHEST = BLOCKS.register("sepulcher_yew_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "sepulcher_yew_chest"))).mapColor(MapColor.QUARTZ).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "sepulcher_yew"));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_BARREL = BLOCKS.register("sepulcher_yew_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_LEAVES = BLOCKS.register("sepulcher_yew_leaves",
+            name -> new ddraig.net.entropica.block.trees.SepulcherYewLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> SEPULCHER_YEW_SAPLING = BLOCKS.register("sepulcher_yew_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(SEPULCHER_YEW_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_SEPULCHER_YEW_SAPLING = BLOCKS.register("potted_sepulcher_yew_sapling",
+            name -> new FlowerPotBlock(ModBlocks.SEPULCHER_YEW_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_PALE_OAK_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #12/18: AURORAL PRISM-MAPLE (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower AURORAL_MAPLE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_auroral_maple",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_flame_auroral_maple"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "flame_auroral_maple"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_LOG = BLOCKS.register("auroral_maple_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_AURORAL_MAPLE_LOG = BLOCKS.register("stripped_auroral_maple_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_WOOD = BLOCKS.register("auroral_maple_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.QUARTZ).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_AURORAL_MAPLE_WOOD = BLOCKS.register("stripped_auroral_maple_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).destroyTime(2.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_PLANKS = BLOCKS.register("auroral_maple_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_STAIRS = BLOCKS.register("auroral_maple_stairs",
+            name -> new StairBlock(ModBlocks.AURORAL_MAPLE_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_SLAB = BLOCKS.register("auroral_maple_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_VERTICAL_SLAB = BLOCKS.register("auroral_maple_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_FENCE = BLOCKS.register("auroral_maple_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_FENCE_GATE = BLOCKS.register("auroral_maple_fence_gate",
+            name -> new FenceGateBlock(WoodType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(2.0f, 3.0f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_DOOR = BLOCKS.register("auroral_maple_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_TRAPDOOR = BLOCKS.register("auroral_maple_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_BUTTON = BLOCKS.register("auroral_maple_button",
+            name -> new ButtonBlock(BlockSetType.CHERRY, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_PRESSURE_PLATE = BLOCKS.register("auroral_maple_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_CHEST = BLOCKS.register("auroral_maple_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "auroral_maple_chest"))).mapColor(MapColor.TERRACOTTA_PINK).destroyTime(2.5f).sound(SoundType.CHERRY_WOOD),
+                    "auroral_maple"));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_BARREL = BLOCKS.register("auroral_maple_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_PINK).destroyTime(2.5f).sound(SoundType.CHERRY_WOOD)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_LEAVES = BLOCKS.register("auroral_maple_leaves",
+            name -> new ddraig.net.entropica.block.trees.AuroralMapleLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WARPED_NYLIUM).destroyTime(0.2f).sound(SoundType.CHERRY_LEAVES).lightLevel(s -> 2).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> AURORAL_MAPLE_SAPLING = BLOCKS.register("auroral_maple_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(AURORAL_MAPLE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WARPED_NYLIUM).noCollision().randomTicks().instabreak().sound(SoundType.CHERRY_SAPLING).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_AURORAL_MAPLE_SAPLING = BLOCKS.register("potted_auroral_maple_sapling",
+            name -> new FlowerPotBlock(ModBlocks.AURORAL_MAPLE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_CHERRY_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #13/18: ECLIPSE EBONY (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower ECLIPSE_EBONY_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_eclipse_ebony",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "umbrella_eclipse_ebony"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "forest_eclipse_ebony"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_LOG = BLOCKS.register("eclipse_ebony_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_ECLIPSE_EBONY_LOG = BLOCKS.register("stripped_eclipse_ebony_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_WOOD = BLOCKS.register("eclipse_ebony_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_ECLIPSE_EBONY_WOOD = BLOCKS.register("stripped_eclipse_ebony_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_PLANKS = BLOCKS.register("eclipse_ebony_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_STAIRS = BLOCKS.register("eclipse_ebony_stairs",
+            name -> new StairBlock(ModBlocks.ECLIPSE_EBONY_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_SLAB = BLOCKS.register("eclipse_ebony_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_VERTICAL_SLAB = BLOCKS.register("eclipse_ebony_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_FENCE = BLOCKS.register("eclipse_ebony_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_FENCE_GATE = BLOCKS.register("eclipse_ebony_fence_gate",
+            name -> new FenceGateBlock(WoodType.DARK_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_DOOR = BLOCKS.register("eclipse_ebony_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.DARK_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_TRAPDOOR = BLOCKS.register("eclipse_ebony_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.DARK_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_BUTTON = BLOCKS.register("eclipse_ebony_button",
+            name -> new ButtonBlock(BlockSetType.DARK_OAK, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_PRESSURE_PLATE = BLOCKS.register("eclipse_ebony_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.DARK_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_CHEST = BLOCKS.register("eclipse_ebony_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "eclipse_ebony_chest"))).mapColor(MapColor.TERRACOTTA_BROWN).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "eclipse_ebony"));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_BARREL = BLOCKS.register("eclipse_ebony_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_BROWN).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_LEAVES = BLOCKS.register("eclipse_ebony_leaves",
+            name -> new ddraig.net.entropica.block.trees.EclipseEbonyLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> ECLIPSE_EBONY_SAPLING = BLOCKS.register("eclipse_ebony_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(ECLIPSE_EBONY_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_ECLIPSE_EBONY_SAPLING = BLOCKS.register("potted_eclipse_ebony_sapling",
+            name -> new FlowerPotBlock(ModBlocks.ECLIPSE_EBONY_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_DARK_OAK_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #14/18: ZEPHYR WHISPER-ASH (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower ZEPHYR_ASH_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_zephyr_ash",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_wind_streaming_zephyr_ash"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "wind_streaming_zephyr_ash"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_LOG = BLOCKS.register("zephyr_ash_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_ZEPHYR_ASH_LOG = BLOCKS.register("stripped_zephyr_ash_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_WOOD = BLOCKS.register("zephyr_ash_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_ZEPHYR_ASH_WOOD = BLOCKS.register("stripped_zephyr_ash_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_PLANKS = BLOCKS.register("zephyr_ash_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_STAIRS = BLOCKS.register("zephyr_ash_stairs",
+            name -> new StairBlock(ModBlocks.ZEPHYR_ASH_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_SLAB = BLOCKS.register("zephyr_ash_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_VERTICAL_SLAB = BLOCKS.register("zephyr_ash_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_FENCE = BLOCKS.register("zephyr_ash_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_FENCE_GATE = BLOCKS.register("zephyr_ash_fence_gate",
+            name -> new FenceGateBlock(WoodType.BIRCH, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_DOOR = BLOCKS.register("zephyr_ash_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.BIRCH, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_TRAPDOOR = BLOCKS.register("zephyr_ash_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.BIRCH, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_BUTTON = BLOCKS.register("zephyr_ash_button",
+            name -> new ButtonBlock(BlockSetType.BIRCH, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_PRESSURE_PLATE = BLOCKS.register("zephyr_ash_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.BIRCH, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_CHEST = BLOCKS.register("zephyr_ash_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "zephyr_ash_chest"))).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "zephyr_ash"));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_BARREL = BLOCKS.register("zephyr_ash_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_LEAVES = BLOCKS.register("zephyr_ash_leaves",
+            name -> new ddraig.net.entropica.block.trees.ZephyrAshLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> ZEPHYR_ASH_SAPLING = BLOCKS.register("zephyr_ash_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(ZEPHYR_ASH_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_ZEPHYR_ASH_SAPLING = BLOCKS.register("potted_zephyr_ash_sapling",
+            name -> new FlowerPotBlock(ModBlocks.ZEPHYR_ASH_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_BIRCH_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #15/18: LAGOON BANYAN (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower LAGOON_BANYAN_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_lagoon_banyan",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_walk_through_lagoon_banyan"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "walk_through_lagoon_banyan"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_LOG = BLOCKS.register("lagoon_banyan_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PODZOL).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_LAGOON_BANYAN_LOG = BLOCKS.register("stripped_lagoon_banyan_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_WOOD = BLOCKS.register("lagoon_banyan_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PODZOL).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_LAGOON_BANYAN_WOOD = BLOCKS.register("stripped_lagoon_banyan_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_PLANKS = BLOCKS.register("lagoon_banyan_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_STAIRS = BLOCKS.register("lagoon_banyan_stairs",
+            name -> new StairBlock(ModBlocks.LAGOON_BANYAN_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_SLAB = BLOCKS.register("lagoon_banyan_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_VERTICAL_SLAB = BLOCKS.register("lagoon_banyan_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_FENCE = BLOCKS.register("lagoon_banyan_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_FENCE_GATE = BLOCKS.register("lagoon_banyan_fence_gate",
+            name -> new FenceGateBlock(WoodType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_DOOR = BLOCKS.register("lagoon_banyan_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_TRAPDOOR = BLOCKS.register("lagoon_banyan_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_BUTTON = BLOCKS.register("lagoon_banyan_button",
+            name -> new ButtonBlock(BlockSetType.MANGROVE, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_PRESSURE_PLATE = BLOCKS.register("lagoon_banyan_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_CHEST = BLOCKS.register("lagoon_banyan_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "lagoon_banyan_chest"))).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "lagoon_banyan"));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_BARREL = BLOCKS.register("lagoon_banyan_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_LEAVES = BLOCKS.register("lagoon_banyan_leaves",
+            name -> new ddraig.net.entropica.block.trees.LagoonBanyanLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.EMERALD).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> LAGOON_BANYAN_SAPLING = BLOCKS.register("lagoon_banyan_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(LAGOON_BANYAN_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.EMERALD).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_LAGOON_BANYAN_SAPLING = BLOCKS.register("potted_lagoon_banyan_sapling",
+            name -> new FlowerPotBlock(ModBlocks.LAGOON_BANYAN_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_JUNGLE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #16/18: OASIS FAN-PALM (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower OASIS_PALM_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_oasis_palm",
+                    0.35F,
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "royal_date_oasis_palm"))),
+                    java.util.Optional.empty(),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "curved_oasis_palm"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "twin_spring_oasis_palm"))),
+                    java.util.Optional.empty(),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> OASIS_PALM_LOG = BLOCKS.register("oasis_palm_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_OASIS_PALM_LOG = BLOCKS.register("stripped_oasis_palm_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_WOOD = BLOCKS.register("oasis_palm_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_OASIS_PALM_WOOD = BLOCKS.register("stripped_oasis_palm_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_PLANKS = BLOCKS.register("oasis_palm_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_STAIRS = BLOCKS.register("oasis_palm_stairs",
+            name -> new StairBlock(ModBlocks.OASIS_PALM_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_SLAB = BLOCKS.register("oasis_palm_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_VERTICAL_SLAB = BLOCKS.register("oasis_palm_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_FENCE = BLOCKS.register("oasis_palm_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_FENCE_GATE = BLOCKS.register("oasis_palm_fence_gate",
+            name -> new FenceGateBlock(WoodType.BAMBOO, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(2.0f, 3.0f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_DOOR = BLOCKS.register("oasis_palm_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.BAMBOO, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_TRAPDOOR = BLOCKS.register("oasis_palm_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.BAMBOO, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_BUTTON = BLOCKS.register("oasis_palm_button",
+            name -> new ButtonBlock(BlockSetType.BAMBOO, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_PRESSURE_PLATE = BLOCKS.register("oasis_palm_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.BAMBOO, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_CHEST = BLOCKS.register("oasis_palm_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "oasis_palm_chest"))).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.BAMBOO_WOOD),
+                    "oasis_palm"));
+    public static final RegistrySupplier<Block> OASIS_PALM_BARREL = BLOCKS.register("oasis_palm_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.SAND).destroyTime(2.5f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistrySupplier<Block> OASIS_PALM_LEAVES = BLOCKS.register("oasis_palm_leaves",
+            name -> new ddraig.net.entropica.block.trees.OasisPalmLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> OASIS_PALM_SAPLING = BLOCKS.register("oasis_palm_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(OASIS_PALM_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_OASIS_PALM_SAPLING = BLOCKS.register("potted_oasis_palm_sapling",
+            name -> new FlowerPotBlock(ModBlocks.OASIS_PALM_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_JUNGLE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #17/18: CANYON MESQUITE (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower CANYON_MESQUITE_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_canyon_mesquite",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "great_arroyo_umbrella_canyon_mesquite"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "arroyo_umbrella_canyon_mesquite"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_LOG = BLOCKS.register("canyon_mesquite_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.STONE).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_CANYON_MESQUITE_LOG = BLOCKS.register("stripped_canyon_mesquite_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_WOOD = BLOCKS.register("canyon_mesquite_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.STONE).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_CANYON_MESQUITE_WOOD = BLOCKS.register("stripped_canyon_mesquite_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_PLANKS = BLOCKS.register("canyon_mesquite_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_STAIRS = BLOCKS.register("canyon_mesquite_stairs",
+            name -> new StairBlock(ModBlocks.CANYON_MESQUITE_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_SLAB = BLOCKS.register("canyon_mesquite_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_VERTICAL_SLAB = BLOCKS.register("canyon_mesquite_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_FENCE = BLOCKS.register("canyon_mesquite_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_FENCE_GATE = BLOCKS.register("canyon_mesquite_fence_gate",
+            name -> new FenceGateBlock(WoodType.ACACIA, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(2.5f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_DOOR = BLOCKS.register("canyon_mesquite_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.ACACIA, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_TRAPDOOR = BLOCKS.register("canyon_mesquite_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.ACACIA, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_BUTTON = BLOCKS.register("canyon_mesquite_button",
+            name -> new ButtonBlock(BlockSetType.ACACIA, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_PRESSURE_PLATE = BLOCKS.register("canyon_mesquite_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.ACACIA, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_CHEST = BLOCKS.register("canyon_mesquite_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "canyon_mesquite_chest"))).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.5f).sound(SoundType.WOOD),
+                    "canyon_mesquite"));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_BARREL = BLOCKS.register("canyon_mesquite_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.TERRACOTTA_RED).destroyTime(2.5f).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_LEAVES = BLOCKS.register("canyon_mesquite_leaves",
+            name -> new ddraig.net.entropica.block.trees.CanyonMesquiteLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).destroyTime(0.2f).sound(SoundType.GRASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> CANYON_MESQUITE_SAPLING = BLOCKS.register("canyon_mesquite_sapling",
+            name -> new net.minecraft.world.level.block.SaplingBlock(CANYON_MESQUITE_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_CANYON_MESQUITE_SAPLING = BLOCKS.register("potted_canyon_mesquite_sapling",
+            name -> new FlowerPotBlock(ModBlocks.CANYON_MESQUITE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_ACACIA_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // TREE & MUSHROOM EXPANSION #18/18: SOULFIRE CHAR-ASH (18 BLOCKS + POTTED SAPLING)
+    // ==========================================
+    public static final net.minecraft.world.level.block.grower.TreeGrower SOULFIRE_ASH_TREE_GROWER =
+            new net.minecraft.world.level.block.grower.TreeGrower(
+                    "entropica_soulfire_ash",
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "caldera_soulfire_ash"))),
+                    java.util.Optional.of(ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                            ResourceLocation.fromNamespaceAndPath("entropica", "candelabra_soulfire_ash"))),
+                    java.util.Optional.empty()
+            );
+
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_LOG = BLOCKS.register("soulfire_ash_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).destroyTime(2.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_SOULFIRE_ASH_LOG = BLOCKS.register("stripped_soulfire_ash_log",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).destroyTime(2.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_WOOD = BLOCKS.register("soulfire_ash_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLACK).destroyTime(2.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> STRIPPED_SOULFIRE_ASH_WOOD = BLOCKS.register("stripped_soulfire_ash_wood",
+            name -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).destroyTime(2.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_PLANKS = BLOCKS.register("soulfire_ash_planks",
+            name -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(2.5f, 3.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_STAIRS = BLOCKS.register("soulfire_ash_stairs",
+            name -> new StairBlock(ModBlocks.SOULFIRE_ASH_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(2.5f, 3.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_SLAB = BLOCKS.register("soulfire_ash_slab",
+            name -> new SlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(2.5f, 3.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_VERTICAL_SLAB = BLOCKS.register("soulfire_ash_vertical_slab",
+            name -> new ddraig.net.entropica.block.VerticalSlabBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(2.5f, 3.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_FENCE = BLOCKS.register("soulfire_ash_fence",
+            name -> new FenceBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(2.5f, 3.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_FENCE_GATE = BLOCKS.register("soulfire_ash_fence_gate",
+            name -> new FenceGateBlock(WoodType.WARPED, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(2.5f, 3.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_DOOR = BLOCKS.register("soulfire_ash_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.WARPED, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_TRAPDOOR = BLOCKS.register("soulfire_ash_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.WARPED, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_BUTTON = BLOCKS.register("soulfire_ash_button",
+            name -> new ButtonBlock(BlockSetType.WARPED, 30, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_PRESSURE_PLATE = BLOCKS.register("soulfire_ash_pressure_plate",
+            name -> new PressurePlateBlock(BlockSetType.WARPED, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).noCollision().destroyTime(0.5f).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_CHEST = BLOCKS.register("soulfire_ash_chest",
+            loc -> new ddraig.net.entropica.block.ModChestBlock(() -> ModBlockEntities.MOD_CHEST.get(),
+                    BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entropica", "soulfire_ash_chest"))).mapColor(MapColor.COLOR_BLUE).destroyTime(2.5f).sound(SoundType.NETHER_WOOD),
+                    "soulfire_ash"));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_BARREL = BLOCKS.register("soulfire_ash_barrel",
+            name -> new ddraig.net.entropica.block.ModBarrelBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).destroyTime(2.5f).sound(SoundType.NETHER_WOOD)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_LEAVES = BLOCKS.register("soulfire_ash_leaves",
+            name -> new ddraig.net.entropica.block.trees.SoulfireAshLeavesBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).destroyTime(0.2f).sound(SoundType.WART_BLOCK).lightLevel(s -> 3).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)));
+    public static final RegistrySupplier<Block> SOULFIRE_ASH_SAPLING = BLOCKS.register("soulfire_ash_sapling",
+            name -> new ddraig.net.entropica.block.trees.SoulfireAshSaplingBlock(SOULFIRE_ASH_TREE_GROWER, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_BLUE).noCollision().randomTicks().instabreak().lightLevel(s -> 3).sound(SoundType.FUNGUS).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final RegistrySupplier<Block> POTTED_SOULFIRE_ASH_SAPLING = BLOCKS.register("potted_soulfire_ash_sapling",
+            name -> new FlowerPotBlock(ModBlocks.SOULFIRE_ASH_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_WARPED_FUNGUS).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // BIOME 31: 3.31 AMBER PINE-VALE BLOCKS & FLORA (PURE OASIS + TAIGA, 0 SEDGE, 0 NEW LANTERN)
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome31.ResinousPineDuffBlock> RESINOUS_PINE_DUFF = BLOCKS.register("resinous_pine_duff",
+            name -> new ddraig.net.entropica.block.biome31.ResinousPineDuffBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.PODZOL)
+                    .strength(0.6f)
+                    .randomTicks()
+                    .sound(SoundType.ROOTED_DIRT)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome31.SeepingPinePitchBlock> SEEPING_PINE_PITCH = BLOCKS.register("seeping_pine_pitch",
+            name -> new ddraig.net.entropica.block.biome31.SeepingPinePitchBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(1.2f, 2.5f)
+                    .speedFactor(0.85f)
+                    .lightLevel(s -> 3)
+                    .sound(SoundType.HONEY_BLOCK)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome31.AmberSundewBlock> AMBER_SUNDEW = BLOCKS.register("amber_sundew",
+            name -> new ddraig.net.entropica.block.biome31.AmberSundewBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.GOLD)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 4)
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_AMBER_SUNDEW = BLOCKS.register("potted_amber_sundew",
+            name -> new FlowerPotBlock(ModBlocks.AMBER_SUNDEW.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_DANDELION)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 4)));
+
+    // ==========================================
+    // BIOME 32: 3.32 DUST-SCOURED ALPINE BLOCKS (PURE DUST + AEGIS, 0 NEW FLORA/LANTERN)
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome32.WindScouredLoessBlock> WIND_SCOURED_LOESS = BLOCKS.register("wind_scoured_loess",
+            name -> new ddraig.net.entropica.block.biome32.WindScouredLoessBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.SAND)
+                    .strength(0.8f, 2.0f)
+                    .sound(SoundType.PACKED_MUD)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome32.AbrasiveGritDriftBlock> ABRASIVE_GRIT_DRIFT = BLOCKS.register("abrasive_grit_drift",
+            name -> new ddraig.net.entropica.block.biome32.AbrasiveGritDriftBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(0.9f, 2.0f)
+                    .lightLevel(s -> 2)
+                    .sound(SoundType.GRAVEL)));
+
+    // ==========================================
+    // BIOME 33: 3.33 BLOOD-STONE RIDGES & SHARED SANGUINE FLORA
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome33.SanguineStoneBlock> SANGUINE_STONE = BLOCKS.register("sanguine_stone",
+            name -> new ddraig.net.entropica.block.biome33.SanguineStoneBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .requiresCorrectToolForDrops()
+                    .strength(1.6f, 6.0f)
+                    .sound(SoundType.CALCITE)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome33.CrimsonRidgeMossBlock> CRIMSON_RIDGE_MOSS = BLOCKS.register("crimson_ridge_moss",
+            name -> new ddraig.net.entropica.block.biome33.CrimsonRidgeMossBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.CRIMSON_NYLIUM)
+                    .strength(0.5f)
+                    .randomTicks()
+                    .lightLevel(s -> 2)
+                    .sound(SoundType.MOSS)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.TallSanguineLilyBlock> TALL_SANGUINE_LILY = BLOCKS.register("tall_sanguine_lily",
+            name -> new ddraig.net.entropica.block.TallSanguineLilyBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_RED)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 6)
+                    .sound(SoundType.LILY_PAD)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome33.SanguineChaliceBloomBlock> SANGUINE_CHALICE_BLOOM = BLOCKS.register("sanguine_chalice_bloom",
+            name -> new ddraig.net.entropica.block.biome33.SanguineChaliceBloomBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_RED)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 5)
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_SANGUINE_CHALICE_BLOOM = BLOCKS.register("potted_sanguine_chalice_bloom",
+            name -> new FlowerPotBlock(ModBlocks.SANGUINE_CHALICE_BLOOM.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 5)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome33.CrimsonVeinFernBlock> CRIMSON_VEIN_FERN = BLOCKS.register("crimson_vein_fern",
+            name -> new ddraig.net.entropica.block.biome33.CrimsonVeinFernBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.CRIMSON_HYPHAE)
+                    .noCollision()
+                    .instabreak()
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_CRIMSON_VEIN_FERN = BLOCKS.register("potted_crimson_vein_fern",
+            name -> new FlowerPotBlock(ModBlocks.CRIMSON_VEIN_FERN.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome33.SanguineCliffTendrilBlock> SANGUINE_CLIFF_TENDRIL = BLOCKS.register("sanguine_cliff_tendril",
+            name -> new ddraig.net.entropica.block.biome33.SanguineCliffTendrilBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_RED)
+                    .noCollision()
+                    .randomTicks()
+                    .instabreak()
+                    .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BERRIES) ? 6 : 0)
+                    .sound(SoundType.CAVE_VINES)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome33.SanguineCliffTendrilPlantBlock> SANGUINE_CLIFF_TENDRIL_PLANT = BLOCKS.register("sanguine_cliff_tendril_plant",
+            name -> new ddraig.net.entropica.block.biome33.SanguineCliffTendrilPlantBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_RED)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BERRIES) ? 6 : 0)
+                    .sound(SoundType.CAVE_VINES)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome33.HematiteSpurgeBlock> HEMATITE_SPURGE = BLOCKS.register("hematite_spurge",
+            name -> new ddraig.net.entropica.block.biome33.HematiteSpurgeBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_RED)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 2)
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_HEMATITE_SPURGE = BLOCKS.register("potted_hematite_spurge",
+            name -> new FlowerPotBlock(ModBlocks.HEMATITE_SPURGE.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 2)));
+
+    // ==========================================
+    // BIOME 34: 3.34 ASTRAL VALLEYS & SHARED ASTRAL/TAIGA FLORA
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome34.StarSparkleGrassBlock> STAR_SPARKLE_GRASS_BLOCK = BLOCKS.register("star_sparkle_grass_block",
+            name -> new ddraig.net.entropica.block.biome34.StarSparkleGrassBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(0.6f)
+                    .randomTicks()
+                    .lightLevel(s -> 3)
+                    .sound(SoundType.GRASS)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome34.StarlitTaigaLoamBlock> STARLIT_TAIGA_LOAM = BLOCKS.register("starlit_taiga_loam",
+            name -> new ddraig.net.entropica.block.biome34.StarlitTaigaLoamBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.PODZOL)
+                    .strength(0.65f)
+                    .lightLevel(s -> 1)
+                    .sound(SoundType.ROOTED_DIRT)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome34.AstralLupineBlock> ASTRAL_LUPINE = BLOCKS.register("astral_lupine",
+            name -> new ddraig.net.entropica.block.biome34.AstralLupineBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 6)
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_ASTRAL_LUPINE = BLOCKS.register("potted_astral_lupine",
+            name -> new FlowerPotBlock(ModBlocks.ASTRAL_LUPINE.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 6)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome34.SilverStarFernBlock> SILVER_STAR_FERN = BLOCKS.register("silver_star_fern",
+            name -> new ddraig.net.entropica.block.biome34.SilverStarFernBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 2)
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_SILVER_STAR_FERN = BLOCKS.register("potted_silver_star_fern",
+            name -> new FlowerPotBlock(ModBlocks.SILVER_STAR_FERN.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 2)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome34.StarDewBeardMossBlock> STAR_DEW_BEARD_MOSS = BLOCKS.register("star_dew_beard_moss",
+            name -> new ddraig.net.entropica.block.biome34.StarDewBeardMossBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .noCollision()
+                    .randomTicks()
+                    .instabreak()
+                    .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BERRIES) ? 7 : 2)
+                    .sound(SoundType.CAVE_VINES)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome34.StarDewBeardMossPlantBlock> STAR_DEW_BEARD_MOSS_PLANT = BLOCKS.register("star_dew_beard_moss_plant",
+            name -> new ddraig.net.entropica.block.biome34.StarDewBeardMossPlantBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BERRIES) ? 7 : 2)
+                    .sound(SoundType.CAVE_VINES)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    // ==========================================
+    // CLASSIC 10 WOOD SUITES COMPLETION: DOORS, TRAPDOORS & POTTED SAPLINGS
+    // ==========================================
+    public static final RegistrySupplier<Block> RUBBER_DOOR = BLOCKS.register("rubber_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.JUNGLE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> RUBBER_TRAPDOOR = BLOCKS.register("rubber_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.JUNGLE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_RUBBER_SAPLING = BLOCKS.register("potted_rubber_sapling",
+            name -> new FlowerPotBlock(ModBlocks.RUBBER_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_JUNGLE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_DOOR = BLOCKS.register("astral_veil_willow_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ASTRAL_VEIL_WILLOW_TRAPDOOR = BLOCKS.register("astral_veil_willow_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_PURPLE).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_ASTRAL_VEIL_WILLOW_SAPLING = BLOCKS.register("potted_astral_veil_willow_sapling",
+            name -> new FlowerPotBlock(ModBlocks.ASTRAL_VEIL_WILLOW_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_DOOR = BLOCKS.register("void_blight_mangrove_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> VOID_BLIGHT_MANGROVE_TRAPDOOR = BLOCKS.register("void_blight_mangrove_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.MANGROVE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_MAGENTA).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_VOID_BLIGHT_MANGROVE_SAPLING = BLOCKS.register("potted_void_blight_mangrove_sapling",
+            name -> new FlowerPotBlock(ModBlocks.VOID_BLIGHT_MANGROVE_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_MANGROVE_PROPAGULE).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> SILVER_PINE_DOOR = BLOCKS.register("silver_pine_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> SILVER_PINE_TRAPDOOR = BLOCKS.register("silver_pine_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+
+    public static final RegistrySupplier<Block> AMBER_DOOR = BLOCKS.register("amber_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> AMBER_TRAPDOOR = BLOCKS.register("amber_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_AMBER_SAPLING = BLOCKS.register("potted_amber_sapling",
+            name -> new FlowerPotBlock(ModBlocks.AMBER_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_DOOR = BLOCKS.register("pyre_ash_cedar_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.CRIMSON, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> PYRE_ASH_CEDAR_TRAPDOOR = BLOCKS.register("pyre_ash_cedar_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.CRIMSON, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_ORANGE).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_PYRE_ASH_CEDAR_SAPLING = BLOCKS.register("potted_pyre_ash_cedar_sapling",
+            name -> new FlowerPotBlock(ModBlocks.PYRE_ASH_CEDAR_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_CRIMSON_FUNGUS).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_DOOR = BLOCKS.register("abyssal_spore_cypress_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> ABYSSAL_SPORE_CYPRESS_TRAPDOOR = BLOCKS.register("abyssal_spore_cypress_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.SPRUCE, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_CYAN).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_ABYSSAL_SPORE_CYPRESS_SAPLING = BLOCKS.register("potted_abyssal_spore_cypress_sapling",
+            name -> new FlowerPotBlock(ModBlocks.ABYSSAL_SPORE_CYPRESS_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_SPRUCE_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_DOOR = BLOCKS.register("starlight_aether_birch_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.BIRCH, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> STARLIGHT_AETHER_BIRCH_TRAPDOOR = BLOCKS.register("starlight_aether_birch_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.BIRCH, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_YELLOW).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_STARLIGHT_AETHER_BIRCH_SAPLING = BLOCKS.register("potted_starlight_aether_birch_sapling",
+            name -> new FlowerPotBlock(ModBlocks.STARLIGHT_AETHER_BIRCH_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_BIRCH_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_DOOR = BLOCKS.register("blood_root_iron_oak_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.DARK_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> BLOOD_ROOT_IRON_OAK_TRAPDOOR = BLOCKS.register("blood_root_iron_oak_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.DARK_OAK, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.COLOR_RED).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_BLOOD_ROOT_IRON_OAK_SAPLING = BLOCKS.register("potted_blood_root_iron_oak_sapling",
+            name -> new FlowerPotBlock(ModBlocks.BLOOD_ROOT_IRON_OAK_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_DARK_OAK_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    public static final RegistrySupplier<Block> MATERIA_ECHO_DOOR = BLOCKS.register("materia_echo_door",
+            name -> new net.minecraft.world.level.block.DoorBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).strength(3.0f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> MATERIA_ECHO_TRAPDOOR = BLOCKS.register("materia_echo_trapdoor",
+            name -> new net.minecraft.world.level.block.TrapDoorBlock(BlockSetType.CHERRY, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name)).mapColor(MapColor.WOOD).strength(3.0f).noOcclusion().isValidSpawn((s, g, p, e) -> false).sound(SoundType.WOOD)));
+    public static final RegistrySupplier<Block> POTTED_MATERIA_ECHO_SAPLING = BLOCKS.register("potted_materia_echo_sapling",
+            name -> new FlowerPotBlock(ModBlocks.MATERIA_ECHO_SAPLING.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_CHERRY_SAPLING).setId(ResourceKey.create(Registries.BLOCK, name))));
+
+    // ==========================================
+    // BIOME 35: 3.35 AURA ALPINE FLORA (F1-F3 — 0 CUSTOM TURF/LOAM)
+    // ==========================================
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome35.AlpineEdelweissBlock> ALPINE_EDELWEISS = BLOCKS.register("alpine_edelweiss",
+            name -> new ddraig.net.entropica.block.biome35.AlpineEdelweissBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.SNOW)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 4)
+                    .sound(SoundType.GRASS)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_ALPINE_EDELWEISS = BLOCKS.register("potted_alpine_edelweiss",
+            name -> new FlowerPotBlock(ModBlocks.ALPINE_EDELWEISS.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 4)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome35.AuraWindBellBlock> AURA_WIND_BELL = BLOCKS.register("aura_wind_bell",
+            name -> new ddraig.net.entropica.block.biome35.AuraWindBellBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.DIAMOND)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> 6)
+                    .sound(SoundType.AMETHYST)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<Block> POTTED_AURA_WIND_BELL = BLOCKS.register("potted_aura_wind_bell",
+            name -> new FlowerPotBlock(ModBlocks.AURA_WIND_BELL.get(),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY)
+                            .setId(ResourceKey.create(Registries.BLOCK, name))
+                            .lightLevel(s -> 6)));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome35.ZephyrRibbonVineBlock> ZEPHYR_RIBBON_VINE = BLOCKS.register("zephyr_ribbon_vine",
+            name -> new ddraig.net.entropica.block.biome35.ZephyrRibbonVineBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .noCollision()
+                    .randomTicks()
+                    .instabreak()
+                    .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BERRIES) ? 6 : 2)
+                    .sound(SoundType.CAVE_VINES)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
+
+    public static final RegistrySupplier<ddraig.net.entropica.block.biome35.ZephyrRibbonVinePlantBlock> ZEPHYR_RIBBON_VINE_PLANT = BLOCKS.register("zephyr_ribbon_vine_plant",
+            name -> new ddraig.net.entropica.block.biome35.ZephyrRibbonVinePlantBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, name))
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .noCollision()
+                    .instabreak()
+                    .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BERRIES) ? 6 : 2)
+                    .sound(SoundType.CAVE_VINES)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .noOcclusion()));
 }
 

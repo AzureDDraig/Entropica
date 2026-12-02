@@ -5,12 +5,8 @@
     "#W#"
   ],
   "key": {
-    "W": {
-      "item": "entropica:silver_pine_planks"
-    },
-    "#": {
-      "item": "minecraft:stick"
-    }
+    "W": "entropica:silver_pine_planks",
+    "#": "minecraft:stick"
   },
   "result": {
     "count": 1,

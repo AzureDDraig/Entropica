@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_trapdoor",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:starlight_aether_birch_planks"
+  },
+  "result": {
+    "id": "entropica:starlight_aether_birch_trapdoor",
+    "count": 2
+  }
+}

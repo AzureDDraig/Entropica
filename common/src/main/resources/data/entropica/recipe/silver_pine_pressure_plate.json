@@ -4,9 +4,7 @@
     "PP"
   ],
   "key": {
-    "P": {
-      "item": "entropica:silver_pine_planks"
-    }
+    "P": "entropica:silver_pine_planks"
   },
   "result": {
     "count": 1,

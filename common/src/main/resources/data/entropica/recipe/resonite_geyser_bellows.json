@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " SR",
+    "WPR",
+    "WP "
+  ],
+  "key": {
+    "P": "entropica:vapor_mist_pelt",
+    "R": "entropica:resonite_ingot",
+    "S": "entropica:geyser_sinter",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "entropica:resonite_geyser_bellows",
+    "count": 1
+  }
+}

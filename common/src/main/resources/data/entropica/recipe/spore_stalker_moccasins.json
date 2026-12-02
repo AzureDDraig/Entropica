@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "M M",
+    "SLS"
+  ],
+  "key": {
+    "F": "entropica:thick_tundra_fur",
+    "M": "entropica:mossy_aegis_plate",
+    "S": "entropica:golden_spore_sac",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "entropica:spore_stalker_moccasins",
+    "count": 1
+  }
+}

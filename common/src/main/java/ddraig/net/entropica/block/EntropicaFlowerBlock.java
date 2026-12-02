@@ -39,13 +39,19 @@ public class EntropicaFlowerBlock extends BushBlock implements BonemealableBlock
                 || state.is(Blocks.CLAY) || state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)) {
             return true;
         }
-        if (isAegisSpireOrchid()) {
+        if (isAegisSpireOrchid() || (ModBlocks.AEGIS_ROSE.isBound() && this == ModBlocks.AEGIS_ROSE.get())) {
+            String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
             return state.is(Blocks.STONE)
                     || state.is(Blocks.DEEPSLATE)
                     || state.is(Blocks.CALCITE)
+                    || state.is(Blocks.TUFF)
+                    || state.is(Blocks.DIORITE)
                     || state.is(Blocks.SMOOTH_BASALT)
                     || EntropicaFloraGroundHelper.isSolidSnowBlock(state)
-                    || (ModBlocks.AEGIS_QUARTZ_BLOCK.isBound() && state.is(ModBlocks.AEGIS_QUARTZ_BLOCK.get()));
+                    || "aegis_quartz_block".equals(path)
+                    || "aureate_calcite".equals(path)
+                    || "aegis_plated_stone".equals(path)
+                    || "vitae_spring_stone".equals(path);
         }
         return false;
     }

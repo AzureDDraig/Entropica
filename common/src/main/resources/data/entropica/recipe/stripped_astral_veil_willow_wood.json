@@ -5,9 +5,7 @@
     "BB"
   ],
   "key": {
-    "B": {
-      "item": "entropica:stripped_astral_veil_willow_log"
-    }
+    "B": "entropica:stripped_astral_veil_willow_log"
   },
   "result": {
     "count": 3,

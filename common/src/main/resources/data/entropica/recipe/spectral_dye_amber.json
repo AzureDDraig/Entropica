@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:glass_bottle"
-    },
-    {
-      "item": "entropica:amber_nectar"
-    }
+    "minecraft:glass_bottle",
+    "entropica:amber_nectar"
   ],
   "result": {
     "count": 1,

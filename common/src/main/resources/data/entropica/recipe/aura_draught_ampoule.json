@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:aura_glazed_pinion",
+    "entropica:aura_drift_sedge",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "entropica:aura_draught_ampoule",
+    "count": 1
+  }
+}

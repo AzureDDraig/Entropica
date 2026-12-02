@@ -121,6 +121,33 @@ public final class ShaderModCompatBridge {
         return (isAdaptiveAttenuationEnabled() && isShaderPackActive()) ? 0.72F : 1.0F;
     }
 
+    /**
+     * Returns {@code 0.58F} when shaderpack adaptive attenuation is enabled and an active
+     * Iris/Oculus shaderpack is in use so inter-cloud lightning bolts and storm-anvil illumination
+     * glow crisply in HDR bloom passes without white-out, else {@code 1.0F}.
+     */
+    public static float getCloudLightningShaderScale() {
+        return (isAdaptiveAttenuationEnabled() && isShaderPackActive()) ? 0.58F : 1.0F;
+    }
+
+    /**
+     * Returns {@code 0.68F} when shaderpack adaptive attenuation is enabled and an active
+     * Iris/Oculus shaderpack is in use so coronal streamers, chromosphere rims, and Baily's beads
+     * avoid HDR over-bloom while preserving dark umbral core contrast, else {@code 1.0F}.
+     */
+    public static float getEclipseShaderScale() {
+        return (isAdaptiveAttenuationEnabled() && isShaderPackActive()) ? 0.68F : 1.0F;
+    }
+
+    /**
+     * Returns {@code 0.75F} when shaderpack adaptive attenuation is enabled and an active
+     * Iris/Oculus custom sky-shader pack is in use (allowing subtle shader sun-ray uniforms to
+     * cooperate smoothly without harsh vanilla square sun glare), else {@code 1.0F}.
+     */
+    public static float getSunHideShaderScale() {
+        return (isAdaptiveAttenuationEnabled() && isShaderPackActive()) ? 0.75F : 1.0F;
+    }
+
     private static boolean isAdaptiveAttenuationEnabled() {
         try {
             Boolean enabled = EntropicaConfig.ENABLE_SHADERPACK_ADAPTIVE_ATTENUATION.get();

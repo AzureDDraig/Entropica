@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/resinous_pine_duff"
+      },
+      {
+        "model": "entropica:block/resinous_pine_duff",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/resinous_pine_duff",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/resinous_pine_duff",
+        "y": 270
+      }
+    ]
+  }
+}

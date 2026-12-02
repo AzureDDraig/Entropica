@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "mirage_clarity_ampoule",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:mirage_pollen",
+    "minecraft:sweet_berries",
+    "entropica:vitreous_glass_shard"
+  ],
+  "result": {
+    "id": "entropica:mirage_clarity_ampoule",
+    "count": 1
+  }
+}

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "entropica:item/echo_fruit"
+    "layer0": "entropica:item/echo_fruit",
+    "layer1": "entropica:item/echo_fruit_cap"
   }
 }

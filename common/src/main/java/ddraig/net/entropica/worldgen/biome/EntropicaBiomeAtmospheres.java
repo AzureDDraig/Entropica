@@ -1,9 +1,13 @@
 package ddraig.net.entropica.worldgen.biome;
 
 import ddraig.net.entropica.Entropica;
+import ddraig.net.entropica.block.CryoStaticShrubBlock;
+import ddraig.net.entropica.block.biome7.BiomassCapacitorBlock;
+import ddraig.net.entropica.block.biome15.WindBaffleLanternBlock;
 import ddraig.net.entropica.config.EntropicaBiome;
 import ddraig.net.entropica.entity.cryo_stalker.CryoStalkerEntity;
 import ddraig.net.entropica.entity.grot.GrotEntity;
+import ddraig.net.entropica.item.biome3.CryoInsulatedArmorItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -115,6 +119,44 @@ public final class EntropicaBiomeAtmospheres {
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "spore_filter_mask");
     private static final ResourceLocation WIND_BAFFLE_LANTERN_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "wind_baffle_lantern");
+    private static final ResourceLocation AURA_CREST_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "aura_crest");
+    private static final ResourceLocation CLOUD_STEP_CRAMPONS_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "cloud_step_crampons");
+    private static final ResourceLocation CLOUD_PLUME_JACKALOPE_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "cloud_plume_jackalope");
+    private static final ResourceLocation VITAE_SPRING_STONE_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "vitae_spring_stone");
+    private static final ResourceLocation SILVER_PINE_LANTERN_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "silver_pine_lantern");
+    private static final ResourceLocation ECLIPSE_RIDGE_LANTERN_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "eclipse_ridge_lantern");
+    private static final ResourceLocation UMBRAL_AEGIS_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "umbral_aegis");
+    private static final ResourceLocation GEYSER_SINTER_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "geyser_sinter");
+    private static final ResourceLocation GEYSER_SPOUT_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "geyser_spout");
+    private static final ResourceLocation ALPINE_VAPOR_LANTERN_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "alpine_vapor_lantern");
+    private static final ResourceLocation VAPOR_VEIL_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "vapor_veil");
+    private static final ResourceLocation PEAT_WARD_LANTERN_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "peat_ward_lantern");
+    private static final ResourceLocation MIRE_WARD_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "mire_ward");
+    private static final ResourceLocation NECROTIC_SLIME_PATCH_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "necrotic_slime_patch");
+    private static final ResourceLocation NECROTIC_SLIME_BLOCK_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "necrotic_slime_block");
+    private static final ResourceLocation BOREAL_MIRE_BADGER_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "boreal_mire_badger");
+    private static final ResourceLocation AEGIS_SCREE_LANTERN_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "aegis_scree_lantern");
+    private static final ResourceLocation AEGIS_PLATED_STONE_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "aegis_plated_stone");
+    private static final ResourceLocation BASTION_POISE_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "bastion_poise");
 
     private EntropicaBiomeAtmospheres() {}
 
@@ -153,6 +195,7 @@ public final class EntropicaBiomeAtmospheres {
                 .nightSkyColor(0x0E6A3B)
                 .starBrightnessBoost(0.25F)
                 .skyPhenomenon(SkyPhenomenonType.AURORA_CURTAINS, 0x10B981, 0x38BDF8, 0.85F)
+                .sunVisibility(BiomeSunMode.FADE_OUT_CLEAR_SKY, 0.75F, true, false)
                 .driftingParticles(3, 0xE6F7F5, 0.95F, 65, 0.01F, 0.045F, 0.01F)
                 .waterSurfaceSteam(7, 0xECFDFB)
                 .volumetricMist(0xCBE7E5, 0x10B981, 0.12F, 5.5F, 0.62F, true, 0.85F)
@@ -181,7 +224,7 @@ public final class EntropicaBiomeAtmospheres {
                 .driftingParticles(2, 0xE9D5FF, 0.50F, 75, 0.012F, -0.014F, 0.012F)
                 .build());
 
-        // 2.5 Silent Fjord — Deep eclipsed twilight canopy + cold grey fog over dark water + Eclipse Corona + Deep Shadows
+        // 2.5 Silent Fjord — Deep eclipsed twilight canopy + cold grey fog over dark water + Total Solar Eclipse + Deep Shadows
         register(BiomeAtmosphereProfile.builder(EntropicaBiome.SILENT_FJORD)
                 .fogDistance(10.0F, 68.0F, 0.85F)
                 .fogColors(0x3E4452, 0x0F111A)
@@ -189,6 +232,8 @@ public final class EntropicaBiomeAtmospheres {
                 .nightSkyColor(0x1B0E3A)
                 .starBrightnessBoost(0.45F)
                 .skyPhenomenon(SkyPhenomenonType.ECLIPSE_CORONA, 0x6366F1, 0xBAE6FD, 0.78F)
+                .eclipseEffect(BiomeEclipseMode.TOTAL_SOLAR_ECLIPSE, 0x6366F1, 0xBAE6FD, 0x090A14, 0.85F)
+                .sunVisibility(BiomeSunMode.ECLIPSE_OCCLUDED, 0.92F, true, true)
                 .driftingParticles(3, 0xCBD5E1, 0.55F, 85, 0.004F, -0.018F, 0.004F)
                 .volumetricMist(0x475063, 0x1E1B3A, 0.15F, 4.8F, 0.48F, false, 0.45F)
                 .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x6366F1, 0xBAE6FD, 0.76F, 1.0F)
@@ -208,29 +253,31 @@ public final class EntropicaBiomeAtmospheres {
                 .customServerTick(EntropicaBiomeAtmospheres::tickSteamingSkerriesWarmth)
                 .build());
 
-        // 2.7 Static Ice-Plains — Charged grey-yellow / slate-blue fog + high-altitude cloud lightning arcs + blue static sparks + metal-armor static buildup
+        // 2.7 Static Ice-Plains — Charged grey-yellow / slate-blue fog + multi-deck inter-cloud lightning arcs + blue static sparks + metal-armor static buildup
         register(BiomeAtmosphereProfile.builder(EntropicaBiome.STATIC_ICE_PLAINS)
                 .fogDistance(16.0F, 112.0F, 0.68F)
                 .fogColors(0x8A8870, 0x222634)
                 .nightSkyColor(0x252838)
-                .skyPhenomenon(SkyPhenomenonType.CLOUD_LIGHTNING_ARCS, 0x38BDF8, 0xFDE047, 0.78F)
+                .skyPhenomenon(SkyPhenomenonType.CLOUD_LIGHTNING_ARCS, 0x38BDF8, 0xFDE047, 0.82F)
                 .driftingParticles(4, 0x38BDF8, 0.75F, 55, 0.045F, 0.012F, 0.035F)
                 .customServerTick(EntropicaBiomeAtmospheres::tickStaticIcePlainsHazard)
                 .build());
 
-        // 2.8 Barrow-Mound Tundra — Cold rolling grey-violet barrow mist + overcast purple sky (#3C2B4C day, #1F162B night) + Necrotic Cold undead empowerment
+        // 2.8 Barrow-Mound Tundra — Cold rolling grey-violet barrow mist + penumbral twilight eclipse + overcast purple sky (#3C2B4C day, #1F162B night) + Necrotic Cold undead empowerment
         register(BiomeAtmosphereProfile.builder(EntropicaBiome.BARROW_MOUND_TUNDRA)
                 .fogDistance(8.0F, 64.0F, 0.84F)
                 .lightHeldFogRelief(10.0F)
                 .fogColors(0x5B4B6E, 0x1E162B)
                 .daySkyBrightnessScale(0.76F)
                 .nightSkyColor(0x1F162B)
+                .eclipseEffect(BiomeEclipseMode.PENUMBRAL_TWILIGHT_ECLIPSE, 0x7C3AED, 0xC4B5FD, 0x161124, 0.68F)
+                .sunVisibility(BiomeSunMode.FADE_OUT_CLEAR_SKY, 0.80F, true, false)
                 .driftingParticles(3, 0xA78BFA, 0.65F, 75, 0.018F, -0.010F, 0.014F)
                 .volumetricMist(0x6D5B82, 0x2A1F3D, 0.05F, 3.4F, 0.56F, false, 0.55F)
                 .customServerTick(EntropicaBiomeAtmospheres::tickBarrowMoundTundraHazard)
                 .build());
 
-        // 2.9 Null-Fringe Bay — Deep indigo-violet sky (#150E26), Void Rift sky fractures, weak shoreline gravity
+        // 2.9 Null-Fringe Bay — Deep indigo-violet sky (#150E26), Annular Ring Eclipse + Void Rift sky fractures, weak shoreline gravity
         //     (Jump Boost I + 0.80x gentle descent), drifting violet motes, and outward-expanding purple void rings over the bay
         register(BiomeAtmosphereProfile.builder(EntropicaBiome.NULL_FRINGE_BAY)
                 .fogDistance(10.0F, 80.0F, 0.80F)
@@ -240,9 +287,11 @@ public final class EntropicaBiomeAtmospheres {
                 .nightSkyColor(0x150E26)
                 .starBrightnessBoost(0.45F)
                 .skyPhenomenon(SkyPhenomenonType.VOID_RIFT_FRACTURES, 0x9333EA, 0x38BDF8, 0.85F)
+                .eclipseEffect(BiomeEclipseMode.ANNULAR_RING_ECLIPSE, 0x9333EA, 0x38BDF8, 0x0B0718, 0.88F)
+                .sunVisibility(BiomeSunMode.ECLIPSE_OCCLUDED, 0.90F, true, true)
                 .driftingParticles(3, 0xC084FC, 0.65F, 80, 0.012F, 0.022F, 0.012F)
-                .volumetricMist(0x5B358C, 0x7E22CE, 0.12F, 3.8F, 0.48F, true, 0.75F)
-                .waterOptics(WaterOpticalMode.STARLIGHT_PARALLAX, 0x9333EA, 0x38BDF8, 0.88F, 1.15F)
+                .volumetricMist(0x5B358C, 0x7E22CE, 0.12F, 3.8F, 0.44F, true, 0.75F)
+                .waterOptics(WaterOpticalMode.STARLIGHT_PARALLAX, 0x9333EA, 0x38BDF8, 0.92F, 1.18F)
                 .jumpBoost(0)
                 .descentSpeedMultiplier(0.80F)
                 .customServerTick(EntropicaBiomeAtmospheres::tickNullFringeBayAnomaly)
@@ -264,7 +313,7 @@ public final class EntropicaBiomeAtmospheres {
                 .customServerTick(EntropicaBiomeAtmospheres::tickRadiantGlazePlainsSanctuary)
                 .build());
 
-        // 2.11 Storm-Swept Icebergs — Dark slate-storm sky (#2D3238), cloud-lightning arcs,
+        // 2.11 Storm-Swept Icebergs — Dark slate-storm sky (#2D3238), multi-deck inter-cloud lightning arcs,
         //      horizontal wind-driven spray, night observatory deck clarity, and storm peak fulgurite strikes
         register(BiomeAtmosphereProfile.builder(EntropicaBiome.STORM_SWEPT_ICEBERGS)
                 .fogDistance(14.0F, 96.0F, 0.74F)
@@ -273,7 +322,7 @@ public final class EntropicaBiomeAtmospheres {
                 .daySkyBrightnessScale(0.74F)
                 .nightSkyColor(0x14181F)
                 .starBrightnessBoost(0.35F)
-                .skyPhenomenon(SkyPhenomenonType.CLOUD_LIGHTNING_ARCS, 0x38BDF8, 0xF8FAFC, 0.86F)
+                .skyPhenomenon(SkyPhenomenonType.CLOUD_LIGHTNING_ARCS, 0x38BDF8, 0xF8FAFC, 0.88F)
                 .driftingParticles(5, 0xF1F5F9, 0.80F, 60, 0.085F, 0.006F, 0.045F)
                 .customServerTick(EntropicaBiomeAtmospheres::tickStormSweptIcebergs)
                 .build());
@@ -343,6 +392,7 @@ public final class EntropicaBiomeAtmospheres {
                 .nightSkyColor(0x6A242B)
                 .starBrightnessBoost(0.24F)
                 .skyPhenomenon(SkyPhenomenonType.GLACIAL_ICE_HALO, 0xE11D48, 0xFDA4AF, 0.58F)
+                .sunVisibility(BiomeSunMode.SOFT_HAZE_DIM, 0.65F, false, true)
                 .driftingParticles(3, 0xC83E4D, 0.65F, 75, 0.006F, 0.018F, 0.006F)
                 .waterSurfaceSteam(3, 0x9E2A38)
                 .volumetricMist(0xA83E48, 0x5E1722, 0.10F, 4.2F, 0.50F, false, 0.65F)
@@ -350,22 +400,291 @@ public final class EntropicaBiomeAtmospheres {
                 .build());
 
         // 2.17 Astral Skerries — Deep starlight night sky (#1C1A38), Astral Stardust Veil,
-        //      thin glowing purple volumetric mist hovering over water/ice, and sub-surface Starlight Parallax water
+        //      thin glowing purple volumetric mist hovering over water/ice, and living Starlight-Sky Parallax water
         register(BiomeAtmosphereProfile.builder(EntropicaBiome.ASTRAL_SKERRIES)
-                .fogDistance(10.0F, 68.0F, 0.55F)
+                .fogDistance(12.0F, 76.0F, 0.50F)
                 .fogColors(0x4A3878, 0x2A1B4E)
                 .nightSkyColor(0x1C1A38)
-                .starBrightnessBoost(0.75F)
+                .starBrightnessBoost(0.78F)
                 .skyPhenomenon(SkyPhenomenonType.ASTRAL_STARDUST_VEIL, 0x9333EA, 0x7DD3FC, 0.85F)
                 .driftingParticles(10, 0xA855F7, 0.65F, 80, 0.008F, -0.006F, 0.008F)
-                .volumetricMist(0x7E57C2, 0x9333EA, 0.15F, 4.2F, 0.46F, true, 1.0F)
-                .waterOptics(WaterOpticalMode.STARLIGHT_PARALLAX, 0xA855F7, 0x7DD3FC, 0.92F, 1.0F)
+                .volumetricMist(0x7E57C2, 0x9333EA, 0.16F, 4.0F, 0.38F, true, 1.0F)
+                .waterOptics(WaterOpticalMode.STARLIGHT_PARALLAX, 0xA855F7, 0x7DD3FC, 0.96F, 1.18F)
                 .build());
 
-        // 2.18 Aura-Glazed Peak — Zephyr Peaks weak gravity (Jump Boost I) + Aurora Curtains
+        // 2.18 Aura-Glazed Peak — Crisp high-altitude sky clarity, rose-aura & glacial sky ribbons,
+        //      valley-clamped mountain-waist cloud sea below Y=126, buoyant Aura updrafts (Jump Boost I),
+        //      and high-summit windchill / thin-air Mining Fatigue hazard above Y=132/148!
         register(BiomeAtmosphereProfile.builder(EntropicaBiome.AURA_GLAZED_PEAK)
-                .skyPhenomenon(SkyPhenomenonType.AURORA_CURTAINS, 0x38BDF8, 0xC084FC, 0.70F)
+                .customFog(42.0F, 168.0F, 0.55F, 14.0F, 0xF8FAFC, 0x1E2F4D)
+                .nightSkyColor(0x162642)
+                .starBrightnessBoost(0.55F)
+                .skyPhenomenon(SkyPhenomenonType.AURORA_CURTAINS, 0xF48FB1, 0x7DD3FC, 0.68F)
+                .sunVisibility(BiomeSunMode.FADE_OUT_CLEAR_SKY, 0.55F, false, true)
+                .ambientParticles(16, 0xF8FAFC, 0.72F, 52, 0.085F, 0.002F, 0.035F)
+                .volumetricMist(0xF8FAFC, 0x94A3B8, -0.15F, 5.5F, 0.88F, false, 0.85F)
+                .volumetricMistMaxSurfaceY(126.0F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x7DD3FC, 0xF48FB1, 0.62F, 1.25F)
                 .jumpBoost(0)
+                .customServerTick(EntropicaBiomeAtmospheres::tickAuraGlazedPeakHazard)
+                .build());
+
+        // 3.19 Silver-Pine Taiga — Zone 2 Opener! Custom soft icy green-blue sky (#4E6C7D),
+        //      warm-grey ground mist (#B8B5AD / 0xC7C3BA) curling between giant Silver Pine trunks,
+        //      falling metallic silver-green pine-needle motes (0xA8C8BE), subtle Glacial Ice Halo,
+        //      Fresnel sky/canopy reflection on unfrozen Silver Taiga Pools (#2B7A78), and benign
+        //      spring-water / Vitae Spring-Stone thawing sanctuary flow (zero environmental hazard!).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.SILVER_PINE_TAIGA)
+                .customFog(16.0F, 104.0F, 0.70F, 12.0F, 0xB8B5AD, 0x2A3136)
+                .nightSkyColor(0x1B2D36)
+                .starBrightnessBoost(0.24F)
+                .skyPhenomenon(SkyPhenomenonType.GLACIAL_ICE_HALO, 0xB8E2DC, 0xCFEAFE, 0.42F)
+                .driftingParticles(5, 0xA8C8BE, 0.70F, 78, 0.012F, -0.019F, 0.009F)
+                .volumetricMist(0xC7C3BA, 0x3A464D, 0.08F, 4.2F, 0.48F, false, 0.62F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x7DD3FC, 0x99F6E4, 0.74F, 1.0F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickSilverPineTaigaSanctuary)
+                .build());
+
+        // 3.20 Cragged Scree — Dusty grey-indigo mountain sky (#3A3D4C), dry dusty quartz-slate
+        //      talus haze (#9E9A93 day / #252733 night), crisp quartz-dust & cyan Aegis 22° parhelion halo,
+        //      wind-skittered silica/pebble dust drifting down 45° scree slopes (0xC8C2B8), subtle low
+        //      rock-dust veil (0xB5B0A6), Fresnel mineral-slate runoff reflection, and zero passive hazard!
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.CRAGGED_SCREE)
+                .customFog(20.0F, 118.0F, 0.66F, 12.0F, 0x9E9A93, 0x252733)
+                .nightSkyColor(0x181B26)
+                .starBrightnessBoost(0.38F)
+                .skyPhenomenon(SkyPhenomenonType.GLACIAL_ICE_HALO, 0xCBD5E1, 0x67E8F9, 0.48F)
+                .driftingParticles(4, 0xC8C2B8, 0.68F, 70, 0.048F, -0.022F, 0.024F)
+                .volumetricMist(0xB5B0A6, 0x3A3D4C, 0.06F, 3.2F, 0.38F, false, 0.52F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x94A3B8, 0x67E8F9, 0.68F, 1.0F)
+                .build());
+
+        // 3.21 Shaded Ridge — Tall dark stone & hexagonal basalt mountain chains under a permanent dark purple
+        //      sky (#271B3A), violet-and-cyan Total Solar Eclipse, smooth clear-sky sun fade, crawling dark grey
+        //      ledge mist (#4A4B57 / #181624), ink-slate tarn reflections, and Eclipse Ridge Gloom (ZERO passive
+        //      player hazard; shaded cliff pockets suppress undead sun-fire outside 16m Eclipse Ridge Lantern zones!).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.SHADED_RIDGE)
+                .customFog(14.0F, 92.0F, 0.78F, 14.0F, 0x4A4B57, 0x181624)
+                .daySkyBrightnessScale(0.46F)
+                .nightSkyColor(0x120B1E)
+                .starBrightnessBoost(0.48F)
+                .eclipseEffect(BiomeEclipseMode.TOTAL_SOLAR_ECLIPSE, 0x7C3AED, 0x67E8F9, 0x0B0719, 0.88F)
+                .sunVisibility(BiomeSunMode.FADE_OUT_CLEAR_SKY, 0.96F, true, true)
+                .driftingParticles(4, 0xC4B5FD, 0.58F, 80, 0.014F, -0.012F, 0.010F)
+                .volumetricMist(0x525463, 0x271B3A, 0.08F, 4.6F, 0.50F, false, 0.55F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x8B5CF6, 0x67E8F9, 0.80F, 1.0F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickShadedRidgeEclipseGloom)
+                .build());
+
+        // 3.22 Vaporous Alpine — Flagship Volumetric Fog 2.0 Showcase! Elevated geothermal mountain meadows
+        //      under a warm rose-amber sky (#A6897D day / #362832 plum-rose night), dense 6.8m billowing sea
+        //      of warm rose-cream mist (0xF2E4DE / 0x4E3D47) visible up to 192m from neighboring ridges,
+        //      soft peach-aqua 22° Glacial Ice Halo, vapor-diffused solar disc (SOFT_HAZE_DIM), opaline
+        //      turquoise hot-spring Fresnel water reflections + steam plumes, and Benign Geothermal Sanctuary
+        //      (ZERO passive player damage; warm spring pools grant soothing Regeneration I and rapidly thaw freeze!).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.VAPOROUS_ALPINE)
+                .customFog(10.0F, 78.0F, 0.80F, 16.0F, 0xE6D5CE, 0x3D2E36)
+                .nightSkyColor(0x362832)
+                .starBrightnessBoost(0.26F)
+                .skyPhenomenon(SkyPhenomenonType.GLACIAL_ICE_HALO, 0xFFD6C2, 0x99F6E4, 0.62F)
+                .sunVisibility(BiomeSunMode.SOFT_HAZE_DIM, 0.58F, false, false)
+                .driftingParticles(5, 0xFFF7F2, 0.85F, 72, 0.014F, 0.036F, 0.012F)
+                .waterSurfaceSteam(7, 0xFFF5EE)
+                .volumetricMist(0xF2E4DE, 0x4E3D47, 0.06F, 6.8F, 0.82F, false, 0.95F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0xFFD6C9, 0x67E8F9, 0.80F, 1.0F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickVaporousAlpineSanctuary)
+                .build());
+
+        // 3.23 Boreal Heath — Cold decaying moorland & peat hags under a pale yellow-green sky (#6E7D5B day /
+        //      0x1E261A night), dense cold-green rot mist Volumetric Fog 2.0 (0x889974 day / 0x283322 night, 5.2m),
+        //      soft haze-dimmed solar disc (SOFT_HAZE_DIM, 0.52F), murky #3A4F37 blight-pool Fresnel reflections,
+        //      drifting chartreuse-olive spore motes, and Mire-Ward / Blight-Mud environmental tick.
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.BOREAL_HEATH)
+                .customFog(8.0F, 74.0F, 0.82F, 16.0F, 0x7E8F6B, 0x222B1E)
+                .nightSkyColor(0x1E261A)
+                .sunVisibility(BiomeSunMode.SOFT_HAZE_DIM, 0.52F, false, false)
+                .driftingParticles(4, 0xB5CC8E, 0.75F, 64, 0.012F, 0.018F, 0.012F)
+                .volumetricMist(0x889974, 0x283322, 0.05F, 5.2F, 0.76F, false, 0.88F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x9EB37E, 0x4D6644, 0.65F, 0.85F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickBorealHeathMireAndWard)
+                .build());
+
+        // 3.24 Lightning Peak — Jagged dry grey stone & raw-copper-banded spires rising above Y=140 under a
+        //      stormy grey-yellow sky (#5E5A44 day / 0x1F2229 night), 384m fog-exempt Volumetric Thunderclouds v2
+        //      (connected flat-base / wind-sheared anvil storm banks) with Cloud-to-Cloud & 5.5m-Radius Ground-Zap
+        //      Lightning (0x38BDF8 cyan-blue & 0xFDE047 amber), jumping blue static sparks across raw copper bands,
+        //      and 30s metal-armor Static Charge buildup grounded by Grounding Coils, Lightning Rods, Mats, & Lanterns.
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.LIGHTNING_PEAK)
+                .customFog(18.0F, 124.0F, 0.68F, 14.0F, 0x78755E, 0x222630)
+                .daySkyBrightnessScale(0.82F)
+                .nightSkyColor(0x1F2229)
+                .starBrightnessBoost(0.30F)
+                .skyPhenomenon(SkyPhenomenonType.CLOUD_LIGHTNING_ARCS, 0x38BDF8, 0xFDE047, 0.88F)
+                .volumetricThunderclouds(0x464B56, 0x161B26, 0x38BDF8, 0xFDE047, 28.0F, 18.0F, 0.94F)
+                .driftingParticles(5, 0x38BDF8, 0.82F, 56, 0.052F, 0.016F, 0.038F)
+                .volumetricMist(0x8B8870, 0x262B38, 0.05F, 2.8F, 0.36F, false, 0.55F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x38BDF8, 0x5EEAD4, 0.76F, 1.0F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickLightningPeakStaticAndSparks)
+                .build());
+
+        // 3.25 Frost-Tomb Barrow — Overcast purple sky (#362B4A), cold grey ground fog (#6E737D day / #1E1B2B night),
+        //      crawling grey barrow mist between Silver-Pines and stone dolmens, falling ash-frost motes (0xCBD5E1),
+        //      and Necrotic Cold (empowers Undead & Barrow Hounds with Strength I + Resistance I and suppresses
+        //      daytime undead sun-fire outside 14m Crypt-Siphon / Silver-Pine Lantern ward zones; ZERO passive player HP drain!).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.FROST_TOMB_BARROW)
+                .customFog(12.0F, 88.0F, 0.80F, 14.0F, 0x6E737D, 0x1E1B2B)
+                .daySkyBrightnessScale(0.68F)
+                .nightSkyColor(0x1A1426)
+                .starBrightnessBoost(0.28F)
+                .sunVisibility(BiomeSunMode.SOFT_HAZE_DIM, 0.74F, false, true)
+                .driftingParticles(4, 0xCBD5E1, 0.66F, 78, 0.012F, -0.014F, 0.010F)
+                .volumetricMist(0x7C828E, 0x2A2638, 0.10F, 4.6F, 0.56F, false, 0.68F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x94A3B8, 0xA78BFA, 0.72F, 1.0F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickFrostTombBarrowNecroticCold)
+                .build());
+
+        // 26. 3.26 Void-Cracked Alpine — deep indigo-violet night sky (#1B143A), purple void fissure mist,
+        //     high star brightness, drifting purple rift motes, 3D volumetric cloud-puff plumes boiling out of
+        //     fissures, expanding purple void particle rings, and Gravity Anomaly (Jump Boost I near rifts + gentle
+        //     non-sneaking Slow Falling updraft inside deep fissures!).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.VOID_CRACKED_ALPINE)
+                .customFog(16.0F, 96.0F, 0.82F, 18.0F, 0x3B2362, 0x1B143A)
+                .daySkyBrightnessScale(0.62F)
+                .nightSkyColor(0x1B143A)
+                .starBrightnessBoost(0.65F)
+                .sunVisibility(BiomeSunMode.SOFT_HAZE_DIM, 0.72F, false, true)
+                .driftingParticles(5, 0xC084FC, 0.78F, 72, 0.014F, 0.022F, 0.014F)
+                .volumetricMist(0x7E3AF2, 0x2E1065, 0.10F, 3.8F, 0.36F, false, 0.68F)
+                .waterOptics(WaterOpticalMode.STARLIGHT_PARALLAX, 0xA855F7, 0x38BDF8, 0.80F, 1.15F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickVoidCrackedAlpineGravityAnomaly)
+                .build());
+
+        // 27. 3.27 Luminous Crags — Soft pale-gold sky (#A6945F), warm golden haze fog (#DEC98A day / #3E331E night),
+        //     warm golden volumetric mist drifting through mountain passes, rising golden Vitae dust motes (dy = +0.018F),
+        //     warm golden-sapphire water optics & surface steam, and passive mountain sanctuary regeneration (90t).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.LUMINOUS_CRAGS)
+                .customFog(20.0F, 132.0F, 0.66F, 14.0F, 0xDEC98A, 0x3E331E)
+                .nightSkyColor(0x3A2E1A)
+                .starBrightnessBoost(0.35F)
+                .skyPhenomenon(SkyPhenomenonType.AURORA_CURTAINS, 0xFDE047, 0x60A5FA, 0.74F)
+                .driftingParticles(4, 0xFDE047, 0.66F, 78, 0.008F, 0.018F, 0.008F)
+                .waterSurfaceSteam(4, 0xFEF3C7)
+                .volumetricMist(0xF5DF9E, 0x5C4827, 0.10F, 4.8F, 0.48F, true, 0.72F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0xFACC48, 0x3B82F6, 0.80F, 1.0F)
+                .passiveSanctuaryRegen(90)
+                .customServerTick(EntropicaBiomeAtmospheres::tickLuminousCragsSanctuary)
+                .build());
+
+        // 28. 3.28 Storm-Swept Ridges — Deep storm-grey sky (#2D3238 day / #161B24 night), 384m Volumetric Storm
+        //     Cloud Banks with synchronized ridge lightning strikes that charge struck ridge ice & Fulgurite into
+        //     glowing Charged Fulgurite (Redstone 8), racing horizontal white gale particles, altitude-thinned
+        //     storm-grey fog, and High-Altitude Gale Push calmed within 14m of Storm-Ridge Lanterns or negated by
+        //     Gale-Anchor Crampons & Potions/Draughts of Tempest Ward!
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.STORM_SWEPT_RIDGES)
+                .customFog(16.0F, 112.0F, 0.74F, 16.0F, 0x6E7885, 0x1C222D)
+                .daySkyBrightnessScale(0.74F)
+                .nightSkyColor(0x161B24)
+                .starBrightnessBoost(0.28F)
+                .skyPhenomenon(SkyPhenomenonType.CLOUD_LIGHTNING_ARCS, 0x4CC6F8, 0xBAE6FD, 0.90F)
+                .volumetricThunderclouds(0x3B424E, 0x151A24, 0x4CC6F8, 0xBAE6FD, 26.0F, 18.0F, 0.96F)
+                .driftingParticles(7, 0xF1F5F9, 0.78F, 48, 0.115F, 0.004F, 0.052F)
+                .volumetricMist(0x7D8896, 0x202736, 0.08F, 4.2F, 0.52F, false, 0.68F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x4CC6F8, 0x93C5FD, 0.78F, 1.0F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickStormSweptRidgesGaleAndStrikes)
+                .build());
+
+        // 29. 3.29 Spore-Wood Alpine — Pale yellow-green sky (#6B7C52), thick rolling golden-yellow spore mist
+        //     (#D8C95A day / #3D4220 night) relieved near Spore-Warden Lanterns, drifting yellow spore particles
+        //     shed by Spore-Wood canopies & puffballs, and Spore + Taiga stream reflections (0 Rime!).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.SPORE_WOOD_ALPINE)
+                .customFog(12.0F, 92.0F, 0.78F, 18.0F, 0xD8C95A, 0x3D4220)
+                .nightSkyColor(0x28301C)
+                .starBrightnessBoost(0.22F)
+                .driftingParticles(6, 0xFACC38, 0.72F, 64, 0.014F, -0.006F, 0.012F)
+                .volumetricMist(0xE2CF62, 0x484C24, 0.13F, 5.2F, 0.62F, true, 0.80F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0xD8C95A, 0x2E6C30, 0.76F, 1.0F)
+                .build());
+
+        // 30. 3.30 Mirage Peaks — Crisp cold-alpine sky warming into golden-peach temperature-inversion haze
+        //     (#DECBA8 day / #1E2E3A night), Fata-Morgana shimmer ribbons, glinting silica motes, and high-altitude
+        //     sun/silica Double Vision glare above Y >= 138 (cleared by Silver-Pine/Spruce canopy shade or Mirage Glass skylights!).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.MIRAGE_CRAGS)
+                .fogDistance(16.0F, 108.0F, 0.74F)
+                .fogColors(0xDECBA8, 0x1E2E3A)
+                .nightSkyColor(0x1E2E3A)
+                .starBrightnessBoost(0.32F)
+                .skyPhenomenon(SkyPhenomenonType.MIRAGE_HEAT_SHIMMER, 0x7DD3FC, 0xFDE68A, 0.72F)
+                .driftingParticles(3, 0xBAE6FD, 0.58F, 72, 0.010F, 0.014F, 0.010F)
+                .waterOptics(WaterOpticalMode.MIRAGE_SHIMMER_REFLECTION, 0x7DD3FC, 0xFDE68A, 0.82F, 1.0F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickMiragePeaksAlpineGlare)
+                .build());
+
+        // 31. 3.31 Amber Pine-Vale — Sheltered U-shaped Oasis + Taiga boreal sanctuary vales:
+        //     warm honey-tinted valley mist (#E8C882 day / #2C2218 night), drifting golden pine-pollen & resin motes,
+        //     and crystal-clear warm mineral-spring water reflections beneath towering Amber-Resin Pines!
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.AMBER_PINE_VALE)
+                .customFog(18.0F, 112.0F, 0.76F, 16.0F, 0xE8C882, 0x2C2218)
+                .nightSkyColor(0x1E262E)
+                .starBrightnessBoost(0.24F)
+                .driftingParticles(5, 0xFBBF24, 0.68F, 64, 0.010F, -0.004F, 0.010F)
+                .volumetricMist(0xE8C882, 0x3A2B1C, 0.10F, 4.6F, 0.56F, true, 0.74F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x2DD4BF, 0xFBBF24, 0.80F, 1.0F)
+                .build());
+
+        // 32. 3.32 Dust-Scoured Alpine — High dry rain-shadow Dust + Aegis mountain plateaus & yardang saddles:
+        //     dusty ochre-gold haze (#A99D8C day / #26221E night), wind-skittered grey-buff mineral silt motes,
+        //     subtle cyan-gold Aegis dust halo, and Aegis gravity steadiness!
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.DUST_SCOURED_ALPINE)
+                .customFog(16.0F, 98.0F, 0.80F, 18.0F, 0xA99D8C, 0x26221E)
+                .nightSkyColor(0x1E2228)
+                .starBrightnessBoost(0.26F)
+                .skyPhenomenon(SkyPhenomenonType.GLACIAL_ICE_HALO, 0xD6C29F, 0x7CE0EA, 0.64F)
+                .driftingParticles(6, 0xB8AA96, 0.66F, 68, 0.032F, 0.004F, 0.014F)
+                .volumetricMist(0xB8AA96, 0x332D26, 0.09F, 3.8F, 0.52F, true, 0.68F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x5E8898, 0xC8B89A, 0.74F, 1.0F)
+                .build());
+
+        // 33. 3.33 Blood-Stone Ridges — Steep quartz-striped Sanguine Stone & Red Terracotta mountain ridges:
+        //     dark reddish-gold sky (#6A242E), warm crimson ridge mist (#842A36 day / #281015 night),
+        //     upward-drifting crimson mineral dust motes (+0.016F vy!), and deep wine-crimson tarn reflections!
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.BLOOD_STONE_RIDGES)
+                .customFog(16.0F, 104.0F, 0.78F, 16.0F, 0x842A36, 0x281015)
+                .nightSkyColor(0x260E14)
+                .starBrightnessBoost(0.24F)
+                .driftingParticles(6, 0xC82337, 0.68F, 64, 0.006F, 0.016F, 0.006F)
+                .volumetricMist(0x842A36, 0x2E1118, 0.10F, 4.2F, 0.54F, true, 0.70F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x5E141E, 0xC82337, 0.78F, 1.0F)
+                .build());
+
+        // 34. 3.34 Astral Valleys — Peaceful starlit U-shaped Astral + Taiga subalpine valleys:
+        //     deep starlight-blue sky (#1C1A4A), soft blue-purple valley mist (#574F8E day / #1C1A4A night),
+        //     bright starfield (+0.70F), drifting purple stardust motes, and starlit parallax creek reflections!
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.ASTRAL_VALLEYS)
+                .customFog(18.0F, 118.0F, 0.76F, 16.0F, 0x574F8E, 0x1C1A4A)
+                .daySkyBrightnessScale(0.72F)
+                .nightSkyColor(0x1C1A4A)
+                .starBrightnessBoost(0.70F)
+                .driftingParticles(5, 0xA855F7, 0.72F, 68, 0.008F, -0.005F, 0.008F)
+                .volumetricMist(0x6B5FB5, 0x241E58, 0.11F, 4.6F, 0.56F, true, 0.74F)
+                .waterOptics(WaterOpticalMode.STARLIGHT_PARALLAX, 0x7C6FF6, 0x38BDF8, 0.84F, 1.15F)
+                .build());
+
+        // 35. 3.35 Aura Alpine — High wind-ringed Aura + Aegis mountain chains:
+        //     deep sky-blue zenith (#44649A), thin crisp high-altitude mist (#D9EAFA day / #1A2C48 night),
+        //     white valley cloud sea pooling strictly <= Y=126, horizontal white wind currents drifting
+        //     across cliffs, buoyant Jump Boost I on Zephyr Peaks (Y >= 145), and mild high-elevation
+        //     thin-air Slowness I at Y >= 168 (warded by shelter/lanterns, mountaineer gear, or Aura/Bastion buffs).
+        register(BiomeAtmosphereProfile.builder(EntropicaBiome.AURA_ALPINE)
+                .customFog(38.0F, 164.0F, 0.56F, 14.0F, 0xD9EAFA, 0x1A2C48)
+                .nightSkyColor(0x182844)
+                .starBrightnessBoost(0.50F)
+                .skyPhenomenon(SkyPhenomenonType.GLACIAL_ICE_HALO, 0xE0F2FE, 0x67E8F9, 0.58F)
+                .sunVisibility(BiomeSunMode.FADE_OUT_CLEAR_SKY, 0.48F, false, true)
+                .ambientParticles(15, 0xF8FAFC, 0.70F, 54, 0.088F, 0.002F, 0.036F)
+                .volumetricMist(0xF8FAFC, 0x94A3B8, -0.12F, 5.6F, 0.86F, false, 0.84F)
+                .volumetricMistMaxSurfaceY(126.0F)
+                .waterOptics(WaterOpticalMode.FRESNEL_SKY_REFLECTION, 0x7DD3FC, 0x67E8F9, 0.68F, 1.20F)
+                .customServerTick(EntropicaBiomeAtmospheres::tickAuraAlpineZephyrPeaksAndThinAir)
                 .build());
     }
 
@@ -1210,6 +1529,1335 @@ public final class EntropicaBiomeAtmospheres {
                     }
                 }
             }
+        }
+        return false;
+    }
+
+    /**
+     * High-altitude summit windchill and thin-air hazard for {@code 2.18 Aura-Glazed Peak}:
+     * every {@code 20} ticks, unprotected sky-exposed climbers at {@code Y >= 132} accumulate
+     * {@code +14} freeze ticks, and at {@code Y >= 148} suffer brief {@code Mining Fatigue I}
+     * ({@code 80} ticks, ambient) unless protected by {@code entropica:aura_crest},
+     * {@code entropica:zephyr_weight}, {@code entropica:cloud_step_crampons}, Cryo-Insulated Armor,
+     * Radiant freeze immunity, or a nearby {@code entropica:wind_baffle_lantern}.
+     */
+    public static void tickAuraGlazedPeakHazard(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.tickCount % 20 != 0) {
+            return;
+        }
+        if (entity.getY() < 132.0D) {
+            return;
+        }
+        if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            return;
+        }
+        if (!entity.canFreeze()) {
+            return;
+        }
+        ResourceLocation entityKey = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (CLOUD_PLUME_JACKALOPE_ID.equals(entityKey)) {
+            return;
+        }
+        BlockPos pos = entity.blockPosition();
+        if (!level.canSeeSky(pos)) {
+            return;
+        }
+        if (isProtectedSummitClimber(level, entity, pos)) {
+            return;
+        }
+
+        entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze() + 20, entity.getTicksFrozen() + 14));
+        if (entity.getY() >= 148.0D) {
+            entity.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 80, 0, true, false, true));
+        }
+    }
+
+    private static boolean isProtectedSummitClimber(ServerLevel level, LivingEntity entity, BlockPos pos) {
+        if (hasRegisteredEffect(entity, AURA_CREST_ID) || hasRegisteredEffect(entity, ZEPHYR_WEIGHT_ID)) {
+            return true;
+        }
+        if (matchesItemSlot(entity, EquipmentSlot.FEET, CLOUD_STEP_CRAMPONS_ID)) {
+            return true;
+        }
+        if (CryoInsulatedArmorItem.hasAnyCryoInsulation(entity)
+                || matchesItemSlot(entity, EquipmentSlot.HEAD, CRYO_HELMET_ID)
+                || matchesItemSlot(entity, EquipmentSlot.CHEST, CRYO_CHESTPLATE_ID)
+                || matchesItemSlot(entity, EquipmentSlot.LEGS, CRYO_LEGGINGS_ID)
+                || matchesItemSlot(entity, EquipmentSlot.FEET, CRYO_BOOTS_ID)) {
+            return true;
+        }
+        if (hasRadiantFreezeImmunity(entity)) {
+            return true;
+        }
+        return WindBaffleLanternBlock.isNearWindBaffleLantern(level, pos, WindBaffleLanternBlock.BAFFLE_RADIUS)
+                || isNearWindBaffleLantern(level, pos, WindBaffleLanternBlock.BAFFLE_RADIUS);
+    }
+
+    private static boolean hasRegisteredEffect(LivingEntity entity, ResourceLocation effectId) {
+        Optional<MobEffect> opt = BuiltInRegistries.MOB_EFFECT.getOptional(effectId);
+        return opt.isPresent() && entity.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(opt.get()));
+    }
+
+    /**
+     * Benign sanctuary tick for {@code 3.19 Silver-Pine Taiga} (zero environmental hazard):
+     * standing in or within {@code 2} blocks of unfrozen {@code Silver Taiga Pool} water,
+     * {@code entropica:vitae_spring_stone}, or {@code entropica:silver_pine_lantern} gently clears
+     * lingering {@code TicksFrozen} ({@code -25} ticks/sec) so travelers descending from Polar Zone 1 thaw out.
+     */
+    public static void tickSilverPineTaigaSanctuary(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.isSpectator()) {
+            return;
+        }
+        if ((level.getGameTime() + entity.getId()) % 20L != 0L) {
+            return;
+        }
+        int frozen = entity.getTicksFrozen();
+        if (frozen <= 0) {
+            return;
+        }
+
+        if (entity.isInWater() || isNearSilverTaigaSanctuarySource(level, entity.blockPosition())) {
+            entity.setTicksFrozen(Math.max(0, frozen - 25));
+        }
+    }
+
+    private static boolean isNearSilverTaigaSanctuarySource(ServerLevel level, BlockPos center) {
+        Optional<Block> springStoneOpt = BuiltInRegistries.BLOCK.getOptional(VITAE_SPRING_STONE_ID);
+        Optional<Block> lanternOpt = BuiltInRegistries.BLOCK.getOptional(SILVER_PINE_LANTERN_ID);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) {
+                        continue;
+                    }
+                    BlockState state = level.getBlockState(cursor);
+                    if (state.is(Blocks.WATER) || state.getFluidState().getType() == Fluids.WATER) {
+                        return true;
+                    }
+                    if (springStoneOpt.isPresent() && state.is(springStoneOpt.get())) {
+                        return true;
+                    }
+                    if (lanternOpt.isPresent() && state.is(lanternOpt.get())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Authentic Eclipse Ridge Gloom tick for {@code 3.21 Shaded Ridge}:
+     * <ul>
+     *   <li><b>ZERO passive freeze, HP, or hunger damage to players!</b></li>
+     *   <li>In shaded cliff pockets ({@code blockLight <= 5}), extinguishes daytime undead sun-fire
+     *       ({@code monster.clearFire()}) when the monster is not within {@code 16} blocks of
+     *       {@code entropica:eclipse_ridge_lantern}.</li>
+     *   <li>Players standing within {@code 16} blocks of {@code entropica:eclipse_ridge_lantern}
+     *       have {@code Blindness} / {@code Darkness} cleared and receive ambient {@code entropica:umbral_aegis}.</li>
+     * </ul>
+     */
+    public static void tickShadedRidgeEclipseGloom(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive()) {
+            return;
+        }
+
+        // 1. Direct Monster shaded-cliff daylight fire suppression (outside 16m Eclipse Ridge Lantern zones)
+        if (entity instanceof Monster monster) {
+            if (monster.isOnFire() && level.isBrightOutside() && !monster.isInLava()) {
+                BlockPos monsterPos = monster.blockPosition();
+                if (level.getBrightness(LightLayer.BLOCK, monsterPos) <= 5
+                        && !isNearEclipseRidgeLantern(level, monsterPos, 16)) {
+                    monster.clearFire();
+                }
+            }
+            return;
+        }
+
+        // 2. Player-centered scan & lantern sanctuary warding (strictly 0 passive player damage/freeze!)
+        if (entity instanceof Player player && !player.isSpectator()) {
+            if ((level.getGameTime() + player.getId()) % 20L != 0L) {
+                return;
+            }
+
+            ResourceKey<Biome> shadedRidgeKey = EntropicaBiome.SHADED_RIDGE.resourceKey();
+            AABB searchBox = player.getBoundingBox().inflate(24.0D);
+            double maxDistSqr = 24.0D * 24.0D;
+
+            for (Monster monster : level.getEntitiesOfClass(Monster.class, searchBox, LivingEntity::isAlive)) {
+                if (monster.distanceToSqr(player) > maxDistSqr) {
+                    continue;
+                }
+                if (!monster.isOnFire() || !level.isBrightOutside() || monster.isInLava()) {
+                    continue;
+                }
+                BlockPos monsterPos = monster.blockPosition();
+                if (!level.getBiome(monsterPos).is(shadedRidgeKey)) {
+                    continue;
+                }
+                if (level.getBrightness(LightLayer.BLOCK, monsterPos) <= 5
+                        && !isNearEclipseRidgeLantern(level, monsterPos, 16)) {
+                    monster.clearFire();
+                }
+            }
+
+            BlockPos playerPos = player.blockPosition();
+            if (isNearEclipseRidgeLantern(level, playerPos, 16)) {
+                player.removeEffect(MobEffects.BLINDNESS);
+                player.removeEffect(MobEffects.DARKNESS);
+                Optional<MobEffect> umbralAegisOpt = BuiltInRegistries.MOB_EFFECT.getOptional(UMBRAL_AEGIS_ID);
+                if (umbralAegisOpt.isPresent()) {
+                    player.addEffect(new MobEffectInstance(
+                            BuiltInRegistries.MOB_EFFECT.wrapAsHolder(umbralAegisOpt.get()),
+                            120,
+                            0,
+                            true,
+                            false,
+                            true
+                    ));
+                }
+            }
+        }
+    }
+
+    public static boolean isNearEclipseRidgeLantern(ServerLevel level, BlockPos center, int radius) {
+        Optional<Block> lanternOpt = BuiltInRegistries.BLOCK.getOptional(ECLIPSE_RIDGE_LANTERN_ID);
+        if (lanternOpt.isEmpty()) {
+            return false;
+        }
+        Block lanternBlock = lanternOpt.get();
+        int radiusSqr = radius * radius;
+        int minY = Math.max(level.getMinY(), center.getY() - 12);
+        int maxY = Math.min(level.getMaxY() - 1, center.getY() + 16);
+        int minChunkX = (center.getX() - radius) >> 4;
+        int maxChunkX = (center.getX() + radius) >> 4;
+        int minChunkZ = (center.getZ() - radius) >> 4;
+        int maxChunkZ = (center.getZ() + radius) >> 4;
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                int startX = Math.max(center.getX() - radius, cx << 4);
+                int endX = Math.min(center.getX() + radius, (cx << 4) + 15);
+                int startZ = Math.max(center.getZ() - radius, cz << 4);
+                int endZ = Math.min(center.getZ() + radius, (cz << 4) + 15);
+
+                for (int x = startX; x <= endX; x++) {
+                    int dx = x - center.getX();
+                    for (int z = startZ; z <= endZ; z++) {
+                        int dz = z - center.getZ();
+                        int horizSqr = dx * dx + dz * dz;
+                        if (horizSqr > radiusSqr) {
+                            continue;
+                        }
+                        for (int y = minY; y <= maxY; y++) {
+                            int dy = y - center.getY();
+                            if (horizSqr + dy * dy > radiusSqr) {
+                                continue;
+                            }
+                            cursor.set(x, y, z);
+                            if (level.getBlockState(cursor).is(lanternBlock)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Benign Geothermal Sanctuary tick for {@code 3.22 Vaporous Alpine} (ZERO passive player damage!):
+     * <ul>
+     *   <li>Wading in warm hot-spring water rapidly clears {@code TicksFrozen} ({@code -35/s}), clears
+     *       cold {@code SLOWNESS}, and grants soothing {@code Regeneration I} ({@code 80} ticks) to players.</li>
+     *   <li>Standing within {@code 3} blocks of {@code entropica:steam_vent}, {@code entropica:steaming_spring_stone},
+     *       {@code entropica:geyser_sinter}, or {@code entropica:geyser_spout} rapidly clears {@code TicksFrozen}.</li>
+     *   <li>Standing within {@code 18} blocks of {@code entropica:alpine_vapor_lantern} clears {@code TicksFrozen},
+     *       {@code Blindness}, and {@code Darkness}, and grants ambient {@code entropica:vapor_veil}.</li>
+     * </ul>
+     */
+    public static void tickVaporousAlpineSanctuary(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.isSpectator()) {
+            return;
+        }
+        if ((level.getGameTime() + entity.getId()) % 20L != 0L) {
+            return;
+        }
+
+        BlockPos pos = entity.blockPosition();
+        boolean inWarmPool = entity.isInWater();
+
+        if (inWarmPool) {
+            if (entity.getTicksFrozen() > 0) {
+                entity.setTicksFrozen(Math.max(0, entity.getTicksFrozen() - 35));
+            }
+            if (entity instanceof Player player && !player.isSpectator()) {
+                player.removeEffect(MobEffects.SLOWNESS);
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0, true, false, true));
+                level.sendParticles(ParticleTypes.CLOUD,
+                        player.getX(), player.getY() + 0.5D, player.getZ(),
+                        2, 0.25D, 0.12D, 0.25D, 0.008D);
+            }
+        } else if (entity.getTicksFrozen() > 0 && isNearVaporousAlpineGeothermalSource(level, pos)) {
+            entity.setTicksFrozen(Math.max(0, entity.getTicksFrozen() - 35));
+        }
+
+        if (isNearAlpineVaporLantern(level, pos, 18)) {
+            if (entity.getTicksFrozen() > 0) {
+                entity.setTicksFrozen(0);
+            }
+            if (entity instanceof Player player && !player.isSpectator()) {
+                player.removeEffect(MobEffects.BLINDNESS);
+                player.removeEffect(MobEffects.DARKNESS);
+                Optional<MobEffect> vaporVeilOpt = BuiltInRegistries.MOB_EFFECT.getOptional(VAPOR_VEIL_ID);
+                if (vaporVeilOpt.isPresent()) {
+                    player.addEffect(new MobEffectInstance(
+                            BuiltInRegistries.MOB_EFFECT.wrapAsHolder(vaporVeilOpt.get()),
+                            120,
+                            0,
+                            true,
+                            false,
+                            true
+                    ));
+                }
+            }
+        }
+    }
+
+    public static boolean isNearVaporousAlpineGeothermalSource(ServerLevel level, BlockPos center) {
+        Optional<Block> steamVentOpt = BuiltInRegistries.BLOCK.getOptional(STEAM_VENT_ID);
+        Optional<Block> springStoneOpt = BuiltInRegistries.BLOCK.getOptional(STEAMING_SPRING_STONE_ID);
+        Optional<Block> sinterOpt = BuiltInRegistries.BLOCK.getOptional(GEYSER_SINTER_ID);
+        Optional<Block> spoutOpt = BuiltInRegistries.BLOCK.getOptional(GEYSER_SPOUT_ID);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!level.hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) {
+                        continue;
+                    }
+                    BlockState state = level.getBlockState(cursor);
+                    if (state.is(Blocks.WATER) || state.getFluidState().getType() == Fluids.WATER) {
+                        return true;
+                    }
+                    if (steamVentOpt.isPresent() && state.is(steamVentOpt.get())) {
+                        return true;
+                    }
+                    if (springStoneOpt.isPresent() && state.is(springStoneOpt.get())) {
+                        return true;
+                    }
+                    if (sinterOpt.isPresent() && state.is(sinterOpt.get())) {
+                        return true;
+                    }
+                    if (spoutOpt.isPresent() && state.is(spoutOpt.get())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isNearAlpineVaporLantern(ServerLevel level, BlockPos center, int radius) {
+        Optional<Block> lanternOpt = BuiltInRegistries.BLOCK.getOptional(ALPINE_VAPOR_LANTERN_ID);
+        if (lanternOpt.isEmpty()) {
+            return false;
+        }
+        Block lanternBlock = lanternOpt.get();
+        int radiusSqr = radius * radius;
+        int minY = Math.max(level.getMinY(), center.getY() - 12);
+        int maxY = Math.min(level.getMaxY() - 1, center.getY() + 16);
+        int minChunkX = (center.getX() - radius) >> 4;
+        int maxChunkX = (center.getX() + radius) >> 4;
+        int minChunkZ = (center.getZ() - radius) >> 4;
+        int maxChunkZ = (center.getZ() + radius) >> 4;
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                int startX = Math.max(center.getX() - radius, cx << 4);
+                int endX = Math.min(center.getX() + radius, (cx << 4) + 15);
+                int startZ = Math.max(center.getZ() - radius, cz << 4);
+                int endZ = Math.min(center.getZ() + radius, (cz << 4) + 15);
+
+                for (int x = startX; x <= endX; x++) {
+                    int dx = x - center.getX();
+                    for (int z = startZ; z <= endZ; z++) {
+                        int dz = z - center.getZ();
+                        int horizSqr = dx * dx + dz * dz;
+                        if (horizSqr > radiusSqr) {
+                            continue;
+                        }
+                        for (int y = minY; y <= maxY; y++) {
+                            int dy = y - center.getY();
+                            if (horizSqr + dy * dy > radiusSqr) {
+                                continue;
+                            }
+                            cursor.set(x, y, z);
+                            if (level.getBlockState(cursor).is(lanternBlock)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Mire-Ward &amp; Blight-Mud environmental tick for {@code 3.23 Boreal Heath}:
+     * <ul>
+     *   <li>Standing within {@code 16} blocks of {@code entropica:peat_ward_lantern} cleanses
+     *       {@code Poison}, {@code Wither}, and {@code Slowness} and grants {@code entropica:mire_ward}.</li>
+     *   <li>Walking directly on {@code Mud} adjacent to {@code Necrotic Slime} or murky blight water
+     *       (when not sneaking, not wearing boots/insulation, not near a {@code Peat-Ward Lantern},
+     *       and without {@code MIRE_WARD}) applies brief {@code Poison I} ({@code 50} ticks).</li>
+     * </ul>
+     */
+    public static void tickBorealHeathMireAndWard(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.isSpectator()) {
+            return;
+        }
+        if ((level.getGameTime() + entity.getId()) % 20L != 0L) {
+            return;
+        }
+
+        BlockPos pos = entity.blockPosition();
+        Optional<MobEffect> mireWardOpt = BuiltInRegistries.MOB_EFFECT.getOptional(MIRE_WARD_ID);
+
+        // 1. Peat-Ward Lantern 16m Sanctuary Cleansing & Mire-Ward Blessing
+        if (isNearPeatWardLantern(level, pos, 16)) {
+            if (entity instanceof Player player && !player.isSpectator()) {
+                player.removeEffect(MobEffects.POISON);
+                player.removeEffect(MobEffects.WITHER);
+                player.removeEffect(MobEffects.SLOWNESS);
+                if (mireWardOpt.isPresent()) {
+                    player.addEffect(new MobEffectInstance(
+                            BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mireWardOpt.get()),
+                            120,
+                            0,
+                            true,
+                            false,
+                            true
+                    ));
+                }
+            }
+            return;
+        }
+
+        // 2. Barefoot Blight-Pool Mud Margin Hazard (Poison I 50t when walking unguarded on bog-margin Mud)
+        if (entity instanceof Player player) {
+            if (player.isCreative() || player.isSpectator()) {
+                return;
+            }
+        } else {
+            if (entity instanceof GrotEntity || entity instanceof CryoStalkerEntity) {
+                return;
+            }
+            if (entity.getType().is(EntityTypeTags.UNDEAD)
+                    || entity.getType().is(EntityTypeTags.AQUATIC)
+                    || entity.getType().is(EntityTypeTags.CAN_BREATHE_UNDER_WATER)
+                    || entity instanceof WaterAnimal) {
+                return;
+            }
+            ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+            if (BOREAL_MIRE_BADGER_ID.equals(entityId)) {
+                return;
+            }
+        }
+
+        if (entity.isSteppingCarefully()) {
+            return;
+        }
+        if (!entity.getItemBySlot(EquipmentSlot.FEET).isEmpty()
+                || CryoInsulatedArmorItem.hasAnyCryoInsulation(entity)
+                || hasFullCryoInsulation(entity)) {
+            return;
+        }
+        if (mireWardOpt.isPresent() && entity.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mireWardOpt.get()))) {
+            return;
+        }
+
+        BlockPos mudPos = null;
+        BlockPos onPos = entity.getOnPos();
+        if (level.getBlockState(onPos).is(Blocks.MUD)) {
+            mudPos = onPos;
+        } else if (entity.onGround() && level.getBlockState(pos.below()).is(Blocks.MUD)) {
+            mudPos = pos.below();
+        }
+
+        if (mudPos != null && isMudAdjacentToBlightSlimeOrWater(level, mudPos)) {
+            entity.addEffect(new MobEffectInstance(MobEffects.POISON, 50, 0, true, true, true));
+        }
+    }
+
+    public static boolean isMudAdjacentToBlightSlimeOrWater(ServerLevel level, BlockPos mudPos) {
+        Optional<Block> slimePatchOpt = BuiltInRegistries.BLOCK.getOptional(NECROTIC_SLIME_PATCH_ID);
+        Optional<Block> slimeBlockOpt = BuiltInRegistries.BLOCK.getOptional(NECROTIC_SLIME_BLOCK_ID);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    cursor.set(mudPos.getX() + dx, mudPos.getY() + dy, mudPos.getZ() + dz);
+                    if (!level.hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) {
+                        continue;
+                    }
+                    BlockState neighbor = level.getBlockState(cursor);
+                    if (neighbor.is(Blocks.WATER) || neighbor.getFluidState().getType() == Fluids.WATER) {
+                        return true;
+                    }
+                    if (slimePatchOpt.isPresent() && neighbor.is(slimePatchOpt.get())) {
+                        return true;
+                    }
+                    if (slimeBlockOpt.isPresent() && neighbor.is(slimeBlockOpt.get())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isNearPeatWardLantern(ServerLevel level, BlockPos center, int radius) {
+        Optional<Block> lanternOpt = BuiltInRegistries.BLOCK.getOptional(PEAT_WARD_LANTERN_ID);
+        if (lanternOpt.isEmpty()) {
+            return false;
+        }
+        Block lanternBlock = lanternOpt.get();
+        int radiusSqr = radius * radius;
+        int minY = Math.max(level.getMinY(), center.getY() - 12);
+        int maxY = Math.min(level.getMaxY() - 1, center.getY() + 16);
+        int minChunkX = (center.getX() - radius) >> 4;
+        int maxChunkX = (center.getX() + radius) >> 4;
+        int minChunkZ = (center.getZ() - radius) >> 4;
+        int maxChunkZ = (center.getZ() + radius) >> 4;
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                int startX = Math.max(center.getX() - radius, cx << 4);
+                int endX = Math.min(center.getX() + radius, (cx << 4) + 15);
+                int startZ = Math.max(center.getZ() - radius, cz << 4);
+                int endZ = Math.min(center.getZ() + radius, (cz << 4) + 15);
+
+                for (int x = startX; x <= endX; x++) {
+                    int dx = x - center.getX();
+                    for (int z = startZ; z <= endZ; z++) {
+                        int dz = z - center.getZ();
+                        int horizSqr = dx * dx + dz * dz;
+                        if (horizSqr > radiusSqr) {
+                            continue;
+                        }
+                        for (int y = minY; y <= maxY; y++) {
+                            int dy = y - center.getY();
+                            if (horizSqr + dy * dy > radiusSqr) {
+                                continue;
+                            }
+                            cursor.set(x, y, z);
+                            if (level.getBlockState(cursor).is(lanternBlock)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static final Map<Long, Long> DISPATCHED_SECTOR_STRIKE_TICKS = new ConcurrentHashMap<>();
+
+    /**
+     * Environmental tick for {@code 3.24 Lightning Peak}:
+     * <ul>
+     *   <li>Less-icy dry storm summit: clears lingering freeze ticks on living entities.</li>
+     *   <li>Synchronized {@code 48x48} sector Cloud-to-Ground lightning discharges: fires on the exact return-stroke
+     *       tick rendered by {@code LightningPeakThundercloudRenderer} and zaps players within a
+     *       {@link LightningPeakStormField#GROUND_STRIKE_ZAP_RADIUS} ({@code 5.5}-block) ground-current splash radius
+     *       with {@code DamageSources.lightningBolt()} (triggering {@code Grounding Coil} absorption/charging,
+     *       {@code Biomass Capacitor} charging, and {@code Cryo-Static Shrub} propagation).</li>
+     *   <li>Metal-armor {@code Static Charge} buildup: running/moving horizontally in iron, gold, or chainmail
+     *       armor for {@code 30} continuous seconds discharges a {@code 1}-heart ({@code 2.0F}) static shock.</li>
+     * </ul>
+     */
+    public static void tickLightningPeakStaticAndSparks(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive()) {
+            return;
+        }
+        if (entity.getTicksFrozen() > 0) {
+            entity.setTicksFrozen(0);
+        }
+        if (!(entity instanceof Player player) || player.isSpectator()) {
+            return;
+        }
+
+        // 1. Check synchronized 48x48 storm-sector ground strikes every tick (nanosecond integer check,
+        //    scanning blocks ONLY on the exact return-stroke impact tick!).
+        tickSynchronizedPeakGroundStrikes(level, player);
+
+        if ((level.getGameTime() + player.getId()) % 20L != 0L) {
+            return;
+        }
+
+        // 2. Ambient blue static sparks across nearby raw copper bands, fulgurite, and lightning rods
+        emitAmbientCopperSpireSparks(level, player.blockPosition());
+
+        if (player.isCreative()) {
+            return;
+        }
+
+        // 3. Metal-armor 30-second Static Charge buildup & Faraday grounding checks
+        UUID playerId = player.getUUID();
+        boolean wearingMetal = isWearingConductiveMetalArmor(player);
+        boolean movingHorizontally = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025D
+                || player.getKnownMovement().horizontalDistanceSqr() > 0.0025D
+                || player.isSprinting();
+
+        boolean hasGroundingCoil = checkAndChargeGroundingCoil(player, wearingMetal && movingHorizontally);
+        boolean grounded = hasGroundingCoil
+                || player.isShiftKeyDown()
+                || hasGalvanicSurgeEffect(player)
+                || hasBastionPoiseEffect(player)
+                || hasStaticInsulatedBoots(player)
+                || isStandingOnStaticConductiveMat(level, player)
+                || isNearLightningRodOrAegisLantern(level, player.blockPosition(), 16);
+
+        if (!wearingMetal || !movingHorizontally || grounded) {
+            decayStaticCharge(playerId);
+            return;
+        }
+
+        int currentSeconds = STATIC_CHARGE_SECONDS.getOrDefault(playerId, 0);
+        int nextSeconds = currentSeconds + 1;
+        if (nextSeconds >= 30) {
+            STATIC_CHARGE_SECONDS.remove(playerId);
+            player.hurtServer(level, level.damageSources().lightningBolt(), 2.0F);
+            level.playSound(null, player.blockPosition(), SoundEvents.BEE_STING, SoundSource.PLAYERS, 0.55F, 1.35F);
+            level.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.28F, 1.65F);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    player.getX(), player.getY() + 0.9D, player.getZ(),
+                    20, 0.38D, 0.48D, 0.38D, 0.09D);
+        } else {
+            STATIC_CHARGE_SECONDS.put(playerId, nextSeconds);
+            if (nextSeconds >= 24) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        player.getX(), player.getY() + 0.25D, player.getZ(),
+                        4, 0.24D, 0.18D, 0.24D, 0.04D);
+            }
+        }
+    }
+
+    private static boolean hasBastionPoiseEffect(Player player) {
+        Optional<MobEffect> poiseOpt = BuiltInRegistries.MOB_EFFECT.getOptional(BASTION_POISE_ID);
+        return poiseOpt.isPresent() && player.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(poiseOpt.get()));
+    }
+
+    private static void emitAmbientCopperSpireSparks(ServerLevel level, BlockPos center) {
+        RandomSource random = level.random;
+        Optional<Block> fulguriteOpt = BuiltInRegistries.BLOCK.getOptional(FULGURITE_BLOCK_ID);
+        Optional<Block> aegisStoneOpt = BuiltInRegistries.BLOCK.getOptional(AEGIS_PLATED_STONE_ID);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        for (int attempt = 0; attempt < 3; attempt++) {
+            int x = center.getX() + random.nextInt(25) - 12;
+            int z = center.getZ() + random.nextInt(25) - 12;
+            if (!level.hasChunk(x >> 4, z >> 4)) {
+                continue;
+            }
+            int topY = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            if (topY <= level.getMinY()) {
+                continue;
+            }
+            cursor.set(x, topY, z);
+            BlockState state = level.getBlockState(cursor);
+            boolean conductive = state.is(Blocks.COPPER_ORE)
+                    || state.is(Blocks.DEEPSLATE_COPPER_ORE)
+                    || state.is(Blocks.RAW_COPPER_BLOCK)
+                    || state.is(Blocks.LIGHTNING_ROD)
+                    || (fulguriteOpt.isPresent() && state.is(fulguriteOpt.get()))
+                    || (aegisStoneOpt.isPresent() && state.is(aegisStoneOpt.get()));
+            if (conductive) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        x + 0.5D, topY + 1.15D, z + 0.5D,
+                        5, 0.35D, 0.45D, 0.35D, 0.06D);
+                break;
+            }
+        }
+    }
+
+    /**
+     * Evaluates the player's {@code 3x3} surrounding {@code 48x48} storm sectors on the exact return-stroke
+     * tick ({@link LightningPeakStormField#RETURN_STROKE_IMPACT_TICK}), discharging a {@code 5.5}-block
+     * ground-current shockwave around the struck conductor/ground block so nearby players count as being
+     * zapped by the lightning strike.
+     */
+    private static void tickSynchronizedPeakGroundStrikes(ServerLevel level, Player anchorPlayer) {
+        long gameTime = level.getGameTime();
+        boolean thundering = level.isThundering();
+        int pSecX = Math.floorDiv(anchorPlayer.getBlockX(), LightningPeakStormField.STORM_SECTOR_SIZE);
+        int pSecZ = Math.floorDiv(anchorPlayer.getBlockZ(), LightningPeakStormField.STORM_SECTOR_SIZE);
+
+        if (DISPATCHED_SECTOR_STRIKE_TICKS.size() > 256) {
+            DISPATCHED_SECTOR_STRIKE_TICKS.clear();
+        }
+
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                int secX = pSecX + dx;
+                int secZ = pSecZ + dz;
+                long period = LightningPeakStormField.getSectorPeriodTicks(secX, secZ, thundering);
+                long phase = LightningPeakStormField.getSectorPhaseTicks(secX, secZ, period);
+                long shifted = gameTime + phase;
+                long cycTick = Math.floorMod(shifted, period);
+                if (cycTick != LightningPeakStormField.RETURN_STROKE_IMPACT_TICK) {
+                    continue;
+                }
+                long strikeIdx = Math.floorDiv(shifted, period);
+                if (((strikeIdx + secX + secZ) & 1L) != 0L) {
+                    continue;
+                }
+                long sectorKey = (((long) secX) << 32) ^ (secZ & 0xFFFFFFFFL);
+                Long prevTick = DISPATCHED_SECTOR_STRIKE_TICKS.put(sectorKey, gameTime);
+                if (prevTick != null && prevTick == gameTime) {
+                    continue;
+                }
+
+                BlockPos hitPos = LightningPeakStormField.findSectorGroundTarget(level, secX, secZ, strikeIdx, level.players());
+                if (hitPos != null) {
+                    applyGroundStrikeImpactAndZapRadius(level, hitPos);
+                }
+            }
+        }
+    }
+
+    private static void applyGroundStrikeImpactAndZapRadius(ServerLevel level, BlockPos hitPos) {
+        double tx = hitPos.getX() + 0.5D;
+        double ty = hitPos.getY() + 1.0D;
+        double tz = hitPos.getZ() + 0.5D;
+        double radius = LightningPeakStormField.GROUND_STRIKE_ZAP_RADIUS;
+
+        // 1. Vertical bolt spark column + 5.5m ground-current spark ring
+        for (int dy = 1; dy <= 12; dy += 2) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tx, hitPos.getY() + dy, tz, 6, 0.25D, 0.85D, 0.25D, 0.08D);
+        }
+        for (int i = 0; i < 16; i++) {
+            double ang = i * (Math.PI * 2.0D / 16.0D);
+            double rx = tx + Math.cos(ang) * (radius * 0.82D);
+            double rz = tz + Math.sin(ang) * (radius * 0.82D);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, rx, ty + 0.15D, rz, 3, 0.22D, 0.15D, 0.22D, 0.05D);
+        }
+        level.playSound(null, hitPos, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 0.65F, 1.15F);
+        level.playSound(null, hitPos, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.WEATHER, 0.45F, 1.30F);
+
+        // 2. Charge nearby Biomass Capacitors, propagate Cryo-Static Shrubs, & occasionally fuse Gravel -> Fulgurite!
+        CryoStaticShrubBlock.spreadOnLightning(level, hitPos.above());
+        for (BlockPos check : BlockPos.betweenClosed(hitPos.offset(-2, -1, -2), hitPos.offset(2, 2, 2))) {
+            BlockState st = level.getBlockState(check);
+            if (st.getBlock() instanceof BiomassCapacitorBlock) {
+                BiomassCapacitorBlock.chargeFromLightning(level, check, st);
+            }
+        }
+        Optional<Block> fulguriteOpt = BuiltInRegistries.BLOCK.getOptional(FULGURITE_BLOCK_ID);
+        BlockState hitState = level.getBlockState(hitPos);
+        if (level.getBiome(hitPos).is(EntropicaBiome.STORM_SWEPT_RIDGES.resourceKey())
+                || ddraig.net.entropica.block.biome28.WindShearedFulguriteBlock.isConvertibleByLightning(hitState)) {
+            ddraig.net.entropica.block.biome28.WindShearedFulguriteBlock.tryChargeBlockFromLightning(level, hitPos);
+        } else if (fulguriteOpt.isPresent() && !hitState.is(Blocks.LIGHTNING_ROD) && level.random.nextInt(5) == 0) {
+            BlockPos sidePos = hitPos.offset(level.random.nextInt(3) - 1, 0, level.random.nextInt(3) - 1);
+            BlockState sideState = level.getBlockState(sidePos);
+            if (sideState.is(Blocks.GRAVEL) || sideState.is(Blocks.COBBLESTONE)) {
+                level.setBlock(sidePos, fulguriteOpt.get().defaultBlockState(), 3);
+            }
+        }
+
+        // 3. Ground-Strike Splash Radius: zap players (and lightning-reactive peak fauna) within 5.5 blocks!
+        AABB splashBox = new AABB(
+                tx - radius, ty - LightningPeakStormField.GROUND_STRIKE_VERTICAL_RANGE, tz - radius,
+                tx + radius, ty + LightningPeakStormField.GROUND_STRIKE_VERTICAL_RANGE, tz + radius);
+
+        LightningBolt visualBolt = null;
+        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, splashBox)) {
+            if (!living.isAlive() || !LightningPeakStormField.isWithinGroundStrikeZapRadius(
+                    tx, ty, tz, living.getX(), living.getY(), living.getZ())) {
+                continue;
+            }
+            if (living instanceof Player p) {
+                if (p.isCreative() || p.isSpectator()) {
+                    continue;
+                }
+                // Gale-Anchor Crampons absorb nearby lightning strikes into Speed II + Absorption II!
+                if (ddraig.net.entropica.item.biome28.GaleAnchorCramponsItem.hasGaleAnchorCrampons(p)) {
+                    STATIC_CHARGE_SECONDS.remove(p.getUUID());
+                    ddraig.net.entropica.item.biome28.GaleAnchorCramponsItem.onAbsorbNearbyLightning(p);
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                            p.getX(), p.getY() + 0.4D, p.getZ(),
+                            16, 0.35D, 0.30D, 0.35D, 0.08D);
+                    continue;
+                }
+                // Storm-Ridge Lanterns ground lightning shocks within 14m; indoor Lightning Rods / Aegis Lanterns also shelter
+                if (ddraig.net.entropica.block.biome28.StormRidgeLanternBlock.isWithinActiveLantern(level, p.blockPosition(), 14.0D)) {
+                    STATIC_CHARGE_SECONDS.remove(p.getUUID());
+                    continue;
+                }
+                if (!level.canSeeSky(p.blockPosition().above()) && isNearLightningRodOrAegisLantern(level, p.blockPosition(), 12)) {
+                    continue;
+                }
+                double hDist = Math.hypot(p.getX() - tx, p.getZ() - tz);
+                float zapDamage = (hDist <= 2.2D) ? 5.0F : 3.0F;
+                if (ddraig.net.entropica.effect.TempestWardEffect.hasTempestWard(p)) {
+                    zapDamage *= 0.5F;
+                }
+                STATIC_CHARGE_SECONDS.remove(p.getUUID());
+                p.hurtServer(level, level.damageSources().lightningBolt(), zapDamage);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        p.getX(), p.getY() + 0.9D, p.getZ(),
+                        22, 0.40D, 0.50D, 0.40D, 0.10D);
+            } else {
+                String typePath = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).getPath();
+                if ("cryo_static_hedgehog".equals(typePath) || "zephyr_simurgh".equals(typePath)) {
+                    if (visualBolt == null) {
+                        visualBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+                        visualBolt.setPos(tx, ty, tz);
+                        visualBolt.setVisualOnly(true);
+                    }
+                    living.thunderHit(level, visualBolt);
+                }
+            }
+        }
+    }
+
+    public static boolean isNearLightningRodOrAegisLantern(ServerLevel level, BlockPos center, int radius) {
+        Optional<Block> lanternOpt = BuiltInRegistries.BLOCK.getOptional(AEGIS_SCREE_LANTERN_ID);
+        int radiusSqr = radius * radius;
+        int minY = Math.max(level.getMinY(), center.getY() - 12);
+        int maxY = Math.min(level.getMaxY() - 1, center.getY() + 18);
+        int minChunkX = (center.getX() - radius) >> 4;
+        int maxChunkX = (center.getX() + radius) >> 4;
+        int minChunkZ = (center.getZ() - radius) >> 4;
+        int maxChunkZ = (center.getZ() + radius) >> 4;
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                int startX = Math.max(center.getX() - radius, cx << 4);
+                int endX = Math.min(center.getX() + radius, (cx << 4) + 15);
+                int startZ = Math.max(center.getZ() - radius, cz << 4);
+                int endZ = Math.min(center.getZ() + radius, (cz << 4) + 15);
+
+                for (int x = startX; x <= endX; x++) {
+                    int dx = x - center.getX();
+                    for (int z = startZ; z <= endZ; z++) {
+                        int dz = z - center.getZ();
+                        int horizSqr = dx * dx + dz * dz;
+                        if (horizSqr > radiusSqr) {
+                            continue;
+                        }
+                        for (int y = minY; y <= maxY; y++) {
+                            int dy = y - center.getY();
+                            if (horizSqr + dy * dy > radiusSqr) {
+                                continue;
+                            }
+                            cursor.set(x, y, z);
+                            BlockState state = level.getBlockState(cursor);
+                            if (state.is(Blocks.LIGHTNING_ROD)
+                                    || (lanternOpt.isPresent() && state.is(lanternOpt.get()))) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * {@code Necrotic Cold} environmental tick for {@code 3.25 Frost-Tomb Barrow}:
+     * <ul>
+     *   <li><b>Zero annoying passive player HP/freeze drain</b> (players near {@code Crypt-Siphon Lanterns}
+     *       or {@code Silver-Pine Lanterns} even thaw lingering freeze buildup).</li>
+     *   <li>Empowers Undead &amp; {@code Barrow Hounds} inside {@code Frost-Tomb Barrow} with {@code Strength I}
+     *       + {@code Resistance I} ({@code 55t}) and suppresses daytime undead sun-fire under the overcast
+     *       purple sky — unless within {@code 14} blocks of a {@code Crypt-Siphon Lantern} or {@code Silver-Pine Lantern}!</li>
+     * </ul>
+     */
+    public static void tickFrostTombBarrowNecroticCold(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive()) {
+            return;
+        }
+        if ((level.getGameTime() + entity.getId()) % 20L != 0L) {
+            return;
+        }
+
+        ResourceKey<Biome> frostTombBarrowKey = EntropicaBiome.FROST_TOMB_BARROW.resourceKey();
+        ResourceLocation cryptSiphonLanternId = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "crypt_siphon_lantern");
+
+        boolean isTombUndeadOrHound = entity.getType().is(EntityTypeTags.UNDEAD)
+                || "barrow_hound".equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath());
+
+        if (isTombUndeadOrHound) {
+            BlockPos pos = entity.blockPosition();
+            if (!isNearCryptOrSilverLantern(level, pos, 14, cryptSiphonLanternId)) {
+                entity.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 55, 0, true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 55, 0, true, false));
+                if (entity.isOnFire() && level.isBrightOutside() && !entity.isInLava()
+                        && level.getBiome(pos).is(frostTombBarrowKey)) {
+                    entity.clearFire();
+                }
+            }
+            return;
+        }
+
+        if (entity instanceof Player player && !player.isSpectator()) {
+            BlockPos playerPos = player.blockPosition();
+            if (player.getTicksFrozen() > 0 && isNearCryptOrSilverLantern(level, playerPos, 14, cryptSiphonLanternId)) {
+                player.setTicksFrozen(Math.max(0, player.getTicksFrozen() - 30));
+            }
+            AABB searchBox = player.getBoundingBox().inflate(24.0D);
+            double maxDistSqr = 24.0D * 24.0D;
+            for (Monster monster : level.getEntitiesOfClass(Monster.class, searchBox,
+                    m -> m.isAlive() && (m.getType().is(EntityTypeTags.UNDEAD)
+                            || "barrow_hound".equals(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath())))) {
+                if (monster.distanceToSqr(player) > maxDistSqr) {
+                    continue;
+                }
+                BlockPos mPos = monster.blockPosition();
+                if (!level.getBiome(mPos).is(frostTombBarrowKey)) {
+                    continue;
+                }
+                if (isNearCryptOrSilverLantern(level, mPos, 14, cryptSiphonLanternId)) {
+                    continue;
+                }
+                monster.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 55, 0, true, false));
+                monster.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 55, 0, true, false));
+                if (monster.isOnFire() && level.isBrightOutside() && !monster.isInLava()) {
+                    monster.clearFire();
+                }
+            }
+        }
+    }
+
+    public static boolean isNearCryptOrSilverLantern(ServerLevel level, BlockPos center, int radius, ResourceLocation cryptLanternId) {
+        Optional<Block> cryptOpt = BuiltInRegistries.BLOCK.getOptional(cryptLanternId);
+        Optional<Block> silverOpt = BuiltInRegistries.BLOCK.getOptional(SILVER_PINE_LANTERN_ID);
+        if (cryptOpt.isEmpty() && silverOpt.isEmpty()) {
+            return false;
+        }
+        int radiusSqr = radius * radius;
+        int minY = Math.max(level.getMinY(), center.getY() - 10);
+        int maxY = Math.min(level.getMaxY() - 1, center.getY() + 14);
+        int minChunkX = (center.getX() - radius) >> 4;
+        int maxChunkX = (center.getX() + radius) >> 4;
+        int minChunkZ = (center.getZ() - radius) >> 4;
+        int maxChunkZ = (center.getZ() + radius) >> 4;
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                int startX = Math.max(center.getX() - radius, cx << 4);
+                int endX = Math.min(center.getX() + radius, (cx << 4) + 15);
+                int startZ = Math.max(center.getZ() - radius, cz << 4);
+                int endZ = Math.min(center.getZ() + radius, (cz << 4) + 15);
+
+                for (int x = startX; x <= endX; x++) {
+                    int dx = x - center.getX();
+                    for (int z = startZ; z <= endZ; z++) {
+                        int dz = z - center.getZ();
+                        int horizSqr = dx * dx + dz * dz;
+                        if (horizSqr > radiusSqr) {
+                            continue;
+                        }
+                        for (int y = minY; y <= maxY; y++) {
+                            int dy = y - center.getY();
+                            if (horizSqr + dy * dy > radiusSqr) {
+                                continue;
+                            }
+                            cursor.set(x, y, z);
+                            BlockState state = level.getBlockState(cursor);
+                            if ((cryptOpt.isPresent() && state.is(cryptOpt.get()))
+                                    || (silverOpt.isPresent() && state.is(silverOpt.get()))) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Biome #26 ({@code 3.26 Void-Cracked Alpine}) — Gravity Anomaly &amp; Expanding Void Fissure Rings:
+     * <ul>
+     *   <li>Grants {@code Jump Boost I} ({@code 65t}) inside {@code Void-Cracked Alpine} near rifts,
+     *       void-stone strata, or deep fissure air columns (canonical {@code Entropica - Biomes.md} line 932!).</li>
+     *   <li>When falling rapidly inside a deep fissure ({@code dy < -0.55} and open drop below) without holding
+     *       Sneak, catches the explorer in a brief {@code Slow Falling} ({@code 35t}) rift updraft so plunging
+     *       toward {@code Y = 0} Vault ledges or the {@code -64} breached Bedrock jaws is thrilling and controllable!</li>
+     *   <li>Periodically emits expanding horizontal purple void particle rings from exposed fissure rock.</li>
+     * </ul>
+     */
+    public static void tickVoidCrackedAlpineGravityAnomaly(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.isSpectator()) {
+            return;
+        }
+        long tick = level.getGameTime() + entity.getId();
+
+        // Fast-fall rift updraft catch checked every 5 ticks for smooth responsiveness
+        if (entity instanceof Player player && tick % 5L == 0L && !player.onGround() && !player.isShiftKeyDown()
+                && player.getDeltaMovement().y < -0.52D && player.fallDistance > 6.0F) {
+            BlockPos pos = player.blockPosition();
+            if (level.getBiome(pos).is(EntropicaBiome.VOID_CRACKED_ALPINE.resourceKey())
+                    && level.getBlockState(pos.below(3)).isAir()) {
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 35, 0, true, false, true));
+            }
+        }
+
+        if (tick % 20L != 0L) {
+            return;
+        }
+
+        BlockPos pos = entity.blockPosition();
+        if (!level.getBiome(pos).is(EntropicaBiome.VOID_CRACKED_ALPINE.resourceKey())) {
+            return;
+        }
+
+        // Weak-gravity anomaly: Jump Boost I throughout Void-Cracked Alpine rifts & peaks
+        if (entity instanceof Player) {
+            entity.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 65, 0, true, false, true));
+        }
+
+        // Expanding purple void particle rings & upward-streaming fissure outpour wisps
+        if (entity instanceof Player player) {
+            RandomSource rng = level.getRandom();
+            int minY = level.getMinY();
+            for (int p = 0; p < 4; p++) {
+                int cx = pos.getX() + rng.nextInt(49) - 24;
+                int cz = pos.getZ() + rng.nextInt(49) - 24;
+                if (!level.hasChunk(cx >> 4, cz >> 4)) {
+                    continue;
+                }
+                int sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+                if (sy <= minY + 4 || player.getY() - sy >= 14.0D) {
+                    double baseSpawnY = Math.max(minY + 2.0D, player.getY() - 10.0D + rng.nextDouble() * 14.0D);
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                            cx + 0.5D, baseSpawnY, cz + 0.5D,
+                            3, 1.4D, 2.2D, 1.4D, 0.08D);
+                    level.sendParticles(ParticleTypes.WITCH,
+                            cx + 0.5D, baseSpawnY + 2.0D, cz + 0.5D,
+                            2, 1.6D, 1.5D, 1.6D, 0.04D);
+                }
+            }
+
+            if (tick % 40L == 0L) {
+                int rx = pos.getX() + rng.nextInt(17) - 8;
+                int rz = pos.getZ() + rng.nextInt(17) - 8;
+                if (level.hasChunk(rx >> 4, rz >> 4)) {
+                    double ringY = Math.max(minY + 1.5D, player.getY() - 2.0D + rng.nextDouble() * 4.0D);
+                    BlockPos probe = BlockPos.containing(rx + 0.5D, ringY, rz + 0.5D);
+                    if (level.getBlockState(probe).isAir()) {
+                        double radius = 1.8D + rng.nextDouble() * 1.6D;
+                        for (int i = 0; i < 12; i++) {
+                            double ang = (Math.PI * 2.0D * i) / 12.0D;
+                            double cx = rx + 0.5D + Math.cos(ang) * radius;
+                            double cz = rz + 0.5D + Math.sin(ang) * radius;
+                            level.sendParticles(ParticleTypes.REVERSE_PORTAL, cx, ringY, cz, 0,
+                                    Math.cos(ang) * 0.08D, 0.06D, Math.sin(ang) * 0.08D, 0.05D);
+                            level.sendParticles(ParticleTypes.PORTAL, cx, ringY, cz, 1, 0.08D, 0.03D, 0.08D, 0.03D);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Biome #27 (3.27 Luminous Crags) — Mountain Vitae Sanctuary Warmth:
+     * Gently thaws {@code ticksFrozen} for living beings in Luminous Crags (instantly in warm
+     * steaming mountain spring pools or on Aureate Calcite / Vitae Spring Stone) and grants
+     * brief Regeneration I when bathing in high-altitude Vitae spring pools.
+     */
+    public static void tickLuminousCragsSanctuary(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.isSpectator()) {
+            return;
+        }
+        long tick = level.getGameTime() + entity.getId();
+        if (tick % 20L != 0L) {
+            return;
+        }
+        BlockPos pos = entity.blockPosition();
+        if (!level.getBiome(pos).is(EntropicaBiome.LUMINOUS_CRAGS.resourceKey())) {
+            return;
+        }
+
+        if (entity.getTicksFrozen() > 0) {
+            if (entity.isInWater()) {
+                entity.setTicksFrozen(0);
+            } else {
+                entity.setTicksFrozen(Math.max(0, entity.getTicksFrozen() - 35));
+            }
+        }
+
+        if (entity instanceof Player player && player.isInWater() && !player.hasEffect(MobEffects.REGENERATION)) {
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0, true, false, true));
+        }
+    }
+
+    /**
+     * Biome #28 ({@code 3.28 Storm-Swept Ridges}) — Synchronized Storm-Cloud Lightning Strikes &amp; High-Altitude Gale Push:
+     * <ul>
+     *   <li>Dispatches synchronized 3D volumetric storm-cloud ground strikes that charge struck ridge ice and
+     *       Fulgurite into glowing {@code Charged Fulgurite} ({@code Redstone 8}).</li>
+     *   <li>Applies a brisk lateral gale gust on exposed high ridges ({@code Y >= 120}, open sky), calmed within
+     *       {@code 14m} of {@code Storm-Ridge Lanterns} and negated by {@code Gale-Anchor Crampons},
+     *       {@code Tempest Ward}, or sneaking.</li>
+     * </ul>
+     */
+    public static void tickStormSweptRidgesGaleAndStrikes(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.isSpectator()) {
+            return;
+        }
+        if (entity instanceof Player player) {
+            tickSynchronizedPeakGroundStrikes(level, player);
+        }
+
+        long tick = level.getGameTime() + entity.getId();
+        if (tick % 10L != 0L) {
+            return;
+        }
+        BlockPos pos = entity.blockPosition();
+        if (!level.getBiome(pos).is(EntropicaBiome.STORM_SWEPT_RIDGES.resourceKey())) {
+            return;
+        }
+
+        if (entity instanceof Player player) {
+            if (player.isCreative() || player.getAbilities().flying || player.isShiftKeyDown()) {
+                return;
+            }
+            if (ddraig.net.entropica.item.biome28.GaleAnchorCramponsItem.hasGaleAnchorCrampons(player)
+                    || ddraig.net.entropica.effect.TempestWardEffect.hasTempestWard(player)
+                    || ddraig.net.entropica.block.biome28.StormRidgeLanternBlock.isWithinActiveLantern(level, pos, 14.0D)) {
+                return;
+            }
+            if (pos.getY() >= 120 && level.canSeeSky(pos.above())) {
+                double gustStrength = level.isThundering() ? 0.055D : 0.036D;
+                var dm = player.getDeltaMovement();
+                player.setDeltaMovement(dm.x + gustStrength * 0.894D, dm.y, dm.z + gustStrength * 0.447D);
+                player.hurtMarked = true;
+                if (tick % 20L == 0L) {
+                    level.sendParticles(ParticleTypes.CLOUD,
+                            player.getX() - 1.5D, player.getY() + 0.8D, player.getZ() - 0.7D,
+                            2, 0.6D, 0.3D, 0.6D, 0.06D);
+                }
+            }
+        }
+    }
+
+    /**
+     * Returns {@code true} if {@code eyePos} is sheltered from peak glare by solid sky cover,
+     * overhead {@code Silver-Pine} / {@code Spruce} conifer canopy leaves (within {@code 14} blocks),
+     * or an overhead {@code entropica:mirage_glass} skylight (within {@code 12} blocks).
+     */
+    public static boolean isUnderMiragePeaksGlareShade(ServerLevel level, BlockPos eyePos) {
+        if (level == null || eyePos == null) {
+            return false;
+        }
+        if (!level.canSeeSky(eyePos)) {
+            return true;
+        }
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dy = 1; dy <= 14; dy++) {
+            cursor.set(eyePos.getX(), eyePos.getY() + dy, eyePos.getZ());
+            BlockState above = level.getBlockState(cursor);
+            if (above.isAir()) {
+                continue;
+            }
+            if (above.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) {
+                return true;
+            }
+            ResourceLocation key = BuiltInRegistries.BLOCK.getKey(above.getBlock());
+            if (key != null) {
+                String path = key.getPath();
+                if (dy <= 12 && path.startsWith("mirage_glass")) {
+                    return true;
+                }
+                if (path.endsWith("_leaves")) {
+                    return true;
+                }
+            }
+            if (!above.propagatesSkylightDown()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Biome #30 ({@code 3.30 Mirage Peaks}) cold temperature-inversion &amp; high-altitude silica glare:
+     * <ul>
+     *   <li>Stepping beneath {@code Silver-Pine} / {@code Spruce} tree canopy shade, cliff overhangs,
+     *       or overhead {@code entropica:mirage_glass} skylights immediately clears active {@code Double Vision}
+     *       (no outdoor lanterns needed!).</li>
+     *   <li>Above the conifer treeline ({@code Y >= 138}) in bright open daylight ({@code skyLight >= 13}),
+     *       unprotected players catch {@code 7s} ({@code 140t}) of {@code entropica:double_vision} ({@code 0} HP drain).</li>
+     * </ul>
+     */
+    public static void tickMiragePeaksAlpineGlare(ServerLevel level, LivingEntity entity) {
+        if (level == null || !(entity instanceof Player player) || !player.isAlive()
+                || player.isCreative() || player.isSpectator()) {
+            return;
+        }
+        long tick = level.getGameTime() + player.getId();
+        if (tick % 20L != 0L) {
+            return;
+        }
+
+        BlockPos eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
+        boolean hasGogglesOrSight = EntropicaBiomeEnvironmentHandler.isWearingMirageVeilGoggles(player)
+                || ddraig.net.entropica.effect.PolarizedSightEffect.hasPolarizedSight(player);
+        boolean inShade = isUnderMiragePeaksGlareShade(level, eyePos)
+                || EntropicaBiomeEnvironmentHandler.isNearMiragePrismLantern(level, eyePos, 10);
+
+        if (hasGogglesOrSight || inShade) {
+            ddraig.net.entropica.effect.DoubleVisionEffect.removeDoubleVision(player);
+            return;
+        }
+
+        if (tick % 160L != 0L) {
+            return;
+        }
+        if (player.getY() < 138.0D || !level.isBrightOutside() || level.isRaining() || level.isThundering()) {
+            return;
+        }
+        long dayTime = level.getDayTime() % 24000L;
+        if (dayTime < 800L || dayTime > 11400L) {
+            return;
+        }
+        if (level.getBrightness(net.minecraft.world.level.LightLayer.SKY, eyePos) < 13) {
+            return;
+        }
+
+        Optional<MobEffect> doubleVisionOpt = BuiltInRegistries.MOB_EFFECT.getOptional(DOUBLE_VISION_ID);
+        if (doubleVisionOpt.isPresent()) {
+            Holder<MobEffect> dvHolder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(doubleVisionOpt.get());
+            player.addEffect(new MobEffectInstance(dvHolder, 140, 0, true, false, true));
+        }
+    }
+
+    /**
+     * Biome #35 ({@code 3.35 Aura Alpine}) — Zephyr Peaks Weak Gravity &amp; High-Elevation Thin Air:
+     * <ul>
+     *   <li><b>Zephyr Peaks ({@code Y >= 145})</b>: Buoyant Aura updrafts grant {@code Jump Boost I} ({@code 65t})
+     *       and emit subtle horizontal wind-ring cloud swirls around peak crests.</li>
+     *   <li><b>High-Elevation Thin Air ({@code Y >= 168})</b>: Sky-exposed climbers experience mild {@code Slowness I}
+     *       ({@code 65t}, {@code 0} HP drain) unless sheltered indoors, within {@code 18} blocks of a
+     *       {@code Wind-Baffle Lantern} or {@code Aegis Scree Lantern}, wearing mountaineer boots/gear,
+     *       or protected by {@code Aura Crest}, {@code Zephyr Weight}, or {@code Bastion Poise}.</li>
+     * </ul>
+     */
+    public static void tickAuraAlpineZephyrPeaksAndThinAir(ServerLevel level, LivingEntity entity) {
+        if (level == null || entity == null || !entity.isAlive() || entity.isSpectator()) {
+            return;
+        }
+        long tick = level.getGameTime() + entity.getId();
+        if (tick % 20L != 0L) {
+            return;
+        }
+        if (entity.getY() < EntropicaBiomeEnvironmentHandler.AURA_ALPINE_ZEPHYR_PEAK_MIN_Y) {
+            return;
+        }
+        BlockPos pos = entity.blockPosition();
+        if (!level.getBiome(pos).is(EntropicaBiome.AURA_ALPINE.resourceKey())) {
+            return;
+        }
+
+        // 1. Zephyr Peaks (Y >= 145): buoyant low-gravity Jump Boost I
+        if (entity instanceof Player player) {
+            player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 65, 0, true, false, true));
+
+            if (tick % 40L == 0L) {
+                double ringY = player.getY() + 0.9D;
+                double radius = 2.4D;
+                int step = (int) ((level.getGameTime() / 20L) & 7L);
+                for (int i = 0; i < 6; i++) {
+                    double ang = ((Math.PI * 2.0D) * i) / 6.0D + step * 0.35D;
+                    double rx = player.getX() + Math.cos(ang) * radius;
+                    double rz = player.getZ() + Math.sin(ang) * radius;
+                    level.sendParticles(ParticleTypes.CLOUD, rx, ringY, rz, 0,
+                            -Math.sin(ang) * 0.08D, 0.005D, Math.cos(ang) * 0.08D, 1.0D);
+                }
+            }
+
+            if (player.isCreative()) {
+                return;
+            }
+
+            // 2. Mild Y >= 168 high-elevation thin-air Slowness I (warded by shelter, lanterns, gear, or Aura/Aegis buffs)
+            if (player.getY() >= EntropicaBiomeEnvironmentHandler.AURA_ALPINE_THIN_AIR_MIN_Y) {
+                if (!isWardedAgainstAuraAlpineThinAir(level, player, pos)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 65, 0, true, false, true));
+                }
+            }
+        }
+    }
+
+    public static boolean isWardedAgainstAuraAlpineThinAir(ServerLevel level, LivingEntity entity, BlockPos pos) {
+        if (!level.canSeeSky(pos) || !level.canSeeSky(pos.above())) {
+            return true;
+        }
+        if (hasRegisteredEffect(entity, AURA_CREST_ID)
+                || hasRegisteredEffect(entity, ZEPHYR_WEIGHT_ID)
+                || hasRegisteredEffect(entity, BASTION_POISE_ID)) {
+            return true;
+        }
+        if (entity instanceof Player p && ddraig.net.entropica.item.biome28.GaleAnchorCramponsItem.hasGaleAnchorCrampons(p)) {
+            return true;
+        }
+        if (matchesItemSlot(entity, EquipmentSlot.FEET, CLOUD_STEP_CRAMPONS_ID)
+                || CryoInsulatedArmorItem.hasAnyCryoInsulation(entity)
+                || matchesItemSlot(entity, EquipmentSlot.FEET, CRYO_BOOTS_ID)) {
+            return true;
+        }
+        ItemStack feet = entity.getItemBySlot(EquipmentSlot.FEET);
+        if (!feet.isEmpty()) {
+            String feetPath = BuiltInRegistries.ITEM.getKey(feet.getItem()).getPath();
+            if ("star_strider_boots".equals(feetPath)
+                    || "resin_tread_ranger_boots".equals(feetPath)
+                    || "mirage_step_ranger_boots".equals(feetPath)) {
+                return true;
+            }
+        }
+        if (WindBaffleLanternBlock.isNearWindBaffleLantern(level, pos, 18)
+                || isNearWindBaffleLantern(level, pos, 18)
+                || isNearLightningRodOrAegisLantern(level, pos, 18)) {
+            return true;
         }
         return false;
     }

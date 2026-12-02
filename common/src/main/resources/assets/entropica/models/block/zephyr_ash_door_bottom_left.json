@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "entropica:block/zephyr_ash_door_bottom",
+    "top": "entropica:block/zephyr_ash_door_top"
+  }
+}

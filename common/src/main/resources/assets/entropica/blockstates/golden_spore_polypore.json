@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "pulsed=false": {
+      "model": "entropica:block/golden_spore_polypore"
+    },
+    "pulsed=true": {
+      "model": "entropica:block/golden_spore_polypore"
+    }
+  }
+}

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:materia_echo_planks"
-    },
-    "S": {
-      "item": "entropica:materia_echo_slab"
-    }
+    "P": "entropica:materia_echo_planks",
+    "S": "entropica:materia_echo_slab"
   },
   "pattern": [
     "PSP",

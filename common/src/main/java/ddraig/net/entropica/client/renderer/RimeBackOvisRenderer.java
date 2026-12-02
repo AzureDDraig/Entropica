@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 public class RimeBackOvisRenderer extends MobRenderer<RimeBackOvisEntity, RimeBackOvisRenderState, RimeBackOvisModel> {
     private static final ResourceLocation GLACIAL_TEXTURE = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/ovis/rime_back_ovis.png");
     private static final ResourceLocation PATINA_TEXTURE = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/ovis/patina_back_ovis.png");
+    private static final ResourceLocation GILDED_TEXTURE = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/ovis/gilded_back_ovis.png");
 
     public RimeBackOvisRenderer(EntityRendererProvider.Context context) {
         super(context, new RimeBackOvisModel(context.bakeLayer(RimeBackOvisModel.LAYER_LOCATION)), 0.6F);
@@ -39,6 +40,9 @@ public class RimeBackOvisRenderer extends MobRenderer<RimeBackOvisEntity, RimeBa
 
     @Override
     public ResourceLocation getTextureLocation(RimeBackOvisRenderState state) {
+        if (state.variant == 2) {
+            return GILDED_TEXTURE;
+        }
         return state.variant == 1 ? PATINA_TEXTURE : GLACIAL_TEXTURE;
     }
 }

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:blood_root_iron_oak_planks"
-    },
-    "S": {
-      "item": "entropica:blood_root_iron_oak_slab"
-    }
+    "P": "entropica:blood_root_iron_oak_planks",
+    "S": "entropica:blood_root_iron_oak_slab"
   },
   "pattern": [
     "PSP",

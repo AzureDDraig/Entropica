@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "sticky_pitch_bola",
+  "pattern": [
+    " R ",
+    "ASA",
+    " R "
+  ],
+  "key": {
+    "R": "entropica:pine_rosin_bead",
+    "A": "entropica:amber_chunk",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "id": "entropica:sticky_pitch_bola",
+    "count": 4
+  }
+}

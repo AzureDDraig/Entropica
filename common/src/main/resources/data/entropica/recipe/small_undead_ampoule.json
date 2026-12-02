@@ -2,15 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "entropica:weak_undead_essence"
-    },
-    {
-      "item": "entropica:small_ampoule"
-    }
+    "entropica:weak_essence",
+    "entropica:small_ampoule",
+    [
+      "minecraft:rotten_flesh",
+      "minecraft:bone",
+      "entropica:grave_moss"
+    ]
   ],
   "result": {
-    "id": "entropica:small_undead_ampoule",
-    "count": 1
+    "id": "entropica:small_essence_ampoule",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "EssenceType": "UNDEAD"
+      }
+    }
   }
 }

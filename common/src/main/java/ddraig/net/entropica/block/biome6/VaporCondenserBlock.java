@@ -235,6 +235,12 @@ public class VaporCondenserBlock extends Block {
             if (ModBlocks.STEAM_VENT.isBound() && adj.is(ModBlocks.STEAM_VENT.get())) {
                 return true;
             }
+            if (ModBlocks.GEYSER_SPOUT.isBound() && adj.is(ModBlocks.GEYSER_SPOUT.get())) {
+                return true;
+            }
+            if (adj.getBlock() instanceof ddraig.net.entropica.block.biome22.GeyserSpoutBlock) {
+                return true;
+            }
             if (ModBlocks.STEAMING_SPRING_STONE.isBound() && adj.is(ModBlocks.STEAMING_SPRING_STONE.get())) {
                 return true;
             }
@@ -242,7 +248,9 @@ public class VaporCondenserBlock extends Block {
                 return true;
             }
         }
-        return false;
+        // Horizontal steam conduction up to 3 blocks through contiguous GeyserSinterBlock from SteamVent / GeyserSpout
+        return ddraig.net.entropica.block.biome22.GeyserSinterBlock.conductsSteamTo(
+                level, pos, ddraig.net.entropica.block.biome22.GeyserSinterBlock.MAX_STEAM_CONDUCTION_DISTANCE);
     }
 
     @Override

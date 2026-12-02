@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:fulgurite_block"
+  ],
+  "result": {
+    "id": "entropica:fulgurite_shard",
+    "count": 4
+  }
+}

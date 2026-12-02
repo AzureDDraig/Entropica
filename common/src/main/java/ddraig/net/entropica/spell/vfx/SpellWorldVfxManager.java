@@ -416,6 +416,61 @@ public final class SpellWorldVfxManager {
     }
 
     /**
+     * Broadcasts an ornate multi-layered 3D spellcasting circle &amp; filigree rosette ({@link SpellVfxEventPayload#VFX_CAST_CIRCLE})
+     * centered at {@code center} and oriented along {@code normalOrAimDir}.
+     */
+    public static void broadcastCastCircle(
+            ServerLevel level,
+            Vec3 center,
+            Vec3 normalOrAimDir,
+            @Nullable EssenceType primary,
+            @Nullable EssenceType secondary,
+            float radius,
+            int durationTicks,
+            int tier
+    ) {
+        Vec3 normDir = (normalOrAimDir != null && normalOrAimDir.lengthSqr() > 1.0E-4D)
+                ? normalOrAimDir.normalize()
+                : new Vec3(0.0D, 1.0D, 0.0D);
+        broadcast(
+                level,
+                SpellVfxEventPayload.VFX_CAST_CIRCLE,
+                center,
+                normDir,
+                primary,
+                secondary,
+                Math.max(0.35F, radius),
+                Math.clamp(durationTicks, 8, 200),
+                tier
+        );
+    }
+
+    /**
+     * Broadcasts a counter-rotating 3D arcane filigree ritual circle directly beneath a caster's feet.
+     */
+    public static void broadcastCasterFootCircle(
+            ServerLevel level,
+            Vec3 footPos,
+            @Nullable EssenceType primary,
+            @Nullable EssenceType secondary,
+            int tier
+    ) {
+        int clampedTier = Math.clamp(tier, 1, 10);
+        float radius = 0.85F + clampedTier * 0.085F;
+        int duration = 26 + clampedTier * 2;
+        broadcastCastCircle(
+                level,
+                footPos.add(0.0D, 0.04D, 0.0D),
+                new Vec3(0.0D, 1.0D, 0.0D),
+                primary,
+                secondary,
+                radius,
+                duration,
+                clampedTier
+        );
+    }
+
+    /**
      * Server-side obstacle helper for landed Skyfall Pseudoblock columns: gently pushes overlapping entities
      * outside the {@code 1x1xheight} column footprint so pseudoblocks function as physical barricades while
      * the Skyfall spell is running and prevent suffocation when the real world blocks materialize at completion!

@@ -1,0 +1,7 @@
+{
+  "type": "entropica:aegis_wind_vane_cistern",
+  "biomes": "#entropica:has_structure/aegis_wind_vane_cistern",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

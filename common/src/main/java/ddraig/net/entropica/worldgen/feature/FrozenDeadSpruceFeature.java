@@ -103,13 +103,10 @@ public class FrozenDeadSpruceFeature extends Feature<NoneFeatureConfiguration> {
             int leanIndex = 1 + random.nextInt(Math.max(1, trunkLength - 1));
 
             for (int i = 0; i < trunkLength; i++) {
-                Direction.Axis segAxis = Direction.Axis.Y;
+                Direction.Axis segAxis = trunkDir.getAxis();
                 if (i == leanIndex || (trunkLength >= 5 && i == trunkLength - 1)) {
                     curX += trunkDir.getStepX();
                     curZ += trunkDir.getStepZ();
-                    if (curY >= MAX_TRUNK_Y) {
-                        segAxis = trunkDir.getAxis();
-                    }
                 }
                 if (Math.abs(curX - origin.getX()) > 6 || Math.abs(curZ - origin.getZ()) > 6) {
                     break;

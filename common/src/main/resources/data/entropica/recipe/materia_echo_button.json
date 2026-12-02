@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "entropica:materia_echo_planks"
+  ],
+  "result": {
+    "id": "entropica:materia_echo_button",
+    "count": 1
+  }
+}

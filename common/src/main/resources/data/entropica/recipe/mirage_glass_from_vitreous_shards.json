@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "mirage_glass",
+  "pattern": [
+    "VV",
+    "VV"
+  ],
+  "key": {
+    "V": "entropica:vitreous_glass_shard"
+  },
+  "result": {
+    "id": "entropica:mirage_glass",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:scoured_yardang_watch_post",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 32033203,
+    "spacing": 20,
+    "separation": 8
+  }
+}

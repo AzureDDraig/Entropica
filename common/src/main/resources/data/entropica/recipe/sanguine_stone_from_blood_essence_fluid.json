@@ -1,0 +1,14 @@
+{
+  "type": "entropica:diluted_essence",
+  "essence_type": "blood",
+  "inputs": [
+    "minecraft:smooth_quartz",
+    "minecraft:red_terracotta"
+  ],
+  "output": {
+    "id": "entropica:sanguine_stone",
+    "count": 2
+  },
+  "processingTime": 80,
+  "chargeCost": 1
+}

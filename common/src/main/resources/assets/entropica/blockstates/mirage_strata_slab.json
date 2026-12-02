@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/mirage_strata_slab"
+    },
+    "type=double": {
+      "model": "entropica:block/mirage_strata_stone"
+    },
+    "type=top": {
+      "model": "entropica:block/mirage_strata_slab_top"
+    }
+  }
+}

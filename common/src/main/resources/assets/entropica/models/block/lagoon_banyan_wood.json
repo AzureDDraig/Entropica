@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "entropica:block/lagoon_banyan_log",
+    "side": "entropica:block/lagoon_banyan_log"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "triggered=false": {
+      "model": "entropica:block/frost_breath_trap"
+    },
+    "triggered=true": {
+      "model": "entropica:block/frost_breath_trap"
+    }
+  }
+}

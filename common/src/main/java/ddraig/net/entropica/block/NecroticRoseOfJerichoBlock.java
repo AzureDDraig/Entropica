@@ -42,13 +42,21 @@ public class NecroticRoseOfJerichoBlock extends BushBlock implements Bonemealabl
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
         return state.is(Blocks.SOUL_SAND)
             || state.is(Blocks.SOUL_SOIL)
             || state.is(Blocks.SAND)
             || state.is(Blocks.RED_SAND)
             || state.is(Blocks.DIRT)
             || state.is(Blocks.COARSE_DIRT)
-            || state.is(Blocks.GRASS_BLOCK);
+            || state.is(Blocks.PODZOL)
+            || state.is(Blocks.GRASS_BLOCK)
+            || state.is(Blocks.SNOW_BLOCK)
+            || state.is(Blocks.PACKED_ICE)
+            || state.is(net.minecraft.tags.BlockTags.DIRT)
+            || "necrotic_soil".equals(path)
+            || "rotten_peat".equals(path)
+            || "barrow_moss".equals(path);
     }
 
     @Override

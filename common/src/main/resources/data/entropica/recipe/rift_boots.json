@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WRW",
+    "S S"
+  ],
+  "key": {
+    "W": "entropica:obsidian_gargoyle_wing",
+    "S": "entropica:runic_aegis_shell_shard",
+    "R": "entropica:void_root_cord"
+  },
+  "result": {
+    "id": "entropica:rift_boots",
+    "count": 1
+  }
+}

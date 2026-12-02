@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:fulgurite_conductor_ring",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 28032804,
+    "spacing": 16,
+    "separation": 6
+  }
+}

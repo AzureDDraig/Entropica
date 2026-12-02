@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "mirage_step_boots",
+  "pattern": [
+    "V P",
+    "L L"
+  ],
+  "key": {
+    "V": "entropica:vitreous_glass_shard",
+    "P": "entropica:silver_pine_planks",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "entropica:mirage_step_boots",
+    "count": 1
+  }
+}

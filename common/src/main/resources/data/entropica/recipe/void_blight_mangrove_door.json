@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_door",
+  "pattern": [
+    "PP",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:void_blight_mangrove_planks"
+  },
+  "result": {
+    "id": "entropica:void_blight_mangrove_door",
+    "count": 3
+  }
+}

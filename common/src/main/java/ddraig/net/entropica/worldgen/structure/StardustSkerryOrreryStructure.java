@@ -33,52 +33,24 @@ public class StardustSkerryOrreryStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
         int rawSeaLevel = context.chunkGenerator().getSeaLevel();
         int seaLevel = rawSeaLevel > 0 ? rawSeaLevel : 63;
 
-        int surfaceCenter = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int floorCenter = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int maxSurface = Math.max(surfaceCenter, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-        int minOceanFloor = Math.min(floorCenter, Math.min(Math.min(fNW, fNE), Math.min(fSW, fSE)));
-
-        // Place on skerry islets or shallow/moderate archipelago channels; skip extreme cliffs or deep abysses
-        if (maxSurface > seaLevel + 14 || minOceanFloor < seaLevel - 20) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestCoastalOrMarineSite(
+                context, 8, 8, seaLevel - 26, seaLevel + 20, seaLevel + 22, 18, 42, 0);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int baseY = Math.max(seaLevel - 1, Math.min(surfaceCenter, seaLevel + 4));
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int baseY = Math.max(seaLevel - 1, Math.min(site.surfaceCenter(), seaLevel + 8));
         if (baseY + 19 >= context.heightAccessor().getMaxY()
                 || baseY - 22 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new StardustSkerryOrreryPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new StardustSkerryOrreryPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

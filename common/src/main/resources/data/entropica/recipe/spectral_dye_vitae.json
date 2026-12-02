@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "entropica:vitae_petal"
-    },
-    {
-      "item": "minecraft:glass_bottle"
-    }
+    "entropica:vitae_petal",
+    "minecraft:glass_bottle"
   ],
   "result": {
     "count": 1,

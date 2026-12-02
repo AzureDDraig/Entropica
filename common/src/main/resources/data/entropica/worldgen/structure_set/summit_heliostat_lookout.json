@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:summit_heliostat_lookout",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 30033003,
+    "spacing": 16,
+    "separation": 6
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "entropica:kintsugi_sapphire_ore",
+  "result": {
+    "id": "entropica:kintsugi_sapphire"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

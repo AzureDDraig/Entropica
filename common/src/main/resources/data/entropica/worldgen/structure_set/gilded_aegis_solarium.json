@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:gilded_aegis_solarium",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 27032701,
+    "spacing": 17,
+    "separation": 6
+  }
+}

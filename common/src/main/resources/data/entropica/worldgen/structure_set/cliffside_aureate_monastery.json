@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:cliffside_aureate_monastery",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 27032703,
+    "spacing": 18,
+    "separation": 7
+  }
+}

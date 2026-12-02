@@ -1,0 +1,27 @@
+{
+  "feature": "entropica:luminous_crags_golden_lichen_cliff_curtain",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 6
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 96
+        },
+        "max_inclusive": {
+          "absolute": 244
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

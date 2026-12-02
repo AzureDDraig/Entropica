@@ -1,6 +1,8 @@
 package ddraig.net.entropica.block.biome6;
 
 import com.mojang.serialization.MapCodec;
+import ddraig.net.entropica.client.worldgen.GeyserVolumetricPlumeRenderer;
+import ddraig.net.entropica.config.EntropicaConfig;
 import ddraig.net.entropica.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,17 +72,23 @@ public class SteamVentBlock extends Block {
             return;
         }
 
+        GeyserVolumetricPlumeRenderer.notifyActiveVent(level, pos, false);
+        float particleWeight = GeyserVolumetricPlumeRenderer.computeBasicParticleWeight(
+                EntropicaConfig.safeGetGeyserVolumetricRenderLevel());
+
         double x = pos.getX() + 0.3D + random.nextDouble() * 0.4D;
         double y = pos.getY() + 1.05D;
         double z = pos.getZ() + 0.3D + random.nextDouble() * 0.4D;
 
-        level.addParticle(ParticleTypes.CLOUD,
-                x, y, z,
-                (random.nextDouble() - 0.5D) * 0.015D,
-                0.08D + random.nextDouble() * 0.05D,
-                (random.nextDouble() - 0.5D) * 0.015D);
+        if (particleWeight >= 0.999F || random.nextFloat() < particleWeight) {
+            level.addParticle(ParticleTypes.CLOUD,
+                    x, y, z,
+                    (random.nextDouble() - 0.5D) * 0.015D,
+                    0.08D + random.nextDouble() * 0.05D,
+                    (random.nextDouble() - 0.5D) * 0.015D);
+        }
 
-        if (random.nextInt(3) == 0) {
+        if (random.nextInt(3) == 0 && (particleWeight >= 0.999F || random.nextFloat() < particleWeight)) {
             level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
                     x, y + 0.1D, z,
                     0.0D, 0.07D, 0.0D);

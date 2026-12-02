@@ -1,0 +1,7 @@
+{
+  "type": "entropica:aegis_scree_redoubt",
+  "biomes": "#entropica:has_structure/aegis_scree_redoubt",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "entropica:block/luminous_crag_lantern"
+    },
+    "hanging=true": {
+      "model": "entropica:block/luminous_crag_lantern_hanging"
+    }
+  }
+}

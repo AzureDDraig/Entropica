@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "C": {
-      "item": "entropica:astral_crystal"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "C": "entropica:astral_crystal",
+    "S": "minecraft:stick"
   },
   "pattern": [
     "C",

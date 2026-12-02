@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:celestial_transit_watch_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 34033403,
+    "spacing": 28,
+    "separation": 11
+  }
+}

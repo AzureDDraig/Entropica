@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SZ",
+    "ZS"
+  ],
+  "key": {
+    "S": "minecraft:snow_block",
+    "Z": "entropica:zephyr_ice"
+  },
+  "result": {
+    "id": "entropica:cloud_bank_block",
+    "count": 4
+  }
+}

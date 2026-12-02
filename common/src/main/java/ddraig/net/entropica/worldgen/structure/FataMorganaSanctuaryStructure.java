@@ -31,49 +31,13 @@ public class FataMorganaSanctuaryStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int centerSurfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int centerFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        if (centerSurfaceY < 62 || centerFloorY < 60) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestDryLandSite(
+                context, 9, 9, 61, 224, 58, 3, 4, 16);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ - 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ - 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ + 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ + 9, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int fNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ - 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ - 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 9, centerZ + 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int fSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 9, centerZ + 9, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int minOceanFloor = Math.min(centerFloorY, Math.min(Math.min(fNW, fNE), Math.min(fSW, fSE)));
-        if (minOceanFloor < 59) {
-            return Optional.empty();
-        }
-
-        int minSurface = Math.min(centerSurfaceY, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
-        int maxSurface = Math.max(centerSurfaceY, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-        if (minSurface < 60 || maxSurface - minSurface > 10) {
-            return Optional.empty();
-        }
-
-        int groundY = Math.max(62, (minSurface + maxSurface) / 2);
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int groundY = Math.max(62, (site.minSurface() + site.surfaceCenter()) / 2);
         // dy = 3 inside the 20-block-tall piece sits flush at groundY; dy = 0..2 houses the sub-glacier refraction alcove & pool basin
         int baseY = groundY - 3;
 
@@ -82,9 +46,9 @@ public class FataMorganaSanctuaryStructure extends Structure {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, groundY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), groundY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new FataMorganaSanctuaryPiece(centerX, baseY, centerZ))));
+                builder.addPiece(new FataMorganaSanctuaryPiece(site.x(), baseY, site.z()))));
     }
 
     @Override

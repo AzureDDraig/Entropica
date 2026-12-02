@@ -104,7 +104,7 @@ public class DustCoreGolemEntity extends PathfinderMob {
     public static final int SHED_COOLDOWN_TICKS = 240;
 
     private static final byte EVENT_ATTACK = 4;
-    private static final byte EVENT_REPAIR = 61;
+    private static final byte EVENT_REPAIR = 71;
 
     private static final ResourceLocation GREY_SAND_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "grey_sand");
@@ -155,7 +155,8 @@ public class DustCoreGolemEntity extends PathfinderMob {
                 .add(Attributes.ATTACK_DAMAGE, 6.0D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.45D)
-                .add(Attributes.STEP_HEIGHT, 1.2D);
+                .add(Attributes.STEP_HEIGHT, 1.2D)
+                .add(Attributes.TEMPT_RANGE, 10.0D);
     }
 
     @Override

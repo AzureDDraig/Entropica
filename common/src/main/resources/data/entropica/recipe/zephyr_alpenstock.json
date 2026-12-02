@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ZMA",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "Z": "entropica:zephyr_ice",
+    "M": "entropica:mirage_ice",
+    "A": "entropica:aura_glazed_pinion",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "entropica:zephyr_alpenstock",
+    "count": 1
+  }
+}

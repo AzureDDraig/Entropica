@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:blood_root_iron_oak_wood"
+  ],
+  "result": {
+    "id": "entropica:blood_root_iron_oak_planks",
+    "count": 4
+  }
+}

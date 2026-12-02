@@ -760,6 +760,184 @@ public class ItemEssenceMap {
                     new EssenceValue(EssenceType.BLOOD, 4.0f),
                     new EssenceValue(EssenceType.GLACIAL, 2.5f));
 
+            // Biome 27 (3.27 Luminous Crags): Vitae & Aegis Materia Mappings
+            registerIfBound(ModItems.AUREATE_CALCITE_ITEM,
+                    new EssenceValue(EssenceType.VITAE, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+            registerIfBound(ModItems.GOLD_VEINED_AEGIS_CRYSTAL_ITEM,
+                    new EssenceValue(EssenceType.AEGIS, 4.0f),
+                    new EssenceValue(EssenceType.VITAE, 2.5f));
+            registerIfBound(ModItems.GOLD_VEINED_AEGIS_CLUSTER_ITEM,
+                    new EssenceValue(EssenceType.AEGIS, 2.5f),
+                    new EssenceValue(EssenceType.VITAE, 1.5f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE_ORE_ITEM,
+                    new EssenceValue(EssenceType.AEGIS, 3.0f),
+                    new EssenceValue(EssenceType.VITAE, 3.0f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE,
+                    new EssenceValue(EssenceType.AEGIS, 3.5f),
+                    new EssenceValue(EssenceType.VITAE, 3.5f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE_BLOCK_ITEM,
+                    new EssenceValue(EssenceType.AEGIS, 31.5f),
+                    new EssenceValue(EssenceType.VITAE, 31.5f));
+            registerIfBound(ModItems.LUMINOUS_CRAG_LANTERN_ITEM,
+                    new EssenceValue(EssenceType.VITAE, 6.0f),
+                    new EssenceValue(EssenceType.AEGIS, 6.0f));
+            registerIfBound(ModItems.GILDED_AEGIS_PLATE,
+                    new EssenceValue(EssenceType.AEGIS, 2.5f),
+                    new EssenceValue(EssenceType.VITAE, 2.5f));
+            registerIfBound(ModItems.HEART_ROOT_DRAUGHT_AMPOULE,
+                    new EssenceValue(EssenceType.VITAE, 6.0f),
+                    new EssenceValue(EssenceType.AEGIS, 3.0f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE_SWORD,
+                    new EssenceValue(EssenceType.AEGIS, 7.0f),
+                    new EssenceValue(EssenceType.VITAE, 7.0f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE_PICKAXE,
+                    new EssenceValue(EssenceType.AEGIS, 10.5f),
+                    new EssenceValue(EssenceType.VITAE, 10.5f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE_AXE,
+                    new EssenceValue(EssenceType.AEGIS, 10.5f),
+                    new EssenceValue(EssenceType.VITAE, 10.5f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE_SHOVEL,
+                    new EssenceValue(EssenceType.AEGIS, 3.5f),
+                    new EssenceValue(EssenceType.VITAE, 3.5f));
+            registerIfBound(ModItems.KINTSUGI_SAPPHIRE_HOE,
+                    new EssenceValue(EssenceType.AEGIS, 7.0f),
+                    new EssenceValue(EssenceType.VITAE, 7.0f));
+            registerIfBound(ModItems.SUN_WARDED_BUCKLER,
+                    new EssenceValue(EssenceType.AEGIS, 12.0f),
+                    new EssenceValue(EssenceType.VITAE, 8.0f));
+
+            // Biome 30: 3.30 Mirage Peaks (Strictly Mirage + Taiga Materia — 0 Aegis!)
+            registerIfBound(ModItems.VITREOUS_STONE_ITEM,
+                    new EssenceValue(EssenceType.MIRAGE, 2.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.0f));
+            registerIfBound(ModItems.MIRAGE_STRATA_STONE_ITEM,
+                    new EssenceValue(EssenceType.MIRAGE, 1.5f),
+                    new EssenceValue(EssenceType.TAIGA, 1.5f));
+            registerIfBound(ModItems.MIRAGE_STRATA_SLAB_ITEM,
+                    new EssenceValue(EssenceType.MIRAGE, 0.75f),
+                    new EssenceValue(EssenceType.TAIGA, 0.75f));
+            registerIfBound(ModItems.SHIMMERING_MIRAGE_BLOSSOM_ITEM,
+                    new EssenceValue(EssenceType.MIRAGE, 3.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.5f));
+            registerIfBound(ModItems.VITREOUS_GLASS_SHARD,
+                    new EssenceValue(EssenceType.MIRAGE, 1.5f),
+                    new EssenceValue(EssenceType.TAIGA, 0.5f));
+            registerIfBound(ModItems.MIRAGE_POLLEN,
+                    new EssenceValue(EssenceType.MIRAGE, 2.5f),
+                    new EssenceValue(EssenceType.TAIGA, 1.0f));
+            registerIfBound(ModItems.MIRAGE_CLARITY_AMPOULE,
+                    new EssenceValue(EssenceType.MIRAGE, 4.0f),
+                    new EssenceValue(EssenceType.TAIGA, 3.0f));
+            registerIfBound(ModItems.MIRAGE_STEP_BOOTS,
+                    new EssenceValue(EssenceType.MIRAGE, 6.0f),
+                    new EssenceValue(EssenceType.TAIGA, 6.0f));
+            registerIfBound(ModItems.REFRACTIVE_SUN_SPEAR,
+                    new EssenceValue(EssenceType.MIRAGE, 2.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.0f));
+
+            // Biome 31 (3.31 Amber Pine-Vale — Strictly Oasis + Taiga Materia)
+            registerIfBound(ModItems.RESINOUS_PINE_DUFF_ITEM,
+                    new EssenceValue(EssenceType.OASIS, 1.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.5f));
+            registerIfBound(ModItems.SEEPING_PINE_PITCH_ITEM,
+                    new EssenceValue(EssenceType.OASIS, 2.5f),
+                    new EssenceValue(EssenceType.TAIGA, 1.5f));
+            registerIfBound(ModItems.AMBER_SUNDEW_ITEM,
+                    new EssenceValue(EssenceType.OASIS, 2.5f),
+                    new EssenceValue(EssenceType.TAIGA, 1.5f));
+            registerIfBound(ModItems.FOSSILIZED_AMBER_INCLUSION,
+                    new EssenceValue(EssenceType.OASIS, 3.0f),
+                    new EssenceValue(EssenceType.TAIGA, 2.0f));
+            registerIfBound(ModItems.PINE_ROSIN_BEAD,
+                    new EssenceValue(EssenceType.OASIS, 1.5f),
+                    new EssenceValue(EssenceType.TAIGA, 1.5f));
+            registerIfBound(ModItems.AMBER_VALE_DRAUGHT_AMPOULE,
+                    new EssenceValue(EssenceType.OASIS, 4.0f),
+                    new EssenceValue(EssenceType.TAIGA, 3.0f));
+            registerIfBound(ModItems.RESIN_TREAD_BOOTS,
+                    new EssenceValue(EssenceType.OASIS, 6.0f),
+                    new EssenceValue(EssenceType.TAIGA, 6.0f));
+            registerIfBound(ModItems.STICKY_PITCH_BOLA,
+                    new EssenceValue(EssenceType.OASIS, 2.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.0f));
+
+            // Biome 32 (3.32 Dust-Scoured Alpine — Strictly Dust + Aegis Materia)
+            registerIfBound(ModItems.WIND_SCOURED_LOESS_ITEM,
+                    new EssenceValue(EssenceType.DUST, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+            registerIfBound(ModItems.ABRASIVE_GRIT_DRIFT_ITEM,
+                    new EssenceValue(EssenceType.DUST, 2.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.5f));
+            registerIfBound(ModItems.SCOURED_GRIT_SHARD,
+                    new EssenceValue(EssenceType.DUST, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.5f));
+            registerIfBound(ModItems.SCOURING_GRIT_POT,
+                    new EssenceValue(EssenceType.DUST, 2.0f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+
+            // Biome 33 (3.33 Blood-Stone Ridges & Shared Sanguine Flora — Blood + Aegis Materia)
+            registerIfBound(ModItems.SANGUINE_STONE_ITEM,
+                    new EssenceValue(EssenceType.BLOOD, 2.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.5f));
+            registerIfBound(ModItems.CRIMSON_RIDGE_MOSS_ITEM,
+                    new EssenceValue(EssenceType.BLOOD, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+            registerIfBound(ModItems.TALL_SANGUINE_LILY_ITEM,
+                    new EssenceValue(EssenceType.BLOOD, 3.0f));
+            registerIfBound(ModItems.SANGUINE_CHALICE_BLOOM_ITEM,
+                    new EssenceValue(EssenceType.BLOOD, 2.0f));
+            registerIfBound(ModItems.CRIMSON_VEIN_FERN_ITEM,
+                    new EssenceValue(EssenceType.BLOOD, 1.5f));
+            registerIfBound(ModItems.SANGUINE_CLIFF_TENDRIL_ITEM,
+                    new EssenceValue(EssenceType.BLOOD, 2.0f),
+                    new EssenceValue(EssenceType.AEGIS, 0.5f));
+            registerIfBound(ModItems.HEMATITE_SPURGE_ITEM,
+                    new EssenceValue(EssenceType.BLOOD, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 0.5f));
+            registerIfBound(ModItems.SANGUINE_HEMATITE_SHARD,
+                    new EssenceValue(EssenceType.BLOOD, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+            registerIfBound(ModItems.HEMATITE_RIDGE_SPIKE,
+                    new EssenceValue(EssenceType.BLOOD, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+
+            // Biome 34: 3.34 Astral Valleys & Shared Astral/Taiga Flora (Pure Astral + Taiga Materia)
+            registerIfBound(ModItems.STAR_SPARKLE_GRASS_BLOCK_ITEM,
+                    new EssenceValue(EssenceType.ASTRAL, 2.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.0f));
+            registerIfBound(ModItems.STARLIT_TAIGA_LOAM_ITEM,
+                    new EssenceValue(EssenceType.ASTRAL, 1.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.5f));
+            registerIfBound(ModItems.ASTRAL_LUPINE_ITEM,
+                    new EssenceValue(EssenceType.ASTRAL, 2.0f),
+                    new EssenceValue(EssenceType.TAIGA, 0.5f));
+            registerIfBound(ModItems.SILVER_STAR_FERN_ITEM,
+                    new EssenceValue(EssenceType.TAIGA, 1.5f),
+                    new EssenceValue(EssenceType.ASTRAL, 1.0f));
+            registerIfBound(ModItems.STAR_DEW_BEARD_MOSS_ITEM,
+                    new EssenceValue(EssenceType.ASTRAL, 2.0f),
+                    new EssenceValue(EssenceType.TAIGA, 1.0f));
+            registerIfBound(ModItems.STAR_STRIDER_BOOTS,
+                    new EssenceValue(EssenceType.ASTRAL, 6.0f),
+                    new EssenceValue(EssenceType.TAIGA, 4.0f));
+            registerIfBound(ModItems.STARDUST_FLARE_DART,
+                    new EssenceValue(EssenceType.ASTRAL, 1.5f),
+                    new EssenceValue(EssenceType.TAIGA, 0.5f));
+
+            registerIfBound(ModItems.ALPINE_EDELWEISS_ITEM,
+                    new EssenceValue(EssenceType.AURA, 2.0f),
+                    new EssenceValue(EssenceType.AEGIS, 0.5f));
+            registerIfBound(ModItems.AURA_WIND_BELL_ITEM,
+                    new EssenceValue(EssenceType.AURA, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.5f));
+            registerIfBound(ModItems.ZEPHYR_RIBBON_VINE_ITEM,
+                    new EssenceValue(EssenceType.AURA, 2.0f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+            registerIfBound(ModItems.ZEPHYR_GALE_DISC,
+                    new EssenceValue(EssenceType.AURA, 1.5f),
+                    new EssenceValue(EssenceType.AEGIS, 1.0f));
+
             modDefaultsInitialized = true;
         }
     }

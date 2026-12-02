@@ -5,12 +5,8 @@
     "W#W"
   ],
   "key": {
-    "W": {
-      "item": "entropica:pyre_ash_cedar_planks"
-    },
-    "#": {
-      "item": "minecraft:stick"
-    }
+    "W": "entropica:pyre_ash_cedar_planks",
+    "#": "minecraft:stick"
   },
   "result": {
     "count": 3,

@@ -34,8 +34,6 @@ public class FloatingObsidianShardFeature extends Feature<NoneFeatureConfigurati
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "void_sand_turf");
     private static final ResourceLocation VOID_STONE_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "void_stone");
-    private static final ResourceLocation OBSIDIAN_BRICKS_ID =
-            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "obsidian_bricks");
     private static final ResourceLocation VOID_CRYSTAL_CLUSTER_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "void_crystal_cluster");
     private static final ResourceLocation VOID_CRYSTAL_BUD_ID =
@@ -86,7 +84,6 @@ public class FloatingObsidianShardFeature extends Feature<NoneFeatureConfigurati
             }
         }
 
-        Block obsidianBricks = BuiltInRegistries.BLOCK.getOptional(OBSIDIAN_BRICKS_ID).orElse(Blocks.OBSIDIAN);
         Block voidStone = BuiltInRegistries.BLOCK.getOptional(VOID_STONE_ID).orElse(Blocks.DEEPSLATE);
         Block crystalCluster = BuiltInRegistries.BLOCK.getOptional(VOID_CRYSTAL_CLUSTER_ID).orElse(Blocks.AMETHYST_CLUSTER);
         Block crystalBud = BuiltInRegistries.BLOCK.getOptional(VOID_CRYSTAL_BUD_ID).orElse(Blocks.LARGE_AMETHYST_BUD);
@@ -106,7 +103,7 @@ public class FloatingObsidianShardFeature extends Feature<NoneFeatureConfigurati
 
             // Always place the central spine block (tapers to 1x1 at ry == 0 and ry == shardHeight - 1)
             BlockPos spinePos = new BlockPos(layerX, wy, layerZ);
-            placeShardBlock(level, spinePos, pickShardMaterial(random, obsidianBricks, voidStone), placedShardBlocks);
+            placeShardBlock(level, spinePos, pickShardMaterial(random, voidStone), placedShardBlocks);
 
             boolean inWaist = (ry >= waistLow && ry <= waistHigh && ry > 0 && ry < shardHeight - 1);
             if (!inWaist || maxWidthTier == 1) {
@@ -118,10 +115,10 @@ public class FloatingObsidianShardFeature extends Feature<NoneFeatureConfigurati
                 Direction sideA = driftDir;
                 Direction sideB = driftDir.getClockWise();
                 placeShardBlock(level, spinePos.relative(sideA),
-                        pickShardMaterial(random, obsidianBricks, voidStone), placedShardBlocks);
+                        pickShardMaterial(random, voidStone), placedShardBlocks);
                 if (ry == shardHeight / 2 || random.nextBoolean()) {
                     placeShardBlock(level, spinePos.relative(sideB),
-                            pickShardMaterial(random, obsidianBricks, voidStone), placedShardBlocks);
+                            pickShardMaterial(random, voidStone), placedShardBlocks);
                 }
             } else {
                 // 3-wide tapered diamond cross-section at the middle waist
@@ -129,7 +126,7 @@ public class FloatingObsidianShardFeature extends Feature<NoneFeatureConfigurati
                 for (Direction horiz : Direction.Plane.HORIZONTAL) {
                     if (peakWaist || random.nextInt(3) != 0) {
                         placeShardBlock(level, spinePos.relative(horiz),
-                                pickShardMaterial(random, obsidianBricks, voidStone), placedShardBlocks);
+                                pickShardMaterial(random, voidStone), placedShardBlocks);
                     }
                 }
             }
@@ -229,14 +226,12 @@ public class FloatingObsidianShardFeature extends Feature<NoneFeatureConfigurati
         return voidSandTurfOpt.isPresent() && state.is(voidSandTurfOpt.get());
     }
 
-    private static BlockState pickShardMaterial(RandomSource random, Block obsidianBricks, Block voidStone) {
+    private static BlockState pickShardMaterial(RandomSource random, Block voidStone) {
         int roll = random.nextInt(20);
-        if (roll < 8) {
+        if (roll < 10) {
             return Blocks.OBSIDIAN.defaultBlockState();
-        } else if (roll < 13) {
+        } else if (roll < 16) {
             return voidStone.defaultBlockState();
-        } else if (roll < 17) {
-            return obsidianBricks.defaultBlockState();
         } else {
             return Blocks.CRYING_OBSIDIAN.defaultBlockState();
         }

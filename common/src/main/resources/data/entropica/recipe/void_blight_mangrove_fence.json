@@ -5,12 +5,8 @@
     "W#W"
   ],
   "key": {
-    "W": {
-      "item": "entropica:void_blight_mangrove_planks"
-    },
-    "#": {
-      "item": "minecraft:stick"
-    }
+    "W": "entropica:void_blight_mangrove_planks",
+    "#": "minecraft:stick"
   },
   "result": {
     "count": 3,

@@ -93,7 +93,7 @@ public class SandstoneGolemEntity extends PathfinderMob {
             SynchedEntityData.defineId(SandstoneGolemEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_ATTACK = 4;
-    private static final byte EVENT_REPAIR = 61;
+    private static final byte EVENT_REPAIR = 71;
 
     private static final int REPAIR_DURATION_TICKS = 48; // 2.4s animation
     private static final int AUTO_REPAIR_COOLDOWN_TICKS = 240;

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ASA",
+    "CWC",
+    "ASA"
+  ],
+  "key": {
+    "A": "entropica:aegis_crystal_shard",
+    "S": "entropica:fulgurite_shard",
+    "C": "minecraft:copper_ingot",
+    "W": "entropica:wind_sheared_fulgurite"
+  },
+  "result": {
+    "id": "entropica:charged_fulgurite",
+    "count": 2
+  }
+}

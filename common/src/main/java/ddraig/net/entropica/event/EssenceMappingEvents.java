@@ -20,6 +20,12 @@ public class EssenceMappingEvents {
             registerBiome11Essences();
             registerBiome16Essences();
             registerBiome17Essences();
+            registerBiome18Essences();
+            registerBiome19Essences();
+            registerBiome20Essences();
+            registerBiome21Essences();
+            registerBiome22Essences();
+            registerBiome26Essences();
         });
         LifecycleEvent.SERVER_STARTED.register(server -> {
             registerBiome8Essences();
@@ -28,6 +34,12 @@ public class EssenceMappingEvents {
             registerBiome11Essences();
             registerBiome16Essences();
             registerBiome17Essences();
+            registerBiome18Essences();
+            registerBiome19Essences();
+            registerBiome20Essences();
+            registerBiome21Essences();
+            registerBiome22Essences();
+            registerBiome26Essences();
             ItemEssenceMap.buildEssenceGraph(server.getRecipeManager().getRecipes(), server.registryAccess());
         });
     }
@@ -442,5 +454,764 @@ public class EssenceMappingEvents {
                 new EssenceValue(EssenceType.ASTRAL, 6.0f),
                 new EssenceValue(EssenceType.GLACIAL, 3.0f),
                 new EssenceValue(EssenceType.AURORA, 2.5f));
+    }
+
+    /**
+     * Registers Materia essence values (Aura, Glacial, Air) for Biome #18
+     * (2.18 Aura-Glazed Peak) Cloud-Bank Cushion, mountaineer gear, and Cloud-Plume Jackalope items.
+     */
+    public static void registerBiome18Essences() {
+        registerIfBound(ModItems.CLOUD_BANK_BLOCK_ITEM,
+                new EssenceValue(EssenceType.AURA, 1.5f),
+                new EssenceValue(EssenceType.GLACIAL, 1.0f),
+                new EssenceValue(EssenceType.AIR, 1.5f));
+        registerIfBound(ModItems.AURA_GLAZED_PINION,
+                new EssenceValue(EssenceType.AURA, 3.0f),
+                new EssenceValue(EssenceType.GLACIAL, 1.5f),
+                new EssenceValue(EssenceType.AIR, 2.0f));
+        registerIfBound(ModItems.AURA_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.AURA, 4.0f),
+                new EssenceValue(EssenceType.GLACIAL, 2.0f),
+                new EssenceValue(EssenceType.AIR, 2.5f));
+        registerIfBound(ModItems.ZEPHYR_ALPENSTOCK,
+                new EssenceValue(EssenceType.AURA, 5.0f),
+                new EssenceValue(EssenceType.GLACIAL, 5.0f),
+                new EssenceValue(EssenceType.AIR, 4.0f));
+        registerIfBound(ModItems.CLOUD_STEP_CRAMPONS,
+                new EssenceValue(EssenceType.AURA, 6.0f),
+                new EssenceValue(EssenceType.GLACIAL, 4.0f),
+                new EssenceValue(EssenceType.AIR, 5.0f));
+        registerIfBound(ModItems.CLOUD_PLUME_JACKALOPE_SPAWN_EGG,
+                new EssenceValue(EssenceType.AURA, 4.0f),
+                new EssenceValue(EssenceType.GLACIAL, 2.5f),
+                new EssenceValue(EssenceType.AIR, 2.5f));
+    }
+
+    /**
+     * Registers Materia essence values (Overgrowth, Glacial, Taiga) for Biome #19
+     * (3.19 Silver-Pine Taiga) blocks, flora, forester gear, ampoule, and Arctic Lynx items.
+     */
+    public static void registerBiome19Essences() {
+        registerIfBound(ModItems.SILVER_NEEDLE_CARPET_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f),
+                new EssenceValue(EssenceType.GLACIAL, 0.5f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+        registerIfBound(ModItems.SILVER_WINTERGREEN_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.GLACIAL, 0.75f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+        registerIfBound(ModItems.SILVER_PINE_LANTERN_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f),
+                new EssenceValue(EssenceType.GLACIAL, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 2.0f));
+        registerIfBound(ModItems.SILVER_NEEDLES,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.GLACIAL, 0.75f),
+                new EssenceValue(EssenceType.TAIGA, 0.75f));
+        registerIfBound(ModItems.THICK_TUNDRA_FUR,
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f),
+                new EssenceValue(EssenceType.GLACIAL, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+        registerIfBound(ModItems.BOREAL_TIMBER_HATCHET,
+                new EssenceValue(EssenceType.OVERGROWTH, 5.0f),
+                new EssenceValue(EssenceType.GLACIAL, 3.5f),
+                new EssenceValue(EssenceType.TAIGA, 3.5f));
+        registerIfBound(ModItems.BOREAL_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f),
+                new EssenceValue(EssenceType.GLACIAL, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 2.0f));
+        registerIfBound(ModItems.ARCTIC_LYNX_SPAWN_EGG,
+                new EssenceValue(EssenceType.OVERGROWTH, 3.5f),
+                new EssenceValue(EssenceType.GLACIAL, 3.0f),
+                new EssenceValue(EssenceType.TAIGA, 2.5f));
+    }
+
+    /**
+     * Registers Materia essence values (Arid, Aegis, Dust) for Biome #20
+     * (3.20 Cragged Scree) scree blocks, saxifrage, lantern, prospector gear, ampoule, and Aegis Tortoise items.
+     */
+    public static void registerBiome20Essences() {
+        registerIfBound(ModItems.LOOSE_SCREE_SLAB_ITEM,
+                new EssenceValue(EssenceType.ARID, 0.75f),
+                new EssenceValue(EssenceType.DUST, 0.5f));
+        registerIfBound(ModItems.QUARTZ_RUBBLE_ITEM,
+                new EssenceValue(EssenceType.ARID, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f),
+                new EssenceValue(EssenceType.DUST, 0.5f));
+        registerIfBound(ModItems.QUARTZ_SAXIFRAGE_ITEM,
+                new EssenceValue(EssenceType.ARID, 1.0f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.AEGIS_SCREE_LANTERN_ITEM,
+                new EssenceValue(EssenceType.AEGIS, 4.5f),
+                new EssenceValue(EssenceType.ARID, 2.5f),
+                new EssenceValue(EssenceType.DUST, 1.0f));
+        registerIfBound(ModItems.RUNIC_AEGIS_SHELL_SHARD,
+                new EssenceValue(EssenceType.AEGIS, 4.0f),
+                new EssenceValue(EssenceType.ARID, 1.5f),
+                new EssenceValue(EssenceType.AURORA, 1.0f));
+        registerIfBound(ModItems.RUNIC_SCREE_MATTOCK,
+                new EssenceValue(EssenceType.AEGIS, 7.0f),
+                new EssenceValue(EssenceType.ARID, 4.0f),
+                new EssenceValue(EssenceType.DUST, 2.0f));
+        registerIfBound(ModItems.BASTION_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.AEGIS, 4.5f),
+                new EssenceValue(EssenceType.ARID, 3.0f),
+                new EssenceValue(EssenceType.DUST, 1.0f));
+        registerIfBound(ModItems.AEGIS_TORTOISE_SPAWN_EGG,
+                new EssenceValue(EssenceType.AEGIS, 5.0f),
+                new EssenceValue(EssenceType.ARID, 2.5f),
+                new EssenceValue(EssenceType.AURORA, 1.5f));
+    }
+
+    /**
+     * Registers Materia essence values (Eclipse, Aegis, Umbral) for Biome #21
+     * (3.21 Shaded Ridge) Void Quartz growth stages, bellwort, lantern, climber gear, ampoule, and Eclipse Crag-Ibex items.
+     */
+    public static void registerBiome21Essences() {
+        registerIfBound(ModItems.VOID_QUARTZ_BLOCK_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 3.0f),
+                new EssenceValue(EssenceType.AEGIS, 2.0f),
+                new EssenceValue(EssenceType.UMBRAL, 0.75f));
+        registerIfBound(ModItems.BUDDING_VOID_QUARTZ_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 4.5f),
+                new EssenceValue(EssenceType.AEGIS, 3.0f),
+                new EssenceValue(EssenceType.UMBRAL, 1.0f));
+        registerIfBound(ModItems.SMALL_VOID_QUARTZ_BUD_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 0.75f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.MEDIUM_VOID_QUARTZ_BUD_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 1.25f),
+                new EssenceValue(EssenceType.AEGIS, 0.75f));
+        registerIfBound(ModItems.LARGE_VOID_QUARTZ_BUD_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 1.25f),
+                new EssenceValue(EssenceType.UMBRAL, 0.25f));
+        registerIfBound(ModItems.VOID_QUARTZ_CLUSTER_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 3.0f),
+                new EssenceValue(EssenceType.AEGIS, 2.0f),
+                new EssenceValue(EssenceType.UMBRAL, 0.5f));
+        registerIfBound(ModItems.PENUMBRA_BELLWORT_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 0.75f),
+                new EssenceValue(EssenceType.UMBRAL, 0.25f));
+        registerIfBound(ModItems.ECLIPSE_RIDGE_LANTERN_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 4.5f),
+                new EssenceValue(EssenceType.AEGIS, 3.5f),
+                new EssenceValue(EssenceType.UMBRAL, 1.0f));
+        registerIfBound(ModItems.ECLIPSE_IBEX_HORN,
+                new EssenceValue(EssenceType.ECLIPSE, 3.5f),
+                new EssenceValue(EssenceType.AEGIS, 2.5f),
+                new EssenceValue(EssenceType.UMBRAL, 0.75f));
+        registerIfBound(ModItems.ECLIPSE_CLIMBERS_PICK,
+                new EssenceValue(EssenceType.ECLIPSE, 6.5f),
+                new EssenceValue(EssenceType.AEGIS, 5.0f),
+                new EssenceValue(EssenceType.UMBRAL, 1.5f));
+        registerIfBound(ModItems.PENUMBRA_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.ECLIPSE, 4.5f),
+                new EssenceValue(EssenceType.AEGIS, 3.0f),
+                new EssenceValue(EssenceType.UMBRAL, 1.0f));
+        registerIfBound(ModItems.ECLIPSE_IBEX_SPAWN_EGG,
+                new EssenceValue(EssenceType.ECLIPSE, 4.5f),
+                new EssenceValue(EssenceType.AEGIS, 3.0f),
+                new EssenceValue(EssenceType.UMBRAL, 1.0f));
+    }
+
+    /**
+     * Registers Materia essence values (Vapor, Aura, Glacial) for Biome #22
+     * (3.22 Vaporous Alpine) Geyser Sinter, Geyser Spout, Alpine Vapor Lantern,
+     * Alpine Mist-Bell, Vapor-Mist Pelt, Vapor Draught Ampoule, 3-tier Geyser-Draft Bellows,
+     * and Vapor-Mist Wolf items.
+     */
+    public static void registerBiome22Essences() {
+        registerIfBound(ModItems.GEYSER_SINTER_ITEM,
+                new EssenceValue(EssenceType.VAPOR, 1.5f),
+                new EssenceValue(EssenceType.AURA, 0.75f),
+                new EssenceValue(EssenceType.EARTH, 0.5f));
+        registerIfBound(ModItems.GEYSER_SPOUT_ITEM,
+                new EssenceValue(EssenceType.VAPOR, 5.5f),
+                new EssenceValue(EssenceType.AURA, 2.5f),
+                new EssenceValue(EssenceType.WATER, 1.5f));
+        registerIfBound(ModItems.ALPINE_VAPOR_LANTERN_ITEM,
+                new EssenceValue(EssenceType.VAPOR, 4.5f),
+                new EssenceValue(EssenceType.AURA, 3.5f),
+                new EssenceValue(EssenceType.GLACIAL, 0.75f));
+        registerIfBound(ModItems.ALPINE_MIST_BELL_ITEM,
+                new EssenceValue(EssenceType.VAPOR, 1.25f),
+                new EssenceValue(EssenceType.AURA, 1.25f));
+        registerIfBound(ModItems.VAPOR_MIST_PELT,
+                new EssenceValue(EssenceType.VAPOR, 3.5f),
+                new EssenceValue(EssenceType.AURA, 2.0f),
+                new EssenceValue(EssenceType.GLACIAL, 0.75f));
+        registerIfBound(ModItems.VAPOR_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.VAPOR, 4.5f),
+                new EssenceValue(EssenceType.AURA, 3.0f),
+                new EssenceValue(EssenceType.GLACIAL, 0.75f));
+        registerIfBound(ModItems.ARCANITE_GEYSER_BELLOWS,
+                new EssenceValue(EssenceType.VAPOR, 6.0f),
+                new EssenceValue(EssenceType.AURA, 3.5f));
+        registerIfBound(ModItems.RESONITE_GEYSER_BELLOWS,
+                new EssenceValue(EssenceType.VAPOR, 7.5f),
+                new EssenceValue(EssenceType.AURA, 4.5f));
+        registerIfBound(ModItems.VISCANITE_GEYSER_BELLOWS,
+                new EssenceValue(EssenceType.VAPOR, 9.0f),
+                new EssenceValue(EssenceType.AURA, 5.5f));
+        registerIfBound(ModItems.VAPOR_MIST_WOLF_SPAWN_EGG,
+                new EssenceValue(EssenceType.VAPOR, 4.5f),
+                new EssenceValue(EssenceType.AURA, 3.0f),
+                new EssenceValue(EssenceType.GLACIAL, 1.0f));
+    }
+
+    /**
+     * Registers Materia essence values (Null-U, Aegis, Void) for Biome #26
+     * (3.26 Void-Cracked Alpine) monolith blocks, chasm flora, Void-Root Cord,
+     * Void-Warped Wings, Rift-Step Boots, Null-Draught Ampoule, and Maw-Lizard items.
+     */
+    public static void registerBiome26Essences() {
+        registerIfBound(ModItems.VOID_STONE_PILLAR_ITEM,
+                new EssenceValue(EssenceType.VOID, 2.0f),
+                new EssenceValue(EssenceType.NULL_U, 1.5f));
+        registerIfBound(ModItems.CHISELED_VOID_STONE_ITEM,
+                new EssenceValue(EssenceType.VOID, 2.0f),
+                new EssenceValue(EssenceType.NULL_U, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.VOID_GRAVITY_TRAP_ITEM,
+                new EssenceValue(EssenceType.NULL_U, 4.5f),
+                new EssenceValue(EssenceType.VOID, 3.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.FISSURED_VOID_ROCK_ITEM,
+                new EssenceValue(EssenceType.VOID, 2.5f),
+                new EssenceValue(EssenceType.NULL_U, 2.0f));
+        registerIfBound(ModItems.VOID_WEAVER_VINE_ITEM,
+                new EssenceValue(EssenceType.VOID, 1.75f),
+                new EssenceValue(EssenceType.NULL_U, 1.25f));
+        registerIfBound(ModItems.NULL_FIELD_BRAMBLE_ITEM,
+                new EssenceValue(EssenceType.NULL_U, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.VOID_ROOT_CORD,
+                new EssenceValue(EssenceType.VOID, 4.0f),
+                new EssenceValue(EssenceType.NULL_U, 3.0f));
+        registerIfBound(ModItems.VOID_WARPED_WINGS,
+                new EssenceValue(EssenceType.VOID, 14.0f),
+                new EssenceValue(EssenceType.NULL_U, 10.0f),
+                new EssenceValue(EssenceType.AEGIS, 4.0f));
+        registerIfBound(ModItems.RIFT_BOOTS,
+                new EssenceValue(EssenceType.NULL_U, 9.0f),
+                new EssenceValue(EssenceType.AEGIS, 7.0f),
+                new EssenceValue(EssenceType.VOID, 5.0f));
+        registerIfBound(ModItems.NULL_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.NULL_U, 4.5f),
+                new EssenceValue(EssenceType.VOID, 3.0f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.VOID_ROOT_MAW_LIZARD_SPAWN_EGG,
+                new EssenceValue(EssenceType.VOID, 5.0f),
+                new EssenceValue(EssenceType.NULL_U, 3.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+
+        // Pine #1: Amber-Resin Pine Wood Suite (Oasis + Taiga Materia)
+        registerIfBound(ModItems.AMBER_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 2.0f));
+        registerIfBound(ModItems.STRIPPED_AMBER_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.OASIS, 1.75f),
+                new EssenceValue(EssenceType.TAIGA, 1.75f));
+        registerIfBound(ModItems.AMBER_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 2.5f));
+        registerIfBound(ModItems.STRIPPED_AMBER_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.25f),
+                new EssenceValue(EssenceType.TAIGA, 2.25f));
+        registerIfBound(ModItems.AMBER_PINE_PLANKS_ITEM,
+                new EssenceValue(EssenceType.OASIS, 0.5f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+        registerIfBound(ModItems.AMBER_PINE_LEAVES_ITEM,
+                new EssenceValue(EssenceType.OASIS, 0.75f),
+                new EssenceValue(EssenceType.TAIGA, 0.75f));
+        registerIfBound(ModItems.AMBER_PINE_SAPLING_ITEM,
+                new EssenceValue(EssenceType.OASIS, 1.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+
+        // Pine #2: Barrow Black-Pine Wood Suite (Barrow + Taiga Materia)
+        registerIfBound(ModItems.BARROW_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.BARROW, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 2.0f));
+        registerIfBound(ModItems.STRIPPED_BARROW_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.BARROW, 1.75f),
+                new EssenceValue(EssenceType.TAIGA, 1.75f));
+        registerIfBound(ModItems.BARROW_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.BARROW, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 2.5f));
+        registerIfBound(ModItems.STRIPPED_BARROW_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.BARROW, 2.25f),
+                new EssenceValue(EssenceType.TAIGA, 2.25f));
+        registerIfBound(ModItems.BARROW_PINE_PLANKS_ITEM,
+                new EssenceValue(EssenceType.BARROW, 0.5f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+        registerIfBound(ModItems.BARROW_PINE_LEAVES_ITEM,
+                new EssenceValue(EssenceType.BARROW, 0.75f),
+                new EssenceValue(EssenceType.TAIGA, 0.75f));
+        registerIfBound(ModItems.BARROW_PINE_SAPLING_ITEM,
+                new EssenceValue(EssenceType.BARROW, 1.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+
+        // Pine #3: Bristlecone Crag-Pine Wood Suite (Arid + Aegis Materia)
+        registerIfBound(ModItems.BRISTLECONE_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.ARID, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 2.0f));
+        registerIfBound(ModItems.STRIPPED_BRISTLECONE_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.ARID, 1.75f),
+                new EssenceValue(EssenceType.AEGIS, 1.75f));
+        registerIfBound(ModItems.BRISTLECONE_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.ARID, 2.5f),
+                new EssenceValue(EssenceType.AEGIS, 2.5f));
+        registerIfBound(ModItems.STRIPPED_BRISTLECONE_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.ARID, 2.25f),
+                new EssenceValue(EssenceType.AEGIS, 2.25f));
+        registerIfBound(ModItems.BRISTLECONE_PINE_PLANKS_ITEM,
+                new EssenceValue(EssenceType.ARID, 0.5f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.BRISTLECONE_PINE_LEAVES_ITEM,
+                new EssenceValue(EssenceType.ARID, 0.75f),
+                new EssenceValue(EssenceType.AEGIS, 0.75f));
+        registerIfBound(ModItems.BRISTLECONE_PINE_SAPLING_ITEM,
+                new EssenceValue(EssenceType.ARID, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+
+        // Pine #4: Astral Star-Pine Wood Suite (Astral + Taiga Materia)
+        registerIfBound(ModItems.ASTRAL_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 2.0f));
+        registerIfBound(ModItems.STRIPPED_ASTRAL_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 1.75f),
+                new EssenceValue(EssenceType.TAIGA, 1.75f));
+        registerIfBound(ModItems.ASTRAL_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 2.5f));
+        registerIfBound(ModItems.STRIPPED_ASTRAL_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 2.25f),
+                new EssenceValue(EssenceType.TAIGA, 2.25f));
+        registerIfBound(ModItems.ASTRAL_PINE_PLANKS_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 0.5f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+        registerIfBound(ModItems.ASTRAL_PINE_LEAVES_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 0.75f),
+                new EssenceValue(EssenceType.TAIGA, 0.75f));
+        registerIfBound(ModItems.ASTRAL_PINE_SAPLING_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 1.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+
+        // Pine #5: Sanguine Red-Pine Wood Suite (Blood + Aegis Materia)
+        registerIfBound(ModItems.SANGUINE_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 2.0f));
+        registerIfBound(ModItems.STRIPPED_SANGUINE_PINE_LOG_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 1.75f),
+                new EssenceValue(EssenceType.AEGIS, 1.75f));
+        registerIfBound(ModItems.SANGUINE_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 2.5f),
+                new EssenceValue(EssenceType.AEGIS, 2.5f));
+        registerIfBound(ModItems.STRIPPED_SANGUINE_PINE_WOOD_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 2.25f),
+                new EssenceValue(EssenceType.AEGIS, 2.25f));
+        registerIfBound(ModItems.SANGUINE_PINE_PLANKS_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 0.5f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.SANGUINE_PINE_LEAVES_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 0.75f),
+                new EssenceValue(EssenceType.AEGIS, 0.75f));
+        registerIfBound(ModItems.SANGUINE_PINE_SAPLING_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+
+        // Mushroom #1: Verdant Canopy-Parasol Giant Mushroom Suite (Spore + Overgrowth Materia)
+        registerIfBound(ModItems.VERDANT_PARASOL_STEM_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerIfBound(ModItems.VERDANT_PARASOL_HYPHAE_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.5f));
+        registerIfBound(ModItems.VERDANT_PARASOL_CAP_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.VERDANT_PARASOL_PORE_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.25f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.25f));
+        registerIfBound(ModItems.VERDANT_PARASOL_GILL_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerIfBound(ModItems.VERDANT_PARASOL_MUSHROOM_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+
+        // Mushroom #2: Abyssal Lantern-Cap Giant Mushroom Suite (Spore + Abyss Materia)
+        registerIfBound(ModItems.ABYSSAL_LANTERN_CAP_STEM_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.0f),
+                new EssenceValue(EssenceType.ABYSS, 2.0f));
+        registerIfBound(ModItems.ABYSSAL_LANTERN_CAP_HYPHAE_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.5f),
+                new EssenceValue(EssenceType.ABYSS, 2.5f));
+        registerIfBound(ModItems.ABYSSAL_LANTERN_CAP_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.5f),
+                new EssenceValue(EssenceType.ABYSS, 1.5f));
+        registerIfBound(ModItems.ABYSSAL_LANTERN_CAP_PORE_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.25f),
+                new EssenceValue(EssenceType.ABYSS, 1.25f));
+        registerIfBound(ModItems.ABYSSAL_LANTERN_CAP_GILL_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.25f),
+                new EssenceValue(EssenceType.ABYSS, 2.25f));
+        registerIfBound(ModItems.ABYSSAL_LANTERN_CAP_MUSHROOM_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.5f),
+                new EssenceValue(EssenceType.ABYSS, 1.5f));
+
+        // Mushroom #3: Ochre Dune-Bolete Giant Mushroom Suite (Spore + Arid Materia)
+        registerIfBound(ModItems.OCHRE_BOLETE_STEM_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.0f),
+                new EssenceValue(EssenceType.ARID, 2.0f));
+        registerIfBound(ModItems.OCHRE_BOLETE_HYPHAE_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.5f),
+                new EssenceValue(EssenceType.ARID, 2.5f));
+        registerIfBound(ModItems.OCHRE_BOLETE_CAP_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.5f),
+                new EssenceValue(EssenceType.ARID, 1.5f));
+        registerIfBound(ModItems.OCHRE_BOLETE_PORE_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.25f),
+                new EssenceValue(EssenceType.ARID, 1.25f));
+        registerIfBound(ModItems.OCHRE_BOLETE_TUBE_BLOCK_ITEM,
+                new EssenceValue(EssenceType.SPORE, 2.0f),
+                new EssenceValue(EssenceType.ARID, 2.0f));
+        registerIfBound(ModItems.OCHRE_BOLETE_MUSHROOM_ITEM,
+                new EssenceValue(EssenceType.SPORE, 1.5f),
+                new EssenceValue(EssenceType.ARID, 1.5f));
+
+        // Tree #1 (Beyond Pines): Aureate Blossom-Pear Wood Suite (Radiant + Aegis Materia)
+        registerIfBound(ModItems.AUREATE_PEAR_LOG_ITEM,
+                new EssenceValue(EssenceType.RADIANT, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 2.0f));
+        registerIfBound(ModItems.STRIPPED_AUREATE_PEAR_LOG_ITEM,
+                new EssenceValue(EssenceType.RADIANT, 1.75f),
+                new EssenceValue(EssenceType.AEGIS, 1.75f));
+        registerIfBound(ModItems.AUREATE_PEAR_WOOD_ITEM,
+                new EssenceValue(EssenceType.RADIANT, 2.5f),
+                new EssenceValue(EssenceType.AEGIS, 2.5f));
+        registerIfBound(ModItems.STRIPPED_AUREATE_PEAR_WOOD_ITEM,
+                new EssenceValue(EssenceType.RADIANT, 2.25f),
+                new EssenceValue(EssenceType.AEGIS, 2.25f));
+        registerIfBound(ModItems.AUREATE_PEAR_PLANKS_ITEM,
+                new EssenceValue(EssenceType.RADIANT, 0.5f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.AUREATE_PEAR_LEAVES_ITEM,
+                new EssenceValue(EssenceType.RADIANT, 0.75f),
+                new EssenceValue(EssenceType.AEGIS, 0.75f));
+        registerIfBound(ModItems.AUREATE_PEAR_SAPLING_ITEM,
+                new EssenceValue(EssenceType.RADIANT, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+
+        // Tree #2 (Beyond Pines): Blight-Thorn Hawthorn Wood Suite (Blight + Overgrowth Materia)
+        registerIfBound(ModItems.BLIGHT_THORN_LOG_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerIfBound(ModItems.STRIPPED_BLIGHT_THORN_LOG_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 1.75f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.75f));
+        registerIfBound(ModItems.BLIGHT_THORN_WOOD_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.5f));
+        registerIfBound(ModItems.STRIPPED_BLIGHT_THORN_WOOD_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 2.25f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.25f));
+        registerIfBound(ModItems.BLIGHT_THORN_PLANKS_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 0.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.5f));
+        registerIfBound(ModItems.BLIGHT_THORN_LEAVES_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 0.75f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f));
+        registerIfBound(ModItems.BLIGHT_THORN_SAPLING_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+
+        // Tree #3 (Beyond Pines): Sepulcher Weeping-Yew Wood Suite (Barrow + Nature Materia)
+        registerIfBound(ModItems.SEPULCHER_YEW_LOG_ITEM,
+                new EssenceValue(EssenceType.BARROW, 2.0f),
+                new EssenceValue(EssenceType.NATURE, 2.0f));
+        registerIfBound(ModItems.STRIPPED_SEPULCHER_YEW_LOG_ITEM,
+                new EssenceValue(EssenceType.BARROW, 1.75f),
+                new EssenceValue(EssenceType.NATURE, 1.75f));
+        registerIfBound(ModItems.SEPULCHER_YEW_WOOD_ITEM,
+                new EssenceValue(EssenceType.BARROW, 2.5f),
+                new EssenceValue(EssenceType.NATURE, 2.5f));
+        registerIfBound(ModItems.STRIPPED_SEPULCHER_YEW_WOOD_ITEM,
+                new EssenceValue(EssenceType.BARROW, 2.25f),
+                new EssenceValue(EssenceType.NATURE, 2.25f));
+        registerIfBound(ModItems.SEPULCHER_YEW_PLANKS_ITEM,
+                new EssenceValue(EssenceType.BARROW, 0.5f),
+                new EssenceValue(EssenceType.NATURE, 0.5f));
+        registerIfBound(ModItems.SEPULCHER_YEW_LEAVES_ITEM,
+                new EssenceValue(EssenceType.BARROW, 0.75f),
+                new EssenceValue(EssenceType.NATURE, 0.75f));
+        registerIfBound(ModItems.SEPULCHER_YEW_SAPLING_ITEM,
+                new EssenceValue(EssenceType.BARROW, 1.5f),
+                new EssenceValue(EssenceType.NATURE, 1.5f));
+
+        // Tree #4 (Beyond Pines): Auroral Prism-Maple Wood Suite (Aurora + Nature Materia)
+        registerIfBound(ModItems.AURORAL_MAPLE_LOG_ITEM,
+                new EssenceValue(EssenceType.AURORA, 2.0f),
+                new EssenceValue(EssenceType.NATURE, 2.0f));
+        registerIfBound(ModItems.STRIPPED_AURORAL_MAPLE_LOG_ITEM,
+                new EssenceValue(EssenceType.AURORA, 1.75f),
+                new EssenceValue(EssenceType.NATURE, 1.75f));
+        registerIfBound(ModItems.AURORAL_MAPLE_WOOD_ITEM,
+                new EssenceValue(EssenceType.AURORA, 2.5f),
+                new EssenceValue(EssenceType.NATURE, 2.5f));
+        registerIfBound(ModItems.STRIPPED_AURORAL_MAPLE_WOOD_ITEM,
+                new EssenceValue(EssenceType.AURORA, 2.25f),
+                new EssenceValue(EssenceType.NATURE, 2.25f));
+        registerIfBound(ModItems.AURORAL_MAPLE_PLANKS_ITEM,
+                new EssenceValue(EssenceType.AURORA, 0.5f),
+                new EssenceValue(EssenceType.NATURE, 0.5f));
+        registerIfBound(ModItems.AURORAL_MAPLE_LEAVES_ITEM,
+                new EssenceValue(EssenceType.AURORA, 0.75f),
+                new EssenceValue(EssenceType.NATURE, 0.75f));
+        registerIfBound(ModItems.AURORAL_MAPLE_SAPLING_ITEM,
+                new EssenceValue(EssenceType.AURORA, 1.5f),
+                new EssenceValue(EssenceType.NATURE, 1.5f));
+
+        // Tree #5 (Beyond Pines): Eclipse Ebony Wood Suite (Eclipse + Umbral Materia)
+        registerIfBound(ModItems.ECLIPSE_EBONY_LOG_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 2.0f),
+                new EssenceValue(EssenceType.UMBRAL, 2.0f));
+        registerIfBound(ModItems.STRIPPED_ECLIPSE_EBONY_LOG_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 1.75f),
+                new EssenceValue(EssenceType.UMBRAL, 1.75f));
+        registerIfBound(ModItems.ECLIPSE_EBONY_WOOD_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 2.5f),
+                new EssenceValue(EssenceType.UMBRAL, 2.5f));
+        registerIfBound(ModItems.STRIPPED_ECLIPSE_EBONY_WOOD_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 2.25f),
+                new EssenceValue(EssenceType.UMBRAL, 2.25f));
+        registerIfBound(ModItems.ECLIPSE_EBONY_PLANKS_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 0.5f),
+                new EssenceValue(EssenceType.UMBRAL, 0.5f));
+        registerIfBound(ModItems.ECLIPSE_EBONY_LEAVES_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 0.75f),
+                new EssenceValue(EssenceType.UMBRAL, 0.75f));
+        registerIfBound(ModItems.ECLIPSE_EBONY_SAPLING_ITEM,
+                new EssenceValue(EssenceType.ECLIPSE, 1.5f),
+                new EssenceValue(EssenceType.UMBRAL, 1.5f));
+
+        // Tree #6 (Beyond Pines): Zephyr Whisper-Ash Wood Suite (Air + Nature Materia)
+        registerIfBound(ModItems.ZEPHYR_ASH_LOG_ITEM,
+                new EssenceValue(EssenceType.AIR, 2.0f),
+                new EssenceValue(EssenceType.NATURE, 2.0f));
+        registerIfBound(ModItems.STRIPPED_ZEPHYR_ASH_LOG_ITEM,
+                new EssenceValue(EssenceType.AIR, 1.75f),
+                new EssenceValue(EssenceType.NATURE, 1.75f));
+        registerIfBound(ModItems.ZEPHYR_ASH_WOOD_ITEM,
+                new EssenceValue(EssenceType.AIR, 2.5f),
+                new EssenceValue(EssenceType.NATURE, 2.5f));
+        registerIfBound(ModItems.STRIPPED_ZEPHYR_ASH_WOOD_ITEM,
+                new EssenceValue(EssenceType.AIR, 2.25f),
+                new EssenceValue(EssenceType.NATURE, 2.25f));
+        registerIfBound(ModItems.ZEPHYR_ASH_PLANKS_ITEM,
+                new EssenceValue(EssenceType.AIR, 0.5f),
+                new EssenceValue(EssenceType.NATURE, 0.5f));
+        registerIfBound(ModItems.ZEPHYR_ASH_LEAVES_ITEM,
+                new EssenceValue(EssenceType.AIR, 0.75f),
+                new EssenceValue(EssenceType.NATURE, 0.75f));
+        registerIfBound(ModItems.ZEPHYR_ASH_SAPLING_ITEM,
+                new EssenceValue(EssenceType.AIR, 1.5f),
+                new EssenceValue(EssenceType.NATURE, 1.5f));
+
+        // Tree #7 (Beyond Pines): Lagoon Banyan Wood Suite (Overgrowth + Water Materia)
+        registerIfBound(ModItems.LAGOON_BANYAN_LOG_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f),
+                new EssenceValue(EssenceType.WATER, 2.0f));
+        registerIfBound(ModItems.STRIPPED_LAGOON_BANYAN_LOG_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.75f),
+                new EssenceValue(EssenceType.WATER, 1.75f));
+        registerIfBound(ModItems.LAGOON_BANYAN_WOOD_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 2.5f),
+                new EssenceValue(EssenceType.WATER, 2.5f));
+        registerIfBound(ModItems.STRIPPED_LAGOON_BANYAN_WOOD_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 2.25f),
+                new EssenceValue(EssenceType.WATER, 2.25f));
+        registerIfBound(ModItems.LAGOON_BANYAN_PLANKS_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.5f),
+                new EssenceValue(EssenceType.WATER, 0.5f));
+        registerIfBound(ModItems.LAGOON_BANYAN_LEAVES_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                new EssenceValue(EssenceType.WATER, 0.75f));
+        registerIfBound(ModItems.LAGOON_BANYAN_SAPLING_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.WATER, 1.5f));
+
+        // Tree #8 (Beyond Pines): Oasis Fan-Palm Wood Suite (Oasis + Arid Materia)
+        registerIfBound(ModItems.OASIS_PALM_LOG_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.0f),
+                new EssenceValue(EssenceType.ARID, 2.0f));
+        registerIfBound(ModItems.STRIPPED_OASIS_PALM_LOG_ITEM,
+                new EssenceValue(EssenceType.OASIS, 1.75f),
+                new EssenceValue(EssenceType.ARID, 1.75f));
+        registerIfBound(ModItems.OASIS_PALM_WOOD_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.5f),
+                new EssenceValue(EssenceType.ARID, 2.5f));
+        registerIfBound(ModItems.STRIPPED_OASIS_PALM_WOOD_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.25f),
+                new EssenceValue(EssenceType.ARID, 2.25f));
+        registerIfBound(ModItems.OASIS_PALM_PLANKS_ITEM,
+                new EssenceValue(EssenceType.OASIS, 0.5f),
+                new EssenceValue(EssenceType.ARID, 0.5f));
+        registerIfBound(ModItems.OASIS_PALM_LEAVES_ITEM,
+                new EssenceValue(EssenceType.OASIS, 0.75f),
+                new EssenceValue(EssenceType.ARID, 0.75f));
+        registerIfBound(ModItems.OASIS_PALM_SAPLING_ITEM,
+                new EssenceValue(EssenceType.OASIS, 1.5f),
+                new EssenceValue(EssenceType.ARID, 1.5f));
+
+        // Tree #9 (Beyond Pines): Canyon Mesquite Wood Suite (Arid + Dust Materia)
+        registerIfBound(ModItems.CANYON_MESQUITE_LOG_ITEM,
+                new EssenceValue(EssenceType.ARID, 2.0f),
+                new EssenceValue(EssenceType.DUST, 2.0f));
+        registerIfBound(ModItems.STRIPPED_CANYON_MESQUITE_LOG_ITEM,
+                new EssenceValue(EssenceType.ARID, 1.75f),
+                new EssenceValue(EssenceType.DUST, 1.75f));
+        registerIfBound(ModItems.CANYON_MESQUITE_WOOD_ITEM,
+                new EssenceValue(EssenceType.ARID, 2.5f),
+                new EssenceValue(EssenceType.DUST, 2.5f));
+        registerIfBound(ModItems.STRIPPED_CANYON_MESQUITE_WOOD_ITEM,
+                new EssenceValue(EssenceType.ARID, 2.25f),
+                new EssenceValue(EssenceType.DUST, 2.25f));
+        registerIfBound(ModItems.CANYON_MESQUITE_PLANKS_ITEM,
+                new EssenceValue(EssenceType.ARID, 0.5f),
+                new EssenceValue(EssenceType.DUST, 0.5f));
+        registerIfBound(ModItems.CANYON_MESQUITE_LEAVES_ITEM,
+                new EssenceValue(EssenceType.ARID, 0.75f),
+                new EssenceValue(EssenceType.DUST, 0.75f));
+        registerIfBound(ModItems.CANYON_MESQUITE_SAPLING_ITEM,
+                new EssenceValue(EssenceType.ARID, 1.5f),
+                new EssenceValue(EssenceType.DUST, 1.5f));
+
+        // Tree #10 (Beyond Pines, Final #18/18): Soulfire Char-Ash Wood Suite (Soulfire + Nether Materia)
+        registerIfBound(ModItems.SOULFIRE_ASH_LOG_ITEM,
+                new EssenceValue(EssenceType.SOULFIRE, 2.0f),
+                new EssenceValue(EssenceType.NETHER, 2.0f));
+        registerIfBound(ModItems.STRIPPED_SOULFIRE_ASH_LOG_ITEM,
+                new EssenceValue(EssenceType.SOULFIRE, 1.75f),
+                new EssenceValue(EssenceType.NETHER, 1.75f));
+        registerIfBound(ModItems.SOULFIRE_ASH_WOOD_ITEM,
+                new EssenceValue(EssenceType.SOULFIRE, 2.5f),
+                new EssenceValue(EssenceType.NETHER, 2.5f));
+        registerIfBound(ModItems.STRIPPED_SOULFIRE_ASH_WOOD_ITEM,
+                new EssenceValue(EssenceType.SOULFIRE, 2.25f),
+                new EssenceValue(EssenceType.NETHER, 2.25f));
+        registerIfBound(ModItems.SOULFIRE_ASH_PLANKS_ITEM,
+                new EssenceValue(EssenceType.SOULFIRE, 0.5f),
+                new EssenceValue(EssenceType.NETHER, 0.5f));
+        registerIfBound(ModItems.SOULFIRE_ASH_LEAVES_ITEM,
+                new EssenceValue(EssenceType.SOULFIRE, 0.75f),
+                new EssenceValue(EssenceType.NETHER, 0.75f));
+        registerIfBound(ModItems.SOULFIRE_ASH_SAPLING_ITEM,
+                new EssenceValue(EssenceType.SOULFIRE, 1.5f),
+                new EssenceValue(EssenceType.NETHER, 1.5f));
+
+        // Biome 31: 3.31 Amber Pine-Vale (Pure Oasis + Taiga Materia)
+        registerIfBound(ModItems.RESINOUS_PINE_DUFF_ITEM,
+                new EssenceValue(EssenceType.OASIS, 1.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+        registerIfBound(ModItems.SEEPING_PINE_PITCH_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+        registerIfBound(ModItems.AMBER_SUNDEW_ITEM,
+                new EssenceValue(EssenceType.OASIS, 2.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+        registerIfBound(ModItems.FOSSILIZED_AMBER_INCLUSION,
+                new EssenceValue(EssenceType.OASIS, 3.0f),
+                new EssenceValue(EssenceType.TAIGA, 2.0f));
+        registerIfBound(ModItems.PINE_ROSIN_BEAD,
+                new EssenceValue(EssenceType.OASIS, 1.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+        registerIfBound(ModItems.AMBER_VALE_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.OASIS, 4.0f),
+                new EssenceValue(EssenceType.TAIGA, 3.0f));
+        registerIfBound(ModItems.RESIN_TREAD_BOOTS,
+                new EssenceValue(EssenceType.OASIS, 6.0f),
+                new EssenceValue(EssenceType.TAIGA, 6.0f));
+        registerIfBound(ModItems.STICKY_PITCH_BOLA,
+                new EssenceValue(EssenceType.OASIS, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.0f));
+
+        // Biome 32: 3.32 Dust-Scoured Alpine (Pure Dust + Aegis Materia)
+        registerIfBound(ModItems.WIND_SCOURED_LOESS_ITEM,
+                new EssenceValue(EssenceType.DUST, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.ABRASIVE_GRIT_DRIFT_ITEM,
+                new EssenceValue(EssenceType.DUST, 2.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+        registerIfBound(ModItems.SCOURED_GRIT_SHARD,
+                new EssenceValue(EssenceType.DUST, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+        registerIfBound(ModItems.SCOURING_GRIT_POT,
+                new EssenceValue(EssenceType.DUST, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+
+        // Biome 33: 3.33 Blood-Stone Ridges & Shared Sanguine Flora (Pure Blood + Aegis Materia)
+        registerIfBound(ModItems.SANGUINE_STONE_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 2.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+        registerIfBound(ModItems.CRIMSON_RIDGE_MOSS_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.TALL_SANGUINE_LILY_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 3.0f));
+        registerIfBound(ModItems.SANGUINE_CHALICE_BLOOM_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 2.0f));
+        registerIfBound(ModItems.CRIMSON_VEIN_FERN_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 1.5f));
+        registerIfBound(ModItems.SANGUINE_CLIFF_TENDRIL_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.HEMATITE_SPURGE_ITEM,
+                new EssenceValue(EssenceType.BLOOD, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.SANGUINE_HEMATITE_SHARD,
+                new EssenceValue(EssenceType.BLOOD, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.HEMATITE_RIDGE_SPIKE,
+                new EssenceValue(EssenceType.BLOOD, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+
+        // Biome 34: 3.34 Astral Valleys & Shared Astral/Taiga Flora (Pure Astral + Taiga Materia)
+        registerIfBound(ModItems.STAR_SPARKLE_GRASS_BLOCK_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.0f));
+        registerIfBound(ModItems.STARLIT_TAIGA_LOAM_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 1.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+        registerIfBound(ModItems.ASTRAL_LUPINE_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+        registerIfBound(ModItems.SILVER_STAR_FERN_ITEM,
+                new EssenceValue(EssenceType.TAIGA, 1.5f),
+                new EssenceValue(EssenceType.ASTRAL, 1.0f));
+        registerIfBound(ModItems.STAR_DEW_BEARD_MOSS_ITEM,
+                new EssenceValue(EssenceType.ASTRAL, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.0f));
+        registerIfBound(ModItems.STAR_STRIDER_BOOTS,
+                new EssenceValue(EssenceType.ASTRAL, 6.0f),
+                new EssenceValue(EssenceType.TAIGA, 4.0f));
+        registerIfBound(ModItems.STARDUST_FLARE_DART,
+                new EssenceValue(EssenceType.ASTRAL, 1.5f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+
+        registerIfBound(ModItems.ALPINE_EDELWEISS_ITEM,
+                new EssenceValue(EssenceType.AURA, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.AURA_WIND_BELL_ITEM,
+                new EssenceValue(EssenceType.AURA, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.5f));
+        registerIfBound(ModItems.ZEPHYR_RIBBON_VINE_ITEM,
+                new EssenceValue(EssenceType.AURA, 2.0f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
+        registerIfBound(ModItems.ZEPHYR_GALE_DISC,
+                new EssenceValue(EssenceType.AURA, 1.5f),
+                new EssenceValue(EssenceType.AEGIS, 1.0f));
     }
 }

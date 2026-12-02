@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "entropica:block/oasis_palm_planks"
+  }
+}

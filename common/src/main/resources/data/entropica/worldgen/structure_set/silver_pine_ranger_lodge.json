@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:silver_pine_ranger_lodge",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 19031901,
+    "spacing": 16,
+    "separation": 6
+  }
+}

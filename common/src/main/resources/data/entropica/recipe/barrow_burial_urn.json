@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    " S ",
+    "TBT",
+    " T "
+  ],
+  "key": {
+    "S": "minecraft:cobbled_deepslate",
+    "T": "minecraft:terracotta",
+    "B": "minecraft:bone_meal"
+  },
+  "result": {
+    "id": "entropica:barrow_burial_urn",
+    "count": 2
+  }
+}

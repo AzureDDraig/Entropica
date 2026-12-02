@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TAT",
+    "GRG",
+    "THT"
+  ],
+  "key": {
+    "T": "minecraft:tuff_brick_slab",
+    "A": "entropica:arcanite_ingot",
+    "G": "entropica:aegis_glass_pane",
+    "R": "entropica:runic_aegis_shell_shard",
+    "H": "minecraft:torch"
+  },
+  "result": {
+    "id": "entropica:aegis_scree_lantern",
+    "count": 1
+  }
+}

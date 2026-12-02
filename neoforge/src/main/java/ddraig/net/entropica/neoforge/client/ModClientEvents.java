@@ -329,11 +329,24 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntityTypes.GLAZED_SPORE_BOMB.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SILICA_GLASS_SCARAB.get(), ddraig.net.entropica.client.renderer.silica_glass_scarab.SilicaGlassScarabRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.MIRAGE_DECOY_PRISM.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.REFRACTIVE_SUN_SPEAR.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.STICKY_PITCH_BOLA.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.SCOURING_GRIT_POT.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.HEMATITE_RIDGE_SPIKE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.STARDUST_FLARE_DART.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.ZEPHYR_GALE_DISC.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.MUD_LURKER_SALAMANDER.get(), ddraig.net.entropica.client.renderer.mud_lurker_salamander.MudLurkerSalamanderRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DUST_CORE_GOLEM.get(), ddraig.net.entropica.client.renderer.dust_core_golem.DustCoreGolemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SANGUINE_SEA_ANGEL.get(), ddraig.net.entropica.client.renderer.sanguine_sea_angel.SanguineSeaAngelRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BLOOD_FROST_DART.get(), ddraig.net.entropica.client.renderer.projectile.BloodFrostDartRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.STARLIGHT_NAUTILUS.get(), ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.CLOUD_PLUME_JACKALOPE.get(), ddraig.net.entropica.client.renderer.cloud_plume_jackalope.CloudPlumeJackalopeRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.ARCTIC_LYNX.get(), ddraig.net.entropica.client.renderer.arctic_lynx.ArcticLynxRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.AEGIS_TORTOISE.get(), ddraig.net.entropica.client.renderer.aegis_tortoise.AegisTortoiseRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.ECLIPSE_IBEX.get(), ddraig.net.entropica.client.renderer.eclipse_ibex.EclipseIbexRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.VAPOR_MIST_WOLF.get(), ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.BOREAL_MIRE_BADGER.get(), ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.VOID_ROOT_MAW_LIZARD.get(), ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardRenderer::new);
     }
 
     @SubscribeEvent
@@ -354,6 +367,18 @@ public class ModClientEvents {
 
     @SubscribeEvent
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> {
+            if (tintIndex == 0 && pos != null) {
+                net.minecraft.world.level.Level clientLevel = (level instanceof net.minecraft.world.level.Level l)
+                        ? l
+                        : net.minecraft.client.Minecraft.getInstance().level;
+                if (clientLevel != null) {
+                    return ddraig.net.entropica.block.MateriaEchoFruitBlock.getAspectForBiome(clientLevel, pos).getColorInt();
+                }
+            }
+            return 0xFFFFFF;
+        }, ModBlocks.MATERIA_ECHO_FRUIT.get());
+
         event.register((state, level, pos, tintIndex) -> {
             if (tintIndex == 0) {
                 return ddraig.net.entropica.client.AmbientEssenceTintRegistry.getAmbientEssenceColor(level, pos);
@@ -489,6 +514,13 @@ public class ModClientEvents {
         event.registerLayerDefinition(ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel.BABY_LAYER_LOCATION, ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel::createBabyBodyLayer);
         event.registerLayerDefinition(ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel.SADDLE_LAYER_LOCATION, ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel::createSaddleLayer);
         event.registerLayerDefinition(ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel.ARMOR_LAYER_LOCATION, ddraig.net.entropica.client.renderer.starlight_nautilus.StarlightNautilusModel::createArmorLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.cloud_plume_jackalope.CloudPlumeJackalopeModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.cloud_plume_jackalope.CloudPlumeJackalopeModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.arctic_lynx.ArcticLynxModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.arctic_lynx.ArcticLynxModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.aegis_tortoise.AegisTortoiseModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.aegis_tortoise.AegisTortoiseModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.eclipse_ibex.EclipseIbexModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.eclipse_ibex.EclipseIbexModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -642,7 +674,174 @@ public class ModClientEvents {
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.RIME_STAR_TUSSOCK.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_RIME_STAR_TUSSOCK.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CELESTIAL_ORRERY_LANTERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+            // Biome 18 (2.18 Aura-Glazed Peak) Translucent & Cutout Render Layers
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CLOUD_BANK_BLOCK.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AURA_DRIFT_SEDGE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_AURA_DRIFT_SEDGE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+            // Biome 19 (3.19 Silver-Pine Taiga) Cutout Render Layers
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SILVER_PINE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SILVER_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SILVER_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SILVER_NEEDLE_CARPET.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SILVER_WINTERGREEN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SILVER_WINTERGREEN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SILVER_PINE_LANTERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+            // Biome 20 (3.20 Cragged Scree) Cutout Render Layers
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.QUARTZ_SAXIFRAGE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_QUARTZ_SAXIFRAGE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AEGIS_SCREE_LANTERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+            // Biome 21 (3.21 Shaded Ridge) Cutout Render Layers
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SMALL_VOID_QUARTZ_BUD.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.MEDIUM_VOID_QUARTZ_BUD.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.LARGE_VOID_QUARTZ_BUD.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.VOID_QUARTZ_CLUSTER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECLIPSE_RIDGE_LANTERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.PENUMBRA_BELLWORT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_PENUMBRA_BELLWORT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+            // Biome 22 (3.22 Vaporous Alpine) Cutout Render Layers
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ALPINE_VAPOR_LANTERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ALPINE_MIST_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ALPINE_MIST_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+            // Biome 23 (3.23 Boreal Heath) Cutout Render Layers
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BOREAL_HEATHER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_BOREAL_HEATHER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.PEAT_WARD_LANTERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+            // Biome 26 (3.26 Void-Cracked Alpine) Cutout Render Layers
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.VOID_WEAVER_VINE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.NULL_FIELD_BRAMBLE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_NULL_FIELD_BRAMBLE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AMBER_PINE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AMBER_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_AMBER_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AMBER_PINE_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AMBER_PINE_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BARROW_PINE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BARROW_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_BARROW_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BARROW_PINE_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BARROW_PINE_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BRISTLECONE_PINE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BRISTLECONE_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_BRISTLECONE_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BRISTLECONE_PINE_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BRISTLECONE_PINE_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ASTRAL_PINE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ASTRAL_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ASTRAL_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ASTRAL_PINE_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ASTRAL_PINE_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_PINE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SANGUINE_PINE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_PINE_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_PINE_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.VERDANT_PARASOL_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_VERDANT_PARASOL_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ABYSSAL_LANTERN_CAP_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ABYSSAL_LANTERN_CAP_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.OCHRE_BOLETE_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_OCHRE_BOLETE_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AUREATE_PEAR_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AUREATE_PEAR_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_AUREATE_PEAR_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AUREATE_PEAR_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AUREATE_PEAR_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BLIGHT_THORN_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BLIGHT_THORN_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_BLIGHT_THORN_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BLIGHT_THORN_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BLIGHT_THORN_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SEPULCHER_YEW_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SEPULCHER_YEW_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SEPULCHER_YEW_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SEPULCHER_YEW_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SEPULCHER_YEW_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AURORAL_MAPLE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AURORAL_MAPLE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_AURORAL_MAPLE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AURORAL_MAPLE_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AURORAL_MAPLE_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECLIPSE_EBONY_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECLIPSE_EBONY_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ECLIPSE_EBONY_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECLIPSE_EBONY_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECLIPSE_EBONY_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_ASH_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_ASH_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ZEPHYR_ASH_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_ASH_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_ASH_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.LAGOON_BANYAN_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.LAGOON_BANYAN_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_LAGOON_BANYAN_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.LAGOON_BANYAN_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.LAGOON_BANYAN_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.OASIS_PALM_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.OASIS_PALM_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_OASIS_PALM_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.OASIS_PALM_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.OASIS_PALM_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CANYON_MESQUITE_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CANYON_MESQUITE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_CANYON_MESQUITE_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CANYON_MESQUITE_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CANYON_MESQUITE_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SOULFIRE_ASH_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SOULFIRE_ASH_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SOULFIRE_ASH_SAPLING.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SOULFIRE_ASH_DOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SOULFIRE_ASH_TRAPDOOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.TALL_SANGUINE_LILY.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_CHALICE_BLOOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SANGUINE_CHALICE_BLOOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CRIMSON_VEIN_FERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_CRIMSON_VEIN_FERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_CLIFF_TENDRIL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_CLIFF_TENDRIL_PLANT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.HEMATITE_SPURGE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_HEMATITE_SPURGE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ASTRAL_LUPINE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ASTRAL_LUPINE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SILVER_STAR_FERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SILVER_STAR_FERN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.STAR_DEW_BEARD_MOSS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.STAR_DEW_BEARD_MOSS_PLANT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ALPINE_EDELWEISS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ALPINE_EDELWEISS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AURA_WIND_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_AURA_WIND_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_RIBBON_VINE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_RIBBON_VINE_PLANT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.STATIC_SPEAR_GRASS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_STATIC_SPEAR_GRASS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            for (net.minecraft.world.level.block.Block cutoutWood : java.util.List.of(
+                    ModBlocks.RUBBER_DOOR.get(), ModBlocks.RUBBER_TRAPDOOR.get(), ModBlocks.POTTED_RUBBER_SAPLING.get(),
+                    ModBlocks.ASTRAL_VEIL_WILLOW_DOOR.get(), ModBlocks.ASTRAL_VEIL_WILLOW_TRAPDOOR.get(), ModBlocks.POTTED_ASTRAL_VEIL_WILLOW_SAPLING.get(),
+                    ModBlocks.VOID_BLIGHT_MANGROVE_DOOR.get(), ModBlocks.VOID_BLIGHT_MANGROVE_TRAPDOOR.get(), ModBlocks.POTTED_VOID_BLIGHT_MANGROVE_SAPLING.get(),
+                    ModBlocks.SILVER_PINE_DOOR.get(), ModBlocks.SILVER_PINE_TRAPDOOR.get(),
+                    ModBlocks.AMBER_DOOR.get(), ModBlocks.AMBER_TRAPDOOR.get(), ModBlocks.POTTED_AMBER_SAPLING.get(),
+                    ModBlocks.PYRE_ASH_CEDAR_DOOR.get(), ModBlocks.PYRE_ASH_CEDAR_TRAPDOOR.get(), ModBlocks.POTTED_PYRE_ASH_CEDAR_SAPLING.get(),
+                    ModBlocks.ABYSSAL_SPORE_CYPRESS_DOOR.get(), ModBlocks.ABYSSAL_SPORE_CYPRESS_TRAPDOOR.get(), ModBlocks.POTTED_ABYSSAL_SPORE_CYPRESS_SAPLING.get(),
+                    ModBlocks.STARLIGHT_AETHER_BIRCH_DOOR.get(), ModBlocks.STARLIGHT_AETHER_BIRCH_TRAPDOOR.get(), ModBlocks.POTTED_STARLIGHT_AETHER_BIRCH_SAPLING.get(),
+                    ModBlocks.BLOOD_ROOT_IRON_OAK_DOOR.get(), ModBlocks.BLOOD_ROOT_IRON_OAK_TRAPDOOR.get(), ModBlocks.POTTED_BLOOD_ROOT_IRON_OAK_SAPLING.get(),
+                    ModBlocks.MATERIA_ECHO_DOOR.get(), ModBlocks.MATERIA_ECHO_TRAPDOOR.get(), ModBlocks.POTTED_MATERIA_ECHO_SAPLING.get()
+            )) {
+                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(cutoutWood, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            }
         });
+    }
+
+    @SubscribeEvent
+    public static void onRegisterRenderPipelines(net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(ddraig.net.entropica.client.worldgen.BiomeRenderTypes.skyTexturedCloudsPipeline());
+        event.registerPipeline(ddraig.net.entropica.client.renderer.SpellVfxRenderTypes.spellAdditiveGlowPipeline());
     }
 
     private static void unusedAnchor() {
@@ -720,6 +919,24 @@ public class ModClientEvents {
                 mc.getDeltaTracker().getGameTimeDeltaTicks()
             );
             ddraig.net.entropica.client.worldgen.BiomeVolumetricFogRenderer.renderVolumetricFog(
+                poseStack,
+                event.getModelViewMatrix(),
+                mc.gameRenderer.getMainCamera(),
+                mc.getDeltaTracker().getGameTimeDeltaTicks()
+            );
+            ddraig.net.entropica.client.worldgen.VoidFissureOutpourRenderer.renderFissureOutpour(
+                poseStack,
+                event.getModelViewMatrix(),
+                mc.gameRenderer.getMainCamera(),
+                mc.getDeltaTracker().getGameTimeDeltaTicks()
+            );
+            ddraig.net.entropica.client.worldgen.GeyserVolumetricPlumeRenderer.renderGeyserPlumes(
+                poseStack,
+                event.getModelViewMatrix(),
+                mc.gameRenderer.getMainCamera(),
+                mc.getDeltaTracker().getGameTimeDeltaTicks()
+            );
+            ddraig.net.entropica.client.worldgen.LightningPeakThundercloudRenderer.renderThunderclouds(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),

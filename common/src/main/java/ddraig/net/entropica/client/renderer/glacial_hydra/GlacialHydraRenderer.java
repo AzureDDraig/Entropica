@@ -7,10 +7,11 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 public class GlacialHydraRenderer extends MobRenderer<GlacialHydraEntity, GlacialHydraRenderState, GlacialHydraModel> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/glacial_hydra/glacial_hydra.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            Entropica.MODID, "textures/entity/glacial_hydra/glacial_hydra.png");
 
     public GlacialHydraRenderer(EntityRendererProvider.Context context) {
-        super(context, new GlacialHydraModel(context.bakeLayer(GlacialHydraModel.LAYER_LOCATION)), 0.9F);
+        super(context, new GlacialHydraModel(context.bakeLayer(GlacialHydraModel.LAYER_LOCATION)), 1.2F);
     }
 
     @Override
@@ -23,7 +24,9 @@ public class GlacialHydraRenderer extends MobRenderer<GlacialHydraEntity, Glacia
         super.extractRenderState(entity, state, partialTick);
         state.idleAnimationState.copyFrom(entity.idleAnimationState);
         state.walkAnimationState.copyFrom(entity.walkAnimationState);
+        state.swimAnimationState.copyFrom(entity.swimAnimationState);
         state.attackAnimationState.copyFrom(entity.attackAnimationState);
+        state.rangedAttackAnimationState.copyFrom(entity.rangedAttackAnimationState);
     }
 
     @Override

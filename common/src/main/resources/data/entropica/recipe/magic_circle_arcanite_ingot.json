@@ -1,14 +1,10 @@
 {
   "type": "entropica:magic_circle",
   "inputs": [
-    {
-      "item": "minecraft:iron_ingot"
-    }
+    "minecraft:iron_ingot"
   ],
   "runes": [
-    {
-      "item": "entropica:rune_uruz"
-    }
+    "entropica:rune_uruz"
   ],
   "essences": {
     "regular": 50

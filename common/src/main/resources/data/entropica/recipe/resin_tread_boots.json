@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "resin_tread_boots",
+  "pattern": [
+    "I P",
+    "L L"
+  ],
+  "key": {
+    "I": "entropica:fossilized_amber_inclusion",
+    "P": "entropica:amber_pine_planks",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "entropica:resin_tread_boots",
+    "count": 1
+  }
+}

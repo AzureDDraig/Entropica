@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "void_quartz_block",
+  "pattern": [
+    "QA",
+    "AQ"
+  ],
+  "key": {
+    "Q": "minecraft:quartz",
+    "A": "entropica:aegis_quartz"
+  },
+  "result": {
+    "id": "entropica:void_quartz_block",
+    "count": 2
+  }
+}

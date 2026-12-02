@@ -7,9 +7,9 @@
     " F "
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "C": { "item": "minecraft:coal" },
-    "F": { "item": "entropica:pure_optic_fiber" }
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:coal",
+    "F": "entropica:pure_optic_fiber"
   },
   "result": {
     "id": "entropica:steel_lamp_post",

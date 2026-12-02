@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "entropica:aetheric_birch_bark"
-    }
+    "entropica:aetheric_birch_bark"
   ],
   "result": {
     "count": 2,

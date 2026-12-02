@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "entropica:block/lagoon_banyan_door_bottom",
+    "top": "entropica:block/lagoon_banyan_door_top"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "entropica:block/canyon_mesquite_planks",
+    "top": "entropica:block/canyon_mesquite_planks",
+    "side": "entropica:block/canyon_mesquite_planks"
+  }
+}

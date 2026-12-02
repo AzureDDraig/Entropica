@@ -6,9 +6,7 @@
     "#"
   ],
   "key": {
-    "#": {
-      "item": "entropica:astral_marble_slab"
-    }
+    "#": "entropica:astral_marble_slab"
   },
   "result": {
     "id": "entropica:chiseled_astral_marble",

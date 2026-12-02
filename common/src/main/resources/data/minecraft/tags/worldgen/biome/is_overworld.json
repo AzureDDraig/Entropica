@@ -16,6 +16,25 @@
     "entropica:mirage_glacier",
     "entropica:oasis_floes",
     "entropica:dust_crusted_bergs",
-    "entropica:astral_skerries"
+    "entropica:blood_ice_shallows",
+    "entropica:astral_skerries",
+    "entropica:aura_glazed_peak",
+    "entropica:silver_pine_taiga",
+    "entropica:cragged_scree",
+    "entropica:shaded_ridge",
+    "entropica:vaporous_alpine",
+    "entropica:boreal_heath",
+    "entropica:lightning_peak",
+    "entropica:frost_tomb_barrow",
+    "entropica:void_cracked_alpine",
+    "entropica:luminous_crags",
+    "entropica:storm_swept_ridges",
+    "entropica:spore_wood_alpine",
+    "entropica:mirage_crags",
+    "entropica:amber_pine_vale",
+    "entropica:dust_scoured_alpine",
+    "entropica:blood_stone_ridges",
+    "entropica:astral_valleys",
+    "entropica:aura_alpine"
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "entropica:amber_pine_leaves",
+    "entropica:barrow_pine_leaves",
+    "entropica:bristlecone_pine_leaves",
+    "entropica:astral_pine_leaves",
+    "entropica:sanguine_pine_leaves",
+    "entropica:aureate_pear_leaves",
+    "entropica:blight_thorn_leaves",
+    "entropica:sepulcher_yew_leaves",
+    "entropica:auroral_maple_leaves",
+    "entropica:eclipse_ebony_leaves",
+    "entropica:zephyr_ash_leaves",
+    "entropica:lagoon_banyan_leaves",
+    "entropica:oasis_palm_leaves",
+    "entropica:canyon_mesquite_leaves",
+    "entropica:soulfire_ash_leaves",
+    "entropica:rubber_leaves",
+    "entropica:astral_veil_willow_leaves",
+    "entropica:void_blight_mangrove_leaves",
+    "entropica:silver_pine_leaves",
+    "entropica:amber_leaves",
+    "entropica:pyre_ash_cedar_leaves",
+    "entropica:abyssal_spore_cypress_leaves",
+    "entropica:starlight_aether_birch_leaves",
+    "entropica:blood_root_iron_oak_leaves",
+    "entropica:materia_echo_leaves"
+  ]
+}

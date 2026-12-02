@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "entropica:silver_pine_sapling",
+    "entropica:amber_pine_sapling",
+    "entropica:barrow_pine_sapling",
+    "entropica:bristlecone_pine_sapling",
+    "entropica:astral_pine_sapling",
+    "entropica:sanguine_pine_sapling",
+    "entropica:aureate_pear_sapling",
+    "entropica:blight_thorn_sapling",
+    "entropica:sepulcher_yew_sapling",
+    "entropica:auroral_maple_sapling",
+    "entropica:eclipse_ebony_sapling",
+    "entropica:zephyr_ash_sapling",
+    "entropica:lagoon_banyan_sapling",
+    "entropica:oasis_palm_sapling",
+    "entropica:canyon_mesquite_sapling",
+    "entropica:soulfire_ash_sapling",
+    "entropica:rubber_sapling",
+    "entropica:astral_veil_willow_sapling",
+    "entropica:void_blight_mangrove_sapling",
+    "entropica:amber_sapling",
+    "entropica:pyre_ash_cedar_sapling",
+    "entropica:abyssal_spore_cypress_sapling",
+    "entropica:starlight_aether_birch_sapling",
+    "entropica:blood_root_iron_oak_sapling",
+    "entropica:materia_echo_sapling"
+  ]
+}

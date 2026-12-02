@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "entropica:silent_striders"
+    "entropica:silent_striders",
+    "entropica:rift_boots",
+    "entropica:gale_anchor_crampons",
+    "entropica:spore_stalker_moccasins",
+    "entropica:mirage_step_boots",
+    "entropica:resin_tread_boots",
+    "entropica:star_strider_boots"
   ]
 }

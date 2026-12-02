@@ -5,9 +5,7 @@
     "#"
   ],
   "key": {
-    "#": {
-      "item": "entropica:pyre_ash_cedar_slab"
-    }
+    "#": "entropica:pyre_ash_cedar_slab"
   },
   "result": {
     "count": 2,

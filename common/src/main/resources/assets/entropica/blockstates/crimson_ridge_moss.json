@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/crimson_ridge_moss"
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_1"
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_2"
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_3"
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/crimson_ridge_moss_3",
+        "y": 270
+      }
+    ]
+  }
+}

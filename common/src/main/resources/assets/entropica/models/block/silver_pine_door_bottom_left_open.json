@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left_open",
+  "textures": {
+    "bottom": "entropica:block/silver_pine_door_bottom",
+    "top": "entropica:block/silver_pine_door_top"
+  }
+}

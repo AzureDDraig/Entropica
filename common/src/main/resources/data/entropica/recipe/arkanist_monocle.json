@@ -1,17 +1,11 @@
 {
   "type": "entropica:magic_circle",
   "inputs": [
-    {
-      "item": "minecraft:copper_ingot"
-    },
-    {
-      "item": "minecraft:chain"
-    }
+    "minecraft:copper_ingot",
+    "minecraft:chain"
   ],
   "runes": [
-    {
-      "item": "entropica:rune_ansuz"
-    }
+    "entropica:rune_ansuz"
   ],
   "essences": {
     "regular": 50,

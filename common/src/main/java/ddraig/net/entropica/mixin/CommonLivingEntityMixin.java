@@ -51,6 +51,14 @@ public abstract class CommonLivingEntityMixin {
             } else if (data.getLong(SpellLingeringZoneManager.TAG_ARID_VEIL_UNTIL).orElse(0L) > now) {
                 cir.setReturnValue(cir.getReturnValueD() * 0.50D);
             }
+
+            // Biome #22 Vapor Veil (-55% / -75% in rain, water, or mist) & Mist-Veil Fern crouch stealth (-50%)
+            double vaporVeilMult = ddraig.net.entropica.effect.VaporVeilMobEffect.getVisibilityMultiplier(self);
+            if (vaporVeilMult < 1.0D) {
+                cir.setReturnValue(cir.getReturnValueD() * vaporVeilMult);
+            } else if (ddraig.net.entropica.block.biome2.MistVeilFernBlock.hasMistFernCrouchStealth(self)) {
+                cir.setReturnValue(cir.getReturnValueD() * 0.50D);
+            }
         }
     }
 
@@ -107,6 +115,8 @@ public abstract class CommonLivingEntityMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void entropica$tickBiomeEnvironmentalPhysics(CallbackInfo ci) {
-        ddraig.net.entropica.worldgen.biome.EntropicaBiomeEnvironmentHandler.tickLivingEntity((LivingEntity) (Object) this);
+        LivingEntity self = (LivingEntity) (Object) this;
+        ddraig.net.entropica.worldgen.biome.EntropicaBiomeEnvironmentHandler.tickLivingEntity(self);
+        ddraig.net.entropica.item.biome18.CloudStepCramponsItem.tickCramponMovement(self);
     }
 }

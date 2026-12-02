@@ -1,0 +1,7 @@
+{
+  "type": "entropica:cliffside_canopy_spore_walk",
+  "biomes": "#entropica:has_structure/cliffside_canopy_spore_walk",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

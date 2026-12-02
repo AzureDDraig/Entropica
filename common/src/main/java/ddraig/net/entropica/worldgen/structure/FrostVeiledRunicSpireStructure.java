@@ -40,44 +40,20 @@ public class FrostVeiledRunicSpireStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int oceanFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        // Reject deep open water columns; require a solid glacier shelf or cliff terrace above sea level
-        if (oceanFloorY < 62 || surfaceY - oceanFloorY > 3) {
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestDryLandSite(
+                context, 6, 6, 62, 248, 56, 3, 4, 30);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 6, centerZ - 6, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 6, centerZ - 6, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 6, centerZ + 6, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 6, centerZ + 6, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        int minCornerY = Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE));
-        int maxCornerY = Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE));
-        // Allow up to 28 blocks corner relief so Spires can anchor onto Silent Fjord basalt cliff terraces (Y=63..120) as well as Blue-Glacier Shelves
-        if (minCornerY < 58 || maxCornerY - minCornerY > 28) {
-            return Optional.empty();
-        }
-
-        int baseY = Mth.clamp(Math.min(surfaceY, (minCornerY + maxCornerY) / 2), 63, 120);
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int baseY = Mth.clamp(Math.min(site.surfaceCenter(), (site.minFloor() + site.maxFloor()) / 2), 63, 240);
         if (baseY + 48 >= context.heightAccessor().getMaxY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, baseY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), baseY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new FrostVeiledRunicSpirePiece(centerX, baseY, centerZ))));
+                builder.addPiece(new FrostVeiledRunicSpirePiece(site.x(), baseY, site.z()))));
     }
 
     @Override

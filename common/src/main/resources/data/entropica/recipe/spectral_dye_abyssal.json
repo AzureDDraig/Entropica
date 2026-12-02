@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:glass_bottle"
-    },
-    {
-      "item": "entropica:abyssal_tendril"
-    }
+    "minecraft:glass_bottle",
+    "entropica:abyssal_tendril"
   ],
   "result": {
     "count": 1,

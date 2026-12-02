@@ -5,9 +5,7 @@
     "#"
   ],
   "key": {
-    "#": {
-      "item": "entropica:starlight_aether_birch_slab"
-    }
+    "#": "entropica:starlight_aether_birch_slab"
   },
   "result": {
     "count": 2,

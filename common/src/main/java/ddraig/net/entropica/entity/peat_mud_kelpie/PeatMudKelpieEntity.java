@@ -92,7 +92,7 @@ public class PeatMudKelpieEntity extends PathfinderMob {
             SynchedEntityData.defineId(PeatMudKelpieEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_MUD_SPLASH = 4;
-    private static final byte EVENT_REAR = 62;
+    private static final byte EVENT_REAR = 72;
 
     private static final int MUD_SPLASH_DURATION_TICKS = 27; // 1.35s animation
     private static final int MUD_SPLASH_COOLDOWN_TICKS = 45;
@@ -130,7 +130,8 @@ public class PeatMudKelpieEntity extends PathfinderMob {
                 .add(Attributes.MOVEMENT_SPEED, 0.28D)
                 .add(Attributes.ARMOR, 2.0D)
                 .add(Attributes.FOLLOW_RANGE, 20.0D)
-                .add(Attributes.STEP_HEIGHT, 1.0D);
+                .add(Attributes.STEP_HEIGHT, 1.0D)
+                .add(Attributes.TEMPT_RANGE, 10.0D);
     }
 
     @Override

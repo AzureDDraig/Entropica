@@ -63,7 +63,10 @@ public class FrozenSporeMossBlock extends Block implements BonemealableBlock {
             }
             if (SporeFilterMaskItem.hasSporeFilterMask(living)
                     || SporeClarityEffect.hasSporeClarity(living)
-                    || CryoSporeCenserBlock.isProtectedByCenser(level, pos)) {
+                    || ddraig.net.entropica.effect.MycelialWardEffect.hasMycelialWard(living)
+                    || ddraig.net.entropica.item.biome29.SporeStalkerMoccasinsItem.hasSporeStalkerMoccasins(living)
+                    || CryoSporeCenserBlock.isProtectedByCenser(level, pos)
+                    || ddraig.net.entropica.block.biome29.SporeWardenLanternBlock.isProtectedByLantern(level, pos)) {
                 return;
             }
 

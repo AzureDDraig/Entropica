@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "key": {
+    "L": "entropica:stripped_soulfire_ash_log"
+  },
+  "result": {
+    "id": "entropica:stripped_soulfire_ash_wood",
+    "count": 3
+  }
+}

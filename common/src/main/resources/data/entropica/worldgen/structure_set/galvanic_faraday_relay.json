@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:galvanic_faraday_relay",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 24032401,
+    "spacing": 16,
+    "separation": 6
+  }
+}

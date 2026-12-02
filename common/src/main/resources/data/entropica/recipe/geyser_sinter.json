@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CS",
+    "SC"
+  ],
+  "key": {
+    "C": "minecraft:calcite",
+    "S": "entropica:steaming_spring_stone"
+  },
+  "result": {
+    "id": "entropica:geyser_sinter",
+    "count": 4
+  }
+}

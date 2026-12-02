@@ -81,9 +81,9 @@ public class VoidShadowGargoyleEntity extends Monster implements FlyingAnimal {
             SynchedEntityData.defineId(VoidShadowGargoyleEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_SCREECH_SWOOP = 4;
-    private static final byte EVENT_BLINK_OUT = 61;
-    private static final byte EVENT_BLINK_IN = 62;
-    private static final byte EVENT_HURT_SHIELD = 63;
+    private static final byte EVENT_BLINK_OUT = 71;
+    private static final byte EVENT_BLINK_IN = 72;
+    private static final byte EVENT_HURT_SHIELD = 73;
 
     private static final int SCREECH_SWOOP_DURATION_TICKS = 32; // 1.60s attack
     private static final int BLINK_OUT_DURATION_TICKS = 20;     // 1.00s blink_out hold
@@ -679,6 +679,8 @@ public class VoidShadowGargoyleEntity extends Monster implements FlyingAnimal {
                 || below.is(Blocks.SMOOTH_BASALT)
                 || below.is(Blocks.BLACKSTONE)
                 || below.is(Blocks.DEEPSLATE)
+                || below.is(Blocks.STONE)
+                || "aegis_plated_stone".equals(belowPath)
                 || belowPath.contains("basalt")
                 || belowPath.contains("void")
                 || belowPath.contains("rift");

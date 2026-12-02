@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:sunken_quartz_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 30033004,
+    "spacing": 16,
+    "separation": 6
+  }
+}

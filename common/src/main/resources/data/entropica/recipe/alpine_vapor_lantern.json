@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NPN",
+    "STS",
+    "N N"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "P": "entropica:vapor_mist_pelt",
+    "S": "entropica:geyser_sinter",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "entropica:alpine_vapor_lantern",
+    "count": 1
+  }
+}

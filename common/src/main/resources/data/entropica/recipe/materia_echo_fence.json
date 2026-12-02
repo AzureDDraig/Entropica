@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "wooden_fence",
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "key": {
+    "W": "entropica:materia_echo_planks",
+    "#": "minecraft:stick"
+  },
+  "result": {
+    "id": "entropica:materia_echo_fence",
+    "count": 3
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_door",
+  "pattern": [
+    "PP",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:silver_pine_planks"
+  },
+  "result": {
+    "id": "entropica:silver_pine_door",
+    "count": 3
+  }
+}

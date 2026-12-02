@@ -40,6 +40,19 @@ public class SanguineLilyBlock extends WaterlilyBlock implements BonemealableBlo
     }
 
     @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        super.randomTick(state, level, pos, random);
+        if (random.nextInt(25) == 0 && canGrowTallStalk(level, pos)) {
+            growIntoTallStalk(level, pos);
+        }
+    }
+
+    @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return true;
     }
@@ -51,7 +64,26 @@ public class SanguineLilyBlock extends WaterlilyBlock implements BonemealableBlo
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
-        popResource(level, pos, new ItemStack(this.asItem()));
+        if (canGrowTallStalk(level, pos)) {
+            growIntoTallStalk(level, pos);
+        } else {
+            popResource(level, pos, new ItemStack(this.asItem()));
+        }
+    }
+
+    private static boolean canGrowTallStalk(LevelReader level, BlockPos pos) {
+        return ddraig.net.entropica.registry.ModBlocks.TALL_SANGUINE_LILY.isBound()
+                && level.isEmptyBlock(pos.above())
+                && pos.above().getY() < level.getMaxY();
+    }
+
+    private static void growIntoTallStalk(ServerLevel level, BlockPos pos) {
+        net.minecraft.world.level.block.DoublePlantBlock.placeAt(
+                level,
+                ddraig.net.entropica.registry.ModBlocks.TALL_SANGUINE_LILY.get().defaultBlockState(),
+                pos,
+                2
+        );
     }
 
     @Override

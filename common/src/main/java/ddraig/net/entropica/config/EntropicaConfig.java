@@ -142,6 +142,23 @@ public class EntropicaConfig {
     public static final Supplier<Boolean> ENABLE_BIOME_VOLUMETRIC_FOG = EntropicaConfig::safeGetEnableBiomeVolumetricFog;
     public static final Supplier<Boolean> ENABLE_BIOME_WATER_EFFECTS = EntropicaConfig::safeGetEnableBiomeWaterEffects;
     public static final Supplier<Boolean> ENABLE_SHADERPACK_ADAPTIVE_ATTENUATION = EntropicaConfig::safeGetEnableShaderpackAdaptiveAttenuation;
+    public static final Supplier<Integer> BIOME_FOG_THICKNESS_PERCENT = EntropicaConfig::safeGetBiomeFogThicknessPercent;
+    public static final Supplier<Integer> BIOME_VOLUMETRIC_MIST_THICKNESS_PERCENT = EntropicaConfig::safeGetBiomeVolumetricMistThicknessPercent;
+    public static final Supplier<Integer> BIOME_VOLUMETRIC_FOG_RENDER_DISTANCE_BLOCKS = EntropicaConfig::safeGetBiomeVolumetricFogRenderDistanceBlocks;
+    public static final Supplier<Integer> BIOME_VOLUMETRIC_FOG_QUALITY = EntropicaConfig::safeGetBiomeVolumetricFogQuality;
+    public static final Supplier<Integer> BIOME_WATER_EFFECT_INTENSITY_PERCENT = EntropicaConfig::safeGetBiomeWaterEffectIntensityPercent;
+    public static final Supplier<Boolean> ENABLE_BIOME_CLOUD_LIGHTNING = EntropicaConfig::safeGetEnableBiomeCloudLightning;
+    public static final Supplier<Boolean> ENABLE_BIOME_ECLIPSE_EFFECTS = EntropicaConfig::safeGetEnableBiomeEclipseEffects;
+    public static final Supplier<Boolean> ENABLE_BIOME_SUN_HIDING = EntropicaConfig::safeGetEnableBiomeSunHiding;
+    public static final Supplier<Integer> BIOME_CLOUD_LIGHTNING_INTENSITY_PERCENT = EntropicaConfig::safeGetBiomeCloudLightningIntensityPercent;
+    public static final Supplier<Integer> BIOME_ECLIPSE_EFFECT_INTENSITY_PERCENT = EntropicaConfig::safeGetBiomeEclipseEffectIntensityPercent;
+    public static final Supplier<Integer> BIOME_SUN_HIDE_STRENGTH_PERCENT = EntropicaConfig::safeGetBiomeSunHideStrengthPercent;
+    public static final Supplier<Integer> GEYSER_VOLUMETRIC_RENDER_LEVEL = EntropicaConfig::safeGetGeyserVolumetricRenderLevel;
+    public static final Supplier<Boolean> ENABLE_VOID_FISSURE_CARVER = EntropicaConfig::safeGetEnableVoidFissureCarver;
+    public static final Supplier<Integer> VOID_FISSURE_FREQUENCY_PERCENT = EntropicaConfig::safeGetVoidFissureFrequencyPercent;
+    public static final Supplier<Boolean> VOID_FISSURE_BREACH_BEDROCK = EntropicaConfig::safeGetVoidFissureBreachBedrock;
+    public static volatile boolean ENABLE_ALPINE_VALLEY_CARVERS_FLAG = true;
+    public static final Supplier<Boolean> ENABLE_ALPINE_VALLEY_CARVERS = () -> ENABLE_ALPINE_VALLEY_CARVERS_FLAG;
     public static final Map<EntropicaBiome, Supplier<Boolean>> BIOME_ENABLED;
 
     static {
@@ -264,6 +281,21 @@ public class EntropicaConfig {
     private static volatile @Nullable List<String> testMagnetiteOreWhitelistOverride = null;
     private static volatile @Nullable List<String> testMagnetiteOreBlacklistOverride = null;
     private static volatile @Nullable Boolean testEnhancedBiomeFogAndWaterOverride = null;
+    private static volatile @Nullable Integer testBiomeFogThicknessPercentOverride = null;
+    private static volatile @Nullable Integer testBiomeVolumetricMistThicknessPercentOverride = null;
+    private static volatile @Nullable Integer testBiomeVolumetricFogRenderDistanceBlocksOverride = null;
+    private static volatile @Nullable Integer testBiomeVolumetricFogQualityOverride = null;
+    private static volatile @Nullable Integer testBiomeWaterEffectIntensityPercentOverride = null;
+    private static volatile @Nullable Boolean testEnableBiomeCloudLightningOverride = null;
+    private static volatile @Nullable Boolean testEnableBiomeEclipseEffectsOverride = null;
+    private static volatile @Nullable Boolean testEnableBiomeSunHidingOverride = null;
+    private static volatile @Nullable Integer testBiomeCloudLightningIntensityPercentOverride = null;
+    private static volatile @Nullable Integer testBiomeEclipseEffectIntensityPercentOverride = null;
+    private static volatile @Nullable Integer testBiomeSunHideStrengthPercentOverride = null;
+    private static volatile @Nullable Integer testGeyserVolumetricRenderLevelOverride = null;
+    private static volatile @Nullable Boolean testEnableVoidFissureCarverOverride = null;
+    private static volatile @Nullable Integer testVoidFissureFrequencyPercentOverride = null;
+    private static volatile @Nullable Boolean testVoidFissureBreachBedrockOverride = null;
 
     public static void setEnhancedBiomeFogAndWaterTestOverride(@Nullable Boolean enabledOverride) {
         testEnhancedBiomeFogAndWaterOverride = enabledOverride;
@@ -271,6 +303,105 @@ public class EntropicaConfig {
 
     public static void clearEnhancedBiomeFogAndWaterTestOverride() {
         testEnhancedBiomeFogAndWaterOverride = null;
+    }
+
+    public static void setBiomeAtmosphereSliderTestOverrides(
+            @Nullable Integer fogThicknessPercent,
+            @Nullable Integer volumetricMistThicknessPercent,
+            @Nullable Integer waterEffectIntensityPercent) {
+        testBiomeFogThicknessPercentOverride = fogThicknessPercent;
+        testBiomeVolumetricMistThicknessPercentOverride = volumetricMistThicknessPercent;
+        testBiomeWaterEffectIntensityPercentOverride = waterEffectIntensityPercent;
+    }
+
+    public static void clearBiomeAtmosphereSliderTestOverrides() {
+        testBiomeFogThicknessPercentOverride = null;
+        testBiomeVolumetricMistThicknessPercentOverride = null;
+        testBiomeWaterEffectIntensityPercentOverride = null;
+    }
+
+    public static int safeGetBiomeFogThicknessPercent() {
+        Integer override = testBiomeFogThicknessPercentOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(250, override));
+        }
+        try {
+            return Math.max(0, Math.min(250, getBiomeFogThicknessPercent()));
+        } catch (Throwable ignored) {
+            return 100;
+        }
+    }
+
+    public static float safeGetBiomeFogThicknessMultiplier() {
+        return safeGetBiomeFogThicknessPercent() / 100.0F;
+    }
+
+    public static int safeGetBiomeVolumetricMistThicknessPercent() {
+        Integer override = testBiomeVolumetricMistThicknessPercentOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(250, override));
+        }
+        try {
+            return Math.max(0, Math.min(250, getBiomeVolumetricMistThicknessPercent()));
+        } catch (Throwable ignored) {
+            return 100;
+        }
+    }
+
+    public static float safeGetBiomeVolumetricMistThicknessMultiplier() {
+        return safeGetBiomeVolumetricMistThicknessPercent() / 100.0F;
+    }
+
+    public static void setBiomeVolumetricFogQualityTestOverrides(
+            @Nullable Integer renderDistanceBlocks,
+            @Nullable Integer qualityTier) {
+        testBiomeVolumetricFogRenderDistanceBlocksOverride = renderDistanceBlocks;
+        testBiomeVolumetricFogQualityOverride = qualityTier;
+    }
+
+    public static void clearBiomeVolumetricFogQualityTestOverrides() {
+        testBiomeVolumetricFogRenderDistanceBlocksOverride = null;
+        testBiomeVolumetricFogQualityOverride = null;
+    }
+
+    public static int safeGetBiomeVolumetricFogRenderDistanceBlocks() {
+        Integer override = testBiomeVolumetricFogRenderDistanceBlocksOverride;
+        if (override != null) {
+            return Math.max(32, Math.min(192, override));
+        }
+        try {
+            return Math.max(32, Math.min(192, getBiomeVolumetricFogRenderDistanceBlocks()));
+        } catch (Throwable ignored) {
+            return 136;
+        }
+    }
+
+    public static int safeGetBiomeVolumetricFogQuality() {
+        Integer override = testBiomeVolumetricFogQualityOverride;
+        if (override != null) {
+            return Math.max(1, Math.min(3, override));
+        }
+        try {
+            return Math.max(1, Math.min(3, getBiomeVolumetricFogQuality()));
+        } catch (Throwable ignored) {
+            return 2;
+        }
+    }
+
+    public static int safeGetBiomeWaterEffectIntensityPercent() {
+        Integer override = testBiomeWaterEffectIntensityPercentOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(250, override));
+        }
+        try {
+            return Math.max(0, Math.min(250, getBiomeWaterEffectIntensityPercent()));
+        } catch (Throwable ignored) {
+            return 100;
+        }
+    }
+
+    public static float safeGetBiomeWaterEffectIntensityMultiplier() {
+        return safeGetBiomeWaterEffectIntensityPercent() / 100.0F;
     }
 
     public static boolean safeGetEnableEnhancedBiomeFogAndWater() {
@@ -310,6 +441,217 @@ public class EntropicaConfig {
     public static boolean safeGetEnableShaderpackAdaptiveAttenuation() {
         try {
             return getEnableShaderpackAdaptiveAttenuation();
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    public static boolean safeGetEnableBiomeCustomSky() {
+        try {
+            return getEnableBiomeCustomSky();
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    public static void setBiomeSkyFeatureTestOverrides(
+            @Nullable Boolean enableCloudLightning,
+            @Nullable Boolean enableEclipseEffects,
+            @Nullable Boolean enableSunHiding) {
+        testEnableBiomeCloudLightningOverride = enableCloudLightning;
+        testEnableBiomeEclipseEffectsOverride = enableEclipseEffects;
+        testEnableBiomeSunHidingOverride = enableSunHiding;
+    }
+
+    public static void clearBiomeSkyFeatureTestOverrides() {
+        testEnableBiomeCloudLightningOverride = null;
+        testEnableBiomeEclipseEffectsOverride = null;
+        testEnableBiomeSunHidingOverride = null;
+    }
+
+    public static void setBiomeSkySliderTestOverrides(
+            @Nullable Integer cloudLightningIntensityPercent,
+            @Nullable Integer eclipseEffectIntensityPercent,
+            @Nullable Integer sunHideStrengthPercent) {
+        testBiomeCloudLightningIntensityPercentOverride = cloudLightningIntensityPercent;
+        testBiomeEclipseEffectIntensityPercentOverride = eclipseEffectIntensityPercent;
+        testBiomeSunHideStrengthPercentOverride = sunHideStrengthPercent;
+    }
+
+    public static void clearBiomeSkySliderTestOverrides() {
+        testBiomeCloudLightningIntensityPercentOverride = null;
+        testBiomeEclipseEffectIntensityPercentOverride = null;
+        testBiomeSunHideStrengthPercentOverride = null;
+    }
+
+    public static boolean safeGetEnableBiomeCloudLightning() {
+        if (!safeGetEnableBiomeCustomSky()) {
+            return false;
+        }
+        Boolean override = testEnableBiomeCloudLightningOverride;
+        if (override != null) {
+            return override;
+        }
+        try {
+            return getEnableBiomeCloudLightning();
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    public static boolean safeGetEnableBiomeEclipseEffects() {
+        if (!safeGetEnableBiomeCustomSky()) {
+            return false;
+        }
+        Boolean override = testEnableBiomeEclipseEffectsOverride;
+        if (override != null) {
+            return override;
+        }
+        try {
+            return getEnableBiomeEclipseEffects();
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    public static boolean safeGetEnableBiomeSunHiding() {
+        if (!safeGetEnableBiomeCustomSky()) {
+            return false;
+        }
+        Boolean override = testEnableBiomeSunHidingOverride;
+        if (override != null) {
+            return override;
+        }
+        try {
+            return getEnableBiomeSunHiding();
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    public static int safeGetBiomeCloudLightningIntensityPercent() {
+        Integer override = testBiomeCloudLightningIntensityPercentOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(250, override));
+        }
+        try {
+            return Math.max(0, Math.min(250, getBiomeCloudLightningIntensityPercent()));
+        } catch (Throwable ignored) {
+            return 100;
+        }
+    }
+
+    public static float safeGetBiomeCloudLightningMultiplier() {
+        if (!safeGetEnableBiomeCloudLightning()) {
+            return 0.0F;
+        }
+        return safeGetBiomeCloudLightningIntensityPercent() / 100.0F;
+    }
+
+    public static int safeGetBiomeEclipseEffectIntensityPercent() {
+        Integer override = testBiomeEclipseEffectIntensityPercentOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(250, override));
+        }
+        try {
+            return Math.max(0, Math.min(250, getBiomeEclipseEffectIntensityPercent()));
+        } catch (Throwable ignored) {
+            return 100;
+        }
+    }
+
+    public static float safeGetBiomeEclipseEffectMultiplier() {
+        if (!safeGetEnableBiomeEclipseEffects()) {
+            return 0.0F;
+        }
+        return safeGetBiomeEclipseEffectIntensityPercent() / 100.0F;
+    }
+
+    public static int safeGetBiomeSunHideStrengthPercent() {
+        Integer override = testBiomeSunHideStrengthPercentOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(250, override));
+        }
+        try {
+            return Math.max(0, Math.min(250, getBiomeSunHideStrengthPercent()));
+        } catch (Throwable ignored) {
+            return 100;
+        }
+    }
+
+    public static float safeGetBiomeSunHideStrengthMultiplier() {
+        if (!safeGetEnableBiomeSunHiding()) {
+            return 0.0F;
+        }
+        return safeGetBiomeSunHideStrengthPercent() / 100.0F;
+    }
+
+    public static void setGeyserVolumetricRenderLevelTestOverride(@Nullable Integer level) {
+        testGeyserVolumetricRenderLevelOverride = level;
+    }
+
+    public static void clearGeyserVolumetricRenderLevelTestOverride() {
+        testGeyserVolumetricRenderLevelOverride = null;
+    }
+
+    public static int safeGetGeyserVolumetricRenderLevel() {
+        Integer override = testGeyserVolumetricRenderLevelOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(100, override));
+        }
+        try {
+            return Math.max(0, Math.min(100, getGeyserVolumetricRenderLevel()));
+        } catch (Throwable ignored) {
+            return 85;
+        }
+    }
+
+    public static void setVoidFissureCarverTestOverrides(
+            @Nullable Boolean enableCarver,
+            @Nullable Integer frequencyPercent,
+            @Nullable Boolean breachBedrock) {
+        testEnableVoidFissureCarverOverride = enableCarver;
+        testVoidFissureFrequencyPercentOverride = frequencyPercent;
+        testVoidFissureBreachBedrockOverride = breachBedrock;
+    }
+
+    public static void clearVoidFissureCarverTestOverrides() {
+        testEnableVoidFissureCarverOverride = null;
+        testVoidFissureFrequencyPercentOverride = null;
+        testVoidFissureBreachBedrockOverride = null;
+    }
+
+    public static boolean safeGetEnableVoidFissureCarver() {
+        Boolean override = testEnableVoidFissureCarverOverride;
+        if (override != null) {
+            return override;
+        }
+        try {
+            return getEnableVoidFissureCarver();
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    public static int safeGetVoidFissureFrequencyPercent() {
+        Integer override = testVoidFissureFrequencyPercentOverride;
+        if (override != null) {
+            return Math.max(0, Math.min(250, override));
+        }
+        try {
+            return Math.max(0, Math.min(250, getVoidFissureFrequencyPercent()));
+        } catch (Throwable ignored) {
+            return 100;
+        }
+    }
+
+    public static boolean safeGetVoidFissureBreachBedrock() {
+        Boolean override = testVoidFissureBreachBedrockOverride;
+        if (override != null) {
+            return override;
+        }
+        try {
+            return getVoidFissureBreachBedrock();
         } catch (Throwable ignored) {
             return true;
         }
@@ -510,5 +852,20 @@ public class EntropicaConfig {
     @ExpectPlatform public static boolean getEnableBiomeVolumetricFog() { throw new AssertionError(); }
     @ExpectPlatform public static boolean getEnableBiomeWaterEffects() { throw new AssertionError(); }
     @ExpectPlatform public static boolean getEnableShaderpackAdaptiveAttenuation() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeFogThicknessPercent() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeVolumetricMistThicknessPercent() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeVolumetricFogRenderDistanceBlocks() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeVolumetricFogQuality() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeWaterEffectIntensityPercent() { throw new AssertionError(); }
+    @ExpectPlatform public static boolean getEnableBiomeCloudLightning() { throw new AssertionError(); }
+    @ExpectPlatform public static boolean getEnableBiomeEclipseEffects() { throw new AssertionError(); }
+    @ExpectPlatform public static boolean getEnableBiomeSunHiding() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeCloudLightningIntensityPercent() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeEclipseEffectIntensityPercent() { throw new AssertionError(); }
+    @ExpectPlatform public static int getBiomeSunHideStrengthPercent() { throw new AssertionError(); }
+    @ExpectPlatform public static int getGeyserVolumetricRenderLevel() { throw new AssertionError(); }
+    @ExpectPlatform public static boolean getEnableVoidFissureCarver() { throw new AssertionError(); }
+    @ExpectPlatform public static int getVoidFissureFrequencyPercent() { throw new AssertionError(); }
+    @ExpectPlatform public static boolean getVoidFissureBreachBedrock() { throw new AssertionError(); }
     @ExpectPlatform public static boolean getBiomeEnabled(EntropicaBiome biome) { throw new AssertionError(); }
 }

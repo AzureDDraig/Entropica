@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:boreal_peat_shieling",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 23032301,
+    "spacing": 16,
+    "separation": 6
+  }
+}

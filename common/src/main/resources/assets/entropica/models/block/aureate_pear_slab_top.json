@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "entropica:block/aureate_pear_planks",
+    "top": "entropica:block/aureate_pear_planks",
+    "side": "entropica:block/aureate_pear_planks"
+  }
+}

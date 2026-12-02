@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:aegis_wind_vane_cistern",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 32033202,
+    "spacing": 19,
+    "separation": 7
+  }
+}

@@ -54,6 +54,7 @@ import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.AbstractThrownPotion;
@@ -149,7 +150,9 @@ public final class SpellLingeringZoneManager {
 
     // Base #9 Undead
     public static final String TAG_UNDEAD_SHROUD_UNTIL = "SpellUndeadNecroticShroudUntil";
+    public static final String TAG_UNDEAD_SHROUD_DRAIN_TICK = "SpellUndeadShroudDrainTick";
     public static final String TAG_CORPSE_BLOOM_BONEMEAL_UNTIL = "SpellUndeadCorpseBloomBoneMealUntil";
+    public static final String TAG_UNDEAD_BONE_BLOOM_UNTIL = TAG_CORPSE_BLOOM_BONEMEAL_UNTIL;
     public static final String TAG_FEARED_UNTIL = "SpellUndeadFearedUntil";
     public static final String TAG_FEAR_X = "SpellUndeadFearOriginX";
     public static final String TAG_FEAR_Z = "SpellUndeadFearOriginZ";
@@ -158,6 +161,7 @@ public final class SpellLingeringZoneManager {
 
     // Base #10 Void
     public static final String TAG_VOID_ZERO_G_UNTIL = "SpellVoidZeroGAuraUntil";
+    public static final String TAG_VOID_SHROUD_UNTIL = TAG_VOID_ZERO_G_UNTIL;
     public static final String TAG_VOID_DESTABILIZED_UNTIL = "SpellVoidDestabilizedUntil";
     public static final String TAG_VOID_ANCHOR_X = "SpellVoidAnchorX";
     public static final String TAG_VOID_ANCHOR_Y = "SpellVoidAnchorY";
@@ -165,10 +169,14 @@ public final class SpellLingeringZoneManager {
     public static final String TAG_VOID_LAST_POS_X = "SpellVoidLastPosX";
     public static final String TAG_VOID_LAST_POS_Y = "SpellVoidLastPosY";
     public static final String TAG_VOID_LAST_POS_Z = "SpellVoidLastPosZ";
+    public static final String TAG_VOID_LAST_VEL_X = "SpellVoidLastVelX";
+    public static final String TAG_VOID_LAST_VEL_Y = "SpellVoidLastVelY";
+    public static final String TAG_VOID_LAST_VEL_Z = "SpellVoidLastVelZ";
     public static final String TAG_VOID_RUBBERBAND_BYPASS_TICK = "SpellVoidRubberbandBypassTick";
 
     // Base #11 Arid
     public static final String TAG_ARID_VEIL_UNTIL = "SpellAridSandstormVeilUntil";
+    public static final String TAG_ARID_SHROUD_UNTIL = TAG_ARID_VEIL_UNTIL;
     public static final String TAG_ARID_MUMMIFY_DROPS_UNTIL = "SpellAridMummifyDropsUntil";
 
     // Base #12 Lightning
@@ -731,25 +739,44 @@ public final class SpellLingeringZoneManager {
 
     public static void applyFearFlee(LivingEntity target, Vec3 fearOrigin, int durationTicks) {
         if (target.level().isClientSide()) return;
+        if (target.level() instanceof ServerLevel srv && SpellCombatReactionEngine.isBossEntity(srv, target)) {
+            return;
+        }
         CompoundTag data = EntityHelper.getPersistentData(target);
         data.putLong(TAG_FEARED_UNTIL, target.level().getGameTime() + Math.max(20, durationTicks));
         data.putDouble(TAG_FEAR_X, fearOrigin.x);
         data.putDouble(TAG_FEAR_Z, fearOrigin.z);
+        Vec3 fleeDir = new Vec3(target.getX() - fearOrigin.x, 0.0D, target.getZ() - fearOrigin.z);
+        if (fleeDir.lengthSqr() < 1.0E-4D) {
+            fleeDir = new Vec3(1.0D, 0.0D, 0.0D);
+        }
+        Vec3 unitFlee = fleeDir.normalize();
+        float fleeYaw = (float) (Math.atan2(unitFlee.z, unitFlee.x) * (180.0D / Math.PI)) - 90.0F;
         if (target instanceof Mob mob) {
             mob.setTarget(null);
             mob.setAggressive(false);
+            mob.setYRot(fleeYaw);
+            mob.yHeadRot = fleeYaw;
+            mob.yBodyRot = fleeYaw;
             if (mob instanceof NeutralMob neutral) {
                 neutral.stopBeingAngry();
                 neutral.setPersistentAngerTarget(null);
             }
             if (mob instanceof PathfinderMob pfMob) {
-                Vec3 fleeDir = new Vec3(pfMob.getX() - fearOrigin.x, 0.0D, pfMob.getZ() - fearOrigin.z);
-                if (fleeDir.lengthSqr() < 1.0E-4D) {
-                    fleeDir = new Vec3(1.0D, 0.0D, 0.0D);
-                }
-                Vec3 dest = pfMob.position().add(fleeDir.normalize().scale(8.0D));
+                Vec3 dest = pfMob.position().add(unitFlee.scale(8.0D));
                 pfMob.getNavigation().moveTo(dest.x, pfMob.getY(), dest.z, 1.45D);
+            } else {
+                SpellExecutionEngine.applySyncedMotion(mob, new Vec3(unitFlee.x * 0.38D, mob.getDeltaMovement().y, unitFlee.z * 0.38D));
             }
+        } else if (target instanceof Player player && !player.isCreative() && !player.isSpectator()) {
+            player.setSprinting(false);
+            player.setYRot(fleeYaw);
+            player.yHeadRot = fleeYaw;
+            player.yBodyRot = fleeYaw;
+            SpellExecutionEngine.applySyncedMotion(
+                    player,
+                    new Vec3(unitFlee.x * 0.52D, Math.max(0.24D, player.getDeltaMovement().y), unitFlee.z * 0.52D)
+            );
         }
     }
 
@@ -1393,33 +1420,38 @@ public final class SpellLingeringZoneManager {
             }
 
             // Umbral (#8) Obfuscation Aggro Amnesia (Void-Blind Mine, Smoke Veil Shockwave, Umbral Shroud Cloaking, Black Rain):
-            // Keeps wiped mobs from immediately re-acquiring nearby players on the next AI tick so they truly lose target & wander aimlessly!
+            // Keeps wiped mobs from immediately re-acquiring nearby players on the next AI tick so they truly lose target & wander aimlessly,
+            // while NEVER clearing aggro off an active Phantom Decoy construct!
             if (fastTag.getLong(TAG_UMBRAL_OBFUSCATED_UNTIL).orElse(0L) > now && living instanceof Mob obfMob) {
-                if (obfMob.getTarget() != null || obfMob.getLastHurtByMob() != null) {
-                    LivingEntity prevTgt = obfMob.getTarget();
-                    obfMob.setTarget(null);
-                    obfMob.setLastHurtByMob(null);
-                    obfMob.setAggressive(false);
-                    obfMob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
-                    obfMob.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
-                    obfMob.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET);
-                    if (obfMob instanceof NeutralMob neutral) {
-                        neutral.stopBeingAngry();
-                        neutral.setPersistentAngerTarget(null);
+                boolean targetingDecoy = obfMob.getTarget() instanceof SpellEidolonEntity eid
+                        && eid.getArchetype() == SpellEidolonEntity.TriadArchetype.DECOY;
+                if (!targetingDecoy) {
+                    if (obfMob.getTarget() != null || obfMob.getLastHurtByMob() != null) {
+                        LivingEntity prevTgt = obfMob.getTarget();
+                        obfMob.setTarget(null);
+                        obfMob.setLastHurtByMob(null);
+                        obfMob.setAggressive(false);
+                        obfMob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+                        obfMob.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
+                        obfMob.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET);
+                        if (obfMob instanceof NeutralMob neutral) {
+                            neutral.stopBeingAngry();
+                            neutral.setPersistentAngerTarget(null);
+                        }
+                        if (obfMob instanceof Warden warden && prevTgt != null) {
+                            warden.clearAnger(prevTgt);
+                        }
                     }
-                    if (obfMob instanceof Warden warden && prevTgt != null) {
-                        warden.clearAnger(prevTgt);
+                    if (now % 20L == 0L && obfMob instanceof PathfinderMob pf && pf.getNavigation().isDone()) {
+                        double ang = level.random.nextDouble() * Math.PI * 2.0D;
+                        double dist = 2.8D + level.random.nextDouble() * 4.0D;
+                        pf.getNavigation().moveTo(
+                                obfMob.getX() + Math.cos(ang) * dist,
+                                obfMob.getY(),
+                                obfMob.getZ() + Math.sin(ang) * dist,
+                                0.80D
+                        );
                     }
-                }
-                if (now % 20L == 0L && obfMob instanceof PathfinderMob pf && pf.getNavigation().isDone()) {
-                    double ang = level.random.nextDouble() * Math.PI * 2.0D;
-                    double dist = 2.8D + level.random.nextDouble() * 4.0D;
-                    pf.getNavigation().moveTo(
-                            obfMob.getX() + Math.cos(ang) * dist,
-                            obfMob.getY(),
-                            obfMob.getZ() + Math.sin(ang) * dist,
-                            0.80D
-                    );
                 }
             }
 
@@ -1443,19 +1475,25 @@ public final class SpellLingeringZoneManager {
             }
 
             // Undead (#9) Screaming Skull Swarm — Every-Tick Terror Flee Facing (Section 6.10):
-            // Smoothly keeps panicked mobs facing & fleeing away from the fear origin without 4-tick turn-back jitter!
-            if (fastTag.getLong(TAG_FEARED_UNTIL).orElse(0L) > now && living instanceof Mob fastFearMob) {
-                fastFearMob.setTarget(null);
-                fastFearMob.setAggressive(false);
-                fastFearMob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
-                double fx = fastTag.getDouble(TAG_FEAR_X).orElse(fastFearMob.getX());
-                double fz = fastTag.getDouble(TAG_FEAR_Z).orElse(fastFearMob.getZ());
-                Vec3 fleeDir = new Vec3(fastFearMob.getX() - fx, 0.0D, fastFearMob.getZ() - fz);
+            // Smoothly keeps panicked mobs & PvP players facing & fleeing away from the fear origin without 4-tick turn-back jitter!
+            if (fastTag.getLong(TAG_FEARED_UNTIL).orElse(0L) > now) {
+                double fx = fastTag.getDouble(TAG_FEAR_X).orElse(living.getX());
+                double fz = fastTag.getDouble(TAG_FEAR_Z).orElse(living.getZ());
+                Vec3 fleeDir = new Vec3(living.getX() - fx, 0.0D, living.getZ() - fz);
                 Vec3 unitFlee = fleeDir.lengthSqr() > 1.0E-4D ? fleeDir.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
                 float fleeYaw = (float) (Math.atan2(unitFlee.z, unitFlee.x) * (180.0D / Math.PI)) - 90.0F;
-                fastFearMob.setYRot(fleeYaw);
-                fastFearMob.yHeadRot = fleeYaw;
-                fastFearMob.yBodyRot = fleeYaw;
+                if (living instanceof Mob fastFearMob) {
+                    fastFearMob.setTarget(null);
+                    fastFearMob.setAggressive(false);
+                    fastFearMob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+                    fastFearMob.setYRot(fleeYaw);
+                    fastFearMob.yHeadRot = fleeYaw;
+                    fastFearMob.yBodyRot = fleeYaw;
+                } else if (living instanceof Player fastFearPlayer && !fastFearPlayer.isCreative() && !fastFearPlayer.isSpectator()) {
+                    fastFearPlayer.setYRot(fleeYaw);
+                    fastFearPlayer.yHeadRot = fleeYaw;
+                    fastFearPlayer.yBodyRot = fleeYaw;
+                }
             }
 
             // Taiga (#19) Winter Solstice Shroud — Every-Tick Instant Fire Snuff & Powder-Snow Immunity (Section 6.20):
@@ -1602,6 +1640,14 @@ public final class SpellLingeringZoneManager {
             if (fastTag.getLong(TAG_SILENCED_UNTIL).orElse(0L) > now && living instanceof Mob fastSilencedMob) {
                 suppressSilencedMobAbilities(level, fastSilencedMob, fastTag, false);
             }
+
+            // Every-tick Void (#10) Spacetime Anchoring Curse velocity-aware anti-teleport lock
+            tickSpacetimeAnchorAntiTeleport(level, living, fastTag, now);
+
+            // Every-tick Arid (#11) Sandstorm Veil velocity-aware arrow deflection & water-walking sandstone crust
+            if (fastTag.getLong(TAG_ARID_SHROUD_UNTIL).orElse(0L) > now) {
+                tickAridSandstormVeil(level, living, now);
+            }
         }
 
         // 2. Tick active Elemental Shroud Auras, Fear Panic, Unquenchable Fire & Spatial Anchors every 4 ticks
@@ -1713,33 +1759,52 @@ public final class SpellLingeringZoneManager {
                 tickUndeadNecroticShroud(level, living, now);
             }
 
-            // Undead (#9) Screaming Skull Swarm Fear Panic: force struck mobs to turn and flee away from fear origin!
-            if (tag.getLong(TAG_FEARED_UNTIL).orElse(0L) > now && living instanceof Mob fearedMob) {
-                fearedMob.setTarget(null);
-                fearedMob.setAggressive(false);
-                double fx = tag.getDouble(TAG_FEAR_X).orElse(fearedMob.getX());
-                double fz = tag.getDouble(TAG_FEAR_Z).orElse(fearedMob.getZ());
-                Vec3 fleeDir = new Vec3(fearedMob.getX() - fx, 0.0D, fearedMob.getZ() - fz);
+            // Undead (#9) Screaming Skull Swarm Fear Panic: force struck mobs & PvP players to turn and flee away from fear origin!
+            if (tag.getLong(TAG_FEARED_UNTIL).orElse(0L) > now) {
+                double fx = tag.getDouble(TAG_FEAR_X).orElse(living.getX());
+                double fz = tag.getDouble(TAG_FEAR_Z).orElse(living.getZ());
+                Vec3 fleeDir = new Vec3(living.getX() - fx, 0.0D, living.getZ() - fz);
                 if (fleeDir.lengthSqr() < 1.0E-4D) {
                     fleeDir = new Vec3(1.0D, 0.0D, 0.0D);
                 }
                 Vec3 unitFlee = fleeDir.normalize();
-                fearedMob.setYRot((float) (Math.atan2(unitFlee.z, unitFlee.x) * (180.0D / Math.PI)) - 90.0F);
-                fearedMob.yHeadRot = fearedMob.getYRot();
-                if (fearedMob instanceof PathfinderMob pfMob) {
-                    Vec3 dest = pfMob.position().add(unitFlee.scale(8.0D));
-                    pfMob.getNavigation().moveTo(dest.x, pfMob.getY(), dest.z, 1.45D);
-                } else {
-                    fearedMob.setDeltaMovement(unitFlee.x * 0.36D, fearedMob.getDeltaMovement().y, unitFlee.z * 0.36D);
-                    fearedMob.hasImpulse = true;
+                float fleeYaw = (float) (Math.atan2(unitFlee.z, unitFlee.x) * (180.0D / Math.PI)) - 90.0F;
+                if (living instanceof Mob fearedMob) {
+                    fearedMob.setTarget(null);
+                    fearedMob.setAggressive(false);
+                    fearedMob.setYRot(fleeYaw);
+                    fearedMob.yHeadRot = fleeYaw;
+                    if (fearedMob instanceof PathfinderMob pfMob) {
+                        Vec3 dest = pfMob.position().add(unitFlee.scale(8.0D));
+                        pfMob.getNavigation().moveTo(dest.x, pfMob.getY(), dest.z, 1.45D);
+                    } else {
+                        fearedMob.setDeltaMovement(unitFlee.x * 0.36D, fearedMob.getDeltaMovement().y, unitFlee.z * 0.36D);
+                        fearedMob.hasImpulse = true;
+                    }
+                    level.sendParticles(ParticleTypes.SOUL, fearedMob.getX(), fearedMob.getY(0.9D), fearedMob.getZ(),
+                            1, 0.15D, 0.15D, 0.15D, 0.01D);
+                } else if (living instanceof Player fearedPlayer && !fearedPlayer.isCreative() && !fearedPlayer.isSpectator()) {
+                    fearedPlayer.setSprinting(false);
+                    fearedPlayer.setYRot(fleeYaw);
+                    fearedPlayer.yHeadRot = fleeYaw;
+                    fearedPlayer.yBodyRot = fleeYaw;
+                    SpellExecutionEngine.applySyncedMotion(
+                            fearedPlayer,
+                            new Vec3(unitFlee.x * 0.34D, fearedPlayer.getDeltaMovement().y, unitFlee.z * 0.34D)
+                    );
+                    level.sendParticles(ParticleTypes.SOUL, fearedPlayer.getX(), fearedPlayer.getY(0.9D), fearedPlayer.getZ(),
+                            1, 0.15D, 0.15D, 0.15D, 0.01D);
                 }
-                level.sendParticles(ParticleTypes.SOUL, fearedMob.getX(), fearedMob.getY(0.9D), fearedMob.getZ(),
-                        1, 0.15D, 0.15D, 0.15D, 0.01D);
             }
 
             // Void (#10) Zero-G Levitation Aura: personal weightlessness, high-float lunar jumps, smooth slow-falling glide & cosmic violet particles!
-            if (tag.getLong(TAG_VOID_ZERO_G_UNTIL).orElse(0L) > now) {
+            long voidZeroGUntil = tag.getLong(TAG_VOID_SHROUD_UNTIL).orElse(0L);
+            if (voidZeroGUntil > now) {
                 living.resetFallDistance();
+                var weightlessHolder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.WEIGHTLESSNESS.get());
+                if (!living.hasEffect(weightlessHolder)) {
+                    living.addEffect(new MobEffectInstance(weightlessHolder, (int) Math.min(40L, voidZeroGUntil - now), 0, true, false));
+                }
                 if (!living.onGround() && !living.isShiftKeyDown()) {
                     Vec3 v = living.getDeltaMovement();
                     double cushionedY = v.y < -0.075D ? -0.075D : v.y;
@@ -1755,55 +1820,6 @@ public final class SpellLingeringZoneManager {
                     level.sendParticles(ParticleTypes.PORTAL,
                             living.getX(), living.getY(0.65D), living.getZ(), 3, 0.32D, 0.45D, 0.32D, 0.08D);
                 }
-            }
-
-            // Void (#10) Spacetime Anchoring Curse anti-teleport clamp:
-            // Allows normal walking/running (so the 10-20s rubber-band tether snaps them back across real distance!),
-            // while immediately intercepting instantaneous >3.2m single-tick teleports (Enderman, Shulker, Ender Pearl, Chorus Fruit)!
-            if (SpellCombatReactionEngine.isBlinkAnchored(living, now)) {
-                if (living instanceof net.minecraft.world.entity.player.Player anchoredPlayer
-                        && anchoredPlayer.isUsingItem()
-                        && anchoredPlayer.getUseItem().is(net.minecraft.world.item.Items.CHORUS_FRUIT)) {
-                    var fruitStack = anchoredPlayer.getUseItem();
-                    anchoredPlayer.stopUsingItem();
-                    anchoredPlayer.getCooldowns().addCooldown(fruitStack, 80);
-                    anchoredPlayer.displayClientMessage(
-                            net.minecraft.network.chat.Component.literal("§5[Spacetime Anchor] §7Chorus Fruit phase-shift is locked by a Void Hex!"),
-                            true
-                    );
-                }
-                long bypassTick = tag.getLong(TAG_VOID_RUBBERBAND_BYPASS_TICK).orElse(-1L);
-                if (now != bypassTick && tag.contains(TAG_VOID_LAST_POS_X)) {
-                    double lx = tag.getDouble(TAG_VOID_LAST_POS_X).orElse(living.getX());
-                    double ly = tag.getDouble(TAG_VOID_LAST_POS_Y).orElse(living.getY());
-                    double lz = tag.getDouble(TAG_VOID_LAST_POS_Z).orElse(living.getZ());
-                    if (living.position().distanceToSqr(lx, ly, lz) > 10.24D) {
-                        Vec3 attemptedDest = living.position();
-                        living.teleportTo(lx, ly, lz);
-                        living.setDeltaMovement(Vec3.ZERO);
-                        if (living instanceof net.minecraft.world.entity.player.Player anchoredPlayer) {
-                            anchoredPlayer.getCooldowns().addCooldown(
-                                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL), 60);
-                            anchoredPlayer.displayClientMessage(
-                                    net.minecraft.network.chat.Component.literal("§5[Spacetime Anchor] §7Teleportation escape denied by Void Curse!"),
-                                    true
-                            );
-                        }
-                        ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastBlinkRift(
-                                level, attemptedDest, new Vec3(lx, ly, lz), EssenceType.VOID, 2
-                        );
-                        level.sendParticles(ParticleTypes.REVERSE_PORTAL, lx, ly + 0.8D, lz,
-                                18, 0.3D, 0.45D, 0.3D, 0.08D);
-                        level.playSound(null, BlockPos.containing(lx, ly, lz), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.8F, 0.55F);
-                    }
-                }
-                tag.putDouble(TAG_VOID_LAST_POS_X, living.getX());
-                tag.putDouble(TAG_VOID_LAST_POS_Y, living.getY());
-                tag.putDouble(TAG_VOID_LAST_POS_Z, living.getZ());
-            } else if (tag.contains(TAG_VOID_LAST_POS_X)) {
-                tag.remove(TAG_VOID_LAST_POS_X);
-                tag.remove(TAG_VOID_LAST_POS_Y);
-                tag.remove(TAG_VOID_LAST_POS_Z);
             }
 
             // Void (#10) Spatial Destabilization Strike: random spatial displacement every 40 ticks (2.0s) for 10s,
@@ -1825,11 +1841,6 @@ public final class SpellLingeringZoneManager {
                             14, 0.3D, 0.4D, 0.3D, 0.08D);
                     level.playSound(null, living.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.75F, 0.85F);
                 }
-            }
-
-            // Arid (#11) Sandstorm Veil: blow hostile arrows off-target & form sandstone crust over water
-            if (tag.getLong(TAG_ARID_VEIL_UNTIL).orElse(0L) > now) {
-                tickAridSandstormVeil(level, living, now);
             }
 
             // Lightning (#12) Static Shroud (Living Lightning Rod): +30% sprint speed, crackling #FFE600 aura & natural lightning rod capture!
@@ -3765,9 +3776,10 @@ public final class SpellLingeringZoneManager {
                 }
             }
             double distSq = mob.distanceToSqr(caster);
-            if (distSq <= 9.0D && (mob instanceof Monster || mob.getTarget() == caster)) {
+            if (distSq <= 9.0D && (mob instanceof Enemy || mob instanceof Monster || mob.getTarget() == caster)) {
                 mob.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, true, false));
-            } else if (mob.getTarget() == caster) {
+            } else if (mob.getTarget() == caster
+                    && !(caster instanceof SpellEidolonEntity eid && eid.getArchetype() == SpellEidolonEntity.TriadArchetype.DECOY)) {
                 double baseFollow = mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
                 double reducedFollow = Math.max(3.2D, baseFollow * 0.40D); // -60% hostile mob detection range!
                 if (distSq > reducedFollow * reducedFollow) {
@@ -3808,8 +3820,14 @@ public final class SpellLingeringZoneManager {
                 if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(nearby, caster, true)) continue;
                 boolean hostile = nearby instanceof Enemy
                         || (nearby instanceof Mob m && m.getTarget() == caster)
-                        || nearby == caster.getLastHurtByMob();
+                        || nearby == caster.getLastHurtByMob()
+                        || nearby == caster.getLastHurtMob();
                 if (!hostile) continue;
+                CompoundTag nearbyTag = EntityHelper.getPersistentData(nearby);
+                if (now - nearbyTag.getLong(TAG_UNDEAD_SHROUD_DRAIN_TICK).orElse(-100L) < 20L) {
+                    continue;
+                }
+                nearbyTag.putLong(TAG_UNDEAD_SHROUD_DRAIN_TICK, now);
                 SpellCombatReactionEngine.hurtWithPureMateria(
                         level, nearby, level.damageSources().indirectMagic(caster, caster), 1.0F
                 );
@@ -3824,30 +3842,62 @@ public final class SpellLingeringZoneManager {
         }
     }
 
+    public static double resolveAridSandstormDeflectRadius(double projectileSpeed) {
+        return Math.max(4.0D, 2.8D + Math.max(0.0D, projectileSpeed));
+    }
+
     private static void tickAridSandstormVeil(ServerLevel level, LivingEntity caster, long now) {
-        // 1. Swirling #C2B28F desert sandstorm veil particles
-        if (now % 3L == 0L) {
+        // 1. Swirling #C2B28F desert sandstorm veil particles & barrier state sync
+        if (now % 16L == 0L) {
+            SpellCombatReactionEngine.syncEntityBarrierState(level, caster, 0.0F, null);
+        }
+        if (now % 4L == 0L) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
                     caster.getX(), caster.getY(0.75D), caster.getZ(), 4, 0.48D, 0.55D, 0.48D, 0.03D);
             level.sendParticles(TimedTintableParticleOption.linear(ModParticles.TINTABLE_MIST.get(), 0xC2B28F, 22, 1.05F, 0.12F),
                     caster.getX(), caster.getY(0.80D), caster.getZ(), 2, 0.45D, 0.45D, 0.45D, 0.015D);
         }
 
-        // 2. Blow incoming hostile arrows & physical projectiles cleanly off-target!
-        for (Projectile proj : level.getEntitiesOfClass(Projectile.class, caster.getBoundingBox().inflate(3.2D))) {
+        // 2. Every-tick velocity-aware deflection of incoming hostile arrows & physical projectiles!
+        Vec3 casterCenter = caster.getBoundingBox().getCenter();
+        for (Projectile proj : level.getEntitiesOfClass(Projectile.class, caster.getBoundingBox().inflate(7.5D))) {
             if (!proj.isAlive() || proj.getOwner() == caster || proj.onGround()) continue;
-            if (proj.getOwner() instanceof LivingEntity ownerLiv && ownerLiv.isAlliedTo(caster)) continue;
+            if (proj instanceof ddraig.net.entropica.entity.projectile.SpellProjectileEntity) continue;
+            if (proj.getOwner() instanceof LivingEntity ownerLiv
+                    && (ownerLiv.isAlliedTo(caster) || SpellExecutionEngine.isFriendlyAllyForOasis(caster, ownerLiv))) {
+                continue;
+            }
             CompoundTag pTag = EntityHelper.getPersistentData(proj);
             if (pTag.getBoolean("SpellAridSandstormBlownOff").orElse(false)) continue;
 
             Vec3 vel = proj.getDeltaMovement();
-            Vec3 toCaster = caster.getBoundingBox().getCenter().subtract(proj.position());
-            if (vel.lengthSqr() > 0.01D && vel.dot(toCaster) > 0.0D) {
+            double arrowSpeed = vel.length();
+            double deflectRadius = resolveAridSandstormDeflectRadius(arrowSpeed);
+            double deflectRadSq = deflectRadius * deflectRadius;
+            Vec3 projPos = proj.position();
+            Vec3 toCaster = casterCenter.subtract(projPos);
+            double segLenSq = vel.lengthSqr();
+            boolean approaching = segLenSq > 0.0025D && vel.dot(toCaster) > 0.0D;
+            double t = segLenSq > 1.0E-6D ? Math.clamp(toCaster.dot(vel) / segLenSq, 0.0D, 1.0D) : 0.0D;
+            Vec3 closestPt = projPos.add(vel.scale(t));
+            double minDistSq = Math.min(toCaster.lengthSqr(), casterCenter.distanceToSqr(closestPt));
+            if ((approaching || toCaster.lengthSqr() <= 6.25D) && minDistSq <= deflectRadSq) {
                 pTag.putBoolean("SpellAridSandstormBlownOff", true);
+                Vec3 awayHoriz = new Vec3(-toCaster.x, 0.0D, -toCaster.z);
+                Vec3 awayUnit = awayHoriz.lengthSqr() > 1.0E-4D ? awayHoriz.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
                 Vec3 side = new Vec3(-vel.z, 0.0D, vel.x);
-                if (side.lengthSqr() < 1.0E-4D) side = new Vec3(1.0D, 0.0D, 0.0D);
-                side = side.normalize().scale(level.random.nextBoolean() ? 0.85D : -0.85D);
-                Vec3 blown = vel.scale(0.45D).add(side).add(0.0D, 0.32D, 0.0D);
+                if (side.lengthSqr() < 1.0E-4D) {
+                    side = new Vec3(-awayUnit.z, 0.0D, awayUnit.x);
+                }
+                side = side.normalize();
+                double sideDot = side.dot(awayHoriz);
+                double sign = Math.abs(sideDot) > 1.0E-4D
+                        ? (sideDot >= 0.0D ? 1.0D : -1.0D)
+                        : (level.random.nextBoolean() ? 1.0D : -1.0D);
+                Vec3 lateralGust = side.scale(sign * Math.max(0.95D, arrowSpeed * 0.45D));
+                Vec3 blown = toCaster.lengthSqr() <= 12.25D
+                        ? awayUnit.scale(0.55D).add(lateralGust).add(0.0D, 0.36D, 0.0D)
+                        : vel.scale(0.25D).add(awayUnit.scale(0.35D)).add(lateralGust).add(0.0D, 0.34D, 0.0D);
                 proj.setDeltaMovement(blown);
                 proj.hasImpulse = true;
                 proj.hurtMarked = true;
@@ -3857,7 +3907,7 @@ public final class SpellLingeringZoneManager {
             }
         }
 
-        // 3. Form temporary 3x3 dry sandstone crusts underfoot when walking over water surfaces,
+        // 3. Every-tick temporary 3x3 dry sandstone crusts underfoot when walking over water surfaces,
         //    crumbling cleanly back into water after 4.5s (90 ticks) so rivers/oceans are never permanently griefed!
         BlockPos feetBelow = caster.blockPosition().below();
         Map<BlockPos, BlockState> crustSaved = new HashMap<>();
@@ -3883,7 +3933,7 @@ public final class SpellLingeringZoneManager {
                         AABB standBox = new AABB(feetBelow).inflate(1.6D, 2.2D, 1.6D);
                         long curNow = srv.getGameTime();
                         boolean stillOccupied = !srv.getEntitiesOfClass(LivingEntity.class, standBox, e ->
-                                e.isAlive() && EntityHelper.getPersistentData(e).getLong(TAG_ARID_VEIL_UNTIL).orElse(0L) > curNow
+                                e.isAlive() && EntityHelper.getPersistentData(e).getLong(TAG_ARID_SHROUD_UNTIL).orElse(0L) > curNow
                         ).isEmpty();
                         if (stillOccupied && elapsed < 260) {
                             return true;
@@ -3901,11 +3951,18 @@ public final class SpellLingeringZoneManager {
             ));
         }
 
-        // 4. Enforce 50% detection cut on already-aggroed distant mobs (>10m unless recently struck by caster)
-        if (now % 16L == 0L) {
-            for (Mob mob : level.getEntitiesOfClass(Mob.class, caster.getBoundingBox().inflate(18.0D))) {
-                if (mob.getTarget() == caster && mob.getLastHurtByMob() != caster && mob.distanceToSqr(caster) > 100.0D) {
-                    mob.setTarget(null);
+        // 4. Enforce -50% mob detection range cut on unprovoked distant mobs
+        if (now % 4L == 0L) {
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, caster.getBoundingBox().inflate(24.0D), LivingEntity::isAlive)) {
+                if (mob.getTarget() == caster && mob.getLastHurtByMob() != caster && caster.getLastHurtMob() != mob) {
+                    double baseFollow = Math.max(8.0D, mob.getAttributeValue(Attributes.FOLLOW_RANGE));
+                    double reducedFollow = baseFollow * 0.50D;
+                    if (mob.distanceToSqr(caster) > reducedFollow * reducedFollow) {
+                        mob.setTarget(null);
+                        mob.setAggressive(false);
+                        mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+                        mob.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
+                    }
                 }
             }
         }
@@ -5165,5 +5222,117 @@ public final class SpellLingeringZoneManager {
                 || state.is(ddraig.net.entropica.registry.ModBlocks.STEAMING_ICE.get())
                 || state.is(ddraig.net.entropica.registry.ModBlocks.MIRAGE_ICE.get())
                 || state.is(ddraig.net.entropica.registry.ModBlocks.SPORE_GLAZED_ICE.get());
+    }
+
+    /**
+     * Velocity-aware single-tick teleport jump detector for {@code #10 Void} <i>Spacetime Anchoring Curse</i>:
+     * returns {@code true} when {@code currentPos - prevPos} contains an instantaneous non-velocity displacement
+     * of {@code >= 1.25m} (including short {@code <= 3.2m} teleport hops), while returning {@code false} for
+     * smooth high-speed physical kinematics (Elytra flight, knockback, bouncepads).
+     */
+    public static boolean isUnauthorizedSpacetimeTeleportJump(Vec3 prevPos, Vec3 currentPos, Vec3 velocity) {
+        if (prevPos == null || currentPos == null) {
+            return false;
+        }
+        Vec3 actualDelta = currentPos.subtract(prevPos);
+        double minSnapSq = (1.25D * 1.25D) - 1.0E-6D;
+        if (actualDelta.lengthSqr() < minSnapSq) {
+            return false;
+        }
+        Vec3 safeVel = velocity != null ? velocity : Vec3.ZERO;
+        double directResidualSq = actualDelta.subtract(safeVel).lengthSqr();
+        double dragAdjustedResidualSq = actualDelta.subtract(safeVel.scale(1.12D)).lengthSqr();
+        return Math.min(directResidualSq, dragAdjustedResidualSq) >= minSnapSq;
+    }
+
+    private static void tickSpacetimeAnchorAntiTeleport(
+            ServerLevel level,
+            LivingEntity living,
+            CompoundTag tag,
+            long now
+    ) {
+        if (SpellCombatReactionEngine.isBlinkAnchored(living, now)) {
+            if (living.isUsingItem() && living.getUseItem().is(net.minecraft.world.item.Items.CHORUS_FRUIT)) {
+                var fruitStack = living.getUseItem();
+                living.stopUsingItem();
+                if (living instanceof Player anchoredPlayer) {
+                    anchoredPlayer.getCooldowns().addCooldown(fruitStack, 80);
+                    anchoredPlayer.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal("§5[Spacetime Anchor] §7Chorus Fruit phase-shift is locked by a Void Hex!"),
+                            true
+                    );
+                }
+            }
+            for (Projectile proj : level.getEntitiesOfClass(
+                    Projectile.class,
+                    living.getBoundingBox().inflate(48.0D),
+                    p -> p.isAlive() && p.getType() == net.minecraft.world.entity.EntityType.ENDER_PEARL && p.getOwner() == living
+            )) {
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, proj.getX(), proj.getY(0.5D), proj.getZ(),
+                        14, 0.25D, 0.25D, 0.25D, 0.06D);
+                level.playSound(null, proj.blockPosition(), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.75F, 0.55F);
+                proj.discard();
+                if (living instanceof Player anchoredPlayer) {
+                    anchoredPlayer.getCooldowns().addCooldown(
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL), 60
+                    );
+                    anchoredPlayer.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal("§5[Spacetime Anchor] §7Ender Pearl phase-shift locked by Void Curse!"),
+                            true
+                    );
+                }
+            }
+
+            long bypassTick = tag.getLong(TAG_VOID_RUBBERBAND_BYPASS_TICK).orElse(-1L);
+            Vec3 curPos = living.position();
+            Vec3 curVel = living.getDeltaMovement();
+            if (now != bypassTick && tag.contains(TAG_VOID_LAST_POS_X)) {
+                double lx = tag.getDouble(TAG_VOID_LAST_POS_X).orElse(curPos.x);
+                double ly = tag.getDouble(TAG_VOID_LAST_POS_Y).orElse(curPos.y);
+                double lz = tag.getDouble(TAG_VOID_LAST_POS_Z).orElse(curPos.z);
+                Vec3 prevPos = new Vec3(lx, ly, lz);
+                Vec3 prevVel = tag.contains(TAG_VOID_LAST_VEL_X)
+                        ? new Vec3(
+                                tag.getDouble(TAG_VOID_LAST_VEL_X).orElse(0.0D),
+                                tag.getDouble(TAG_VOID_LAST_VEL_Y).orElse(0.0D),
+                                tag.getDouble(TAG_VOID_LAST_VEL_Z).orElse(0.0D))
+                        : curVel;
+                boolean unauthorized = isUnauthorizedSpacetimeTeleportJump(prevPos, curPos, curVel)
+                        && isUnauthorizedSpacetimeTeleportJump(prevPos, curPos, prevVel);
+                if (unauthorized) {
+                    Vec3 attemptedDest = curPos;
+                    living.teleportTo(lx, ly, lz);
+                    living.setDeltaMovement(Vec3.ZERO);
+                    curPos = new Vec3(lx, ly, lz);
+                    curVel = Vec3.ZERO;
+                    if (living instanceof Player anchoredPlayer) {
+                        anchoredPlayer.getCooldowns().addCooldown(
+                                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL), 60
+                        );
+                        anchoredPlayer.displayClientMessage(
+                                net.minecraft.network.chat.Component.literal("§5[Spacetime Anchor] §7Teleportation escape denied by Void Curse!"),
+                                true
+                        );
+                    }
+                    SpellWorldVfxManager.broadcastBlinkRift(level, attemptedDest, curPos, EssenceType.VOID, 2);
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL, lx, ly + 0.8D, lz,
+                            18, 0.3D, 0.45D, 0.3D, 0.08D);
+                    level.playSound(null, BlockPos.containing(lx, ly, lz), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.8F, 0.55F);
+                }
+            }
+            tag.putDouble(TAG_VOID_LAST_POS_X, curPos.x);
+            tag.putDouble(TAG_VOID_LAST_POS_Y, curPos.y);
+            tag.putDouble(TAG_VOID_LAST_POS_Z, curPos.z);
+            tag.putDouble(TAG_VOID_LAST_VEL_X, curVel.x);
+            tag.putDouble(TAG_VOID_LAST_VEL_Y, curVel.y);
+            tag.putDouble(TAG_VOID_LAST_VEL_Z, curVel.z);
+        } else if (tag.contains(TAG_VOID_LAST_POS_X)) {
+            tag.remove(TAG_VOID_LAST_POS_X);
+            tag.remove(TAG_VOID_LAST_POS_Y);
+            tag.remove(TAG_VOID_LAST_POS_Z);
+            tag.remove(TAG_VOID_LAST_VEL_X);
+            tag.remove(TAG_VOID_LAST_VEL_Y);
+            tag.remove(TAG_VOID_LAST_VEL_Z);
+        }
     }
 }

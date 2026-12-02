@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "entropica:item/refractive_sun_spear"
+  }
+}

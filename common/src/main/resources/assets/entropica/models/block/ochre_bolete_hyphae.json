@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "entropica:block/ochre_bolete_stem",
+    "side": "entropica:block/ochre_bolete_stem"
+  }
+}

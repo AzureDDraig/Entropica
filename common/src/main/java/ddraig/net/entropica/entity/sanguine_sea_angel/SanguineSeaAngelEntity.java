@@ -78,9 +78,9 @@ public class SanguineSeaAngelEntity extends Monster {
     public static final int DAMAGED_DURATION_TICKS = 11;       // 0.55s
     public static final int DEATH_DURATION_TICKS = 36;         // 1.80s
 
-    public static final byte EVENT_SPIT_DART = 61;
-    public static final byte EVENT_LUNGE_ATTACK = 62;
-    public static final byte EVENT_DAMAGED = 63;
+    public static final byte EVENT_SPIT_DART = 71;
+    public static final byte EVENT_LUNGE_ATTACK = 72;
+    public static final byte EVENT_DAMAGED = 73;
 
     private static final DustParticleOptions SANGUINE_HEART_DUST = new DustParticleOptions(0xD4223E, 0.72F);
     private static final DustParticleOptions ABYSSAL_GARNET_DUST = new DustParticleOptions(0x9E1B46, 0.72F);

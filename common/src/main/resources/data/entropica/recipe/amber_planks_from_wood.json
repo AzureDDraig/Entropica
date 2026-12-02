@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:amber_wood"
+  ],
+  "result": {
+    "id": "entropica:amber_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_oasis_palm_log"
+  ],
+  "result": {
+    "id": "entropica:oasis_palm_planks",
+    "count": 4
+  }
+}

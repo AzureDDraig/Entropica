@@ -5,12 +5,8 @@
     "#W#"
   ],
   "key": {
-    "W": {
-      "item": "entropica:astral_veil_willow_planks"
-    },
-    "#": {
-      "item": "minecraft:stick"
-    }
+    "W": "entropica:astral_veil_willow_planks",
+    "#": "minecraft:stick"
   },
   "result": {
     "count": 1,

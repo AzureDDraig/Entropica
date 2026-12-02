@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "group": "dust_glass",
+  "ingredient": "entropica:abrasive_grit_drift",
+  "result": {
+    "id": "entropica:dust_glass"
+  },
+  "experience": 0.25,
+  "cookingtime": 200
+}

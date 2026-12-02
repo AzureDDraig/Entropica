@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "entropica:block/blight_thorn_planks",
+    "top": "entropica:block/blight_thorn_planks",
+    "side": "entropica:block/blight_thorn_planks"
+  }
+}

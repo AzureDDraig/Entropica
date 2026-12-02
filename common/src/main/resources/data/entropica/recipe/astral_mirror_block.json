@@ -7,12 +7,8 @@
     "MMM"
   ],
   "key": {
-    "M": {
-      "item": "entropica:astral_marble"
-    },
-    "G": {
-      "item": "minecraft:glass_pane"
-    }
+    "M": "entropica:astral_marble",
+    "G": "minecraft:glass_pane"
   },
   "result": {
     "id": "entropica:astral_mirror_block",

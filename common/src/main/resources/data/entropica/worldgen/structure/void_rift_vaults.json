@@ -1,0 +1,7 @@
+{
+  "type": "entropica:void_rift_vaults",
+  "biomes": "#entropica:has_structure/void_rift_vaults",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_barrow_pine_log"
+  ],
+  "result": {
+    "id": "entropica:barrow_pine_planks",
+    "count": 4
+  }
+}

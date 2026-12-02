@@ -1,0 +1,6 @@
+{
+  "type": "entropica:storm_wind_pass",
+  "config": {
+    "probability": 0.52
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "scouring_grit_pot",
+  "pattern": [
+    " F ",
+    "SCS",
+    " S "
+  ],
+  "key": {
+    "F": "entropica:dry_fibers",
+    "S": "entropica:scoured_grit_shard",
+    "C": "minecraft:clay_ball"
+  },
+  "result": {
+    "id": "entropica:scouring_grit_pot",
+    "count": 4
+  }
+}

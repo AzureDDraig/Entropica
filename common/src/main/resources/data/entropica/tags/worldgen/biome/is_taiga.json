@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "entropica:silver_pine_taiga",
+    "entropica:boreal_heath",
+    "entropica:frost_tomb_barrow",
+    "entropica:spore_wood_alpine",
+    "entropica:mirage_crags",
+    "entropica:amber_pine_vale",
+    "entropica:astral_valleys"
+  ]
+}

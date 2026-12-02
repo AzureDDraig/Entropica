@@ -33,11 +33,14 @@ public class FloraHarvestHelper {
             return ModItems.VOID_STALKER_PETAL.get();
         } else if (block == ModBlocks.NECROTIC_ROSE_OF_JERICHO.get() || block == ModBlocks.TALL_NECROTIC_ROSE_OF_JERICHO.get()) {
             return ModItems.NECROTIC_ROSE_PETAL.get();
-        } else if (block == ModBlocks.SANGUINE_LILY.get()) {
+        } else if (block == ModBlocks.SANGUINE_LILY.get()
+                || (ModBlocks.TALL_SANGUINE_LILY.isBound() && block == ModBlocks.TALL_SANGUINE_LILY.get())
+                || (ModBlocks.SANGUINE_CHALICE_BLOOM.isBound() && block == ModBlocks.SANGUINE_CHALICE_BLOOM.get())) {
             return ModItems.SANGUINE_PETAL.get();
         } else if (block == ModBlocks.AURORAL_BUTTERCUP.get()) {
             return ModItems.AURORAL_PETAL.get();
-        } else if (block == ModBlocks.STARDUST_BELL.get()) {
+        } else if (block == ModBlocks.STARDUST_BELL.get()
+                || (ModBlocks.ASTRAL_LUPINE.isBound() && block == ModBlocks.ASTRAL_LUPINE.get())) {
             return ModItems.STARDUST_BELL_PETAL.get();
         } else if (block == ModBlocks.FULGURITE_SWAMP_BLOOM.get()) {
             return ModItems.FULGURITE_PETAL.get();

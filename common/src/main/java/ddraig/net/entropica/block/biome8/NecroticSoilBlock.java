@@ -69,7 +69,8 @@ public class NecroticSoilBlock extends Block implements BonemealableBlock {
                 || (ModBlocks.SPECTRAL_LANTERN_FLOWER.isBound() && block == ModBlocks.SPECTRAL_LANTERN_FLOWER.get())
                 || (ModBlocks.NECROTIC_ROSE_OF_JERICHO.isBound() && block == ModBlocks.NECROTIC_ROSE_OF_JERICHO.get())
                 || (ModBlocks.TALL_NECROTIC_ROSE_OF_JERICHO.isBound() && block == ModBlocks.TALL_NECROTIC_ROSE_OF_JERICHO.get())
-                || (ModBlocks.BARROW_FUNGAL_SHELF_CAP.isBound() && block == ModBlocks.BARROW_FUNGAL_SHELF_CAP.get())) {
+                || (ModBlocks.BARROW_FUNGAL_SHELF_CAP.isBound() && block == ModBlocks.BARROW_FUNGAL_SHELF_CAP.get())
+                || (ModBlocks.BOREAL_HEATHER.isBound() && block == ModBlocks.BOREAL_HEATHER.get())) {
             return true;
         }
         String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
@@ -79,7 +80,8 @@ public class NecroticSoilBlock extends Block implements BonemealableBlock {
                 || "barrow_moss".equals(path)
                 || "barrow_moss_carpet".equals(path)
                 || "soul_flame_orchid".equals(path)
-                || "spectral_lantern_flower".equals(path);
+                || "spectral_lantern_flower".equals(path)
+                || "boreal_heather".equals(path);
     }
 
     public static boolean isRejectedMundanePlant(Block block) {
@@ -166,6 +168,9 @@ public class NecroticSoilBlock extends Block implements BonemealableBlock {
         }
         if (ModBlocks.CRYPT_GRAVE_ROOT.isBound()) {
             candidates.add(ModBlocks.CRYPT_GRAVE_ROOT.get().defaultBlockState());
+        }
+        if (ModBlocks.BOREAL_HEATHER.isBound()) {
+            candidates.add(ModBlocks.BOREAL_HEATHER.get().defaultBlockState());
         }
         if (candidates.isEmpty()) {
             return;

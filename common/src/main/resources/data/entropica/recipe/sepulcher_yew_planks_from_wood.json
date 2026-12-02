@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:sepulcher_yew_wood"
+  ],
+  "result": {
+    "id": "entropica:sepulcher_yew_planks",
+    "count": 4
+  }
+}

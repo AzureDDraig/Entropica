@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VCV",
+    "VRV",
+    "VVV"
+  ],
+  "key": {
+    "V": "entropica:void_stone",
+    "C": "entropica:void_crystal_block",
+    "R": "entropica:void_root_cord"
+  },
+  "result": {
+    "id": "entropica:spatial_phase_anchor",
+    "count": 1
+  }
+}

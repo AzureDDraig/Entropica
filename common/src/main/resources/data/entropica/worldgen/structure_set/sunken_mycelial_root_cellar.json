@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:sunken_mycelial_root_cellar",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 29032904,
+    "spacing": 16,
+    "separation": 6
+  }
+}

@@ -3,6 +3,7 @@ package ddraig.net.entropica.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import ddraig.net.entropica.api.EssenceType;
 import ddraig.net.entropica.registry.ModRecipes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -20,11 +21,19 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-public record DilutedEssenceRecipe(List<Ingredient> inputs, ItemStack output, int processingTime, int chargeCost) implements Recipe<FluidCraftingInput> {
+public record DilutedEssenceRecipe(List<Ingredient> inputs, ItemStack output, int processingTime, int chargeCost, Optional<EssenceType> essenceType) implements Recipe<FluidCraftingInput> {
+
+    public DilutedEssenceRecipe(List<Ingredient> inputs, ItemStack output, int processingTime, int chargeCost) {
+        this(inputs, output, processingTime, chargeCost, Optional.empty());
+    }
 
     @Override
     public boolean matches(FluidCraftingInput input, Level level) {
+        if (this.essenceType.isPresent() && input.essenceType() != this.essenceType.get()) {
+            return false;
+        }
         if (input.size() < this.inputs.size()) return false;
 
         List<ItemStack> available = new ArrayList<>(input.items());
@@ -76,7 +85,8 @@ public record DilutedEssenceRecipe(List<Ingredient> inputs, ItemStack output, in
                 Ingredient.CODEC.listOf().fieldOf("inputs").forGetter(DilutedEssenceRecipe::inputs),
                 ItemStack.CODEC.fieldOf("output").forGetter(DilutedEssenceRecipe::output),
                 Codec.INT.optionalFieldOf("processingTime", 100).forGetter(DilutedEssenceRecipe::processingTime),
-                Codec.INT.optionalFieldOf("chargeCost", 1).forGetter(DilutedEssenceRecipe::chargeCost)
+                Codec.INT.optionalFieldOf("chargeCost", 1).forGetter(DilutedEssenceRecipe::chargeCost),
+                EssenceType.CODEC.optionalFieldOf("essence_type").forGetter(DilutedEssenceRecipe::essenceType)
         ).apply(inst, DilutedEssenceRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, DilutedEssenceRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -84,6 +94,7 @@ public record DilutedEssenceRecipe(List<Ingredient> inputs, ItemStack output, in
                 ItemStack.STREAM_CODEC, DilutedEssenceRecipe::output,
                 ByteBufCodecs.INT, DilutedEssenceRecipe::processingTime,
                 ByteBufCodecs.INT, DilutedEssenceRecipe::chargeCost,
+                ByteBufCodecs.optional(EssenceType.STREAM_CODEC), DilutedEssenceRecipe::essenceType,
                 DilutedEssenceRecipe::new
         );
 

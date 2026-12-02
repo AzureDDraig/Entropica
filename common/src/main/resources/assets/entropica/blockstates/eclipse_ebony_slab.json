@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/eclipse_ebony_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/eclipse_ebony_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/eclipse_ebony_planks"
+    }
+  }
+}

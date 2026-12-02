@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "entropica:astral_marble"
-  },
+  "ingredient": "entropica:astral_marble",
   "result": {
     "id": "entropica:astral_marble_wall",
     "count": 1

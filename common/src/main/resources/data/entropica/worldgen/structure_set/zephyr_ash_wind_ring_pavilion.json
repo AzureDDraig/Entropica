@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:zephyr_ash_wind_ring_pavilion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 35033501,
+    "spacing": 32,
+    "separation": 14
+  }
+}

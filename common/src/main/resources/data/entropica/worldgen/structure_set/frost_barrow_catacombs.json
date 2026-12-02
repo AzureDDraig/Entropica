@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:frost_barrow_catacombs",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 25032501,
+    "spacing": 18,
+    "separation": 8
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:sunken_fossil_amber_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 31033104,
+    "spacing": 17,
+    "separation": 6
+  }
+}

@@ -34,8 +34,8 @@ import java.util.Optional;
  *       accented with {@code entropica:coarse_gravel} scree pockets and cleared of snow layers above.</li>
  *   <li>Scatters {@code 1-4} {@code entropica:wind_blown_dust_scrub} shrubs strictly on
  *       {@code grey_sand} or {@code dust_crusted_ice} on the flat plateau.</li>
- *   <li>Occasionally ({@code 1/3} bergs) anchors {@code 1} weathered {@link Blocks#MUD_BRICKS}
- *       bollard on the cliff rim with a {@code entropica:tough_fiber_rope} hanging down the sheer
+ *   <li>Occasionally ({@code 1/3} bergs) anchors {@code 1} weathered {@link Blocks#TUFF}
+ *       outcrop bollard on the cliff rim with a {@code entropica:tough_fiber_rope} hanging down the sheer
  *       iceberg wall to water level ({@code waterlogged = true} where submerged).</li>
  * </ul>
  */
@@ -232,7 +232,7 @@ public class DustTableIcebergFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
 
-        // 4. Occasionally (1/3 bergs) anchor 1 weathered mud_bricks bollard on the cliff rim with a
+        // 4. Occasionally (1/3 bergs) anchor 1 weathered tuff outcrop bollard on the cliff rim with a
         //    hanging entropica:tough_fiber_rope down the sheer iceberg wall to water level!
         if (ropeOpt.isPresent() && random.nextInt(3) == 0) {
             tryPlaceRimBollardAndBoardingRope(
@@ -335,16 +335,16 @@ public class DustTableIcebergFeature extends Feature<NoneFeatureConfiguration> {
                 continue;
             }
 
-            BlockState mudBricks = Blocks.MUD_BRICKS.defaultBlockState();
-            // Solid mud_bricks threshold & side bollard pier + overhanging davit arm at topY + 3
+            BlockState tuffOutcrop = Blocks.TUFF.defaultBlockState();
+            // Solid natural tuff threshold & side bollard outcrop + overhanging rock lip at topY + 3
             // Leaves (rimWx, topY + 1..2, rimWz) completely open so players climb right onto the plateau!
-            level.setBlock(new BlockPos(rimWx, topY, rimWz), mudBricks, 2);
-            level.setBlock(new BlockPos(pierWx, topY, pierWz), mudBricks, 2);
+            level.setBlock(new BlockPos(rimWx, topY, rimWz), tuffOutcrop, 2);
+            level.setBlock(new BlockPos(pierWx, topY, pierWz), tuffOutcrop, 2);
             for (int h = 1; h <= 3; h++) {
-                level.setBlock(new BlockPos(pierWx, topY + h, pierWz), mudBricks, 2);
+                level.setBlock(new BlockPos(pierWx, topY + h, pierWz), tuffOutcrop, 2);
             }
-            level.setBlock(new BlockPos(rimWx, topY + 3, rimWz), mudBricks, 2);
-            level.setBlock(new BlockPos(ropeWx, topY + 3, ropeWz), mudBricks, 2);
+            level.setBlock(new BlockPos(rimWx, topY + 3, rimWz), tuffOutcrop, 2);
+            level.setBlock(new BlockPos(ropeWx, topY + 3, ropeWz), tuffOutcrop, 2);
 
             // Hang tough_fiber_rope top-down from topY + 2 down to waterTopY (waterlogged where submerged!)
             for (int ry = topY + 2; ry >= waterTopY; ry--) {

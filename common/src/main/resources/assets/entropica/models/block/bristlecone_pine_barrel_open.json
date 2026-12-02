@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "entropica:block/bristlecone_pine_barrel_bottom",
+    "side": "entropica:block/bristlecone_pine_barrel_side",
+    "top": "entropica:block/bristlecone_pine_barrel_top_open"
+  }
+}

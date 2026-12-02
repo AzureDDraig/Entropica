@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "entropica:astral_skerries"
+    "entropica:astral_skerries",
+    "entropica:astral_valleys"
   ]
 }

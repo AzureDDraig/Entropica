@@ -32,51 +32,22 @@ public class NullFringeRiftBastionStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-        int seaLevel = context.chunkGenerator().getSeaLevel();
-
-        int sampledY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int oceanFloorY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-
-        // Seat in coastal bays & shorelines (reject abyssal ocean trenches or high inland mountain cliffs)
-        if (oceanFloorY < seaLevel - 18 || sampledY > seaLevel + 8) {
+        int seaLevel = Math.max(63, context.chunkGenerator().getSeaLevel());
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestCoastalOrMarineSite(
+                context, 10, 10, seaLevel - 24, seaLevel + 16, seaLevel + 16, 16, 30, 0);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int[][] sampleCorners = {{-10, -10}, {10, -10}, {-10, 10}, {10, 10}};
-        int minCornerFloor = oceanFloorY;
-        int maxCornerSurface = sampledY;
-        for (int[] corner : sampleCorners) {
-            int cx = centerX + corner[0];
-            int cz = centerZ + corner[1];
-            int cSurface = context.chunkGenerator().getFirstOccupiedHeight(
-                    cx, cz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-            int cFloor = context.chunkGenerator().getFirstOccupiedHeight(
-                    cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-            if (cFloor < seaLevel - 20 || cSurface > seaLevel + 10) {
-                return Optional.empty();
-            }
-            minCornerFloor = Math.min(minCornerFloor, cFloor);
-            maxCornerSurface = Math.max(maxCornerSurface, cSurface);
-        }
-
-        if (maxCornerSurface - minCornerFloor > 22) {
-            return Optional.empty();
-        }
-
-        int surfaceY = Math.max(seaLevel, sampledY);
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int surfaceY = Math.max(seaLevel, site.surfaceCenter());
         if (surfaceY + 21 >= context.heightAccessor().getMaxY()
                 || surfaceY - 8 <= context.heightAccessor().getMinY()) {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, surfaceY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), surfaceY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new NullFringeRiftBastionPiece(centerX, surfaceY, centerZ))));
+                builder.addPiece(new NullFringeRiftBastionPiece(site.x(), surfaceY, site.z()))));
     }
 
     @Override

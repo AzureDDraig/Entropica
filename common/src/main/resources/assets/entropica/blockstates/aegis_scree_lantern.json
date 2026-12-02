@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "entropica:block/aegis_scree_lantern"
+    },
+    "hanging=true": {
+      "model": "entropica:block/aegis_scree_lantern_hanging"
+    }
+  }
+}

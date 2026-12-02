@@ -125,6 +125,11 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
     private boolean dynamicFeeCharged = false;
     private boolean airCorkscrewFlight = false;
     private Vec3 corkscrewOffset = Vec3.ZERO;
+    private boolean grotBolt = false;
+    private boolean grotMedicBolt = false;
+    private float grotBaseDamage = 4.0F;
+    @Nullable
+    private EssenceType grotEssenceType = null;
     private final Set<UUID> alreadyHitEntities = new HashSet<>();
 
     public SpellProjectileEntity(EntityType<? extends SpellProjectileEntity> type, Level level) {
@@ -160,20 +165,28 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 && formMateria == EssenceType.PRISMATIC
                 && slot.formPart().form() == SpellDeliveryForm.PROJECTILE
                 && !this.splitChild) ? 6 : 0;
-        boolean voidFlowPhase = spell.flowPart().isVoidWarpAuthorized(spell.materiaSpecific(), fallbackMateria);
+        boolean voidFlowPhase = spell.flowPart().isVoidWarpAuthorized(spell.materiaSpecific(), fallbackMateria)
+                || (flowMutation.mutated() && flowMateria == EssenceType.VOID);
         this.wallPhasing = ((formMutation.mutated() && formMutation.wallPhasing())
                 || (flowMutation.mutated() && flowMutation.wallPhasing())
                 || voidFlowPhase)
                 && spell.prefix() != SpellPrefix.UTILITY;
+        boolean voidCarrierHoming = flowMutation.mutated()
+                && flowMateria == EssenceType.VOID
+                && spell.prefix() != SpellPrefix.UTILITY
+                && (spell.flowPart().flow() == SpellFlowModifier.SINGLE
+                    || spell.flowPart().flow() == SpellFlowModifier.VOID_WARP
+                    || spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP
+                    || spell.flowPart().flow() == SpellFlowModifier.DOUBLE_BIFURCATE
+                    || spell.flowPart().flow() == SpellFlowModifier.TRIPLE_TRIFURCATE
+                    || spell.subSpells().size() > 1);
         this.homingGuidance = (flowMutation.mutated() && (flowMateria == EssenceType.ASTRAL
                 || flowMateria == EssenceType.ECLIPSE
                 || flowMateria == EssenceType.CELESTIAL
                 || flowMateria == EssenceType.WRAITH
                 || flowMateria == EssenceType.APOTHEOSIS
-                || flowMateria == EssenceType.ENTROPICA
-                || (flowMateria == EssenceType.VOID
-                    && (spell.flowPart().flow() == SpellFlowModifier.DOUBLE_BIFURCATE
-                        || spell.flowPart().flow() == SpellFlowModifier.TRIPLE_TRIFURCATE))))
+                || flowMateria == EssenceType.ENTROPICA))
+                || voidCarrierHoming
                 || (formMutation.mutated() && (formMateria == EssenceType.ECLIPSE
                 || formMateria == EssenceType.SOULFIRE
                 || formMateria == EssenceType.WRAITH
@@ -210,7 +223,10 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         byte archetype = ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveProjectileArchetype(visualEssenceType, fastLance, prismaticDisc);
 
         long gt = this.level() != null ? this.level().getGameTime() : 0L;
-        this.entityData.set(DATA_COLOR_TINT, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantPrimaryRgb(tintType, gt));
+        int primaryTintRgb = tintType == EssenceType.VOID
+                ? 0x41304E
+                : ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantPrimaryRgb(tintType, gt);
+        this.entityData.set(DATA_COLOR_TINT, primaryTintRgb);
         this.entityData.set(DATA_ACCENT_COLOR, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantAccentRgb(tintType, secondaryType, gt));
         this.entityData.set(DATA_ESSENCE_ORDINAL, visualEssenceType.ordinal());
         this.entityData.set(DATA_SECONDARY_ORDINAL, secondaryType != null ? secondaryType.ordinal() : -1);
@@ -389,6 +405,10 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
 
     public void setWallPhasing(boolean wallPhasing) {
         this.wallPhasing = wallPhasing;
+        byte flags = this.entityData.get(DATA_VISUAL_FLAGS);
+        this.entityData.set(DATA_VISUAL_FLAGS, wallPhasing
+                ? (byte) (flags | VFLAG_WALL_PHASING)
+                : (byte) (flags & ~VFLAG_WALL_PHASING));
     }
 
     public boolean isWallPhasing() {
@@ -397,6 +417,10 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
 
     public void setHomingGuidance(boolean homingGuidance) {
         this.homingGuidance = homingGuidance;
+        byte flags = this.entityData.get(DATA_VISUAL_FLAGS);
+        this.entityData.set(DATA_VISUAL_FLAGS, homingGuidance
+                ? (byte) (flags | VFLAG_HOMING)
+                : (byte) (flags & ~VFLAG_HOMING));
     }
 
     public void setOrbitPhaseRadians(float phaseRadians) {
@@ -411,8 +435,15 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         this.carrierPayload = true;
         this.apparatusRangeMult = apparatusRangeMult;
         this.assignedTargetUuid = assignedTarget;
-        if (assignedTarget != null) {
+        EssenceType carrierFlowMat = this.spell.flowPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
+        boolean voidFlowCarrier = this.spell.flowPart().mutationEnabled()
+                && carrierFlowMat == EssenceType.VOID
+                && this.spell.prefix() != SpellPrefix.UTILITY;
+        if (assignedTarget != null || voidFlowCarrier) {
             this.homingGuidance = true;
+        }
+        if (voidFlowCarrier) {
+            this.wallPhasing = true;
         }
         SpellFlowModifier flow = this.spell.flowPart().flow();
         SpellTriggerType trigger = this.spell.flowPart().trigger();
@@ -607,7 +638,10 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         if (sentryBoltMateria != null) {
             long gt = this.level() != null ? this.level().getGameTime() : 0L;
             this.entityData.set(DATA_ESSENCE_ORDINAL, sentryBoltMateria.ordinal());
-            this.entityData.set(DATA_COLOR_TINT, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantPrimaryRgb(sentryBoltMateria, gt));
+            int sentryTintRgb = sentryBoltMateria == EssenceType.VOID
+                    ? 0x41304E
+                    : ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantPrimaryRgb(sentryBoltMateria, gt);
+            this.entityData.set(DATA_COLOR_TINT, sentryTintRgb);
             this.entityData.set(DATA_ACCENT_COLOR, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantAccentRgb(sentryBoltMateria, null, gt));
             this.entityData.set(DATA_ARCHETYPE, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveProjectileArchetype(
                     sentryBoltMateria, sentryBoltMateria == EssenceType.NULL_R || sentryBoltMateria == EssenceType.NULL_U, false));
@@ -630,6 +664,96 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 this.setNoGravity(true);
             }
         }
+    }
+
+    public void configureAsGrotBolt(
+            EssenceType type,
+            @Nullable EssenceType secondaryType,
+            byte archetype,
+            int potencyTier,
+            float baseDamage,
+            boolean medicBolt,
+            @Nullable UUID targetUuid
+    ) {
+        this.grotBolt = true;
+        this.grotMedicBolt = medicBolt;
+        this.grotBaseDamage = baseDamage;
+        this.grotEssenceType = type;
+        this.assignedTargetUuid = targetUuid;
+        long gt = this.level() != null ? this.level().getGameTime() : 0L;
+        int primaryRgb = type == EssenceType.VOID
+                ? 0x41304E
+                : ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantPrimaryRgb(type, gt);
+        this.entityData.set(DATA_COLOR_TINT, primaryRgb);
+        this.entityData.set(DATA_ACCENT_COLOR, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantAccentRgb(type, secondaryType, gt));
+        this.entityData.set(DATA_ESSENCE_ORDINAL, type.ordinal());
+        this.entityData.set(DATA_SECONDARY_ORDINAL, secondaryType != null ? secondaryType.ordinal() : -1);
+        this.entityData.set(DATA_ARCHETYPE, archetype);
+        this.entityData.set(DATA_POTENCY_TIER, (byte) Math.clamp(potencyTier, 1, 10));
+        this.airCorkscrewFlight = !medicBolt && type == EssenceType.AIR;
+        this.corkscrewOffset = Vec3.ZERO;
+        this.maxTravelDistance = 20.0D;
+        this.maxFlightTicks = 65;
+        this.entityData.set(DATA_VISUAL_FLAGS, VFLAG_MUTATED);
+    }
+
+    public boolean isGrotBolt() {
+        return this.grotBolt;
+    }
+
+    public boolean isGrotMedicBolt() {
+        return this.grotMedicBolt;
+    }
+
+    public float getGrotBaseDamage() {
+        return this.grotBaseDamage;
+    }
+
+    public EssenceType getGrotEssenceType() {
+        return this.grotEssenceType != null ? this.grotEssenceType : getVisualEssenceType();
+    }
+
+    public void setRemainingBounces(int bounces) {
+        this.remainingBounces = Math.max(0, bounces);
+    }
+
+    public int getRemainingBounces() {
+        return this.remainingBounces;
+    }
+
+    public void setMaxTravelDistance(double dist) {
+        this.maxTravelDistance = Math.max(2.0D, dist);
+    }
+
+    public @Nullable UUID getAssignedTargetUuid() {
+        return this.assignedTargetUuid;
+    }
+
+    public void setAssignedTargetUuid(@Nullable UUID targetUuid) {
+        this.assignedTargetUuid = targetUuid;
+    }
+
+    public boolean hasAlreadyHitEntity(UUID id) {
+        return this.alreadyHitEntities.contains(id);
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        if (!super.canHitEntity(target)) {
+            return false;
+        }
+        if (this.grotBolt) {
+            if (this.getOwner() instanceof ddraig.net.entropica.entity.grot.GrotEntity grotOwner) {
+                if (this.grotMedicBolt) {
+                    return ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.isMedicPatientForGrot(grotOwner, target);
+                }
+                return !ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.isFriendlyToGrot(grotOwner, target);
+            }
+            if (!this.grotMedicBolt && target instanceof ddraig.net.entropica.entity.grot.GrotEntity wildGrot && !wildGrot.isTamed()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -790,6 +914,24 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 if (this.isRemoved() || !this.isAlive()) {
                     return;
                 }
+            }
+
+            if (this.grotBolt) {
+                ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.onProjectileTick(serverLevel, this);
+                if (this.isRemoved() || !this.isAlive()) {
+                    return;
+                }
+                if ((this.homingGuidance || this.assignedTargetUuid != null) && this.tickCount % 2 == 0) {
+                    ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.steerGrotProjectile(serverLevel, this);
+                }
+                Vec3 grotCenterline = this.airCorkscrewFlight ? this.position().subtract(this.corkscrewOffset) : this.position();
+                boolean grotReachedCap = this.originInitialized
+                        && grotCenterline.distanceToSqr(this.originX, this.originY, this.originZ) >= (this.maxTravelDistance * this.maxTravelDistance);
+                if (grotReachedCap || this.tickCount >= this.maxFlightTicks) {
+                    ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.onProjectileExpired(serverLevel, this);
+                    this.discard();
+                }
+                return;
             }
 
             // Section 3.5 Mid-Air Timed Delay Fuse: split into Fork/Dome children or detonate in flight when fuse reaches zero!
@@ -1001,6 +1143,7 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 }
                 SubSpellSlot slot = this.spell.subSpells().get(Math.clamp(this.slotIndex, 0, this.spell.subSpells().size() - 1));
                 LivingEntity caster = this.getOwner() instanceof LivingEntity l ? l : null;
+                ddraig.net.entropica.spell.mutation.element.VoidSpellMutationHandler.markProjectileMaxRangeCollapse(this);
                 if (this.carrierPayload) {
                     if (!this.sporeOrbitalActive && SpellExecutionEngine.shouldDetonateCarrierAtMaxDistance(this.spell)) {
                         Vec3 dir = this.getDeltaMovement().lengthSqr() > 1.0E-4D ? this.getDeltaMovement().normalize() : new Vec3(0.0D, 1.0D, 0.0D);
@@ -1034,10 +1177,25 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                     );
                 }
 
-                EssenceType formMateria = slot.formPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
-                MateriaPartMutationHandler formHandler = SpellMutationHandlerRegistry.resolveActive(formMateria, slot.formPart().mutationEnabled());
-                if (formHandler != null && formMateria != EssenceType.WATER) {
-                    formHandler.onProjectileExpiredFromForm(serverLevel, this, caster, this.spell, slot);
+                if (this.carrierPayload && !this.sporeOrbitalActive) {
+                    for (SubSpellSlot subSlot : this.spell.subSpells()) {
+                        if (subSlot.formPart().form() != SpellDeliveryForm.PROJECTILE) {
+                            continue;
+                        }
+                        EssenceType subFormMat = subSlot.formPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
+                        MateriaPartMutationHandler subFormHandler = SpellMutationHandlerRegistry.resolveActive(
+                                subFormMat, subSlot.formPart().mutationEnabled()
+                        );
+                        if (subFormHandler != null && subFormMat != EssenceType.WATER) {
+                            subFormHandler.onProjectileExpiredFromForm(serverLevel, this, caster, this.spell, subSlot);
+                        }
+                    }
+                } else {
+                    EssenceType formMateria = slot.formPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
+                    MateriaPartMutationHandler formHandler = SpellMutationHandlerRegistry.resolveActive(formMateria, slot.formPart().mutationEnabled());
+                    if (formHandler != null && formMateria != EssenceType.WATER) {
+                        formHandler.onProjectileExpiredFromForm(serverLevel, this, caster, this.spell, slot);
+                    }
                 }
             }
             this.discard();
@@ -1802,6 +1960,8 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 );
                 level.playSound(null, BlockPos.containing(impactPos), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 0.85F, 0.90F);
                 if (directHit instanceof LivingEntity foe
+                        && !(foe instanceof ddraig.net.entropica.entity.SpellEidolonEntity eid
+                                && caster != null && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster)))
                         && (caster == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, true))) {
                     foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0));
                     SpellCombatReactionEngine.hurtWithAridMateriaAdvantage(
@@ -2497,7 +2657,7 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         this.flowSplitTriggered = true;
         EssenceType flowMateria = this.spell.flowPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
         MateriaPartMutationHandler flowHandler = SpellMutationHandlerRegistry.resolveActive(flowMateria, this.spell.flowPart().mutationEnabled());
-        if (flowHandler != null) {
+        if (flowHandler != null && SpellMutationRegistry.isHandlerFlowMutationApplicable(flowMateria, this.spell.flowPart().flow())) {
             flowHandler.onProjectileImpactOrExpireFromFlow(serverLevel, this, caster, splitOrigin, this.spell, slot);
         }
     }
@@ -2556,9 +2716,11 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
             }
         }
 
+        boolean voidPhaseHoming = this.wallPhasing && this.spell.flowPart().mutationEnabled() && flowMateria == EssenceType.VOID;
+        double searchRad = voidPhaseHoming ? 10.5D : (vitaeMitosisOrb ? 8.5D : 7.5D);
         List<LivingEntity> candidates = this.level().getEntitiesOfClass(
                 LivingEntity.class,
-                this.getBoundingBox().inflate(vitaeMitosisOrb ? 8.5D : 7.5D),
+                this.getBoundingBox().inflate(searchRad),
                 e -> e.isAlive()
                         && e != caster
                         && !this.alreadyHitEntities.contains(e.getUUID())
@@ -2595,8 +2757,9 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         }
 
         Vec3 desired = chosen.getEyePosition().subtract(this.position()).normalize().scale(speed);
-        Vec3 blended = currentVel.scale(vitaeMitosisOrb ? 0.68D : 0.75D)
-                .add(desired.scale(vitaeMitosisOrb ? 0.32D : 0.25D)).normalize().scale(speed);
+        double steerWeight = voidPhaseHoming ? 0.35D : (vitaeMitosisOrb ? 0.32D : 0.25D);
+        Vec3 blended = currentVel.scale(1.0D - steerWeight)
+                .add(desired.scale(steerWeight)).normalize().scale(speed);
         this.setDeltaMovement(blended);
         this.hasImpulse = true;
     }
@@ -2607,6 +2770,28 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
             return;
         }
         Entity hit = result.getEntity();
+        if (this.grotBolt) {
+            if (hit == this.getOwner() || this.alreadyHitEntities.contains(hit.getUUID()) || !this.canHitEntity(hit)) {
+                return;
+            }
+            this.alreadyHitEntities.add(hit.getUUID());
+            ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.onProjectileHitEntity(serverLevel, this, hit);
+            if (this.isRemoved()) {
+                return;
+            }
+            if (this.remainingBounces > 0) {
+                this.remainingBounces--;
+                this.maxFlightTicks = Math.max(this.maxFlightTicks, this.tickCount + 28);
+                ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.redirectGrotBounce(serverLevel, this, this.getDeltaMovement().scale(-1.0D));
+                return;
+            }
+            if (this.remainingPierces > 0) {
+                this.remainingPierces--;
+                return;
+            }
+            this.discard();
+            return;
+        }
         LivingEntity caster = this.getOwner() instanceof LivingEntity l ? l : null;
         EssenceType flowMateria = this.spell.flowPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
         boolean vitaeMitosisHeal = this.splitChild
@@ -3106,6 +3291,37 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         if (this.level().isClientSide() || !(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
+        if (this.grotBolt) {
+            Vec3 surfaceNormal = Vec3.atLowerCornerOf(result.getDirection().getUnitVec3i());
+            Vec3 travelDir = this.getDeltaMovement().lengthSqr() > 1.0E-4D
+                    ? this.getDeltaMovement().normalize()
+                    : new Vec3(0.0D, 0.0D, 1.0D);
+            boolean groundArcHit = !this.isNoGravity() && result.getDirection() == net.minecraft.core.Direction.UP;
+            if (this.wallPhasing && !groundArcHit) {
+                Vec3 nudge = travelDir.scale(0.65D);
+                this.setPos(this.getX() + nudge.x, this.getY() + nudge.y, this.getZ() + nudge.z);
+                return;
+            }
+            if (this.remainingBounces > 0) {
+                this.remainingBounces--;
+                this.maxFlightTicks = Math.max(this.maxFlightTicks, this.tickCount + 28);
+                Vec3 v = this.getDeltaMovement();
+                Vec3 reflected = v.subtract(surfaceNormal.scale(2.0D * v.dot(surfaceNormal)));
+                Vec3 hitLoc = result.getLocation().add(surfaceNormal.scale(0.22D));
+                this.setPos(hitLoc.x, hitLoc.y, hitLoc.z);
+                this.setDeltaMovement(reflected);
+                this.hasImpulse = true;
+                if (!this.isSilent()) {
+                    serverLevel.sendParticles(ParticleTypes.END_ROD, hitLoc.x, hitLoc.y, hitLoc.z, 6, 0.1D, 0.1D, 0.1D, 0.04D);
+                    serverLevel.playSound(null, result.getBlockPos(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                            net.minecraft.sounds.SoundSource.HOSTILE, 0.65F, 1.4F);
+                }
+                return;
+            }
+            ddraig.net.entropica.entity.grot.GrotRangedCombatHelper.onProjectileHitBlock(serverLevel, this, result);
+            this.discard();
+            return;
+        }
         if (this.sporeOrbitalActive && (this.wallPhasing || this.spell.flowPart().mutationEnabled())) {
             Vec3 step = this.getDeltaMovement();
             this.setPos(this.getX() + step.x * 0.5D, this.getY() + step.y * 0.5D, this.getZ() + step.z * 0.5D);
@@ -3347,6 +3563,12 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         output.store("OriginZ", Codec.DOUBLE, this.originZ);
         output.store("MaxTravelDistance", Codec.DOUBLE, this.maxTravelDistance);
         output.store("CruiseSpeed", Codec.DOUBLE, this.cruiseSpeed);
+        output.store("GrotBolt", Codec.BOOL, this.grotBolt);
+        output.store("GrotMedicBolt", Codec.BOOL, this.grotMedicBolt);
+        output.store("GrotBaseDamage", Codec.FLOAT, this.grotBaseDamage);
+        if (this.grotEssenceType != null) {
+            output.store("GrotEssenceType", EssenceType.CODEC, this.grotEssenceType);
+        }
     }
 
     @Override
@@ -3376,5 +3598,9 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         this.originZ = input.read("OriginZ", Codec.DOUBLE).orElse(0.0D);
         this.maxTravelDistance = input.read("MaxTravelDistance", Codec.DOUBLE).orElse(16.0D);
         this.cruiseSpeed = input.read("CruiseSpeed", Codec.DOUBLE).orElse(0.0D);
+        this.grotBolt = input.read("GrotBolt", Codec.BOOL).orElse(false);
+        this.grotMedicBolt = input.read("GrotMedicBolt", Codec.BOOL).orElse(false);
+        this.grotBaseDamage = input.read("GrotBaseDamage", Codec.FLOAT).orElse(4.0F);
+        this.grotEssenceType = input.read("GrotEssenceType", EssenceType.CODEC).orElse(null);
     }
 }

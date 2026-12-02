@@ -1,0 +1,7 @@
+{
+  "type": "entropica:gilded_aegis_solarium",
+  "biomes": "#entropica:has_structure/gilded_aegis_solarium",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

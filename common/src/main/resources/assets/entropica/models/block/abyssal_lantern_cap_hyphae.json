@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "entropica:block/abyssal_lantern_cap_stem",
+    "side": "entropica:block/abyssal_lantern_cap_stem"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_trapdoor",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:astral_veil_willow_planks"
+  },
+  "result": {
+    "id": "entropica:astral_veil_willow_trapdoor",
+    "count": 2
+  }
+}

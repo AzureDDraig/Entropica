@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "entropica:void_stone",
+  "result": {
+    "id": "entropica:void_stone_pillar",
+    "count": 1
+  }
+}

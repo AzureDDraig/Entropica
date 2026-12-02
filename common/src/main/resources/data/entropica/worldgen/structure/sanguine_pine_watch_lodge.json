@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sanguine_pine_watch_lodge",
+  "biomes": "#entropica:has_structure/sanguine_pine_watch_lodge",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

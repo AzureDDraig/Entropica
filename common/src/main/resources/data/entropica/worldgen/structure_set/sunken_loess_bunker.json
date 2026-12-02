@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:sunken_loess_bunker",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 32033204,
+    "spacing": 21,
+    "separation": 8
+  }
+}

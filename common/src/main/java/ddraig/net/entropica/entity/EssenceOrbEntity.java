@@ -144,6 +144,7 @@ public class EssenceOrbEntity extends ItemEntity {
 
                         if (this.rejectCooldown == 0) {
                             be.addCharge(this.getChargeAmount());
+                            be.setEssenceType(type);
                             be.setTintColor(this.getEssenceColor());
 
                             this.level().playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -210,6 +211,7 @@ public class EssenceOrbEntity extends ItemEntity {
                         if (resultState.is(ModBlocks.DILUTED_ESSENCE_FLUID_BLOCK.get())) {
                             if (this.level().getBlockEntity(pos) instanceof DilutedEssenceFluidBlockEntity be) {
                                 be.addCharge(this.getChargeAmount());
+                                be.setEssenceType(type);
                                 be.setTintColor(this.getEssenceColor());
                             }
                         }

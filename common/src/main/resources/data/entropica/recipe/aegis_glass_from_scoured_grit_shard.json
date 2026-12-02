@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "aegis_glass",
+  "pattern": [
+    "SQ",
+    "QS"
+  ],
+  "key": {
+    "S": "entropica:scoured_grit_shard",
+    "Q": "minecraft:quartz"
+  },
+  "result": {
+    "id": "entropica:aegis_glass",
+    "count": 2
+  }
+}

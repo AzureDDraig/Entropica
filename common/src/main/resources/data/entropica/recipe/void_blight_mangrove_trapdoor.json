@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_trapdoor",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:void_blight_mangrove_planks"
+  },
+  "result": {
+    "id": "entropica:void_blight_mangrove_trapdoor",
+    "count": 2
+  }
+}

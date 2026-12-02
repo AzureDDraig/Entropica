@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "WGW",
+    "PSP",
+    "WCW"
+  ],
+  "key": {
+    "W": "entropica:spore_wood_planks",
+    "G": "entropica:golden_spore_polypore",
+    "P": "entropica:silver_pine_planks",
+    "S": "entropica:golden_spore_sac",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "entropica:spore_warden_lantern",
+    "count": 1
+  }
+}

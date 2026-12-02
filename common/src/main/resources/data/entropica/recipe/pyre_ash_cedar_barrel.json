@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:pyre_ash_cedar_planks"
-    },
-    "S": {
-      "item": "entropica:pyre_ash_cedar_slab"
-    }
+    "P": "entropica:pyre_ash_cedar_planks",
+    "S": "entropica:pyre_ash_cedar_slab"
   },
   "pattern": [
     "PSP",

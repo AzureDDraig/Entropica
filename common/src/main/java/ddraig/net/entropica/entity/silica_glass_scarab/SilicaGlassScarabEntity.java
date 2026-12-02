@@ -107,7 +107,8 @@ public class SilicaGlassScarabEntity extends PathfinderMob {
                 .add(Attributes.MOVEMENT_SPEED, 0.21D)
                 .add(Attributes.ARMOR, 4.0D)
                 .add(Attributes.STEP_HEIGHT, 1.0D)
-                .add(Attributes.FOLLOW_RANGE, 16.0D);
+                .add(Attributes.FOLLOW_RANGE, 16.0D)
+                .add(Attributes.TEMPT_RANGE, 10.0D);
     }
 
     public static boolean isTemptFood(ItemStack stack) {

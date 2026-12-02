@@ -1,0 +1,27 @@
+{
+  "feature": "entropica:aura_glazed_peak_heart_root_curtain",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 8
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 96
+        },
+        "max_inclusive": {
+          "absolute": 196
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

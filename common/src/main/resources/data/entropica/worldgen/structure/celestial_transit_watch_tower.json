@@ -1,0 +1,7 @@
+{
+  "type": "entropica:celestial_transit_watch_tower",
+  "biomes": "#entropica:has_structure/celestial_transit_watch_tower",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

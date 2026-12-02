@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "V",
+    "C",
+    "V"
+  ],
+  "key": {
+    "V": "entropica:void_stone",
+    "C": "entropica:void_crystal_shard"
+  },
+  "result": {
+    "id": "entropica:chiseled_void_stone",
+    "count": 2
+  }
+}

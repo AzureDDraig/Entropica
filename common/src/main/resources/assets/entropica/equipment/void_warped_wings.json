@@ -1,0 +1,10 @@
+{
+  "layers": {
+    "wings": [
+      {
+        "texture": "entropica:void_warped_wings",
+        "use_player_texture": false
+      }
+    ]
+  }
+}

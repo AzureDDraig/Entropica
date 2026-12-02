@@ -32,32 +32,14 @@ public class SiltBoundBergWatchPylonStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int centerX = chunkPos.getMiddleBlockX();
-        int centerZ = chunkPos.getMiddleBlockZ();
-
-        int seaLevel = context.chunkGenerator().getSeaLevel();
-        int surfaceY = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX, centerZ, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int hNW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hNE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ - 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSW = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX - 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-        int hSE = context.chunkGenerator().getFirstOccupiedHeight(
-                centerX + 8, centerZ + 8, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-
-        int minSurface = Math.min(surfaceY, Math.min(Math.min(hNW, hNE), Math.min(hSW, hSE)));
-        int maxSurface = Math.max(surfaceY, Math.max(Math.max(hNW, hNE), Math.max(hSW, hSE)));
-        if (maxSurface > seaLevel + 14 || maxSurface - minSurface > 10) {
+        int seaLevel = Math.max(63, context.chunkGenerator().getSeaLevel());
+        Optional<StructureSiteFinder.SiteSample> siteOpt = StructureSiteFinder.findBestCoastalOrMarineSite(
+                context, 8, 8, 28, seaLevel + 20, seaLevel + 22, 16, 48, 0);
+        if (siteOpt.isEmpty()) {
             return Optional.empty();
         }
-
-        int anchorY = Math.max(seaLevel, surfaceY);
-        // When spawning on ocean water or low sea-level ice, elevate the flat table-iceberg plateau
-        // to seaLevel + 2 (Y=65) so sheer iceberg cliffs rise above water and dy = -7 reaches seaLevel - 5 (Y=58)!
+        StructureSiteFinder.SiteSample site = siteOpt.get();
+        int anchorY = Math.max(seaLevel, site.surfaceCenter());
         int plateauY = Math.max(seaLevel + 2, anchorY);
 
         if (plateauY + 14 >= context.heightAccessor().getMaxY()
@@ -65,9 +47,9 @@ public class SiltBoundBergWatchPylonStructure extends Structure {
             return Optional.empty();
         }
 
-        BlockPos anchorPos = new BlockPos(centerX, anchorY, centerZ);
+        BlockPos anchorPos = new BlockPos(site.x(), anchorY, site.z());
         return Optional.of(new GenerationStub(anchorPos, builder ->
-                builder.addPiece(new SiltBoundBergWatchPylonPiece(centerX, plateauY, centerZ))));
+                builder.addPiece(new SiltBoundBergWatchPylonPiece(site.x(), plateauY, site.z()))));
     }
 
     @Override

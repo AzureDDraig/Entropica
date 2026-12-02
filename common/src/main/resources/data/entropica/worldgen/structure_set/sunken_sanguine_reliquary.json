@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:sunken_sanguine_reliquary",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 33033304,
+    "spacing": 32,
+    "separation": 13
+  }
+}

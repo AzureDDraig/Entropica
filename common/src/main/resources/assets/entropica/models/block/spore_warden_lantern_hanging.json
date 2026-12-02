@@ -1,0 +1,12 @@
+{
+  "parent": "entropica:block/wind_baffle_lantern_hanging",
+  "textures": {
+    "tuff_bricks": "entropica:block/spore_wood_planks",
+    "cut_copper": "entropica:block/golden_spore_polypore",
+    "copper": "entropica:block/silver_pine_planks",
+    "gold": "entropica:block/spore_warden_lantern_trim",
+    "chain": "minecraft:block/iron_chain",
+    "core": "entropica:block/spore_warden_lantern_core",
+    "particle": "entropica:block/spore_warden_lantern_core"
+  }
+}

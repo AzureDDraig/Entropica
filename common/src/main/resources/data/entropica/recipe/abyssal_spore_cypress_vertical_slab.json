@@ -5,9 +5,7 @@
     "#"
   ],
   "key": {
-    "#": {
-      "item": "entropica:abyssal_spore_cypress_slab"
-    }
+    "#": "entropica:abyssal_spore_cypress_slab"
   },
   "result": {
     "count": 2,

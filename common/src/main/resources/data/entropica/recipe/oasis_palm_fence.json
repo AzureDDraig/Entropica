@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "key": {
+    "W": "entropica:oasis_palm_planks",
+    "#": "minecraft:stick"
+  },
+  "result": {
+    "count": 3,
+    "id": "entropica:oasis_palm_fence"
+  }
+}

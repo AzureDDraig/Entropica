@@ -1,0 +1,7 @@
+{
+  "type": "entropica:frost_barrow_catacombs",
+  "biomes": "#entropica:has_structure/frost_barrow_catacombs",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "entropica:item/sun_warded_buckler"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "entropica:item/sun_warded_buckler_blocking"
+    }
+  }
+}

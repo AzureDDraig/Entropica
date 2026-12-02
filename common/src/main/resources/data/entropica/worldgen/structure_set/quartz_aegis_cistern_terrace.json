@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:quartz_aegis_cistern_terrace",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 33033302,
+    "spacing": 30,
+    "separation": 12
+  }
+}

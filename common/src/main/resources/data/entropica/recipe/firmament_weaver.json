@@ -3,23 +3,13 @@
   "category": "equipment",
   "key": {
     "L": [
-      {
-        "item": "entropica:refractive_astral_lens"
-      },
-      {
-        "item": "entropica:essence_enriched_glass"
-      }
+      "entropica:refractive_astral_lens",
+      "entropica:essence_enriched_glass"
     ],
-    "C": {
-      "item": "entropica:astral_crystal"
-    },
+    "C": "entropica:astral_crystal",
     "R": [
-      {
-        "item": "entropica:arcanite_ingot"
-      },
-      {
-        "item": "minecraft:end_rod"
-      }
+      "entropica:arcanite_ingot",
+      "minecraft:end_rod"
     ]
   },
   "pattern": [

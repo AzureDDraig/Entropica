@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:eclipse_ebony_planks"
+  },
+  "result": {
+    "count": 2,
+    "id": "entropica:eclipse_ebony_trapdoor"
+  }
+}

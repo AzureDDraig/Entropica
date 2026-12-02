@@ -91,12 +91,12 @@ public class VoidRiftShadeEntity extends PathfinderMob implements Enemy {
             SynchedEntityData.defineId(VoidRiftShadeEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_RIFT_SLASH = 4;
-    private static final byte EVENT_BLINK_OUT = 61;
-    private static final byte EVENT_BLINK_IN = 62;
-    private static final byte EVENT_AGGRO = 64;
-    private static final byte EVENT_HURT_FLINCH = 65;
-    private static final byte EVENT_HURT_STAGGER = 66;
-    private static final byte EVENT_DEATH_COLLAPSE = 67;
+    private static final byte EVENT_BLINK_OUT = 71;
+    private static final byte EVENT_BLINK_IN = 72;
+    private static final byte EVENT_AGGRO = 74;
+    private static final byte EVENT_HURT_FLINCH = 75;
+    private static final byte EVENT_HURT_STAGGER = 76;
+    private static final byte EVENT_DEATH_COLLAPSE = 77;
 
     public static final int BLINK_COOLDOWN_TICKS = 120;
     public static final double STABILIZER_SUPPRESSION_RADIUS = 24.0D;

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "entropica:block/lagoon_banyan_planks",
+    "top": "entropica:block/lagoon_banyan_planks",
+    "side": "entropica:block/lagoon_banyan_planks"
+  }
+}

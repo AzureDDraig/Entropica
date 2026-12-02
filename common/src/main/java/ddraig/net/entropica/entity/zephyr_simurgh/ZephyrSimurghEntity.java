@@ -95,10 +95,10 @@ public class ZephyrSimurghEntity extends PathfinderMob implements FlyingAnimal {
             SynchedEntityData.defineId(ZephyrSimurghEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_GROUND_ATTACK = 4;
-    private static final byte EVENT_FLY_ATTACK = 61;
-    private static final byte EVENT_TAKEOFF = 62;
-    private static final byte EVENT_LANDING = 63;
-    private static final byte EVENT_SCREECH = 64;
+    private static final byte EVENT_FLY_ATTACK = 71;
+    private static final byte EVENT_TAKEOFF = 72;
+    private static final byte EVENT_LANDING = 73;
+    private static final byte EVENT_SCREECH = 74;
 
     private static final int TAKEOFF_DURATION_TICKS = 27;       // 1.35s animation
     private static final int LANDING_DURATION_TICKS = 28;       // 1.40s animation

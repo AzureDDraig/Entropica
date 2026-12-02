@@ -76,8 +76,8 @@ public class ObsidianScorpioidEntity extends Monster {
             SynchedEntityData.defineId(ObsidianScorpioidEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_TAIL_STING = 4;
-    private static final byte EVENT_PINCER_CLAMP = 61;
-    private static final byte EVENT_HURT_BLOCK = 62;
+    private static final byte EVENT_PINCER_CLAMP = 71;
+    private static final byte EVENT_HURT_BLOCK = 72;
 
     private static final int TAIL_STING_DURATION_TICKS = 32;   // 1.60s attack
     private static final int PINCER_CLAMP_DURATION_TICKS = 28; // 1.40s pincer_clamp

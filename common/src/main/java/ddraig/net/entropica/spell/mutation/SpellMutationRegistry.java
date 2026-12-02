@@ -177,11 +177,11 @@ public final class SpellMutationRegistry {
                     EMPYREAN, CATACLYSM, TERMINUS,
                     ESCHATON, APOTHEOSIS, ENTROPICA -> flow == SpellFlowModifier.ORBIT_SATELLITE;
             case BLIGHT, SOULFIRE, MIASMA, OBLIVION, ENTROPIC -> flow == SpellFlowModifier.CHAIN_LEAP;
-            case NATURE, RADIANT -> flow == SpellFlowModifier.CHAIN_LEAP;
+            case NATURE, RADIANT, UMBRAL, ARID -> flow == SpellFlowModifier.CHAIN_LEAP;
             case ASTRAL -> flow == SpellFlowModifier.CHAIN_LEAP || flow == SpellFlowModifier.VOID_WARP;
             case AIR -> flow != SpellFlowModifier.SLOW_HEAVY;
             case WATER -> flow == SpellFlowModifier.SLOW_HEAVY || flow == SpellFlowModifier.CHAIN_LEAP;
-            case AMBER -> flow == SpellFlowModifier.SLOW_HEAVY;
+            case AMBER, UNDEAD -> flow == SpellFlowModifier.SLOW_HEAVY;
             case ECLIPSE, VAPOR -> flow == SpellFlowModifier.DOUBLE_BIFURCATE
                     || flow == SpellFlowModifier.TRIPLE_TRIFURCATE
                     || flow == SpellFlowModifier.OCTUPLE_DOME;
@@ -241,14 +241,15 @@ public final class SpellMutationRegistry {
             };
         };
         float formArmorBypass = family.getBaseArmorBypass();
-        if (form == SpellDeliveryForm.TOUCH_STRIKE && (materiaType == EssenceType.NULL_R
+        if (form == SpellDeliveryForm.TOUCH_STRIKE && (materiaType == EssenceType.VOID
+                || materiaType == EssenceType.NULL_R
                 || materiaType == EssenceType.NULL_U
                 || materiaType == EssenceType.WRAITH
                 || materiaType == EssenceType.PRISMATIC)) {
             formArmorBypass = Math.max(formArmorBypass, 0.50F);
         } else if (form == SpellDeliveryForm.TOUCH_STRIKE && materiaType == EssenceType.VAPOR) {
             formArmorBypass = Math.max(formArmorBypass, 0.40F);
-        } else if (form == SpellDeliveryForm.TOUCH_STRIKE && (materiaType == EssenceType.EARTH || materiaType == EssenceType.VOID)) {
+        } else if (form == SpellDeliveryForm.TOUCH_STRIKE && materiaType == EssenceType.EARTH) {
             formArmorBypass = Math.max(formArmorBypass, 0.35F);
         } else if (form == SpellDeliveryForm.TOUCH_STRIKE && materiaType == EssenceType.PENUMBRA) {
             formArmorBypass = Math.max(formArmorBypass, 0.25F);

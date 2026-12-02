@@ -87,7 +87,12 @@
       "minecraft:freeze_top_layer"
     ]
   ],
-  "spawn_costs": {},
+  "spawn_costs": {
+    "entropica:glacial_hydra": {
+      "energy_budget": 1.0,
+      "charge": 1.0
+    }
+  },
   "spawners": {
     "ambient": [
       {
@@ -128,7 +133,7 @@
       },
       {
         "type": "entropica:glacial_hydra",
-        "weight": 5,
+        "weight": 1,
         "minCount": 1,
         "maxCount": 1
       },

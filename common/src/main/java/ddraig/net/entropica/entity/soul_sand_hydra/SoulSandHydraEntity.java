@@ -83,13 +83,13 @@ public class SoulSandHydraEntity extends Monster {
             SynchedEntityData.defineId(SoulSandHydraEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_TRIPLE_BITE = 4;
-    private static final byte EVENT_SUBMERGE_CROUCH = 61;
-    private static final byte EVENT_AMBUSH_ERUPT = 62;
-    private static final byte EVENT_WITHER_ROAR = 63;
-    private static final byte EVENT_SPELL_CHARGE = 64;
-    private static final byte EVENT_SPELL_RELEASE = 65;
-    private static final byte EVENT_BREATH_ATTACK = 66;
-    private static final byte EVENT_HURT_RECOIL = 67;
+    private static final byte EVENT_SUBMERGE_CROUCH = 71;
+    private static final byte EVENT_AMBUSH_ERUPT = 72;
+    private static final byte EVENT_WITHER_ROAR = 73;
+    private static final byte EVENT_SPELL_CHARGE = 74;
+    private static final byte EVENT_SPELL_RELEASE = 75;
+    private static final byte EVENT_BREATH_ATTACK = 76;
+    private static final byte EVENT_HURT_RECOIL = 77;
 
     private static final int TRIPLE_BITE_DURATION_TICKS = 32;     // 1.60s attack
     private static final int SUBMERGE_AMBUSH_DURATION_TICKS = 52; // 2.60s submerge_ambush

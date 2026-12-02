@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "key": {
+    "W": "entropica:canyon_mesquite_planks",
+    "#": "minecraft:stick"
+  },
+  "result": {
+    "count": 3,
+    "id": "entropica:canyon_mesquite_fence"
+  }
+}

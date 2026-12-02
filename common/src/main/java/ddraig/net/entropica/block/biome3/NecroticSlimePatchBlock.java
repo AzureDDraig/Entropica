@@ -1,11 +1,15 @@
 package ddraig.net.entropica.block.biome3;
 
 import com.mojang.serialization.MapCodec;
+import ddraig.net.entropica.effect.MireWardMobEffect;
+import ddraig.net.entropica.entity.boreal_mire_badger.BorealMireBadgerEntity;
 import ddraig.net.entropica.item.biome3.CryoInsulatedArmorItem;
 import ddraig.net.entropica.registry.ModBlocks;
+import ddraig.net.entropica.registry.ModEffects;
 import ddraig.net.entropica.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -63,11 +67,20 @@ public class NecroticSlimePatchBlock extends Block {
         if (belowState.isAir()) {
             return false;
         }
+        String belowPath = BuiltInRegistries.BLOCK.getKey(belowState.getBlock()).getPath();
         return belowState.isFaceSturdy(level, belowPos, Direction.UP)
+                || belowState.is(Blocks.MUD)
+                || belowState.is(Blocks.GRASS_BLOCK)
+                || belowState.is(Blocks.COARSE_DIRT)
+                || belowState.is(Blocks.PODZOL)
                 || belowState.is(BlockTags.ICE)
                 || belowState.is(Blocks.ICE)
                 || belowState.is(Blocks.PACKED_ICE)
                 || belowState.is(Blocks.BLUE_ICE)
+                || (ModBlocks.NECROTIC_SOIL.isBound() && belowState.is(ModBlocks.NECROTIC_SOIL.get()))
+                || (ModBlocks.ROTTEN_PEAT.isBound() && belowState.is(ModBlocks.ROTTEN_PEAT.get()))
+                || "necrotic_soil".equals(belowPath)
+                || "rotten_peat".equals(belowPath)
                 || (ModBlocks.ROTTEN_ICE.isBound() && belowState.is(ModBlocks.ROTTEN_ICE.get()))
                 || (ModBlocks.BLIGHTED_PACKED_ICE.isBound() && belowState.is(ModBlocks.BLIGHTED_PACKED_ICE.get()))
                 || (ModBlocks.GLIMMER_ICE.isBound() && belowState.is(ModBlocks.GLIMMER_ICE.get()))
@@ -84,13 +97,26 @@ public class NecroticSlimePatchBlock extends Block {
         return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
+    private static boolean hasMireWardProtection(LivingEntity living) {
+        return MireWardMobEffect.hasMireWard(living)
+                || (ModEffects.MIRE_WARD.isBound()
+                && living.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.MIRE_WARD.get())));
+    }
+
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
                                 InsideBlockEffectApplier effectApplier, boolean isInside) {
         super.entityInside(state, level, pos, entity, effectApplier, isInside);
-        if (entity instanceof LivingEntity living && !CryoInsulatedArmorItem.hasAnyCryoInsulation(living)) {
+        if (entity.isSteppingCarefully()) {
+            return;
+        }
+        if (entity instanceof LivingEntity living
+                && !(living instanceof BorealMireBadgerEntity)
+                && !CryoInsulatedArmorItem.hasAnyCryoInsulation(living)
+                && !hasMireWardProtection(living)) {
             entity.makeStuckInBlock(state, new Vec3(0.75D, 0.95D, 0.75D));
             if (!level.isClientSide()) {
+                living.addEffect(new MobEffectInstance(MobEffects.POISON, 50, 0, false, true, true));
                 living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, false, true, true));
             }
         }

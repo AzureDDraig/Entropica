@@ -832,4 +832,166 @@ public class ModEntityTypes {
                             .updateInterval(1)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE,
                                      ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "starlight_nautilus"))));
+
+    // --- CLOUD-PLUME JACKALOPE (BIOME 18 AURA-GLAZED PEAK) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.cloud_plume_jackalope.CloudPlumeJackalopeEntity>> CLOUD_PLUME_JACKALOPE =
+            ENTITY_TYPES.register("cloud_plume_jackalope",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.cloud_plume_jackalope.CloudPlumeJackalopeEntity>of(
+                                    ddraig.net.entropica.entity.cloud_plume_jackalope.CloudPlumeJackalopeEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.75F, 1.15F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "cloud_plume_jackalope"))));
+
+    // --- ARCTIC LYNX (FAUNA 21 — BIOME 19 SILVER-PINE TAIGA) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.arctic_lynx.ArcticLynxEntity>> ARCTIC_LYNX =
+            ENTITY_TYPES.register("arctic_lynx",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.arctic_lynx.ArcticLynxEntity>of(
+                                    ddraig.net.entropica.entity.arctic_lynx.ArcticLynxEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.85F, 0.95F)
+                            .eyeHeight(0.76F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "arctic_lynx"))));
+
+    // --- AEGIS TORTOISE (FAUNA 3 — BIOME 20 CRAGGED SCREE) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.aegis_tortoise.AegisTortoiseEntity>> AEGIS_TORTOISE =
+            ENTITY_TYPES.register("aegis_tortoise",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.aegis_tortoise.AegisTortoiseEntity>of(
+                                    ddraig.net.entropica.entity.aegis_tortoise.AegisTortoiseEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(1.48F, 1.18F)
+                            .eyeHeight(0.52F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "aegis_tortoise"))));
+
+    // --- ECLIPSE CRAG-IBEX (BIOME 21 SHADED RIDGE) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.eclipse_ibex.EclipseIbexEntity>> ECLIPSE_IBEX =
+            ENTITY_TYPES.register("eclipse_ibex",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.eclipse_ibex.EclipseIbexEntity>of(
+                                    ddraig.net.entropica.entity.eclipse_ibex.EclipseIbexEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.95F, 1.35F)
+                            .eyeHeight(1.12F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "eclipse_ibex"))));
+
+    // --- VAPOR-MIST WOLF (FAUNA 18 — BIOME 22 VAPOROUS ALPINE) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.vapor_mist_wolf.VaporMistWolfEntity>> VAPOR_MIST_WOLF =
+            ENTITY_TYPES.register("vapor_mist_wolf",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.vapor_mist_wolf.VaporMistWolfEntity>of(
+                                    ddraig.net.entropica.entity.vapor_mist_wolf.VaporMistWolfEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.85F, 1.15F)
+                            .eyeHeight(0.94F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "vapor_mist_wolf"))));
+
+    // --- BOREAL MIRE-BADGER (BIOME 23 BOREAL HEATH) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.boreal_mire_badger.BorealMireBadgerEntity>> BOREAL_MIRE_BADGER =
+            ENTITY_TYPES.register("boreal_mire_badger",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.boreal_mire_badger.BorealMireBadgerEntity>of(
+                                    ddraig.net.entropica.entity.boreal_mire_badger.BorealMireBadgerEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.95F, 0.85F)
+                            .eyeHeight(0.58F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "boreal_mire_badger"))));
+
+    // --- VOID-ROOT MAW-LIZARD (FAUNA 30 — BIOME 26 VOID-CRACKED ALPINE) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.void_root_maw_lizard.VoidRootMawLizardEntity>> VOID_ROOT_MAW_LIZARD =
+            ENTITY_TYPES.register("void_root_maw_lizard",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.void_root_maw_lizard.VoidRootMawLizardEntity>of(
+                                    ddraig.net.entropica.entity.void_root_maw_lizard.VoidRootMawLizardEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.85F, 0.65F)
+                            .eyeHeight(0.45F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "void_root_maw_lizard"))));
+
+    // --- REFRACTIVE SUN-SPEAR (BIOME 30 DISPOSABLE THROWN FLASH-JAVELIN) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.RefractiveSunSpearEntity>> REFRACTIVE_SUN_SPEAR =
+            ENTITY_TYPES.register("refractive_sun_spear",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.RefractiveSunSpearEntity>of(
+                                    ddraig.net.entropica.entity.projectile.RefractiveSunSpearEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.35F, 0.35F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "refractive_sun_spear"))));
+
+    // --- STICKY PITCH BOLA (BIOME 31 DISPOSABLE THROWN RESIN BOLA) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.StickyPitchBolaEntity>> STICKY_PITCH_BOLA =
+            ENTITY_TYPES.register("sticky_pitch_bola",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.StickyPitchBolaEntity>of(
+                                    ddraig.net.entropica.entity.projectile.StickyPitchBolaEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.35F, 0.35F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "sticky_pitch_bola"))));
+
+    // --- SCOURING GRIT-POT (BIOME 32 DISPOSABLE THROWN CERAMIC GRIT CANISTER) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.ScouringGritPotEntity>> SCOURING_GRIT_POT =
+            ENTITY_TYPES.register("scouring_grit_pot",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.ScouringGritPotEntity>of(
+                                    ddraig.net.entropica.entity.projectile.ScouringGritPotEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.35F, 0.35F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "scouring_grit_pot"))));
+
+    // --- HEMATITE RIDGE-SPIKE (BIOME 33 DISPOSABLE THROWN QUARTZ-HEMATITE SPIKE) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.HematiteRidgeSpikeEntity>> HEMATITE_RIDGE_SPIKE =
+            ENTITY_TYPES.register("hematite_ridge_spike",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.HematiteRidgeSpikeEntity>of(
+                                    ddraig.net.entropica.entity.projectile.HematiteRidgeSpikeEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.30F, 0.30F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "hematite_ridge_spike"))));
+
+    // --- STARDUST FLARE-DART (BIOME 34 DISPOSABLE THROWN STARLIGHT FLARE-DART) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.StardustFlareDartEntity>> STARDUST_FLARE_DART =
+            ENTITY_TYPES.register("stardust_flare_dart",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.StardustFlareDartEntity>of(
+                                    ddraig.net.entropica.entity.projectile.StardustFlareDartEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.28F, 0.28F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "stardust_flare_dart"))));
+
+    // --- ZEPHYR GALE-DISC (BIOME 35 DISPOSABLE THROWN AEGIS-QUARTZ WIND DISC) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.ZephyrGaleDiscEntity>> ZEPHYR_GALE_DISC =
+            ENTITY_TYPES.register("zephyr_gale_disc",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.ZephyrGaleDiscEntity>of(
+                                    ddraig.net.entropica.entity.projectile.ZephyrGaleDiscEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.30F, 0.25F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "zephyr_gale_disc"))));
 }

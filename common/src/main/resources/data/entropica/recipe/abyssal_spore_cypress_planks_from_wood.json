@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:abyssal_spore_cypress_wood"
+  ],
+  "result": {
+    "id": "entropica:abyssal_spore_cypress_planks",
+    "count": 4
+  }
+}

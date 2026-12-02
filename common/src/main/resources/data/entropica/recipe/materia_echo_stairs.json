@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_stairs",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "entropica:materia_echo_planks"
+  },
+  "result": {
+    "id": "entropica:materia_echo_stairs",
+    "count": 4
+  }
+}

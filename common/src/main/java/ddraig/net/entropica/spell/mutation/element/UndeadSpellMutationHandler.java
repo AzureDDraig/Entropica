@@ -2,14 +2,17 @@ package ddraig.net.entropica.spell.mutation.element;
 
 import ddraig.net.entropica.api.EssenceType;
 import ddraig.net.entropica.client.particle.TimedTintableParticleOption;
+import ddraig.net.entropica.entity.SpellEidolonEntity;
 import ddraig.net.entropica.entity.projectile.SpellProjectileEntity;
 import ddraig.net.entropica.network.SpellVfxEventPayload;
+import ddraig.net.entropica.registry.ModDataComponents;
 import ddraig.net.entropica.registry.ModEffects;
 import ddraig.net.entropica.registry.ModItems;
 import ddraig.net.entropica.registry.ModParticles;
 import ddraig.net.entropica.spell.SpellCoreEffect;
 import ddraig.net.entropica.spell.SpellDeliveryForm;
 import ddraig.net.entropica.spell.SpellFlowModifier;
+import ddraig.net.entropica.spell.apparatus.CastingApparatusState;
 import ddraig.net.entropica.spell.assembly.SpellAssembly;
 import ddraig.net.entropica.spell.assembly.SubSpellSlot;
 import ddraig.net.entropica.spell.engine.SpellCombatReactionEngine;
@@ -45,6 +48,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -60,6 +64,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -69,48 +75,51 @@ import java.util.UUID;
  * <ul>
  *     <li><b>Canonical Advantage</b>: Strong against <b>FROZEN (+1)</b> | Weak against <b>RADIANT (-1)</b>.</li>
  *     <li><b>Projectile</b>: <i>Necrotic Bone-Shard / Skull Missile</i> — fires a chattering 3D bleached skull /
- *     skeletal bone-shard that shatters on entity impact, terrain collision, or max-range airburst, dealing Undead
- *     Materia damage (+1 vs Frozen, -1 vs Radiant), splintering into bone shrapnel across surrounding foes, and
- *     inflicting Wither I for 4.0 seconds (80 ticks).</li>
+ *     skeletal bone-shard forcing Undead Materia typing (+1 vs Frozen, -1 vs Radiant) that shatters into a circular
+ *     3.0m bone-shrapnel burst on entity impact, terrain collision, or max-range airburst and inflicts Wither I for
+ *     4.0 seconds (80 ticks).</li>
  *     <li><b>Beam</b>: <i>Siphon Life / Necrotic Drain</i> — channels a sustained, dark shadowy vertebra tether
- *     (rigid ray or flexible 45° locking leash) that continuously drains the victim's life force, dealing Undead
- *     Materia damage and siphoning 25% of that damage back into both the caster's health and Undead Materia fuel pool.</li>
- *     <li><b>Radial Burst</b>: <i>Corpse Explosion / Bone Nova</i> — detonates in a violent 360° eruption of 18
- *     jagged curved 3D ribcage spikes in a 6-block+ radius, dealing distance-scaled Undead Materia damage, inflicting
- *     Wither II for 4.0 seconds (80 ticks), and knocking enemies backward.</li>
+ *     (rigid ray or flexible 45° locking leash) that continuously drains the victim's life force, inflicting 3.0s
+ *     Wither I, dealing Undead Materia damage, and siphoning 25% of actual &gt; 0 damage dealt back into both caster
+ *     health and proportional Orbis Cell Undead Materia fuel.</li>
+ *     <li><b>Radial Burst</b>: <i>Corpse Explosion / Bone Nova</i> — detonates in a violent circular 360° eruption of
+ *     18 jagged curved 3D ribcage spikes (6.0m at Tiers 1–2 scaling up to 17.0m at Tier 10), dealing distance-scaled
+ *     Undead Materia damage, inflicting Wither II for 4.0 seconds (80 ticks), and knocking enemies backward.</li>
  *     <li><b>Touch / Strike</b>: <i>Vampiric Touch</i> — channels necrotic energy through a 3D bone-claw melee
- *     strike (stacking held weapon Materia Advantage), siphoning 30% of damage dealt directly into the caster's
- *     health pool (converting excess overheal at 100% HP into saturation/vitality).</li>
- *     <li><b>Aura / Self</b>: <i>Necrotic Shroud</i> — registers defense as Undead (+1 vs Frozen -&gt; 50% damage,
- *     -1 vs Radiant -&gt; 150% damage), causes unprovoked passive and hostile vanilla Undead mobs (zombies, skeletons,
- *     phantoms, drowned, husks, strays, etc.) to treat the caster (or anchored sanctuary allies) as friendly every
- *     tick, and steadily drains 1 HP/s from all living hostile creatures within 3 blocks.</li>
- *     <li><b>Glyph / Trap</b>: <i>Corpse Bloom Mine</i> — 1.0s arming delay, 10m (or Tier 5+ indefinite) lifetime,
- *     50% Sneak-Right-Click disarm refund, and Single-Use / Repeating Sentry support; invisible floor trap that
- *     triggers a violent 3D skull explosion inflicting Wither II and converting slain mobs directly into 3–5
- *     harvestable Bone Meal.</li>
- *     <li><b>Cone / Spray</b>: <i>Screaming Skull Swarm (Haunting Banshee Wave)</i> — blasts a conical spray of 14
- *     screaming 3D ethereal skulls, dealing Undead Materia damage, pushing mobs back, and panicking struck entities
- *     so they smoothly turn and flee in terror for 2.0 seconds (40 ticks).</li>
+ *     strike (forcing Undead Materia conversion and stacking held weapon Materia Advantage), inflicting 3.0s Wither I
+ *     and siphoning 30% of damage dealt directly into caster health (+1 hunger / +1.5 saturation overflow at full HP).</li>
+ *     <li><b>Aura / Self</b>: <i>Necrotic Shroud</i> — registers defense as Undead (+1 vs Frozen -&gt; 0.50x damage,
+ *     -1 vs Radiant -&gt; 1.50x damage), causes unprovoked passive and hostile vanilla Undead mobs to treat the caster
+ *     (or Sneak-Anchored sanctuary allies) as friendly every tick, and steadily drains 1 HP/s from living hostiles
+ *     within 3 blocks.</li>
+ *     <li><b>Glyph / Trap</b>: <i>Corpse Bloom Mine</i> — truly silent and invisible floor trap on plant (1.0s arming
+ *     delay, 10m or Tier 5+ indefinite lifetime, 50% Sneak-Right-Click disarm refund, Single-Use / Repeating Sentry
+ *     support); triggers a violent 3D skull explosion inflicting Wither II and replacing slain mobs' standard organic
+ *     drops directly with 3–5 harvestable Bone Meal strictly on direct mine kills.</li>
+ *     <li><b>Cone / Spray</b>: <i>Screaming Skull Swarm (Haunting Banshee Wave)</i> — blasts an exact 60° conical
+ *     spray of 14 screaming 3D ethereal skulls, dealing Undead Materia damage, pushing foes back, and panicking both
+ *     non-boss Mobs and PvP Players for 2.0 seconds (40 ticks).</li>
  *     <li><b>Rain / Skyfall</b>: <i>Spectral Soul Swarm (Grave Haunt Tempest)</i> — opens a cave-ceiling-adaptive
- *     ghostly aerial rift for 6.0 seconds (120 ticks) where 14 swooping 3D wraiths dive-bomb living enemies across a
- *     12-block+ area, dealing Undead damage, ignoring physical shields, and sapping movement speed by an exact 40%.</li>
+ *     ghostly aerial rift scaling from 6.0s (120t) &amp; 12m area (6.0m radius) at Tier 1 up to 13.2s (264t) at Tier 10,
+ *     where swooping 3D flying spectral skulls and swirling bone shards dive-bomb living enemies, bypass physical
+ *     shields, and sap movement speed by an exact 40%.</li>
  *     <li><b>Summon / Eidolon</b>: <i>Cryptguard Eidolon Suite</i> ({@code #4D6453}) — desiccated tombstone green-grey
- *     triad with necrotic soul particles: health-siphoning bone-claw Agent, living-only seeking-skull Ossuary Sentry,
- *     and living-taunting Bone-Nova Skeletal Decoy.</li>
+ *     triad: health-siphoning bone-claw Agent (no death nova), living-only seeking-skull Ossuary Sentry, and
+ *     living-taunting Bone-Nova Skeletal Decoy (detonating strictly upon combat destruction, never peaceful expiry).</li>
  *     <li><b>Flow (Slow)</b>: <i>Creeping Tomb-Dust</i> — sluggish creeping fog of grave dust adding +0.4 Materia
- *     Advantage (+1.4 total vs Frozen) and draining an exact 50% movement speed from entities caught along its wake.</li>
+ *     Advantage (+1.4 total vs Frozen) and draining an exact 50% movement speed across projectile wakes, non-projectile
+ *     Slow casts, and a 3.0s 2.8m impact dust cloud.</li>
  *     <li><b>Blink / Step</b>: <i>Grave-Phasing</i> — teleports safely forward while leaving a persistent 3.0s
- *     clutching 3D skeletal ribcage at departure that roots pursuing enemies.</li>
- *     <li><b>Transmute / Break</b>: <i>Necrotic Fossilization</i> — petrifies organic wood into fossilized stone,
- *     dries foliage into dead bushes, and transmutes meat and organic dropped items directly into solid Bone Blocks
- *     (with up to 30% bulk fuel discount &amp; strict container protection).</li>
- *     <li><b>Affliction</b>: <i>Cadaverous Wither-Blight Hex</i> — persistent milk-immune rotting curse continuously
- *     dealing necrotic damage, permanently disabling all health regeneration, shredding 30% armor toughness,
- *     contagiously infecting adjacent living enemies upon victim death, and triggering <i>Necrotic Resonance</i>
- *     (+150% undead spawns within 32 blocks up to light level 7 on cursed players).</li>
- *     <li><b>Restoration</b>: <i>Metabolic Transfusion</i> — converts caster food saturation and hunger points
- *     directly into rapid burst health points.</li>
+ *     clutching 3D skeletal ribcage at departure that roots pursuing enemies and inflicts 2.5s Wither I.</li>
+ *     <li><b>Transmute</b>: <i>Necrotic Fossilization</i> — Transmute-only petrification turning wood into fossilized
+ *     stone, foliage into dead bushes, mangrove roots/giant mushrooms/coral blocks into Bone Blocks, lush turf into
+ *     Coarse Dirt, and 9 Bone Meal/seeds/tiny flora or 3 meat/flesh/fish/crops into 1 solid Bone Block.</li>
+ *     <li><b>Affliction</b>: <i>Cadaverous Wither-Blight Hex</i> — immediate 0s-setup milk-immune rotting curse
+ *     continuously dealing necrotic damage, locking natural health regeneration, shredding 30% / 45% / 60% Armor
+ *     Toughness across Levels I–III, respecting the 30s boss cap, spreading within 5m on death to non-allied living
+ *     creatures, and triggering 32m dark-light <i>Necrotic Resonance</i> undead spawns on cursed players.</li>
+ *     <li><b>Restoration</b>: <i>Metabolic Transfusion</i> — replaces free baseline Restoration healing by converting
+ *     caster saturation and hunger above the 4-hunger floor directly into rapid burst health points.</li>
  * </ul>
  */
 public final class UndeadSpellMutationHandler implements MateriaPartMutationHandler {
@@ -122,18 +131,19 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
     /** Necrotic ectoplasm soul-green ({@code #5EE088}). */
     public static final int NECROTIC_SOUL_HEX_COLOR = 0x5EE088;
 
+    /** Exact cosine of the 30-degree half-angle for a canonical 60-degree Screaming Skull Swarm cone ({@code cos(30°) = 0.8660254D}). */
+    public static final double SCREAMING_SKULL_CONE_HALF_ANGLE_COS = Math.cos(Math.toRadians(30.0D));
+
     private static final int VFX_SKULL_SHATTER_TICKS = 54;
     private static final int VFX_SIPHON_BEAM_TICKS = 16;
     private static final int VFX_BONE_NOVA_TICKS = 64;
     private static final int VFX_VAMPIRIC_SLASH_TICKS = 52;
     private static final int VFX_CORPSE_MINE_TICKS = 60;
     private static final int VFX_BANSHEE_CONE_TICKS = 56;
-    private static final int VFX_SOUL_SWARM_TICKS = 132;
     private static final int VFX_CRYPT_SUMMON_TICKS = 56;
     private static final int VFX_RIBCAGE_SNARE_TICKS = 64;
 
-    private static final String TAG_REPEATING_PULSES_LEFT = "SpellUndeadMinePulsesLeft";
-    private static final String TAG_REPEATING_COOLDOWN_UNTIL = "SpellUndeadMineCooldownUntil";
+    private static final String TAG_LAST_METABOLIC_TRANSFUSION_TICK = "SpellUndeadMetabolicTick";
 
     @Override
     public EssenceType materiaType() {
@@ -141,18 +151,18 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
     }
 
     @Override
-    public String resolveFlowTitle(SpellFlowModifier flow) {
+    public @Nullable String resolveFlowTitle(SpellFlowModifier flow) {
         return switch (flow) {
             case SLOW_HEAVY -> "Creeping Tomb-Dust";
-            default -> "Necrotic Ossuary " + flow.getDisplayName();
+            default -> null;
         };
     }
 
     @Override
     public @Nullable String resolveFlowDescription(SpellFlowModifier flow) {
         return switch (flow) {
-            case SLOW_HEAVY -> "Creeping Tomb-Dust: Sluggish, heavy creeping fog of grave dust (+0.4 Materia Advantage, +1.4 total vs Frozen) that drains 50% movement speed from targets along its wake.";
-            default -> "Necrotic Ossuary Flow: Channels desiccated ossuary grave-winds across the spell's trajectory.";
+            case SLOW_HEAVY -> "Creeping Tomb-Dust: Sluggish, heavy creeping fog of grave dust (+0.4 Materia Advantage, +1.4 total vs Frozen) that drains an exact 50% movement speed across projectile wakes, non-projectile Slow casts, and a 3.0s 2.8m impact dust cloud.";
+            default -> null;
         };
     }
 
@@ -175,25 +185,26 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
     @Override
     public @Nullable String resolveFormDescription(SpellDeliveryForm form) {
         return switch (form) {
-            case PROJECTILE -> "Necrotic Bone-Shard / Skull Missile: Fires a flying skeletal shard or cursed skull that shatters on impact, dealing Undead Materia damage (+1 vs Frozen, -1 vs Radiant), splintering into bone shrapnel, and inflicting Wither I for 4s.";
-            case BEAM -> "Siphon Life / Necrotic Drain: Sustained shadowy tether draining the victim's life force, dealing Undead Materia damage and siphoning 25% of that damage back into both caster health and Undead Materia fuel.";
-            case RADIAL_BURST -> "Corpse Explosion / Bone Nova: Violent 6-block 360-degree eruption of 18 jagged ribcage spikes dealing Undead Materia damage, inflicting Wither II for 4s, and knocking enemies backward.";
-            case TOUCH_STRIKE -> "Vampiric Touch: Channels necrotic energy through melee strikes, siphoning 30% of damage dealt directly into the caster's health pool.";
-            case AURA -> "Necrotic Shroud: Registers defense as Undead; unprovoked undead monsters treat the caster as friendly, while living hostiles within 3m suffer 1 HP/s continuous life drain.";
-            case GLYPH -> "Corpse Bloom Mine: Invisible floor trap that triggers a violent skull explosion when stepped on, inflicting Wither II and converting slain mobs directly into 3-5 harvestable Bone Meal.";
-            case CONE -> "Screaming Skull Swarm: Blasts a conical spray of screaming ethereal skulls that deal Undead Materia damage, push mobs back, and cause them to turn and flee in terror for 2s.";
-            case SKYFALL -> "Spectral Soul Swarm: Opens a ghostly aerial rift for 6s across a 12-block area where swooping wraiths dive-bomb living enemies through shields and sap 40% movement speed.";
-            case SUMMON_AGENT -> "Cryptguard Eidolon: Desiccated tombstone green-grey (#4D6453) skeletal warrior attacking with withering bone claws that siphon health on hit.";
+            case PROJECTILE -> "Necrotic Bone-Shard / Skull Missile: Fires a flying skeletal shard or cursed skull forcing Undead Materia damage (+1 vs Frozen, -1 vs Radiant) that shatters on entity/block impact or max-range airburst into a 3m bone-shrapnel burst inflicting 4s Wither I.";
+            case BEAM -> "Siphon Life / Necrotic Drain: Sustained shadowy tether (including 45-degree lock fallback) inflicting 3s Wither I, dealing Undead Materia damage, and siphoning 25% of real damage dealt back into both caster health and proportional Orbis Cell Undead Materia fuel.";
+            case RADIAL_BURST -> "Corpse Explosion / Bone Nova: Violent circular 6m+ 360-degree eruption of 18 jagged ribcage spikes dealing Undead Materia damage, inflicting Wither II for 4s, and knocking enemies backward.";
+            case TOUCH_STRIKE -> "Vampiric Touch: Converts melee strikes to Undead Materia damage with held weapon synergy, inflicting 3s Wither I and siphoning 30% of damage dealt as HP (+1 hunger / +1.5 saturation overflow at full HP).";
+            case AURA -> "Necrotic Shroud: Registers defense as Undead (0.50x incoming Frozen damage, 1.50x incoming Radiant damage); unprovoked undead monsters treat protected casters and anchored allies as friendly while living hostiles within 3m suffer 1 HP/s drain.";
+            case GLYPH -> "Corpse Bloom Mine: Silent, invisible disarmable floor trap (Single-Use or 3-pulse Repeating Sentry) that detonates in a Wither II skull blast replacing slain mobs' standard organic drops directly with 3-5 harvestable Bone Meal.";
+            case CONE -> "Screaming Skull Swarm: Blasts an exact 60-degree conical spray of screaming ethereal skulls dealing Undead Materia damage, pushing foes back, and panicking both non-boss Mobs and PvP Players for 2.0s.";
+            case SKYFALL -> "Spectral Soul Swarm: Opens a cave-adaptive ghostly aerial rift scaling from 6.0s / 12m area at Tier 1 up to 13.2s at Tier 10 where swooping 3D flying spectral skulls and bones dive-bomb living enemies through shields and sap an exact 40% movement speed.";
+            case SUMMON_AGENT -> "Cryptguard Eidolon: Desiccated tombstone green-grey (#4D6453) skeletal warrior attacking with withering bone claws that siphon health on hit without exploding on death.";
             case SUMMON_SENTRY -> "Cryptguard Ossuary Totem: Anchored ossuary turret launching seeking cursed skulls strictly at living targets.";
-            case SUMMON_DECOY -> "Bone-Nova Skeletal Effigy: Ghostly skeletal effigy that taunts living mobs within 12m and detonates into a 6-block Bone Nova corpse explosion when destroyed.";
+            case SUMMON_DECOY -> "Bone-Nova Skeletal Effigy: Ghostly skeletal effigy that taunts living mobs within 12m and detonates into a 6-block Bone Nova corpse explosion strictly when destroyed in combat.";
         };
     }
 
     @Override
-    public String resolveEffectTitle(SpellCoreEffect effect) {
+    public @Nullable String resolveEffectTitle(SpellCoreEffect effect) {
         return switch (effect) {
             case BLINK -> "Grave-Phasing";
-            case TRANSMUTE, BREAK -> "Necrotic Fossilization";
+            case TRANSMUTE -> "Necrotic Fossilization";
+            case BREAK -> null;
             case AFFLICTION -> "Cadaverous Wither-Blight Hex";
             case RESTORATION -> "Metabolic Transfusion";
             default -> "Necrotic " + effect.getDisplayName();
@@ -203,10 +214,11 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
     @Override
     public @Nullable String resolveEffectDescription(SpellCoreEffect effect) {
         return switch (effect) {
-            case BLINK -> "Grave-Phasing: Teleports safely forward while leaving a clutching 3D skeletal ribcage at departure that roots pursuing enemies for 3s.";
-            case TRANSMUTE, BREAK -> "Necrotic Fossilization: Petrifies organic wood into fossilized stone, dries foliage into dead bushes, and transmutes meat and organic items directly into solid Bone Blocks.";
-            case AFFLICTION -> "Cadaverous Wither-Blight Hex: Persistent rotting curse (immune to milk) dealing necrotic damage, disabling all health regeneration, shredding 30% armor toughness, contagiously spreading to living foes on death, and triggering +150% 32m Necrotic Resonance undead spawns on cursed players.";
-            case RESTORATION -> "Metabolic Transfusion: Converts caster food saturation and hunger points directly into rapid burst healing.";
+            case BLINK -> "Grave-Phasing: Teleports safely forward while leaving a clutching 3D skeletal ribcage at departure that roots pursuing enemies for 3s and inflicts 2.5s Wither I.";
+            case TRANSMUTE -> "Necrotic Fossilization: Petrifies wood into fossilized stone, foliage into dead bushes, coral/giant mushrooms/mangrove roots into Bone Blocks, lush turf into Coarse Dirt, and 9 Bone Meal/seeds/flora or 3 meat/flesh/crops into 1 solid Bone Block.";
+            case BREAK -> null;
+            case AFFLICTION -> "Cadaverous Wither-Blight Hex: Immediate 0s-setup milk-immune rotting curse dealing continuous necrotic damage, locking natural health regeneration, shredding 30% / 45% / 60% Armor Toughness across Levels I-III (30s boss cap), spreading within 5m on death, and luring dark-light undead within 32m.";
+            case RESTORATION -> "Metabolic Transfusion: Replaces free baseline Restoration healing by converting caster saturation and hunger above 4 hunger directly into rapid burst HP healing.";
             default -> null;
         };
     }
@@ -225,6 +237,21 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
         return spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY
                 && spell.flowPart().mutationEnabled()
                 && spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.UNDEAD;
+    }
+
+    private static boolean isFriendlySummon(Entity entity, @Nullable LivingEntity caster) {
+        return entity instanceof SpellEidolonEntity eid
+                && caster != null
+                && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster));
+    }
+
+    private static boolean isInsideSixtyDegreeCone(Vec3 origin, Vec3 normDir, double maxRange, LivingEntity candidate) {
+        Vec3 to = candidate.getBoundingBox().getCenter().subtract(origin);
+        double dist = to.length();
+        if (dist <= 1.0E-4D || dist > maxRange + 0.4D) {
+            return false;
+        }
+        return to.scale(1.0D / dist).dot(normDir) >= SCREAMING_SKULL_CONE_HALF_ANGLE_COS;
     }
 
     // =========================================================================
@@ -256,12 +283,19 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
         );
 
         Entity owner = projectile.getOwner();
+        LivingEntity livOwner = owner instanceof LivingEntity l ? l : null;
+        SpellAssembly activeSpell = resolveActiveCasterSpell(livOwner);
+        if (activeSpell != null && activeSpell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+        boolean wardSafe = activeSpell == null || activeSpell.hasWardFriendlyFireSafeguard();
+
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, projectile.getBoundingBox().inflate(2.25D), LivingEntity::isAlive)) {
-            if (e == owner) continue;
-            if (owner instanceof LivingEntity livOwner && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, livOwner, true)) {
+            if (e == owner || isFriendlySummon(e, livOwner)) continue;
+            if (livOwner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, livOwner, wardSafe)) {
                 continue;
             }
-            // Exact -50% movement speed drain via Attributes.MOVEMENT_SPEED!
+            // Exact -50% movement speed drain via Attributes.MOVEMENT_SPEED ONLY (never compounding Slowness II)!
             SpellCombatReactionEngine.applyTimedMovementSpeedSap(e, level, 0.50D, 60L);
         }
     }
@@ -278,9 +312,12 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
         if (spell.flowPart().flow() != SpellFlowModifier.SLOW_HEAVY) {
             return;
         }
-        // Lingering 3.0s Creeping Tomb-Dust grave-fog pocket at impact draining 50% speed from crossing foes!
+        final boolean zeroHarm = spell.prefix().enforcesZeroEntityHarm();
+        final boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+
+        // Lingering 3.0s (60t) 2.8m Creeping Tomb-Dust grave-fog pocket at impact/expiry draining an exact 50% speed!
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                caster, impactPos, 2.8D, 60, level.getGameTime(), null, null, EssenceType.UNDEAD, 1.0F,
+                caster, impactPos, 2.8D, 60, level.getGameTime(), spell, slot, EssenceType.UNDEAD, 1.0F,
                 (srv, zone, elapsed) -> {
                     if (elapsed > zone.maxDurationTicks) return false;
                     if (elapsed % 6 == 0) {
@@ -292,18 +329,22 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                         srv.sendParticles(ParticleTypes.ASH, zone.center.x, zone.center.y + 0.45D, zone.center.z,
                                 6, 1.10D, 0.30D, 1.10D, 0.01D);
                     }
-                    if (elapsed % 10 == 0) {
+                    if (!zeroHarm && elapsed % 10 == 0) {
                         LivingEntity owner = zone.resolveCaster(srv);
+                        double rSq = zone.radius * zone.radius;
                         AABB fogBox = new AABB(
                                 zone.center.x - zone.radius, zone.center.y - 1.2D, zone.center.z - zone.radius,
                                 zone.center.x + zone.radius, zone.center.y + 2.2D, zone.center.z + zone.radius
                         );
                         for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, fogBox, LivingEntity::isAlive)) {
-                            if (v == owner) continue;
-                            if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                    v, owner, spell.hasWardFriendlyFireSafeguard())) {
+                            if (v == owner || isFriendlySummon(v, owner)) continue;
+                            double dx = v.getX() - zone.center.x;
+                            double dz = v.getZ() - zone.center.z;
+                            if ((dx * dx + dz * dz) > rSq) continue;
+                            if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(v, owner, wardSafe)) {
                                 continue;
                             }
+                            // Exact -50% movement speed drain via Attributes.MOVEMENT_SPEED ONLY!
                             SpellCombatReactionEngine.applyTimedMovementSpeedSap(v, srv, 0.50D, 45L);
                         }
                     }
@@ -385,6 +426,8 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
     ) {
         int tier = spell.getEffectiveTier();
         boolean tombDust = isCreepingTombDust(spell, EssenceType.UNDEAD);
+        boolean hasHarm = slotExecutesHarmVerb(slot);
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
         float flawPot = spell.flawProfile().getPotencyMultiplier();
 
         // Lingering 54-tick 3D exploding cursed skull + 10 flying bleached bone shrapnel splinters & #5EE088 ring!
@@ -408,10 +451,10 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
 
         // 1. Direct struck target impact + Wither I for 4.0s (80t)
         if (directHit != null && directHit.isAlive()
-                && (caster == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                        directHit, caster, spell.hasWardFriendlyFireSafeguard()))) {
+                && !isFriendlySummon(directHit, caster)
+                && (caster == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(directHit, caster, wardSafe))) {
             directHit.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0));
-            if (!slotExecutesHarmVerb(slot)) {
+            if (!hasHarm) {
                 float baseShardDmg = Math.max(3.4F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.75F) * flawPot;
                 SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
                         level, directHit, caster, baseShardDmg, tombDust, false, false, true
@@ -419,21 +462,24 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             }
         }
 
-        // 2. Bone shrapnel splintering into surrounding enemies within 3.0 blocks!
+        // 2. Circular 3.0m bone-shrapnel burst splintering into surrounding enemies!
         double shrapnelRad = 3.0D;
+        double shrapnelRadSq = shrapnelRad * shrapnelRad;
         float shrapnelBase = Math.max(2.2F + tier * 0.85F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.36F) * flawPot;
         AABB shrapnelBox = new AABB(
-                center.x - shrapnelRad, center.y - 2.0D, center.z - shrapnelRad,
+                center.x - shrapnelRad, center.y - 2.2D, center.z - shrapnelRad,
                 center.x + shrapnelRad, center.y + 2.5D, center.z + shrapnelRad
         );
         for (LivingEntity adj : level.getEntitiesOfClass(LivingEntity.class, shrapnelBox, LivingEntity::isAlive)) {
-            if (adj == caster || adj == directHit) continue;
-            double dist = adj.position().distanceTo(center);
-            if (dist > shrapnelRad + 0.35D) continue;
-            if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                    adj, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (adj == caster || adj == directHit || isFriendlySummon(adj, caster)) continue;
+            double dx = adj.getX() - center.x;
+            double dz = adj.getZ() - center.z;
+            double distSq = dx * dx + dz * dz;
+            if (distSq > shrapnelRadSq) continue;
+            if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(adj, caster, wardSafe)) {
                 continue;
             }
+            double dist = Math.sqrt(distSq);
             float falloff = (float) Mth.clamp(1.0D - (dist / shrapnelRad) * 0.67D, 0.33D, 1.0D);
             adj.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0));
             SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
@@ -461,11 +507,13 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
     ) {
         // Section 6.10 Siphon Life / Necrotic Drain:
         // Sustained dark shadowy tether wrapped in 3D vertebrae rings (rigid ray or flexible 45° locking tether)
-        // that drains the victim's life force, dealing Undead Materia damage and siphoning 25% of that damage
-        // back into BOTH the caster's health AND Undead Materia fuel pool!
+        // that drains the victim's life force, inflicting 3.0s Wither I, dealing Undead Materia damage, and
+        // siphoning 25% of actual > 0 damage dealt back into BOTH caster health AND Orbis Cell Undead Materia fuel!
         int tier = spell.getEffectiveTier();
         boolean tombDust = isCreepingTombDust(spell, fallbackMateria);
-        boolean alreadySiphonedViaHarm = slotExecutesHarmVerb(slot);
+        boolean hasHarm = slotExecutesHarmVerb(slot);
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+        boolean zeroHarm = spell.prefix().enforcesZeroEntityHarm();
         float flawPot = spell.flawProfile().getPotencyMultiplier();
         float baseBeamDmg = MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.35F, apparatusPotency) * flawPot;
 
@@ -475,21 +523,39 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                 ? blockHit.getLocation()
                 : muzzle.add(normDir.scale(maxReach));
 
+        Set<UUID> directRaycastIds = new HashSet<>();
+        for (LivingEntity direct : hitEntities) {
+            if (direct != null) {
+                directRaycastIds.add(direct.getUUID());
+            }
+        }
+
         // Flexible 45° locking tether support (Section 4.2): stays latched onto target while strafing!
         List<LivingEntity> targets = new ArrayList<>(hitEntities);
-        if (targets.isEmpty()) {
-            AABB corridor = new AABB(muzzle, beamEnd).inflate(1.30D);
+        if (targets.isEmpty() && !zeroHarm) {
+            double coneHalfSpan = Math.max(1.30D, maxReach * 0.75D);
+            AABB corridor = new AABB(muzzle, beamEnd).inflate(coneHalfSpan);
+            LivingEntity bestFallback = null;
+            double bestScore = Double.MAX_VALUE;
             for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, corridor, LivingEntity::isAlive)) {
-                if (cand == caster) continue;
-                if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(cand, caster, spell.hasWardFriendlyFireSafeguard())) {
+                if (cand == caster || isFriendlySummon(cand, caster)) continue;
+                if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(cand, caster, wardSafe)) {
                     continue;
                 }
-                Vec3 toCand = cand.getEyePosition().subtract(muzzle);
+                Vec3 toCand = cand.getBoundingBox().getCenter().subtract(muzzle);
                 double len = toCand.length();
-                if (len <= maxReach + 0.5D && len > 1.0E-4D && toCand.scale(1.0D / len).dot(normDir) >= 0.707D
-                        && distanceToRaySegment(cand.getBoundingBox().getCenter(), muzzle, normDir, maxReach) <= 1.20D) {
-                    targets.add(cand);
+                if (len <= maxReach + 0.5D && len > 1.0E-4D
+                        && toCand.scale(1.0D / len).dot(normDir) >= 0.707D
+                        && caster.hasLineOfSight(cand)) {
+                    double rayDist = distanceToRaySegment(cand.getBoundingBox().getCenter(), muzzle, normDir, maxReach);
+                    if (rayDist < bestScore) {
+                        bestScore = rayDist;
+                        bestFallback = cand;
+                    }
                 }
+            }
+            if (bestFallback != null) {
+                targets.add(bestFallback);
             }
         }
 
@@ -503,20 +569,29 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                 0.28F + tier * 0.02F, VFX_SIPHON_BEAM_TICKS, tier
         );
 
+        if (zeroHarm) {
+            return;
+        }
+
         Set<UUID> seen = new HashSet<>();
         boolean drainedAny = false;
         for (LivingEntity hit : targets) {
             if (!hit.isAlive() || !seen.add(hit.getUUID())) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (isFriendlySummon(hit, caster)
+                    || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, wardSafe)) {
                 continue;
             }
             drainedAny = true;
+            boolean inDirectRaycast = directRaycastIds.contains(hit.getUUID());
+
+            // 3.0s (60t) Wither I on tethered victims
             hit.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
 
             // Stream glowing #5EE088 soul orbs along the tether from the victim straight back into the caster!
             Vec3 fromVictim = hit.getBoundingBox().getCenter();
             Vec3 toCaster = caster.getBoundingBox().getCenter();
-            Vec3 flowVel = toCaster.subtract(fromVictim).normalize().scale(0.18D);
+            Vec3 span = toCaster.subtract(fromVictim);
+            Vec3 flowVel = span.lengthSqr() > 1.0E-4D ? span.normalize().scale(0.18D) : Vec3.ZERO;
             for (int i = 1; i <= 4; i++) {
                 Vec3 pt = fromVictim.lerp(toCaster, i * 0.22D);
                 level.sendParticles(
@@ -527,17 +602,37 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             level.sendParticles(ParticleTypes.SOUL, fromVictim.x + flowVel.x, fromVictim.y + flowVel.y, fromVictim.z + flowVel.z,
                     2, 0.12D, 0.15D, 0.12D, 0.02D);
 
-            if (!spell.prefix().enforcesZeroEntityHarm() && !alreadySiphonedViaHarm) {
-                float dealt = SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
+            // When caught by the wider 45° tether fallback (!inDirectRaycast), deliver the slotted sub-spell!
+            // If Harm is slotted, applyElementalHarm executes with undeadBeamSiphon = true (25% HP + fuel on > 0 actual damage).
+            if (!inDirectRaycast) {
+                SpellExecutionEngine.deliverSubSpellOnEntity(
+                        level, caster, hit, normDir, spell, slot, fallbackMateria, apparatusPotency
+                );
+            }
+
+            // Standalone Undead beam hit & 25% HP + Orbis Cell fuel siphon when Harm is not slotted!
+            if (!hasHarm && hit.isAlive()) {
+                float prePool = hit.getHealth() + hit.getAbsorptionAmount();
+                float preWard = EntityHelper.getPersistentData(hit).getFloat("SpellWardHp").orElse(0.0F);
+                float rawDealt = SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
                         level, hit, caster, Math.max(2.0F, baseBeamDmg * 0.70F), tombDust, false, false
                 );
-                if (dealt > 0.0F && caster.isAlive()) {
-                    float siphonHeal = dealt * 0.25F;
+                float actualDealt = 0.0F;
+                if (rawDealt > 0.0F) {
+                    float postPool = hit.isAlive() ? (hit.getHealth() + hit.getAbsorptionAmount()) : 0.0F;
+                    float postWard = EntityHelper.getPersistentData(hit).getFloat("SpellWardHp").orElse(0.0F);
+                    actualDealt = Math.max(0.0F, (prePool - postPool) + Math.max(0.0F, preWard - postWard));
+                }
+                if (actualDealt > 0.0F && caster.isAlive()) {
+                    float siphonHeal = actualDealt * 0.25F;
                     SpellCombatReactionEngine.notifyMagicalHeal(caster, siphonHeal);
                     caster.heal(siphonHeal);
                     if (caster instanceof Player player) {
-                        float dmgRatio = Math.clamp(dealt / Math.max(1.0F, MateriaStageTable.getBaseCombatDamageHp(tier)), 0.25F, 2.50F);
-                        long fuelRestore = Math.max(8L, Math.round(MateriaStageTable.getBaseMfumCastCost(tier) * 0.25F * dmgRatio));
+                        float dmgRatio = Math.clamp(
+                                actualDealt / Math.max(1.0F, MateriaStageTable.getBaseCombatDamageHp(tier)),
+                                0.05F, 2.50F
+                        );
+                        long fuelRestore = Math.max(1L, Math.round(MateriaStageTable.getBaseMfumCastCost(tier) * 0.25F * dmgRatio));
                         SpellFuelService.restorePlayerMateriaFuel(player, EssenceType.UNDEAD, fuelRestore);
                     }
                 }
@@ -565,12 +660,15 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.10 Corpse Explosion / Bone Nova:
-        // Violent 360-degree eruption of 18 jagged curved 3D ribcage spikes in a 6-block+ radius,
-        // dealing Undead Materia damage, inflicting Wither II for 4.0s (80t), and knocking enemies backward!
+        // Violent circular 360-degree eruption of 18 jagged curved 3D ribcage spikes in a 6-block+ radius
+        // (6.0m at Tiers 1-2 scaling up to 17.0m at Tier 10), dealing Undead Materia damage,
+        // inflicting Wither II for 4.0s (80t), and knocking enemies backward!
         double effRadius = Math.max(6.0D, radius);
+        double effRadiusSq = effRadius * effRadius;
         int tier = spell.getEffectiveTier();
         boolean tombDust = isCreepingTombDust(spell, fallbackMateria);
         boolean hasHarm = slotExecutesHarmVerb(slot);
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
         float flawPot = spell.flawProfile().getPotencyMultiplier();
         float baseNovaDmg = MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.40F, apparatusPotency) * 0.78F * flawPot;
 
@@ -581,37 +679,46 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                 EssenceType.UNDEAD, null, (float) effRadius, VFX_BONE_NOVA_TICKS, tier
         );
 
-        AABB box = new AABB(
-                center.x - effRadius, center.y - 2.2D, center.z - effRadius,
-                center.x + effRadius, center.y + 3.2D, center.z + effRadius
-        );
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            if (entity == caster) continue;
-            double dist = entity.position().distanceTo(center);
-            if (dist > effRadius + 0.45D) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(entity, caster, spell.hasWardFriendlyFireSafeguard())) {
-                continue;
-            }
+        if (!spell.prefix().enforcesZeroEntityHarm()) {
+            AABB box = new AABB(
+                    center.x - effRadius, center.y - 2.2D, center.z - effRadius,
+                    center.x + effRadius, center.y + 3.2D, center.z + effRadius
+            );
+            for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
+                if (entity == caster || isFriendlySummon(entity, caster)) continue;
+                double dx = entity.getX() - center.x;
+                double dz = entity.getZ() - center.z;
+                double distSq = dx * dx + dz * dz;
+                if (distSq > effRadiusSq) continue;
+                if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(entity, caster, wardSafe)) {
+                    continue;
+                }
 
-            float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, effRadius)) * 0.67D, 0.33D, 1.0D);
-            entity.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1));
+                double dist = Math.sqrt(distSq);
+                float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, effRadius)) * 0.67D, 0.33D, 1.0D);
+                entity.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1));
 
-            if (!spell.prefix().enforcesZeroEntityHarm() && !hasHarm) {
-                SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
-                        level, entity, caster, Math.max(3.0F, baseNovaDmg * falloff), tombDust, false, false, true
-                );
-            }
+                if (!hasHarm) {
+                    SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
+                            level, entity, caster, Math.max(3.0F, baseNovaDmg * falloff), tombDust, false, false, true
+                    );
+                } else if (dist > radius) {
+                    SpellExecutionEngine.deliverSubSpellOnEntity(
+                            level, caster, entity, direction, spell, slot, fallbackMateria, apparatusPotency * falloff
+                    );
+                }
 
-            if (!SpellCombatReactionEngine.isBossEntity(level, entity)) {
-                Vec3 delta = entity.position().subtract(center);
-                Vec3 horiz = new Vec3(delta.x, 0.0D, delta.z);
-                Vec3 push = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
-                SpellExecutionEngine.applySyncedMotion(entity, new Vec3(push.x * 1.25D, 0.42D, push.z * 1.25D));
-            } else if (!spell.prefix().enforcesZeroEntityHarm()) {
-                // Section 5.2 Boss Kinetic Compensation!
-                SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
-                        level, entity, caster, (2.2F + tier * 0.75F) * falloff, tombDust, false, false, true
-                );
+                if (!SpellCombatReactionEngine.isBossEntity(level, entity)) {
+                    Vec3 delta = entity.position().subtract(center);
+                    Vec3 horiz = new Vec3(delta.x, 0.0D, delta.z);
+                    Vec3 push = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
+                    SpellExecutionEngine.applySyncedMotion(entity, new Vec3(push.x * 1.25D, 0.42D, push.z * 1.25D));
+                } else if (!hasHarm) {
+                    // Section 5.2 Boss Kinetic Compensation!
+                    SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
+                            level, entity, caster, (2.2F + tier * 0.75F) * falloff, tombDust, false, false, true
+                    );
+                }
             }
         }
 
@@ -641,8 +748,9 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.10 Vampiric Touch:
-        // Melee strike channels necrotic energy (stacking held weapon Materia Advantage & 50% sweeping cleave!)
-        // that siphons 30% of the damage dealt directly into the caster's health pool!
+        // Melee strike channels necrotic energy (stacking held weapon Materia Advantage & 50% sweeping cleave!),
+        // inflicting 3.0s (60t) Wither I and siphoning 30% of damage dealt directly into caster HP
+        // (+1 hunger / +1.5 saturation overflow when already at full HP)!
         int tier = spell.getEffectiveTier();
         Vec3 normDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
         double reach = Math.max(2.6D, SpellDeliveryForm.getCombatRadiusBlocks(SpellDeliveryForm.TOUCH_STRIKE, tier));
@@ -654,44 +762,63 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                 EssenceType.UNDEAD, null, (float) reach, VFX_VAMPIRIC_SLASH_TICKS, tier
         );
 
-        if (hitEntities.isEmpty()) {
+        if (hitEntities.isEmpty() || spell.prefix().enforcesZeroEntityHarm()) {
             return;
         }
 
         boolean tombDust = isCreepingTombDust(spell, fallbackMateria);
         boolean alreadySiphonedViaHarm = slotExecutesHarmVerb(slot);
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
         float flawPot = spell.flawProfile().getPotencyMultiplier();
         float baseTouchDmg = MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.45F, apparatusPotency) * flawPot;
+        boolean alreadyFullHp = caster.getHealth() >= caster.getMaxHealth() - 0.1F;
         boolean landed = false;
+        boolean dealtAnyHarm = false;
         float totalHeal = 0.0F;
 
-        for (int i = 0; i < hitEntities.size(); i++) {
-            LivingEntity hit = hitEntities.get(i);
-            if (!hit.isAlive() || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                    hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+        Set<UUID> seen = new HashSet<>();
+        int strikeIdx = 0;
+        for (LivingEntity hit : hitEntities) {
+            if (hit == null || !hit.isAlive() || hit == caster || !seen.add(hit.getUUID())) {
                 continue;
             }
-            float cleaveScale = (i == 0) ? 1.0F : 0.50F;
+            if (isFriendlySummon(hit, caster)
+                    || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, wardSafe)) {
+                continue;
+            }
+            float cleaveScale = (strikeIdx++ == 0) ? 1.0F : 0.50F;
             hit.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
             landed = true;
 
-            if (!spell.prefix().enforcesZeroEntityHarm() && !alreadySiphonedViaHarm) {
-                float dealt = SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
-                        level, hit, caster, Math.max(2.5F, baseTouchDmg * 0.75F) * cleaveScale, tombDust, true, false, true
+            if (!alreadySiphonedViaHarm) {
+                float prePool = hit.getHealth() + hit.getAbsorptionAmount();
+                float preWard = EntityHelper.getPersistentData(hit).getFloat("SpellWardHp").orElse(0.0F);
+                float rawDealt = SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
+                        level, hit, caster, Math.max(2.5F, baseTouchDmg * 0.75F) * cleaveScale, tombDust, true, false
                 );
-                if (dealt > 0.0F) {
-                    totalHeal += dealt * 0.30F;
+                if (rawDealt > 0.0F) {
+                    float postPool = hit.isAlive() ? (hit.getHealth() + hit.getAbsorptionAmount()) : 0.0F;
+                    float postWard = EntityHelper.getPersistentData(hit).getFloat("SpellWardHp").orElse(0.0F);
+                    float actualDealt = Math.max(0.0F, (prePool - postPool) + Math.max(0.0F, preWard - postWard));
+                    if (actualDealt > 0.0F) {
+                        totalHeal += actualDealt * 0.30F;
+                        dealtAnyHarm = true;
+                    }
                 }
+            } else if (!hit.isInvulnerable()) {
+                dealtAnyHarm = true;
             }
         }
 
         if (totalHeal > 0.0F && caster.isAlive()) {
-            boolean alreadyFullHp = caster.getHealth() >= caster.getMaxHealth() - 0.1F;
             SpellCombatReactionEngine.notifyMagicalHeal(caster, totalHeal);
             caster.heal(totalHeal);
-            if (alreadyFullHp && caster instanceof Player player) {
-                player.getFoodData().eat(Math.min(3, 1 + tier / 4), 0.4F);
-            }
+        }
+        if (alreadyFullHp && dealtAnyHarm && caster instanceof Player player && caster.isAlive()) {
+            FoodData fd = player.getFoodData();
+            int nextFood = Math.min(20, fd.getFoodLevel() + 1);
+            fd.setFoodLevel(nextFood);
+            fd.setSaturation(Math.min((float) nextFood, fd.getSaturationLevel() + 1.5F));
         }
 
         if (landed) {
@@ -775,32 +902,31 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 4.6 & 6.10 Corpse Bloom Mine:
-        // - Invisible floor trap (1.0s arming delay, 10m or Tier 5+ indefinite lifetime, 50% Sneak-Right-Click disarm)
+        // - Truly invisible and silent floor trap on plant (1.0s arming delay, 10m or Tier 5+ indefinite lifetime,
+        //   50% Sneak-Right-Click disarm refund via .markDisarmableGlyph())
         // - Supports both Single-Use Detonator (100%) and Repeating Glyphic Sentry (3 pulses @ 60%, 2s re-arm)
-        // - Triggers a violent 3D skull explosion inflicting Wither II and converting slain mobs directly into 3-5 Bone Meal!
+        // - Triggers a violent 3D skull explosion inflicting Wither II and converting slain mobs' organic drops
+        //   directly into 3-5 Bone Meal strictly on direct mine kills!
         int tier = spell.getEffectiveTier();
         int maxWaitTicks = tier >= 5 ? Integer.MAX_VALUE : 12_000;
         BlockPos surfaceBlock = findGroundSurfaceNear(level, BlockPos.containing(glyphCenter));
         Vec3 snappedCenter = new Vec3(glyphCenter.x, surfaceBlock.getY() + 1.02D, glyphCenter.z);
         double padRad = Math.max(2.6D, radius);
 
-        String subMode = slot.primaryEffect().subMode();
-        boolean repeatingSentry = subMode != null && (subMode.contains("repeat") || subMode.contains("sentry"));
-        CompoundTag casterTag = EntityHelper.getPersistentData(caster);
-        String pulseKey = TAG_REPEATING_PULSES_LEFT + "_" + level.getGameTime();
-        String cdKey = TAG_REPEATING_COOLDOWN_UNTIL + "_" + level.getGameTime();
-        if (repeatingSentry) {
-            casterTag.putInt(pulseKey, 3);
-            casterTag.putLong(cdKey, 0L);
-        }
+        String formSubMode = slot.formPart().subMode();
+        String effSubMode = slot.primaryEffect().subMode();
+        String normalizedFormSub = formSubMode == null ? "" : formSubMode.toLowerCase(Locale.ROOT);
+        String normalizedEffSub = effSubMode == null ? "" : effSubMode.toLowerCase(Locale.ROOT);
+        final boolean repeatingSentry = normalizedFormSub.contains("repeat")
+                || normalizedFormSub.contains("sentry")
+                || normalizedEffSub.contains("repeat")
+                || normalizedEffSub.contains("sentry");
+        final int[] pulsesRemaining = {repeatingSentry ? 3 : 1};
+        final long[] cooldownUntilTick = {0L};
+        double trigRad = 2.2D;
+        double trigRadSq = trigRad * trigRad;
 
-        // Subtle placement ossuary dust puff (remains completely invisible on the floor afterward!)
-        level.sendParticles(
-                TimedTintableParticleOption.linear(ModParticles.RUNE_EIHWAZ.get(), CRYPTGUARD_EIDOLON_HEX_COLOR, 26, 0.85F, 0.04F),
-                snappedCenter.x, snappedCenter.y + 0.08D, snappedCenter.z, 3, 0.35D, 0.05D, 0.35D, 0.005D
-        );
-        level.playSound(null, BlockPos.containing(snappedCenter), SoundEvents.BONE_BLOCK_PLACE, SoundSource.PLAYERS, 0.38F, 0.75F);
-
+        // Completely invisible and silent when planted!
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
                 caster, snappedCenter, padRad, maxWaitTicks, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
                 (srv, zone, elapsed) -> {
@@ -809,30 +935,38 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
 
                     LivingEntity owner = zone.resolveCaster(srv);
                     long now = srv.getGameTime();
-                    if (repeatingSentry && owner != null) {
-                        long cdUntil = EntityHelper.getPersistentData(owner).getLong(cdKey).orElse(0L);
-                        if (now < cdUntil) return true;
+                    if (repeatingSentry && now < cooldownUntilTick[0]) {
+                        return true;
                     }
 
+                    boolean safeWard = zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard();
+                    boolean zeroHarm = zone.spell != null && zone.spell.prefix().enforcesZeroEntityHarm();
+
                     AABB triggerBox = new AABB(
-                            zone.center.x - 2.2D, zone.center.y - 1.0D, zone.center.z - 2.2D,
-                            zone.center.x + 2.2D, zone.center.y + 2.3D, zone.center.z + 2.2D
+                            zone.center.x - trigRad, zone.center.y - 1.0D, zone.center.z - trigRad,
+                            zone.center.x + trigRad, zone.center.y + 2.3D, zone.center.z + trigRad
                     );
-                    List<LivingEntity> stepped = srv.getEntitiesOfClass(LivingEntity.class, triggerBox, e ->
-                            e.isAlive()
-                                    && e != owner
-                                    && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                            e, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard()))
-                    );
+                    List<LivingEntity> stepped = srv.getEntitiesOfClass(LivingEntity.class, triggerBox, e -> {
+                        if (!e.isAlive() || e == owner) return false;
+                        if (isFriendlySummon(e, owner)) return false;
+                        if (owner != null && e.isAlliedTo(owner)) return false;
+                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, owner, safeWard)) {
+                            return false;
+                        }
+                        double dx = e.getX() - zone.center.x;
+                        double dz = e.getZ() - zone.center.z;
+                        return (dx * dx + dz * dz) <= trigRadSq;
+                    });
                     if (stepped.isEmpty()) return true;
 
                     float pulseScale = repeatingSentry ? 0.60F : 1.0F;
                     double blastRad = Math.max(4.0D, zone.radius + 1.2D);
+                    double blastRadSq = blastRad * blastRad;
                     AABB blastBox = new AABB(
                             zone.center.x - blastRad, zone.center.y - 1.5D, zone.center.z - blastRad,
                             zone.center.x + blastRad, zone.center.y + 3.2D, zone.center.z + blastRad
                     );
-                    long boneMealWindow = now + 140L;
+                    long immediateKillWindow = now + 2L;
                     boolean hasHarm = slotExecutesHarmVerb(zone.slot);
                     boolean tombDust = zone.spell != null && isCreepingTombDust(zone.spell, zone.fallbackMateria);
                     float flawPot = zone.spell != null ? zone.spell.flawProfile().getPotencyMultiplier() : 1.0F;
@@ -860,14 +994,21 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                     srv.playSound(null, BlockPos.containing(zone.center), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.72F, 1.25F);
 
                     for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, blastBox, LivingEntity::isAlive)) {
-                        if (v == owner) continue;
-                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                v, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard())) {
+                        if (v == owner || isFriendlySummon(v, owner)) continue;
+                        double dx = v.getX() - zone.center.x;
+                        double dz = v.getZ() - zone.center.z;
+                        if ((dx * dx + dz * dz) > blastRadSq) continue;
+                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(v, owner, safeWard)) {
                             continue;
                         }
+
                         CompoundTag vData = EntityHelper.getPersistentData(v);
-                        vData.putLong(SpellLingeringZoneManager.TAG_CORPSE_BLOOM_BONEMEAL_UNTIL, boneMealWindow);
-                        v.addEffect(new MobEffectInstance(MobEffects.WITHER, (int) (90 * pulseScale), 1));
+                        if (!zeroHarm) {
+                            // Stamp strictly for immediate detonation resolution; SpellCombatReactionEngine replaces
+                            // slain mobs' organic drops with 3-5 Bone Meal once on direct mine kills!
+                            vData.putLong(SpellLingeringZoneManager.TAG_CORPSE_BLOOM_BONEMEAL_UNTIL, immediateKillWindow);
+                            v.addEffect(new MobEffectInstance(MobEffects.WITHER, (int) (90 * pulseScale), 1));
+                        }
 
                         if (zone.spell != null && zone.slot != null) {
                             SpellExecutionEngine.deliverSubSpellOnEntity(
@@ -875,27 +1016,23 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                                     zone.spell, zone.slot, zone.fallbackMateria, zone.apparatusPotency * pulseScale
                             );
                         }
-                        if (zone.spell != null && !zone.spell.prefix().enforcesZeroEntityHarm() && !hasHarm && v.isAlive()) {
+                        if (!zeroHarm && !hasHarm && v.isAlive()) {
                             SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
                                     srv, v, owner, baseMineDmg, tombDust, false, false, true
                             );
                         }
-                        if (!v.isAlive() && !(v instanceof Player) && vData.contains(SpellLingeringZoneManager.TAG_CORPSE_BLOOM_BONEMEAL_UNTIL)) {
+                        if (v.isAlive() && !v.isDeadOrDying()) {
                             vData.remove(SpellLingeringZoneManager.TAG_CORPSE_BLOOM_BONEMEAL_UNTIL);
-                            Block.popResource(srv, v.blockPosition(), new ItemStack(Items.BONE_MEAL, 3 + srv.random.nextInt(3)));
                         }
                     }
 
-                    if (repeatingSentry && owner != null) {
-                        CompoundTag oTag = EntityHelper.getPersistentData(owner);
-                        int rem = oTag.getInt(pulseKey).orElse(1) - 1;
+                    if (repeatingSentry) {
+                        int rem = pulsesRemaining[0] - 1;
+                        pulsesRemaining[0] = rem;
                         if (rem > 0) {
-                            oTag.putInt(pulseKey, rem);
-                            oTag.putLong(cdKey, now + 40L); // 2.0s re-arm delay (Section 4.6)
+                            cooldownUntilTick[0] = now + 40L; // 2.0s re-arm delay (Section 4.6)
                             return true;
                         }
-                        oTag.remove(pulseKey);
-                        oTag.remove(cdKey);
                     }
                     return false;
                 }
@@ -920,8 +1057,8 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.10 Screaming Skull Swarm (Haunting Banshee Wave):
-        // Blasts a conical spray of 14 screaming 3D ethereal skulls in front of the caster;
-        // deals Undead Materia damage, pushes mobs, and panics struck entities so they turn and flee in terror for 2.0s!
+        // Blasts an exact 60° conical spray of 14 screaming 3D ethereal skulls in front of the caster;
+        // deals Undead Materia damage, pushes foes back, and panics both non-boss Mobs and PvP Players for 2.0s (40t)!
         int tier = spell.getEffectiveTier();
         Vec3 normDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
         double effRange = Math.max(8.0D, coneRange);
@@ -933,32 +1070,47 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                 origin, normDir, EssenceType.UNDEAD, null,
                 (float) effRange, VFX_BANSHEE_CONE_TICKS, tier
         );
+        level.playSound(null, caster.blockPosition(), SoundEvents.GHAST_SCREAM, SoundSource.PLAYERS, 0.72F, 1.35F);
+        level.playSound(null, caster.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.55F, 1.55F);
+
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
 
         boolean tombDust = isCreepingTombDust(spell, fallbackMateria);
         boolean hasHarm = slotExecutesHarmVerb(slot);
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
         float flawPot = spell.flawProfile().getPotencyMultiplier();
         float baseConeDmg = MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.40F, apparatusPotency) * 0.75F * flawPot;
 
         Set<UUID> seen = new HashSet<>();
-        List<LivingEntity> candidates = new ArrayList<>(hitTargets);
+        List<LivingEntity> candidates = new ArrayList<>();
+        for (LivingEntity hit : hitTargets) {
+            if (hit != null && hit.isAlive() && hit != caster && isInsideSixtyDegreeCone(origin, normDir, effRange, hit)) {
+                candidates.add(hit);
+            }
+        }
         AABB coneBox = caster.getBoundingBox().expandTowards(normDir.scale(effRange)).inflate(effRange * 0.55D);
         for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, coneBox, LivingEntity::isAlive)) {
             if (cand == caster) continue;
-            Vec3 to = cand.getBoundingBox().getCenter().subtract(origin);
-            double dist = to.length();
-            if (dist <= effRange + 0.4D && dist > 1.0E-4D && to.scale(1.0D / dist).dot(normDir) >= 0.50D) {
+            if (isInsideSixtyDegreeCone(origin, normDir, effRange, cand)) {
                 candidates.add(cand);
             }
         }
 
         for (LivingEntity hit : candidates) {
             if (!hit.isAlive() || !seen.add(hit.getUUID())) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (isFriendlySummon(hit, caster)
+                    || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, wardSafe)) {
                 continue;
             }
-            if (!spell.prefix().enforcesZeroEntityHarm() && !hasHarm) {
+            if (!hasHarm) {
                 SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
                         level, hit, caster, Math.max(2.5F, baseConeDmg), tombDust, false, false, true
+                );
+            } else if (!hitTargets.contains(hit)) {
+                SpellExecutionEngine.deliverSubSpellOnEntity(
+                        level, caster, hit, normDir, spell, slot, fallbackMateria, apparatusPotency
                 );
             }
             if (!SpellCombatReactionEngine.isBossEntity(level, hit)) {
@@ -968,9 +1120,6 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             level.sendParticles(ParticleTypes.SOUL, hit.getX(), hit.getY(0.95D), hit.getZ(),
                     6, 0.25D, 0.30D, 0.25D, 0.03D);
         }
-
-        level.playSound(null, caster.blockPosition(), SoundEvents.GHAST_SCREAM, SoundSource.PLAYERS, 0.72F, 1.35F);
-        level.playSound(null, caster.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.55F, 1.55F);
     }
 
     // =========================================================================
@@ -989,25 +1138,26 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.10 Spectral Soul Swarm (Grave Haunt Tempest):
-        // Opens a cave-ceiling-adaptive ghostly aerial rift for 6.0 seconds (120t) across a 12-block+ area
-        // where 14 swooping 3D wraiths dive-bomb living enemies, dealing Undead damage, ignoring physical shields,
-        // and sapping target movement speed by an exact 40%!
+        // Opens a cave-ceiling-adaptive ghostly aerial rift scaling from 6.0s (120t) & 12m area (6.0m radius) at Tier 1
+        // up to 13.2s (264t) at Tier 10, where swooping 3D flying spectral skulls and swirling bone shards dive-bomb
+        // living enemies, bypass physical shields, and sap target movement speed by an exact 40%!
         int tier = spell.getEffectiveTier();
-        double hauntRad = Math.max(6.0D, radius); // >= 6.0m radius = 12.0m diameter!
+        int swarmDurationTicks = resolveSpectralSoulSwarmDurationTicks(tier);
+        double hauntRad = resolveSpectralSoulSwarmRadius(tier, radius);
         BlockPos surfacePos = findGroundSurfaceNear(level, BlockPos.containing(impactCenter));
         Vec3 anchoredCenter = new Vec3(impactCenter.x, surfacePos.getY() + 1.0D, impactCenter.z);
         double riftClearance = probeOverheadClearance(level, BlockPos.containing(anchoredCenter), 9);
 
-        // Broadcast 132-tick (6.6s) cave-adaptive ghostly aerial rift & 14 swooping 3D hooded spectral wraiths!
+        // Broadcast tier-synced cave-adaptive ghostly aerial rift & swooping 3D spectral skulls & swirling bones!
         SpellWorldVfxManager.broadcast(
                 level, SpellVfxEventPayload.VFX_SKYFALL_PILLAR,
                 anchoredCenter, new Vec3(0.0D, -1.0D, 0.0D),
-                EssenceType.UNDEAD, null, (float) hauntRad, VFX_SOUL_SWARM_TICKS, tier
+                EssenceType.UNDEAD, null, (float) hauntRad, swarmDurationTicks + 12, tier
         );
         level.playSound(null, BlockPos.containing(anchoredCenter), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.55F, 1.55F);
 
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                caster, anchoredCenter, hauntRad, 120, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
+                caster, anchoredCenter, hauntRad, swarmDurationTicks, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
                 (srv, zone, elapsed) -> {
                     if (elapsed > zone.maxDurationTicks) return false;
                     if (elapsed % 5 == 0) {
@@ -1021,48 +1171,54 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                         );
                     }
 
-                    // Swooping wraith dive-bomb wave every 15 ticks (8 waves over 6.0s)!
+                    // Swooping spectral skull dive-bomb wave every 15 ticks!
                     if (elapsed % 15 == 0) {
                         LivingEntity owner = zone.resolveCaster(srv);
+                        boolean zeroHarm = zone.spell != null && zone.spell.prefix().enforcesZeroEntityHarm();
+                        boolean safeWard = zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard();
                         boolean hasHarm = slotExecutesHarmVerb(zone.slot);
                         boolean tombDust = zone.spell != null && isCreepingTombDust(zone.spell, zone.fallbackMateria);
                         float flawPot = zone.spell != null ? zone.spell.flawProfile().getPotencyMultiplier() : 1.0F;
                         float waveDmg = Math.max(2.4F + tier * 0.65F,
                                 MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.35F, zone.apparatusPotency) * 0.34F) * flawPot;
+                        double rSq = zone.radius * zone.radius;
                         AABB area = new AABB(
                                 zone.center.x - zone.radius, zone.center.y - 2.5D, zone.center.z - zone.radius,
                                 zone.center.x + zone.radius, zone.center.y + Math.max(5.0D, riftClearance + 0.5D), zone.center.z + zone.radius
                         );
                         boolean struckAny = false;
                         for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e != owner)) {
-                            // Swooping wraiths strictly dive-bomb LIVING enemies!
+                            // Swooping spectral skulls strictly dive-bomb LIVING enemies!
                             if (v.getType().is(EntityTypeTags.UNDEAD)) continue;
+                            if (isFriendlySummon(v, owner)) continue;
                             double dx = v.getX() - zone.center.x;
                             double dz = v.getZ() - zone.center.z;
-                            double dist = Math.sqrt(dx * dx + dz * dz);
-                            if (dist > zone.radius + 0.5D) continue;
-                            if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                    v, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard())) {
+                            double distSq = dx * dx + dz * dz;
+                            if (distSq > rSq) continue;
+                            if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(v, owner, safeWard)) {
                                 continue;
                             }
 
+                            double dist = Math.sqrt(distSq);
                             float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, zone.radius)) * 0.67D, 0.33D, 1.0D);
 
-                            // Ignore physical shields!
-                            if (v.isBlocking()) {
-                                if (v instanceof Player p) {
-                                    ItemStack shield = p.getUseItem();
-                                    p.stopUsingItem();
-                                    if (!shield.isEmpty()) {
-                                        p.getCooldowns().addCooldown(shield, 80);
+                            if (!zeroHarm) {
+                                // Ignore physical shields!
+                                if (v.isBlocking()) {
+                                    if (v instanceof Player p) {
+                                        ItemStack shield = p.getUseItem();
+                                        p.stopUsingItem();
+                                        if (!shield.isEmpty()) {
+                                            p.getCooldowns().addCooldown(shield, 80);
+                                        }
+                                    } else {
+                                        v.stopUsingItem();
                                     }
-                                } else {
-                                    v.stopUsingItem();
                                 }
-                            }
 
-                            // Sap target movement speed by an exact 40%!
-                            SpellCombatReactionEngine.applyTimedMovementSpeedSap(v, srv, 0.40D, 50L);
+                                // Sap target movement speed by an exact 40% ONLY (never compounding Slowness II)!
+                                SpellCombatReactionEngine.applyTimedMovementSpeedSap(v, srv, 0.40D, 50L);
+                            }
 
                             if (zone.spell != null && zone.slot != null) {
                                 SpellExecutionEngine.deliverSubSpellOnEntity(
@@ -1070,14 +1226,16 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                                         zone.spell, zone.slot, zone.fallbackMateria, zone.apparatusPotency * 0.34F * falloff
                                 );
                             }
-                            if (zone.spell != null && !zone.spell.prefix().enforcesZeroEntityHarm() && !hasHarm && v.isAlive()) {
+                            if (!zeroHarm && !hasHarm && v.isAlive()) {
                                 SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
                                         srv, v, owner, waveDmg * falloff, tombDust, false, true
                                 );
                             }
-                            srv.sendParticles(ParticleTypes.SOUL, v.getX(), v.getY(0.9D), v.getZ(),
-                                    5, 0.22D, 0.35D, 0.22D, 0.03D);
-                            struckAny = true;
+                            if (!zeroHarm) {
+                                srv.sendParticles(ParticleTypes.SOUL, v.getX(), v.getY(0.9D), v.getZ(),
+                                        5, 0.22D, 0.35D, 0.22D, 0.03D);
+                                struckAny = true;
+                            }
                         }
                         if (struckAny) {
                             srv.playSound(null, BlockPos.containing(zone.center), SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 0.68F, 0.85F);
@@ -1136,26 +1294,32 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
     ) {
         // Section 6.10 Grave-Phasing:
         // Teleports the caster safely forward, leaving a clutching 3D root cage of 12 skeletal ribs at the departure
-        // point that roots pursuing enemies for 3.0 seconds (60 ticks)!
+        // point that roots pursuing enemies for 3.0 seconds (60 ticks) and inflicts 2.5s (50t) Wither I!
         double cageRadius = 2.8D;
+        SpellAssembly activeSpell = resolveActiveCasterSpell(caster);
+        final boolean zeroHarm = activeSpell != null && activeSpell.prefix().enforcesZeroEntityHarm();
+        final boolean wardSafeguard = resolveActiveCasterWardSafeguard(caster, activeSpell);
+
         SpellWorldVfxManager.broadcastWardShell(level, departurePos, cageRadius, EssenceType.UNDEAD, null, VFX_RIBCAGE_SNARE_TICKS, potencyTier);
         SpellWorldVfxManager.broadcastArcaneSeal(level, departurePos, cageRadius + 0.4D, EssenceType.UNDEAD, null, VFX_RIBCAGE_SNARE_TICKS, potencyTier);
 
-        rootPursuersInDepartureRibcage(level, caster, departurePos, cageRadius, 60, potencyTier);
+        if (!zeroHarm) {
+            rootPursuersInDepartureRibcage(level, caster, departurePos, cageRadius, 60, potencyTier, wardSafeguard);
 
-        // Active 3.0s (60t) departure Ribcage Snare Zone so chasers running into the ribs after cast also get clutched!
-        SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                caster, departurePos, cageRadius, 60, level.getGameTime(), null, null, EssenceType.UNDEAD, 1.0F,
-                (srv, zone, elapsed) -> {
-                    if (elapsed > zone.maxDurationTicks) return false;
-                    if (elapsed > 0 && elapsed % 10 == 0) {
-                        LivingEntity owner = zone.resolveCaster(srv);
-                        int remTicks = Math.max(20, zone.maxDurationTicks - elapsed);
-                        rootPursuersInDepartureRibcage(srv, owner, zone.center, zone.radius, remTicks, potencyTier);
+            // Active 3.0s (60t) departure Ribcage Snare Zone so chasers running into the ribs after cast also get clutched!
+            SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
+                    caster, departurePos, cageRadius, 60, level.getGameTime(), activeSpell, null, EssenceType.UNDEAD, 1.0F,
+                    (srv, zone, elapsed) -> {
+                        if (elapsed > zone.maxDurationTicks) return false;
+                        if (elapsed > 0 && elapsed % 10 == 0) {
+                            LivingEntity owner = zone.resolveCaster(srv);
+                            int remTicks = Math.max(20, zone.maxDurationTicks - elapsed);
+                            rootPursuersInDepartureRibcage(srv, owner, zone.center, zone.radius, remTicks, potencyTier, wardSafeguard);
+                        }
+                        return true;
                     }
-                    return true;
-                }
-        ));
+            ));
+        }
 
         level.sendParticles(
                 new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()),
@@ -1177,16 +1341,25 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             Vec3 center,
             double radius,
             int rootTicks,
-            int tier
+            int tier,
+            boolean wardSafeguard
     ) {
+        double reach = radius + 0.4D;
+        double reachSq = reach * reach;
         AABB box = new AABB(
-                center.x - (radius + 0.4D), center.y - 1.5D, center.z - (radius + 0.4D),
-                center.x + (radius + 0.4D), center.y + 2.8D, center.z + (radius + 0.4D)
+                center.x - reach, center.y - 1.5D, center.z - reach,
+                center.x + reach, center.y + 2.8D, center.z + reach
         );
         long noJumpUntil = level.getGameTime() + rootTicks;
         for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            if (foe == caster) continue;
-            if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, true)) continue;
+            if (foe == caster || isFriendlySummon(foe, caster)) continue;
+            if (caster != null && foe.isAlliedTo(caster)) continue;
+            double dx = foe.getX() - center.x;
+            double dz = foe.getZ() - center.z;
+            if ((dx * dx + dz * dz) > reachSq) continue;
+            if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, wardSafeguard)) {
+                continue;
+            }
             foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, rootTicks, 6));
             foe.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.INERTIAL_ANCHOR.get()), rootTicks, 0));
             foe.addEffect(new MobEffectInstance(MobEffects.WITHER, 50, 0));
@@ -1213,8 +1386,9 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             int potencyTier
     ) {
         // Section 5.5 & 6.10 Necrotic Fossilization:
-        // Petrifies organic wood into fossilized stone, dries foliage into dead bushes, and transmutes meat/organic
-        // dropped items directly into solid Bone Blocks (strictly preserving containers)!
+        // Petrifies organic wood into fossilized stone, dries foliage into dead bushes, ossifies roots/mushrooms/coral
+        // into Bone Blocks, desiccates turf into Coarse Dirt, and transmutes organic dropped items into Bone Blocks
+        // using 9:1 / 3:1 ratios (strictly preserving containers)!
         boolean didAny = false;
         AABB itemArea = new AABB(pos).inflate(2.25D);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, itemArea, Entity::isAlive)) {
@@ -1306,58 +1480,60 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             int potencyTier
     ) {
         // Section 5.5 & 6.10 Necrotic Fossilization:
-        // Transmutes meat and organic items directly into solid Bone Blocks (with up to 30% bulk fuel discount)!
+        // Transmutes organic items into solid Bone Blocks at 9:1 (Bone Meal, seeds, saplings, flowers, kelp, berries,
+        // tiny flora) or 3:1 (meat, rotten flesh, fish, spider eyes, crops), leaving < 9 or < 3 remainders untouched!
         ItemStack stack = itemEntity.getItem();
-        if (stack.isEmpty() || stack.is(Items.BONE_BLOCK)) return false;
-        int count = stack.getCount();
-
-        boolean isMeatOrOrganic = stack.is(ItemTags.MEAT)
-                || stack.is(ItemTags.FISHES)
-                || stack.is(ItemTags.LOGS)
-                || stack.is(ItemTags.PLANKS)
-                || stack.is(ItemTags.LEAVES)
-                || stack.is(ItemTags.FLOWERS)
-                || stack.is(ItemTags.SAPLINGS)
-                || stack.is(ModItems.RAW_AURORAFOWL.get())
-                || stack.is(ModItems.COOKED_AURORAFOWL.get())
-                || stack.has(DataComponents.FOOD)
-                || stack.is(Items.ROTTEN_FLESH) || stack.is(Items.SPIDER_EYE)
-                || stack.is(Items.FERMENTED_SPIDER_EYE)
-                || stack.is(Items.LEATHER) || stack.is(Items.RABBIT_HIDE)
-                || stack.is(Items.FEATHER) || stack.is(Items.WHEAT)
-                || stack.is(Items.WHEAT_SEEDS) || stack.is(Items.BONE_MEAL)
-                || stack.is(Items.BONE) || stack.is(Items.SUGAR_CANE)
-                || stack.is(Items.KELP) || stack.is(Items.DRIED_KELP)
-                || stack.is(Items.RED_MUSHROOM) || stack.is(Items.BROWN_MUSHROOM)
-                || stack.is(Items.SLIME_BALL);
-
-        if (isMeatOrOrganic) {
-            itemEntity.setItem(new ItemStack(Items.BONE_BLOCK, count));
-            refundSubLinearBatchFuelDiscount(caster, potencyTier, count);
-            level.sendParticles(ParticleTypes.SOUL, itemEntity.getX(), itemEntity.getY(0.3D), itemEntity.getZ(),
-                    8, 0.20D, 0.20D, 0.20D, 0.03D);
-            level.sendParticles(
-                    new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()),
-                    itemEntity.getX(), itemEntity.getY(0.3D), itemEntity.getZ(), 12, 0.22D, 0.22D, 0.22D, 0.06D
-            );
-            level.playSound(null, itemEntity.blockPosition(), SoundEvents.BONE_BLOCK_PLACE, SoundSource.PLAYERS, 0.65F, 0.90F);
-            return true;
+        if (stack.isEmpty() || stack.is(Items.BONE_BLOCK)) {
+            return false;
         }
-        return false;
+        int itemsPerBlock = resolveOrganicItemsPerBoneBlock(stack);
+        if (itemsPerBlock <= 0) {
+            return false;
+        }
+        int count = stack.getCount();
+        if (count < itemsPerBlock) {
+            return false;
+        }
+
+        int boneBlocks = count / itemsPerBlock;
+        int remainder = count % itemsPerBlock;
+        int consumed = boneBlocks * itemsPerBlock;
+        ItemStack remainderStack = remainder > 0 ? stack.copyWithCount(remainder) : ItemStack.EMPTY;
+
+        itemEntity.setItem(new ItemStack(Items.BONE_BLOCK, boneBlocks));
+        if (!remainderStack.isEmpty()) {
+            ItemEntity remEntity = new ItemEntity(
+                    level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), remainderStack
+            );
+            remEntity.setDefaultPickUpDelay();
+            level.addFreshEntity(remEntity);
+        }
+
+        refundSubLinearBatchFuelDiscount(caster, potencyTier, consumed);
+        level.sendParticles(ParticleTypes.SOUL, itemEntity.getX(), itemEntity.getY(0.3D), itemEntity.getZ(),
+                8, 0.20D, 0.20D, 0.20D, 0.03D);
+        level.sendParticles(
+                new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()),
+                itemEntity.getX(), itemEntity.getY(0.3D), itemEntity.getZ(), 12, 0.22D, 0.22D, 0.22D, 0.06D
+        );
+        level.playSound(null, itemEntity.blockPosition(), SoundEvents.BONE_BLOCK_PLACE, SoundSource.PLAYERS, 0.65F, 0.90F);
+        return true;
     }
 
     @Override
     public boolean onPersistentHexTick(ServerLevel level, LivingEntity target, int potencyTier) {
         // Section 5.6 & 6.10 Cadaverous Wither-Blight Hex:
         // Persistent milk-immune rotting curse clinging until cleansed via Restoration/Radiant magic or caster defeat;
-        // continuously deals necrotic damage, permanently disables all health regeneration, shreds 30% armor toughness,
-        // contagiously infects adjacent living enemies upon victim death, and triggers Necrotic Resonance on players!
+        // continuously deals necrotic damage, permanently disables natural health regeneration, shreds 30% / 45% / 60%
+        // Armor Toughness across Levels I-III, spreads within 5m on death, and triggers Necrotic Resonance on players!
+        int stackLevel = SpellCombatReactionEngine.getHexStackLevel(target);
         float mult = SpellCombatReactionEngine.getHexStackMultiplier(target);
+        double toughnessShred = resolveCadaverousToughnessShred(stackLevel);
         if (target.hasEffect(MobEffects.REGENERATION)) {
             target.removeEffect(MobEffects.REGENERATION);
         }
         target.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 1, true, false));
-        SpellCombatReactionEngine.applyPercentageArmorShred(target, level, 0.0D, 0.30D * mult, 45L);
+        SpellCombatReactionEngine.applyPercentageArmorShred(target, level, 0.0D, toughnessShred, 45L);
 
         LivingEntity hexCaster = SpellCombatReactionEngine.resolveHexCaster(level, target);
         SpellCombatReactionEngine.hurtWithUndeadMateriaAdvantage(
@@ -1384,45 +1560,64 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
             SpellAssembly spell
     ) {
         // Section 5.7 & 6.10 Metabolic Transfusion:
-        // Converts caster hunger points directly into burst health points, consuming food saturation
-        // (and hunger points down to a safe 2-shank floor) to rapidly heal mortal wounds!
-        if (effect != SpellCoreEffect.RESTORATION || !(caster instanceof Player player)) {
+        // Replaces free baseline Restoration healing by converting caster food saturation and hunger points
+        // above the 4-hunger floor directly into burst HP healing (0 healing if a survival player has <= 4 hunger
+        // and <= 0 saturation; creative players and non-player living casters convert cleanly once)!
+        if (effect != SpellCoreEffect.RESTORATION || caster == null) {
             return;
         }
-        if (target.getType().is(EntityTypeTags.UNDEAD) && target != caster) {
+        if (target.getType().is(EntityTypeTags.UNDEAD)
+                && target != caster
+                && !target.isAlliedTo(caster)
+                && !isFriendlySummon(target, caster)) {
+            return;
+        }
+
+        long now = level.getGameTime();
+        CompoundTag targetData = EntityHelper.getPersistentData(target);
+        if (targetData.getLong(TAG_LAST_METABOLIC_TRANSFUSION_TICK).orElse(-1L) == now) {
             return;
         }
 
         float missingHp = Math.max(0.0F, target.getMaxHealth() - target.getHealth());
-        if (missingHp <= 0.05F && !player.isCreative()) {
-            return;
+        int clampedTier = Math.clamp(potencyTier, 1, 10);
+        float transfusionHeal = 0.0F;
+
+        if (caster instanceof Player player) {
+            boolean creative = player.isCreative() || player.getAbilities().instabuild;
+            if (missingHp <= 0.05F && !creative) {
+                return;
+            }
+            FoodData food = player.getFoodData();
+            float sat = food.getSaturationLevel();
+            int foodLvl = food.getFoodLevel();
+
+            if (creative) {
+                transfusionHeal = 8.5F + clampedTier * 1.6F;
+            } else {
+                if (sat > 0.0F) {
+                    float consumedSat = Math.min(6.0F, sat);
+                    food.setSaturation(Math.max(0.0F, sat - consumedSat));
+                    transfusionHeal += consumedSat * (1.70F + clampedTier * 0.18F);
+                }
+                if (foodLvl > 4) {
+                    int consumedFood = Math.min(4, foodLvl - 4);
+                    food.setFoodLevel(foodLvl - consumedFood);
+                    transfusionHeal += consumedFood * (1.85F + clampedTier * 0.38F);
+                }
+            }
+        } else if (caster.isAlive() && missingHp > 0.05F) {
+            transfusionHeal = 4.0F + clampedTier * 1.10F;
         }
 
-        FoodData food = player.getFoodData();
-        float sat = food.getSaturationLevel();
-        int foodLvl = food.getFoodLevel();
-        float bonusHeal = 0.0F;
-
-        if (sat >= 0.5F) {
-            float consumedSat = Math.min(6.0F, sat);
-            food.setSaturation(Math.max(0.0F, sat - consumedSat));
-            bonusHeal += consumedSat * (1.70F + potencyTier * 0.18F);
-        }
-        if (foodLvl > 4) {
-            int consumedFood = Math.min(4, foodLvl - 4);
-            food.setFoodLevel(foodLvl - consumedFood);
-            bonusHeal += consumedFood * (1.85F + potencyTier * 0.38F);
-        } else if (player.isCreative()) {
-            bonusHeal += 8.5F + potencyTier * 1.6F;
-        }
-
-        if (bonusHeal > 0.0F) {
-            SpellCombatReactionEngine.notifyMagicalHeal(target, bonusHeal);
-            target.heal(bonusHeal);
+        if (transfusionHeal > 0.0F) {
+            targetData.putLong(TAG_LAST_METABOLIC_TRANSFUSION_TICK, now);
+            SpellCombatReactionEngine.notifyMagicalHeal(target, transfusionHeal);
+            target.heal(transfusionHeal);
             SpellWorldVfxManager.broadcast(
                     level, SpellVfxEventPayload.VFX_ARCANE_SEAL,
                     target.position().add(0.0D, 0.04D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D),
-                    EssenceType.UNDEAD, null, 1.85F, 48, potencyTier
+                    EssenceType.UNDEAD, null, 1.85F, 48, clampedTier
             );
             level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY(1.0D), target.getZ(),
                     6, 0.32D, 0.35D, 0.32D, 0.03D);
@@ -1431,16 +1626,241 @@ public final class UndeadSpellMutationHandler implements MateriaPartMutationHand
                     target.getX(), target.getY(0.85D), target.getZ(), 12, 0.35D, 0.40D, 0.35D, 0.02D
             );
             level.playSound(null, target.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 0.80F, 1.35F);
-            player.displayClientMessage(
-                    Component.literal(String.format("§2✦ Metabolic Transfusion §7— §a+%.1f HP §7converted from hunger reserves!", bonusHeal)),
-                    true
-            );
+            if (caster instanceof Player player) {
+                player.displayClientMessage(
+                        Component.literal(String.format("§2✦ Metabolic Transfusion §7— §a+%.1f HP §7converted from hunger reserves!", transfusionHeal)),
+                        true
+                );
+            }
         }
+    }
+
+    // =========================================================================
+    // PUBLIC UNDEAD SKYFALL, FOSSILIZATION & HEX HELPERS
+    // =========================================================================
+
+    /**
+     * Tier-scaled Spectral Soul Swarm duration across Spell Tiers 1–10:
+     * {@code 120} ticks ({@code 6.0s}) at Tier 1 up to {@code 264} ticks ({@code 13.2s}) at Tier 10.
+     */
+    public static int resolveSpectralSoulSwarmDurationTicks(int tier) {
+        return 120 + (Math.clamp(tier, 1, 10) - 1) * 16;
+    }
+
+    /**
+     * Tier-scaled Spectral Soul Swarm circular radius across Spell Tiers 1–10:
+     * {@code 6.0D} ({@code 12.0m} diameter) at Tier 1 scaling up across Tiers 1–10.
+     */
+    public static double resolveSpectralSoulSwarmRadius(int tier) {
+        return resolveSpectralSoulSwarmRadius(tier, 0.0D);
+    }
+
+    /**
+     * Tier-scaled Spectral Soul Swarm circular radius across Spell Tiers 1–10:
+     * {@code 6.0D} ({@code 12.0m} diameter) at Tier 1 up to {@code 16.8D+} at Tier 10 (or {@code baseRadius} if wider).
+     */
+    public static double resolveSpectralSoulSwarmRadius(int tier, double baseRadius) {
+        return Math.max(6.0D + (Math.clamp(tier, 1, 10) - 1) * 1.2D, baseRadius);
+    }
+
+    /**
+     * Resolves the number of dropped organic items required to ossify into {@code 1} solid {@link Items#BONE_BLOCK}
+     * under <i>Necrotic Fossilization</i>:
+     * <ul>
+     *     <li>{@code 9} — {@code Bone Meal}, seeds, saplings, flowers, kelp, berries, leaves, and tiny flora</li>
+     *     <li>{@code 3} — raw/cooked meat, rotten flesh, fish, spider eyes, bones, leather, and crops</li>
+     *     <li>{@code 0} — non-organic or already-ossified items (not transmutable)</li>
+     * </ul>
+     */
+    public static int resolveOrganicItemsPerBoneBlock(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || stack.is(Items.BONE_BLOCK)) {
+            return 0;
+        }
+        String itemPath = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+
+        // 1. 9:1 Tiny Organic / Flora / Seed / Bone Meal tier (checked BEFORE Food component so berries & dried kelp stay 9:1!)
+        if (stack.is(Items.BONE_MEAL)
+                || stack.is(Items.WHEAT_SEEDS)
+                || stack.is(Items.MELON_SEEDS)
+                || stack.is(Items.PUMPKIN_SEEDS)
+                || stack.is(Items.BEETROOT_SEEDS)
+                || stack.is(Items.TORCHFLOWER_SEEDS)
+                || stack.is(Items.PITCHER_POD)
+                || stack.is(Items.COCOA_BEANS)
+                || stack.is(Items.NETHER_WART)
+                || stack.is(Items.SWEET_BERRIES)
+                || stack.is(Items.GLOW_BERRIES)
+                || stack.is(Items.KELP)
+                || stack.is(Items.DRIED_KELP)
+                || stack.is(Items.SEAGRASS)
+                || stack.is(Items.SEA_PICKLE)
+                || stack.is(Items.MANGROVE_PROPAGULE)
+                || stack.is(Items.BAMBOO)
+                || stack.is(Items.AZALEA)
+                || stack.is(Items.FLOWERING_AZALEA)
+                || stack.is(Items.SHORT_GRASS)
+                || stack.is(Items.TALL_GRASS)
+                || stack.is(Items.FERN)
+                || stack.is(Items.LARGE_FERN)
+                || stack.is(Items.VINE)
+                || stack.is(Items.GLOW_LICHEN)
+                || stack.is(Items.LILY_PAD)
+                || stack.is(Items.MOSS_CARPET)
+                || stack.is(Items.PINK_PETALS)
+                || stack.is(Items.HANGING_ROOTS)
+                || stack.is(Items.SMALL_DRIPLEAF)
+                || stack.is(Items.BIG_DRIPLEAF)
+                || stack.is(Items.SPORE_BLOSSOM)
+                || stack.is(Items.SUGAR_CANE)
+                || stack.is(Items.RED_MUSHROOM)
+                || stack.is(Items.BROWN_MUSHROOM)
+                || stack.is(Items.CRIMSON_FUNGUS)
+                || stack.is(Items.WARPED_FUNGUS)
+                || stack.is(Items.CRIMSON_ROOTS)
+                || stack.is(Items.WARPED_ROOTS)
+                || stack.is(Items.NETHER_SPROUTS)
+                || stack.is(Items.FEATHER)
+                || stack.is(Items.RABBIT_HIDE)
+                || stack.is(Items.DANDELION)
+                || stack.is(Items.POPPY)
+                || stack.is(Items.BLUE_ORCHID)
+                || stack.is(Items.ALLIUM)
+                || stack.is(Items.AZURE_BLUET)
+                || stack.is(Items.RED_TULIP)
+                || stack.is(Items.ORANGE_TULIP)
+                || stack.is(Items.WHITE_TULIP)
+                || stack.is(Items.PINK_TULIP)
+                || stack.is(Items.OXEYE_DAISY)
+                || stack.is(Items.CORNFLOWER)
+                || stack.is(Items.LILY_OF_THE_VALLEY)
+                || stack.is(Items.WITHER_ROSE)
+                || stack.is(Items.TORCHFLOWER)
+                || stack.is(Items.SUNFLOWER)
+                || stack.is(Items.LILAC)
+                || stack.is(Items.ROSE_BUSH)
+                || stack.is(Items.PEONY)
+                || stack.is(Items.PITCHER_PLANT)
+                || stack.is(ItemTags.VILLAGER_PLANTABLE_SEEDS)
+                || stack.is(ItemTags.SAPLINGS)
+                || stack.is(ItemTags.FLOWERS)
+                || stack.is(ItemTags.SMALL_FLOWERS)
+                || stack.is(ItemTags.LEAVES)
+                || itemPath.endsWith("_seeds")
+                || itemPath.endsWith("_sapling")
+                || itemPath.endsWith("_leaves")) {
+            return 9;
+        }
+        if (stack.getItem() instanceof BlockItem bi) {
+            BlockState defaultState = bi.getBlock().defaultBlockState();
+            if (defaultState.is(BlockTags.FLOWERS)
+                    || defaultState.is(BlockTags.SAPLINGS)
+                    || defaultState.is(BlockTags.LEAVES)) {
+                return 9;
+            }
+        }
+
+        // 2. 3:1 Meat / Flesh / Fish / Spider Eyes / Crops tier
+        boolean isModFowl = "raw_aurorafowl".equals(itemPath)
+                || "cooked_aurorafowl".equals(itemPath)
+                || (ModItems.RAW_AURORAFOWL.isPresent() && stack.is(ModItems.RAW_AURORAFOWL.get()))
+                || (ModItems.COOKED_AURORAFOWL.isPresent() && stack.is(ModItems.COOKED_AURORAFOWL.get()));
+        if (isModFowl
+                || stack.is(Items.BEEF)
+                || stack.is(Items.COOKED_BEEF)
+                || stack.is(Items.PORKCHOP)
+                || stack.is(Items.COOKED_PORKCHOP)
+                || stack.is(Items.MUTTON)
+                || stack.is(Items.COOKED_MUTTON)
+                || stack.is(Items.CHICKEN)
+                || stack.is(Items.COOKED_CHICKEN)
+                || stack.is(Items.RABBIT)
+                || stack.is(Items.COOKED_RABBIT)
+                || stack.is(Items.COD)
+                || stack.is(Items.COOKED_COD)
+                || stack.is(Items.SALMON)
+                || stack.is(Items.COOKED_SALMON)
+                || stack.is(Items.TROPICAL_FISH)
+                || stack.is(Items.PUFFERFISH)
+                || stack.is(Items.ROTTEN_FLESH)
+                || stack.is(Items.SPIDER_EYE)
+                || stack.is(Items.FERMENTED_SPIDER_EYE)
+                || stack.is(Items.BONE)
+                || stack.is(Items.LEATHER)
+                || stack.is(Items.SLIME_BALL)
+                || stack.is(Items.PHANTOM_MEMBRANE)
+                || stack.is(Items.INK_SAC)
+                || stack.is(Items.GLOW_INK_SAC)
+                || stack.is(Items.EGG)
+                || stack.is(Items.WHEAT)
+                || stack.is(Items.CARROT)
+                || stack.is(Items.POTATO)
+                || stack.is(Items.BAKED_POTATO)
+                || stack.is(Items.POISONOUS_POTATO)
+                || stack.is(Items.BEETROOT)
+                || stack.is(Items.MELON_SLICE)
+                || stack.is(Items.APPLE)
+                || stack.is(Items.CHORUS_FRUIT)
+                || stack.is(Items.CACTUS)
+                || stack.is(Items.PUMPKIN)
+                || stack.is(Items.MELON)
+                || stack.is(ItemTags.MEAT)
+                || stack.is(ItemTags.FISHES)
+                || (stack.has(DataComponents.FOOD)
+                        && !stack.is(Items.GOLDEN_APPLE)
+                        && !stack.is(Items.ENCHANTED_GOLDEN_APPLE)
+                        && !stack.is(Items.GOLDEN_CARROT))) {
+            return 3;
+        }
+        return 0;
+    }
+
+    /**
+     * Cadaverous Wither-Blight Hex Armor Toughness shred fraction across Hex Levels I–III ({@code stackCount} 1–3):
+     * {@code 0.30D} ({@code 30%}), {@code 0.45D} ({@code 45%}), {@code 0.60D} ({@code 60%}).
+     */
+    public static double resolveCadaverousToughnessShred(int stackCount) {
+        return switch (Math.clamp(stackCount, 1, 3)) {
+            case 1 -> 0.30D;
+            case 2 -> 0.45D;
+            default -> 0.60D;
+        };
     }
 
     // =========================================================================
     // INTERNAL HELPERS
     // =========================================================================
+
+    @Nullable
+    private static SpellAssembly resolveActiveCasterSpell(@Nullable LivingEntity caster) {
+        if (caster == null) {
+            return null;
+        }
+        for (ItemStack held : List.of(caster.getMainHandItem(), caster.getOffhandItem())) {
+            if (held.isEmpty()) continue;
+            CastingApparatusState appState = held.get(ModDataComponents.CASTING_APPARATUS_STATE.get());
+            if (appState != null) {
+                Optional<SpellAssembly> active = appState.getActiveSpell();
+                if (active.isPresent()) {
+                    return active.get();
+                }
+            }
+            SpellAssembly directSpell = held.get(ModDataComponents.SPELL_ASSEMBLY.get());
+            if (directSpell != null) {
+                return directSpell;
+            }
+        }
+        return null;
+    }
+
+    private static boolean resolveActiveCasterWardSafeguard(@Nullable LivingEntity caster, @Nullable SpellAssembly activeSpell) {
+        if (caster != null) {
+            CompoundTag data = EntityHelper.getPersistentData(caster);
+            if (data.contains(SpellLingeringZoneManager.TAG_AIR_BLINK_WARD_SAFE)) {
+                return data.getBoolean(SpellLingeringZoneManager.TAG_AIR_BLINK_WARD_SAFE).orElse(false);
+            }
+        }
+        return activeSpell != null && activeSpell.hasWardFriendlyFireSafeguard();
+    }
 
     private static void refundSubLinearBatchFuelDiscount(@Nullable LivingEntity caster, int potencyTier, int batchCount) {
         if (!(caster instanceof Player player) || batchCount <= 1) {

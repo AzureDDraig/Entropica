@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:glass_bottle"
-    },
-    {
-      "item": "entropica:fulgurite_petal"
-    }
+    "minecraft:glass_bottle",
+    "entropica:fulgurite_petal"
   ],
   "result": {
     "count": 1,

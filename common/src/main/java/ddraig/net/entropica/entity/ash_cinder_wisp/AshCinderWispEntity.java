@@ -86,8 +86,8 @@ public class AshCinderWispEntity extends PathfinderMob implements FlyingAnimal {
             SynchedEntityData.defineId(AshCinderWispEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_ASH_PUFF = 4;
-    private static final byte EVENT_FLUTTER_LIGHT = 61;
-    private static final byte EVENT_HURT_JOLT = 62;
+    private static final byte EVENT_FLUTTER_LIGHT = 71;
+    private static final byte EVENT_HURT_JOLT = 72;
 
     private static final int ASH_PUFF_DURATION_TICKS = 30;      // 1.50s attack animation
     private static final int ASH_PUFF_BURST_TICK = 19;          // 0.55s into animation: rapid flake spin burst
@@ -135,7 +135,8 @@ public class AshCinderWispEntity extends PathfinderMob implements FlyingAnimal {
                 .add(Attributes.MOVEMENT_SPEED, 0.20D)
                 .add(Attributes.FLYING_SPEED, 0.34D)
                 .add(Attributes.ARMOR, 2.0D)
-                .add(Attributes.FOLLOW_RANGE, 20.0D);
+                .add(Attributes.FOLLOW_RANGE, 20.0D)
+                .add(Attributes.TEMPT_RANGE, 10.0D);
     }
 
     @Override

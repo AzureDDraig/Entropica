@@ -7,12 +7,8 @@
     "   "
   ],
   "key": {
-    "A": {
-      "item": "entropica:arcanite_ingot"
-    },
-    "B": {
-      "item": "minecraft:book"
-    }
+    "A": "entropica:arcanite_ingot",
+    "B": "minecraft:book"
   },
   "result": {
     "count": 1,

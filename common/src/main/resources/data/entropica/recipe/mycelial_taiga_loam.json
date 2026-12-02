@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PS",
+    "SP"
+  ],
+  "key": {
+    "P": "minecraft:podzol",
+    "S": "entropica:golden_spore_sac"
+  },
+  "result": {
+    "id": "entropica:mycelial_taiga_loam",
+    "count": 4
+  }
+}

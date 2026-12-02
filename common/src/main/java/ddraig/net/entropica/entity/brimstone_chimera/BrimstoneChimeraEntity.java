@@ -80,8 +80,8 @@ public class BrimstoneChimeraEntity extends Monster {
             SynchedEntityData.defineId(BrimstoneChimeraEntity.class, EntityDataSerializers.INT);
 
     private static final byte EVENT_TRIPLE_STRIKE = 4;
-    private static final byte EVENT_MAGMA_BREATH = 61;
-    private static final byte EVENT_HURT_SNARL = 62;
+    private static final byte EVENT_MAGMA_BREATH = 71;
+    private static final byte EVENT_HURT_SNARL = 72;
 
     private static final int TRIPLE_STRIKE_DURATION_TICKS = 32; // 1.60s attack
     private static final int MAGMA_BREATH_DURATION_TICKS = 36;  // 1.80s magma_breath

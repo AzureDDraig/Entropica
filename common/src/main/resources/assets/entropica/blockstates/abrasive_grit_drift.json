@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/abrasive_grit_drift"
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_1"
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_2"
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_3"
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/abrasive_grit_drift_3",
+        "y": 270
+      }
+    ]
+  }
+}

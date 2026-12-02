@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_astral_pine_wood"
+  ],
+  "result": {
+    "id": "entropica:astral_pine_planks",
+    "count": 4
+  }
+}

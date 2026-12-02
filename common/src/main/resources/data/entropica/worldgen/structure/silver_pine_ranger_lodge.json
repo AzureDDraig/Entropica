@@ -1,0 +1,7 @@
+{
+  "type": "entropica:silver_pine_ranger_lodge",
+  "biomes": "#entropica:has_structure/silver_pine_ranger_lodge",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": "entropica:canyon_mesquite_planks"
+  },
+  "result": {
+    "count": 6,
+    "id": "entropica:canyon_mesquite_slab"
+  }
+}

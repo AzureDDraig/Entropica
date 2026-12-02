@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "triggered=false": {
+      "model": "entropica:block/void_gravity_trap"
+    },
+    "triggered=true": {
+      "model": "entropica:block/void_gravity_trap"
+    }
+  }
+}

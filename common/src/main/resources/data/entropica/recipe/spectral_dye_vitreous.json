@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:glass_bottle"
-    },
-    {
-      "item": "entropica:vitreous_needle"
-    }
+    "minecraft:glass_bottle",
+    "entropica:vitreous_needle"
   ],
   "result": {
     "count": 1,

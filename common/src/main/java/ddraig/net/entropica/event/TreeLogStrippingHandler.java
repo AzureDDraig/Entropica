@@ -24,7 +24,8 @@ public class TreeLogStrippingHandler {
         if (hand != InteractionHand.MAIN_HAND) return false;
 
         ItemStack heldStack = player.getItemInHand(hand);
-        if (heldStack.isEmpty() || !(heldStack.getItem() instanceof AxeItem)) return false;
+        if (heldStack.isEmpty() || !(heldStack.getItem() instanceof AxeItem
+                || heldStack.getItem() instanceof ddraig.net.entropica.item.biome19.BorealTimberHatchetItem)) return false;
 
         BlockState state = level.getBlockState(pos);
         BlockState strippedState = null;
@@ -80,6 +81,78 @@ public class TreeLogStrippingHandler {
         } else if (state.is(ModBlocks.AMBER_WOOD.get())) {
             strippedState = ModBlocks.STRIPPED_AMBER_WOOD.get().defaultBlockState();
             dropItem = ModItems.AMBER_CHUNK.get();
+        } else if (state.is(ModBlocks.SILVER_PINE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_SILVER_PINE_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.SILVER_PINE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_SILVER_PINE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.RUBBER_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_RUBBER_LOG.get().defaultBlockState();
+            dropItem = ModItems.RAW_RUBBER.get();
+        } else if (state.is(ModBlocks.RUBBER_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_RUBBER_WOOD.get().defaultBlockState();
+            dropItem = ModItems.RAW_RUBBER.get();
+        } else if (state.is(ModBlocks.AMBER_PINE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_AMBER_PINE_LOG.get().defaultBlockState();
+            dropItem = ModItems.PINE_ROSIN_BEAD.get();
+        } else if (state.is(ModBlocks.AMBER_PINE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_AMBER_PINE_WOOD.get().defaultBlockState();
+            dropItem = ModItems.PINE_ROSIN_BEAD.get();
+        } else if (state.is(ModBlocks.BARROW_PINE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_BARROW_PINE_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.BARROW_PINE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_BARROW_PINE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.BRISTLECONE_PINE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_BRISTLECONE_PINE_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.BRISTLECONE_PINE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_BRISTLECONE_PINE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.ASTRAL_PINE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_ASTRAL_PINE_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.ASTRAL_PINE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_ASTRAL_PINE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.SANGUINE_PINE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_SANGUINE_PINE_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.SANGUINE_PINE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_SANGUINE_PINE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.AUREATE_PEAR_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_AUREATE_PEAR_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.AUREATE_PEAR_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_AUREATE_PEAR_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.BLIGHT_THORN_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_BLIGHT_THORN_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.BLIGHT_THORN_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_BLIGHT_THORN_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.SEPULCHER_YEW_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_SEPULCHER_YEW_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.SEPULCHER_YEW_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_SEPULCHER_YEW_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.AURORAL_MAPLE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_AURORAL_MAPLE_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.AURORAL_MAPLE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_AURORAL_MAPLE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.ECLIPSE_EBONY_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_ECLIPSE_EBONY_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.ECLIPSE_EBONY_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_ECLIPSE_EBONY_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.ZEPHYR_ASH_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_ZEPHYR_ASH_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.ZEPHYR_ASH_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_ZEPHYR_ASH_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.LAGOON_BANYAN_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_LAGOON_BANYAN_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.LAGOON_BANYAN_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_LAGOON_BANYAN_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.OASIS_PALM_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_OASIS_PALM_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.OASIS_PALM_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_OASIS_PALM_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.CANYON_MESQUITE_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_CANYON_MESQUITE_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.CANYON_MESQUITE_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_CANYON_MESQUITE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.SOULFIRE_ASH_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_SOULFIRE_ASH_LOG.get().defaultBlockState();
+        } else if (state.is(ModBlocks.SOULFIRE_ASH_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_SOULFIRE_ASH_WOOD.get().defaultBlockState();
         }
 
         if (strippedState == null) return false;

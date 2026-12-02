@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "entropica:pyrocyst_vesicle"
-    },
-    {
-      "item": "minecraft:glass_bottle"
-    }
+    "entropica:pyrocyst_vesicle",
+    "minecraft:glass_bottle"
   ],
   "result": {
     "count": 1,

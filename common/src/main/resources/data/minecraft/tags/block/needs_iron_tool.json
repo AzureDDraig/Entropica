@@ -31,6 +31,10 @@
     "entropica:aegis_plated_stone",
     "entropica:bismuth_key_pedestal",
     "entropica:obsidian_bricks",
-    "entropica:spatial_phase_anchor"
+    "entropica:spatial_phase_anchor",
+    "entropica:gold_veined_aegis_crystal",
+    "entropica:gold_veined_aegis_cluster",
+    "entropica:kintsugi_sapphire_ore",
+    "entropica:kintsugi_sapphire_block"
   ]
 }

@@ -9,6 +9,16 @@
     "entropica:glass_sand",
     "entropica:grey_sand",
     "entropica:dust_crusted_ice",
-    "entropica:red_clay_sand"
+    "entropica:red_clay_sand",
+    "entropica:loose_scree_slab",
+    "entropica:quartz_rubble",
+    "entropica:rotten_peat",
+    "entropica:mycelial_taiga_loam",
+    "entropica:resinous_pine_duff",
+    "entropica:seeping_pine_pitch",
+    "entropica:wind_scoured_loess",
+    "entropica:abrasive_grit_drift",
+    "entropica:star_sparkle_grass_block",
+    "entropica:starlit_taiga_loam"
   ]
 }

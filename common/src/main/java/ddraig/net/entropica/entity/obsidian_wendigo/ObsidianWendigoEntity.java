@@ -84,8 +84,8 @@ public class ObsidianWendigoEntity extends Monster {
             SynchedEntityData.defineId(ObsidianWendigoEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_ATTACK = 4;
-    private static final byte EVENT_SCREECH = 61;
-    private static final byte EVENT_HURT = 62;
+    private static final byte EVENT_SCREECH = 71;
+    private static final byte EVENT_HURT = 72;
 
     // Exact animation lengths from obsidian_wendigo_animations.java (20 TPS)
     private static final int WALK_START_TICKS = 15;   // 0.75s

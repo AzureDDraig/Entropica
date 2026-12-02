@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P",
+    "P",
+    "P"
+  ],
+  "key": {
+    "P": "entropica:aureate_pear_planks"
+  },
+  "result": {
+    "count": 6,
+    "id": "entropica:aureate_pear_vertical_slab"
+  }
+}

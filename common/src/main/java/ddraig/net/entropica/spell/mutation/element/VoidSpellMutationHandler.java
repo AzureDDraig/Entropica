@@ -5,6 +5,7 @@ import ddraig.net.entropica.client.particle.TimedTintableParticleOption;
 import ddraig.net.entropica.entity.SpellEidolonEntity;
 import ddraig.net.entropica.entity.projectile.SpellProjectileEntity;
 import ddraig.net.entropica.network.SpellVfxEventPayload;
+import ddraig.net.entropica.registry.ModBlocks;
 import ddraig.net.entropica.registry.ModEffects;
 import ddraig.net.entropica.registry.ModItems;
 import ddraig.net.entropica.registry.ModParticles;
@@ -45,6 +46,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -74,7 +76,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -82,6 +83,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -116,16 +118,17 @@ import java.util.UUID;
  *         a 12-block+ zone lifting mobs upward toward the vortex and dealing Void Materia damage before dropping them for
  *         vertical fall damage when the rift expires.</li>
  *     <li><b>Summon / Eidolon</b>: <i>Void-Stalker Eidolon Suite</i> ({@code #41304E}) — Short-range phasing armor-piercing
- *         claw Agent, inward-gravity-pulsing Void Dart Sentry, and celestial silhouette Decoy collapsing into a micro-singularity.</li>
+ *         claw Agent, inward-gravity-pulsing Void Dart Sentry, and celestial silhouette Decoy collapsing into a micro-singularity
+ *         strictly upon combat destruction.</li>
  *     <li><b>Blink / Step</b>: <i>Wormhole Transit</i> — Teleports the caster and leaves a persistent 5-second two-way 3D
  *         wormhole portal pair that allies and the caster can walk through in both directions.</li>
- *     <li><b>Transmute / Break</b>: <i>Abyssal Disintegration</i> &amp; <i>Direct-to-Inventory / Omni-Sponge</i> — Dissolves
- *         organic blocks/items into raw void slag (with up to 30% batch fuel refund), teleports mined/harvested drops directly
- *         into the player's inventory, and sponges liquid source blocks into held buckets.</li>
- *     <li><b>Affliction</b>: <i>Spacetime Anchoring Curse</i> — Milk-immune dimensional tether yanking the victim back to
- *         cursed coordinates every 10–20s, blocking teleports/Chorus Fruit, increasing incoming Void damage by +50%, and
- *         triggering <i>Spacetime Rift Beacon</i> (2x Void-Stalker &amp; Enderman perimeter spawns) on cursed players.</li>
- *     <li><b>Kinetic / Gravity</b>: <i>Gravity Well</i> — Stationary, non-destructive 3D black hole pulling surrounding
+ *     <li><b>Transmute</b>: <i>Abyssal Disintegration</i> — Dissolves dense organics into Crying Obsidian, crafted lumber into
+ *         Obsidian, Stone/Cobblestone/Deepslate into Void Stone, delicate flora into Void Crystal Shards, and loose organic
+ *         items at 9:1 or 4:1 into Crying Obsidian (with Void-lineage Break providing Direct-to-Inventory &amp; Omni-Sponge).</li>
+ *     <li><b>Affliction</b>: <i>Spacetime Anchoring Curse</i> — Immediate milk-immune dimensional tether (0 continuous HP tick
+ *         damage) yanking the victim back to cursed coordinates every 10–20s, blocking teleports/Chorus Fruit, increasing
+ *         incoming Void damage by +50% / +75% / +100% across Levels I–III, and triggering <i>Spacetime Rift Beacon</i>.</li>
+ *     <li><b>Kinetic</b>: <i>Gravity Well</i> — Conjures 1 centered stationary, non-destructive 3D black hole pulling surrounding
  *         items and mobs inward with strong gravitational suction.</li>
  * </ul>
  */
@@ -135,17 +138,24 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
     public static final int VOID_STALKER_HEX_COLOR = 0x41304E;
     /** Luminous event-horizon violet accent (#C77DFF). */
     public static final int VOID_ACCRETION_ACCENT_HEX = 0xC77DFF;
+    /** Exact 60-degree total cone half-angle cosine (cos 30° = 0.8660254) for Null-Matter Dispel Spray. */
+    public static final double NULL_MATTER_CONE_HALF_ANGLE_COS = Math.cos(Math.toRadians(30.0D));
 
     private static final String TAG_SINGULARITY_COLLAPSED = "SpellVoidSingularityCollapsed";
+    private static final String TAG_SINGULARITY_ORIGIN_X = "SpellVoidOrbOriginX";
+    private static final String TAG_SINGULARITY_ORIGIN_Y = "SpellVoidOrbOriginY";
+    private static final String TAG_SINGULARITY_ORIGIN_Z = "SpellVoidOrbOriginZ";
+    private static final String TAG_SINGULARITY_MAX_RANGE = "SpellVoidOrbMaxRange";
+    private static final String TAG_SINGULARITY_FORCE_COLLAPSE = "SpellVoidOrbForceCollapse";
     private static final String TAG_WORMHOLE_COOLDOWN_UNTIL = "SpellWormholeCooldownUntil";
-    private static final String TAG_REPEATING_PULSES_LEFT = "SpellVoidNullMinePulses";
-    private static final String TAG_REPEATING_COOLDOWN_UNTIL = "SpellVoidNullMineCooldown";
+    private static final String TAG_LAST_GRAVITY_WELL_TICK = "SpellVoidLastGravityWellTick";
 
-    private static final int VFX_TRACTOR_BEAM_TICKS = 10;
+    private static volatile long lastNullCasterGravityWellTick = -1L;
+    private static volatile Vec3 lastNullCasterGravityWellPos = Vec3.ZERO;
+
     private static final int VFX_IMPLOSION_NOVA_TICKS = 48;
     private static final int VFX_NULL_MINE_BLAST_TICKS = 52;
     private static final int VFX_DISPEL_CONE_TICKS = 52;
-    private static final int VFX_VORTEX_RIFT_TICKS = 130;
     private static final int VFX_WORMHOLE_PORTAL_TICKS = 104;
 
     @Override
@@ -192,38 +202,40 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
     @Nullable
     public String resolveFormDescription(SpellDeliveryForm form) {
         return switch (form) {
-            case PROJECTILE -> "Fires a slow-drifting abyssal orb (#41304E) that phases through thin obstacles and collapses "
-                    + "on impact or max range, pulling mobs within 4m inward with Void Materia damage (+1 vs Air, -1 vs Earth).";
+            case PROJECTILE -> "Fires a slow-drifting abyssal orb (#41304E) that phases through thin 1–2 block obstacles and collapses "
+                    + "on entity impact, thick walls, or max range, pulling mobs within 4m inward with Void Materia damage (+1 vs Air, -1 vs Earth) and 4s 20% armor shred.";
             case BEAM -> "Channels a stone-piercing violet ray (#41304E) that pulls struck foes steadily toward you or suspends "
-                    + "them weightlessly in mid-air while dealing continuous Void Materia damage.";
-            case RADIAL_BURST -> "Detonates in a 360° inward gravitational collapse (6m+ radius), dragging all surrounding mobs "
-                    + "directly into the epicenter and dealing Void Materia damage.";
-            case TOUCH_STRIKE -> "Infuses your melee strike with armor-piercing Void Materia damage (stacking held weapon advantage) "
-                    + "and destabilizes struck victims in space so they teleport randomly for 10 seconds.";
-            case AURA -> "Registers defense as Void (0.5x Air, 1.5x Earth) and confers personal weightlessness with high-float "
+                    + "them weightlessly in mid-air while dealing continuous Void Materia damage and 20% armor shred.";
+            case RADIAL_BURST -> "Detonates in a 360° inward gravitational collapse (6m–17m radius), dragging all surrounding mobs "
+                    + "directly into the epicenter with Void Materia damage and 4s 25% gravity-crush armor shred.";
+            case TOUCH_STRIKE -> "Converts your melee strike to Void Materia damage (stacking held weapon advantage), bypasses 50% of "
+                    + "target physical armor with 35% armor shred, and destabilizes victims in space so they teleport randomly for 10 seconds.";
+            case AURA -> "Registers defense as Void (0.50x Air, 1.50x Earth) and confers weightlessness with high-float "
                     + "jumps, smooth slow-falling glide, and cosmic violet particles (mobile or Sneak-Cast anchored).";
             case GLYPH -> "Inscribes a cosmic mine (1s arm, 10m / Tier 5+ indefinite, 50% disarm refund) that erupts in a 6m "
-                    + "distortion pulse disabling mob abilities and silencing player spellcasting for 5 seconds.";
-            case CONE -> "Blasts a 60° wave of dark null-matter particles that strips positive potion buffs and temporary wards "
-                    + "from struck enemies while dealing Void Materia damage.";
-            case SKYFALL -> "Opens a cave-adaptive cosmic sky rift for 6s across a 12m+ zone, lifting mobs upward with Void Materia "
-                    + "damage before dropping them for vertical fall damage when the rift snaps shut.";
+                    + "distortion pulse disabling mob abilities and silencing player spellcasting for 5.0 seconds on Single and Repeating pulses.";
+            case CONE -> "Blasts an exact 60° wave of dark null-matter particles that strips positive potion buffs "
+                    + "from struck enemies with per-target bonus Void Materia damage and 20% armor shred.";
+            case SKYFALL -> "Opens a cave-adaptive cosmic sky rift scaling from 6.0s / 12m+ at Tier 1 up to 13.2s at Tier 10, lifting mobs upward "
+                    + "with Void Materia pulses before dropping them for vertical fall damage when the rift snaps shut.";
             case SUMMON_AGENT -> "Summons a #41304E Void-Stalker Agent that short-range phases through obstacles to strike hostiles "
                     + "with armor-piercing void claws.";
             case SUMMON_SENTRY -> "Summons an anchored #41304E Void Gravity Pylon pulsing inward gravitational suction across 10m "
                     + "while firing wall-phasing void darts.";
             case SUMMON_DECOY -> "Summons a celestial #41304E Void Singularity Silhouette that taunts hostiles and collapses into "
-                    + "a 5m micro-singularity implosion upon destruction.";
+                    + "a 5m micro-singularity implosion upon combat destruction.";
         };
     }
 
     @Override
+    @Nullable
     public String resolveEffectTitle(SpellCoreEffect effect) {
         return switch (effect) {
             case BLINK -> "Wormhole Transit";
-            case TRANSMUTE, BREAK -> "Abyssal Disintegration";
+            case TRANSMUTE -> "Abyssal Disintegration";
+            case BREAK -> null;
             case AFFLICTION -> "Spacetime Anchoring Curse";
-            case KINETIC, GRAVITY -> "Gravity Well";
+            case KINETIC -> "Gravity Well";
             default -> "Abyssal " + effect.getDisplayName();
         };
     }
@@ -234,11 +246,12 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         return switch (effect) {
             case BLINK -> "Teleports you and leaves a persistent 5-second two-way 3D wormhole portal pair that allies and you "
                     + "can walk through in either direction.";
-            case TRANSMUTE, BREAK -> "Dissolves organic blocks and dropped items into raw void slag (up to 30% batch fuel refund), "
-                    + "while teleporting mined drops to inventory and sponging fluids into buckets.";
-            case AFFLICTION -> "Milk-immune spacetime curse that rubber-band yanks victims back every 10–20s, blocks teleports/Chorus Fruit, "
-                    + "boosts incoming Void damage by +50%, and lures 2x Void-Stalkers & Endermen around cursed players.";
-            case KINETIC, GRAVITY -> "Conjures a stationary, non-destructive 3D black hole that pulls surrounding items and mobs "
+            case TRANSMUTE -> "Dissolves dense organics into Crying Obsidian, planks into Obsidian, Stone/Cobblestone/Deepslate into Void Stone, "
+                    + "delicate flora into Void Crystal Shards, and dropped organic items at 9:1 or 4:1 into Crying Obsidian (up to 30% batch fuel refund).";
+            case BREAK -> null;
+            case AFFLICTION -> "Milk-immune spacetime curse (0 continuous tick damage) that rubber-band yanks victims back every 10–20s, "
+                    + "blocks teleports/Chorus Fruit, boosts incoming Void damage by +50% / +75% / +100% across Levels I–III, and lures Endermen & Void-Stalkers.";
+            case KINETIC -> "Conjures a centered stationary, non-destructive 3D black hole that pulls surrounding items and mobs "
                     + "inward with strong gravitational suction.";
             default -> null;
         };
@@ -266,7 +279,10 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, end.x, end.y, end.z, 14, 0.25D, 0.30D, 0.25D, 0.06D);
         level.playSound(null, to.blockPosition(), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.68F, 1.32F);
 
-        if (to.isBlocking() && !spell.prefix().enforcesZeroEntityHarm()) {
+        if (to.isBlocking()
+                && !spell.prefix().enforcesZeroEntityHarm()
+                && !isFriendlySummon(to, caster)
+                && !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(to, caster, spell.hasWardFriendlyFireSafeguard())) {
             if (to instanceof Player bp && !bp.getUseItem().isEmpty()) {
                 bp.getCooldowns().addCooldown(bp.getUseItem(), 60);
             }
@@ -301,10 +317,17 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             SubSpellSlot slot
     ) {
         // Section 6.11 Singularity Rift Orb (#41304E):
-        // Slow-drifting, zero-drop abyssal orb capable of phasing through thin obstacles (panes, bars, fences, gates, leaves, thin partitions),
-        // collapsing upon reaching max range, striking thick terrain, or impacting an entity!
+        // Slow-drifting, zero-drop abyssal orb capable of phasing through thin 1-2 block obstacles,
+        // collapsing upon reaching max range, striking thick terrain (> 2 blocks), or impacting an entity!
         projectile.setNoGravity(true);
         projectile.setDeltaMovement(projectile.getDeltaMovement().scale(0.58D));
+        CompoundTag pTag = EntityHelper.getPersistentData(projectile);
+        pTag.putDouble(TAG_SINGULARITY_ORIGIN_X, projectile.getX());
+        pTag.putDouble(TAG_SINGULARITY_ORIGIN_Y, projectile.getY());
+        pTag.putDouble(TAG_SINGULARITY_ORIGIN_Z, projectile.getZ());
+        double expectedRange = Math.max(0.5D,
+                spell.flowPart().travelDistanceMeters() * spell.flawProfile().getRangeAndRadiusMultiplier());
+        pTag.putDouble(TAG_SINGULARITY_MAX_RANGE, expectedRange);
         level.playSound(null, caster.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.55F, 1.35F);
     }
 
@@ -341,11 +364,9 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             SpellAssembly spell,
             SubSpellSlot slot
     ) {
-        CompoundTag pTag = EntityHelper.getPersistentData(projectile);
-        if (pTag.getBoolean(TAG_SINGULARITY_COLLAPSED).orElse(false)) return;
-        pTag.putBoolean(TAG_SINGULARITY_COLLAPSED, true);
-        Vec3 impactCenter = hitEntity.getBoundingBox().getCenter();
-        collapseSingularityOrb(level, impactCenter, caster, hitEntity, spell, slot);
+        collapseSingularityProjectile(
+                level, projectile, hitEntity.getBoundingBox().getCenter(), caster, hitEntity, spell, slot
+        );
     }
 
     @Override
@@ -357,13 +378,10 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             SpellAssembly spell,
             SubSpellSlot slot
     ) {
-        if (projectile.isWallPhasing()) {
+        if (projectile.isWallPhasing() && !isMaxRangeBlockCallback(level, projectile, hitResult)) {
             return; // Full Void-Warp Phasing Flow continues through solid terrain until entity hit or max range!
         }
-        CompoundTag pTag = EntityHelper.getPersistentData(projectile);
-        if (pTag.getBoolean(TAG_SINGULARITY_COLLAPSED).orElse(false)) return;
-        pTag.putBoolean(TAG_SINGULARITY_COLLAPSED, true);
-        collapseSingularityOrb(level, hitResult.getLocation(), caster, null, spell, slot);
+        collapseSingularityProjectile(level, projectile, hitResult.getLocation(), caster, null, spell, slot);
     }
 
     @Override
@@ -374,16 +392,69 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             SpellAssembly spell,
             SubSpellSlot slot
     ) {
-        CompoundTag pTag = EntityHelper.getPersistentData(projectile);
-        if (pTag.getBoolean(TAG_SINGULARITY_COLLAPSED).orElse(false)) return;
-        pTag.putBoolean(TAG_SINGULARITY_COLLAPSED, true);
-        collapseSingularityOrb(level, projectile.position(), caster, null, spell, slot);
+        collapseSingularityProjectile(level, projectile, projectile.position(), caster, null, spell, slot);
     }
 
     /**
-     * Collapses a <i>Singularity Rift Orb</i> across a 4.0-block radius:
+     * Marks a {@link SpellProjectileEntity} as having reached max range / lifetime expiry so any subsequent
+     * carrier block-contact callback always collapses its <i>Singularity Rift Orb</i> even when wall-phasing.
+     */
+    public static void markProjectileMaxRangeCollapse(SpellProjectileEntity projectile) {
+        EntityHelper.getPersistentData(projectile).putBoolean(TAG_SINGULARITY_FORCE_COLLAPSE, true);
+    }
+
+    /**
+     * Deduplicated per-projectile entry point to collapse a <i>Singularity Rift Orb</i> at {@code center}
+     * (safe to call on entity hit, thick-wall impact, or max-range expiry including wall-phasing carriers).
+     */
+    public static void collapseSingularityProjectile(
+            ServerLevel level,
+            SpellProjectileEntity projectile,
+            Vec3 center,
+            @Nullable LivingEntity caster,
+            @Nullable Entity directHitEntity,
+            SpellAssembly spell,
+            @Nullable SubSpellSlot slot
+    ) {
+        CompoundTag pTag = EntityHelper.getPersistentData(projectile);
+        if (pTag.getBoolean(TAG_SINGULARITY_COLLAPSED).orElse(false)) {
+            return;
+        }
+        pTag.putBoolean(TAG_SINGULARITY_COLLAPSED, true);
+        collapseSingularityOrb(level, center, caster, directHitEntity, spell, slot);
+    }
+
+    private static boolean isMaxRangeBlockCallback(
+            ServerLevel level,
+            SpellProjectileEntity projectile,
+            BlockHitResult hitResult
+    ) {
+        CompoundTag pTag = EntityHelper.getPersistentData(projectile);
+        if (pTag.getBoolean(TAG_SINGULARITY_FORCE_COLLAPSE).orElse(false)) {
+            return true;
+        }
+        BlockPos hitPos = hitResult.getBlockPos();
+        if (level.getBlockState(hitPos).getCollisionShape(level, hitPos).isEmpty()) {
+            return true; // Open-air max-range carrier detonation!
+        }
+        if (pTag.contains(TAG_SINGULARITY_MAX_RANGE)) {
+            double ox = pTag.getDouble(TAG_SINGULARITY_ORIGIN_X).orElse(projectile.getX());
+            double oy = pTag.getDouble(TAG_SINGULARITY_ORIGIN_Y).orElse(projectile.getY());
+            double oz = pTag.getDouble(TAG_SINGULARITY_ORIGIN_Z).orElse(projectile.getZ());
+            double maxRange = pTag.getDouble(TAG_SINGULARITY_MAX_RANGE).orElse(16.0D);
+            double traveledSq = hitResult.getLocation().distanceToSqr(ox, oy, oz);
+            double threshold = maxRange * 0.92D;
+            if (traveledSq >= threshold * threshold) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Collapses a <i>Singularity Rift Orb</i> across a circular 4.0-block radius:
      * broadcasts a 3D collapsing black-hole sphere, pulls adjacent mobs &amp; loose items inward,
-     * and deals Void Materia damage (+1 vs Air, -1 vs Earth).
+     * and deals Void Materia damage (+1 vs Air, -1 vs Earth) with 4.0s 20% (&gt;= 2 pt) armor shred.
      */
     public static void collapseSingularityOrb(
             ServerLevel level,
@@ -395,6 +466,7 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
     ) {
         int tier = spell.getEffectiveTier();
         double collapseRadius = 4.0D;
+        boolean zeroHarm = spell.prefix().enforcesZeroEntityHarm();
         boolean hasHarm = slotExecutesHarmVerb(slot);
         float flawPot = spell.flawProfile().getPotencyMultiplier();
         float collapseDmg = Math.max(2.8F + tier * 0.85F,
@@ -411,44 +483,50 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         );
 
         AABB box = new AABB(
-                center.x - collapseRadius, center.y - 2.6D, center.z - collapseRadius,
-                center.x + collapseRadius, center.y + 3.2D, center.z + collapseRadius
+                center.x - collapseRadius, center.y - collapseRadius, center.z - collapseRadius,
+                center.x + collapseRadius, center.y + collapseRadius, center.z + collapseRadius
         );
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box, Entity::isAlive)) {
             Vec3 toCore = center.subtract(item.position());
-            if (toCore.lengthSqr() > 0.09D) {
+            double dSq = toCore.lengthSqr();
+            if (dSq > 0.09D && dSq <= collapseRadius * collapseRadius) {
                 item.setDeltaMovement(toCore.normalize().scale(0.60D));
                 item.hasImpulse = true;
             }
         }
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            if (e == caster) continue;
-            double dist = e.position().distanceTo(center);
-            if (dist > collapseRadius + 0.45D) continue;
-            if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                    e, caster, spell.hasWardFriendlyFireSafeguard())) {
-                continue;
-            }
 
-            float falloff = (float) Mth.clamp(1.0D - (dist / collapseRadius) * 0.45D, 0.55D, 1.0D);
-            if (!SpellCombatReactionEngine.isBossEntity(level, e)) {
+        if (!zeroHarm) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
+                if (e == caster || isFriendlySummon(e, caster)) continue;
+                double dist = e.position().distanceTo(center);
+                if (dist > collapseRadius) continue;
+                if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
+                        e, caster, spell.hasWardFriendlyFireSafeguard())) {
+                    continue;
+                }
+
+                float falloff = (float) Mth.clamp(1.0D - (dist / collapseRadius) * 0.45D, 0.55D, 1.0D);
                 Vec3 toCenter = center.subtract(e.position());
                 double len = toCenter.length();
-                if (len > 0.25D) {
-                    Vec3 inward = toCenter.scale(1.0D / len).scale(Math.min(1.20D, 0.42D + len * 0.24D));
+                Vec3 pullDir = len > 1.0E-4D ? toCenter.scale(1.0D / len) : new Vec3(0.0D, 1.0D, 0.0D);
+
+                if (!SpellCombatReactionEngine.isBossEntity(level, e) && len > 0.25D) {
+                    Vec3 inward = pullDir.scale(Math.min(1.20D, 0.42D + len * 0.24D));
                     SpellExecutionEngine.applySyncedMotion(e, new Vec3(inward.x, 0.30D, inward.z));
                 }
-            } else if (!spell.prefix().enforcesZeroEntityHarm()) {
-                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                        level, e, caster, (1.8F + tier * 0.65F) * falloff, false, 0.25F, true
-                );
-            }
 
-            // Deal Void Materia collapse damage to all pulled adjacent mobs (and to directHitEntity if slot lacked HARM)!
-            if (!spell.prefix().enforcesZeroEntityHarm() && !(hasHarm && e == directHitEntity)) {
-                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                        level, e, caster, collapseDmg * falloff, false, 0.20F, true
-                );
+                if (!hasHarm) {
+                    SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
+                            level, e, caster, collapseDmg * falloff, false, 0.20F, false
+                    );
+                } else {
+                    applyVoidPercentageFloorArmorShred(level, e, 0.20F, 80L);
+                    if (e != directHitEntity && slot != null) {
+                        SpellExecutionEngine.deliverSubSpellOnEntity(
+                                level, caster, e, pullDir, spell, slot, null, falloff
+                        );
+                    }
+                }
             }
         }
 
@@ -463,8 +541,9 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
     }
 
     /**
-     * Determines whether {@code state} at {@code pos} is a thin or permeable obstacle that
-     * <i>Singularity Rift Orb</i> and <i>Void-Warp Relay</i> phase cleanly through without premature detonation!
+     * Determines whether {@code state} at {@code pos} is a thin (1–2 block) or permeable obstacle that
+     * <i>Singularity Rift Orb</i> and <i>Void-Warp Relay</i> phase cleanly through without premature detonation,
+     * while collapsing on thick solid walls (&gt; 2 blocks)!
      */
     public static boolean isThinVoidPassableObstacle(
             Level level,
@@ -500,15 +579,24 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                 || block instanceof WallSignBlock) {
             return true;
         }
-        // Also phase through a 1-block-thin partition wall if open space exists immediately on the far side
-        // AND travel is primarily horizontal (so floor shots still collapse cleanly on floors!).
+        // Phase through thin 1–2 block partition walls if open space exists within 2 blocks on the far side
+        // AND travel is primarily horizontal (so floor shots still collapse cleanly on floors, and > 2 block thick walls collapse!).
         if (Math.abs(travelDir.y) < 0.60D
                 && state.getDestroySpeed(level, pos) >= 0.0F
                 && !state.is(Blocks.BEDROCK)
                 && !state.is(Blocks.OBSIDIAN)) {
             Direction stepDir = Direction.getApproximateNearest(travelDir.x, travelDir.y, travelDir.z);
-            BlockPos behind = pos.relative(stepDir);
-            return level.getBlockState(behind).getCollisionShape(level, behind).isEmpty();
+            BlockPos behind1 = pos.relative(stepDir);
+            BlockState state1 = level.getBlockState(behind1);
+            if (state1.getCollisionShape(level, behind1).isEmpty()) {
+                return true;
+            }
+            if (state1.getDestroySpeed(level, behind1) >= 0.0F
+                    && !state1.is(Blocks.BEDROCK)
+                    && !state1.is(Blocks.OBSIDIAN)) {
+                BlockPos behind2 = behind1.relative(stepDir);
+                return level.getBlockState(behind2).getCollisionShape(level, behind2).isEmpty();
+            }
         }
         return false;
     }
@@ -531,9 +619,9 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             float apparatusPotency
     ) {
         // Section 4.2 & 6.11 Gravitational Tractor Beam (#41304E):
-        // Sustained stone-piercing violet ray that pulls struck entities steadily toward the caster
-        // (or suspends them weightlessly in mid-air ~2.85m in front of the caster while channeled),
-        // dealing continuous Void Materia damage (+1 vs Air, -1 vs Earth)!
+        // Sustained stone-piercing violet ray (beam VFX broadcast once by SpellExecutionEngine)
+        // that pulls struck entities steadily toward the caster (or suspends them weightlessly ~2.85m ahead),
+        // delivering full slotted Harm / Void Materia damage + 20% armor shred even on 45° tractor-locked targets!
         int tier = spell.getEffectiveTier();
         boolean hasHarm = slotExecutesHarmVerb(slot);
         float flawPot = spell.flawProfile().getPotencyMultiplier();
@@ -543,36 +631,7 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         Vec3 muzzle = caster.getEyePosition().subtract(0.0D, 0.18D, 0.0D).add(normDir.scale(0.35D));
         Vec3 beamEnd = muzzle.add(normDir.scale(maxReach)); // Void beams pierce solid stone (Section 4.2)!
 
-        // Flexible 45° tractor lock so suspended / reeled-in targets don't slip out of the beam on small aim shifts!
-        List<LivingEntity> targets = new ArrayList<>(hitEntities);
-        if (targets.isEmpty()) {
-            AABB corridor = new AABB(muzzle, beamEnd).inflate(1.30D);
-            for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, corridor, LivingEntity::isAlive)) {
-                if (cand == caster) continue;
-                if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(cand, caster, spell.hasWardFriendlyFireSafeguard())) {
-                    continue;
-                }
-                Vec3 toCand = cand.getBoundingBox().getCenter().subtract(muzzle);
-                double len = toCand.length();
-                if (len <= maxReach + 0.5D && len > 1.0E-4D && toCand.scale(1.0D / len).dot(normDir) >= 0.707D
-                        && distanceToRaySegment(cand.getBoundingBox().getCenter(), muzzle, normDir, maxReach) <= 1.25D) {
-                    targets.add(cand);
-                }
-            }
-        }
-
-        Vec3 visualEnd = !targets.isEmpty()
-                ? targets.getFirst().getBoundingBox().getCenter()
-                : (blockHit.getType() == HitResult.Type.BLOCK && !spell.flowPart().isVoidWarpAuthorized(spell.materiaSpecific(), fallbackMateria)
-                    ? beamEnd : beamEnd);
-
-        SpellWorldVfxManager.broadcast(
-                level, SpellVfxEventPayload.VFX_BEAM,
-                muzzle, visualEnd, EssenceType.VOID, null,
-                0.30F + tier * 0.02F, VFX_TRACTOR_BEAM_TICKS, tier
-        );
-
-        // Also reel loose ItemEntities along the tractor beam straight to the caster!
+        // Reel loose ItemEntities along the tractor beam straight to the caster!
         AABB itemCorridor = new AABB(muzzle, beamEnd).inflate(1.25D);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, itemCorridor, Entity::isAlive)) {
             if (distanceToRaySegment(item.position(), muzzle, normDir, maxReach) <= 1.35D) {
@@ -584,17 +643,48 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             }
         }
 
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+
+        Set<UUID> directRaycastIds = new HashSet<>();
+        List<LivingEntity> targets = new ArrayList<>();
+        for (LivingEntity h : hitEntities) {
+            if (h != null && h.isAlive() && h != caster) {
+                directRaycastIds.add(h.getUUID());
+                targets.add(h);
+            }
+        }
+
+        // Flexible 45° tractor lock so suspended / reeled-in targets don't slip out of the beam on small aim shifts!
+        AABB corridor = new AABB(muzzle, beamEnd).inflate(1.30D);
+        for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, corridor, LivingEntity::isAlive)) {
+            if (cand == caster || directRaycastIds.contains(cand.getUUID()) || isFriendlySummon(cand, caster)) {
+                continue;
+            }
+            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(cand, caster, spell.hasWardFriendlyFireSafeguard())) {
+                continue;
+            }
+            Vec3 toCand = cand.getBoundingBox().getCenter().subtract(muzzle);
+            double len = toCand.length();
+            if (len <= maxReach + 0.5D && len > 1.0E-4D && toCand.scale(1.0D / len).dot(normDir) >= 0.707D
+                    && distanceToRaySegment(cand.getBoundingBox().getCenter(), muzzle, normDir, maxReach) <= 1.25D) {
+                targets.add(cand);
+            }
+        }
+
         // Equilibrium suspension anchor 2.85m along caster's aim ray (allows lifting & holding foes suspended in mid-air!)
         Vec3 suspensionAnchor = caster.getEyePosition().add(normDir.scale(2.85D)).subtract(0.0D, 0.55D, 0.0D);
 
         Set<UUID> seen = new HashSet<>();
         boolean tractoredAny = false;
         for (LivingEntity hit : targets) {
-            if (!hit.isAlive() || !seen.add(hit.getUUID())) continue;
+            if (!hit.isAlive() || !seen.add(hit.getUUID()) || isFriendlySummon(hit, caster)) continue;
             if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
                 continue;
             }
             tractoredAny = true;
+            boolean inDirectRaycast = directRaycastIds.contains(hit.getUUID());
 
             if (!SpellCombatReactionEngine.isBossEntity(level, hit)) {
                 double distFromCaster = hit.position().distanceTo(caster.position());
@@ -617,10 +707,6 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                 if (hit instanceof Mob mob) {
                     mob.getNavigation().stop();
                 }
-            } else if (!spell.prefix().enforcesZeroEntityHarm()) {
-                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                        level, hit, caster, Math.max(1.2F, baseBeamDmg * 0.35F), false, 0.25F, false
-                );
             }
 
             // Stream cosmic #41304E / #C77DFF tractor particles from target toward caster
@@ -635,10 +721,20 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, fromVictim.x, fromVictim.y, fromVictim.z,
                     4, 0.20D, 0.25D, 0.20D, 0.04D);
 
-            if (!spell.prefix().enforcesZeroEntityHarm() && !hasHarm) {
+            // Ensure 45°-tractor-locked targets outside the narrow 0.35m straight raycast still receive the slotted sub-spell!
+            if (!inDirectRaycast) {
+                SpellExecutionEngine.deliverSubSpellOnEntity(
+                        level, caster, hit, normDir, spell, slot, fallbackMateria, apparatusPotency
+                );
+            }
+            if (!hit.isAlive()) continue;
+
+            if (!hasHarm) {
                 SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
                         level, hit, caster, Math.max(1.8F, baseBeamDmg * 0.72F), false, 0.20F, false
                 );
+            } else {
+                applyVoidPercentageFloorArmorShred(level, hit, 0.20F, 80L);
             }
         }
         if (tractoredAny && level.getGameTime() % 8L == 0L) {
@@ -663,10 +759,11 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             float apparatusPotency
     ) {
         // Section 6.11 Singularity Implosion:
-        // 360-degree inward gravitational collapse (6-block+ radius) dragging all surrounding mobs
-        // directly toward the epicenter and dealing Void Materia damage (+1 vs Air, -1 vs Earth)!
+        // 360-degree inward gravitational collapse (tier-scaled 6.0m at T1-2 up to 17.0m at T10) dragging all
+        // surrounding mobs directly toward the epicenter with Void Materia damage and 4.0s 25% gravity-crush armor shred!
         double effRadius = Math.max(6.0D, radius);
         int tier = spell.getEffectiveTier();
+        boolean zeroHarm = spell.prefix().enforcesZeroEntityHarm();
         boolean hasHarm = slotExecutesHarmVerb(slot);
         float flawPot = spell.flawProfile().getPotencyMultiplier();
         float baseImplosionDmg = MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.40F, apparatusPotency) * 0.80F * flawPot;
@@ -687,39 +784,44 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         );
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box, Entity::isAlive)) {
             Vec3 toCenter = center.subtract(item.position());
-            if (toCenter.lengthSqr() > 0.09D) {
+            double dSq = toCenter.lengthSqr();
+            if (dSq > 0.09D && dSq <= effRadius * effRadius) {
                 item.setDeltaMovement(toCenter.normalize().scale(0.72D));
                 item.hasImpulse = true;
             }
         }
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            if (e == caster) continue;
-            double dist = e.position().distanceTo(center);
-            if (dist > effRadius + 0.50D) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())) {
-                continue;
-            }
 
-            float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, effRadius)) * 0.55D, 0.45D, 1.0D);
-            if (!spell.prefix().enforcesZeroEntityHarm() && !hasHarm) {
-                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                        level, e, caster, Math.max(3.0F, baseImplosionDmg * falloff), false, 0.25F, true
-                );
-            }
-
-            if (!SpellCombatReactionEngine.isBossEntity(level, e)) {
-                Vec3 toCenter = center.subtract(e.position());
-                double len = toCenter.length();
-                if (len > 0.25D) {
-                    // Calibrated distance-proportional inward pull so mobs snap right into the epicenter without overshooting!
-                    double speed = Math.min(1.55D, 0.45D + len * 0.22D);
-                    Vec3 inward = toCenter.scale(speed / len);
-                    SpellExecutionEngine.applySyncedMotion(e, new Vec3(inward.x, 0.36D, inward.z));
+        if (!zeroHarm) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
+                if (e == caster || isFriendlySummon(e, caster)) continue;
+                double dx = e.getX() - center.x;
+                double dz = e.getZ() - center.z;
+                double horizSq = dx * dx + dz * dz;
+                if (horizSq > effRadius * effRadius) continue;
+                if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())) {
+                    continue;
                 }
-            } else if (!spell.prefix().enforcesZeroEntityHarm()) {
-                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                        level, e, caster, (2.4F + tier * 0.75F) * falloff, false, 0.30F, true
-                );
+
+                double dist = Math.sqrt(horizSq);
+                float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, effRadius)) * 0.55D, 0.45D, 1.0D);
+                if (!hasHarm) {
+                    SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
+                            level, e, caster, Math.max(3.0F, baseImplosionDmg * falloff), false, 0.25F, false
+                    );
+                } else {
+                    applyVoidPercentageFloorArmorShred(level, e, 0.25F, 80L);
+                }
+
+                if (e.isAlive() && !SpellCombatReactionEngine.isBossEntity(level, e)) {
+                    Vec3 toCenter = center.subtract(e.position());
+                    double len = toCenter.length();
+                    if (len > 0.25D) {
+                        // Calibrated distance-proportional inward pull so mobs snap right into the epicenter without overshooting!
+                        double speed = Math.min(1.55D, 0.45D + len * 0.22D);
+                        Vec3 inward = toCenter.scale(speed / len);
+                        SpellExecutionEngine.applySyncedMotion(e, new Vec3(inward.x, 0.36D, inward.z));
+                    }
+                }
             }
         }
 
@@ -749,37 +851,30 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             float apparatusPotency
     ) {
         // Section 6.11 Spatial Destabilization Strike:
-        // Infuses melee strike with armor-piercing Void Materia damage (stacking held weapon Materia Advantage)
-        // and destabilizes the victim in space for 10.0s (200t), reusing Void Materia toxicity displacement!
+        // Melee strike converts to 50% physical-armor-bypassing Void Materia damage with held weapon synergy (in SpellCombatReactionEngine),
+        // applies 4.0s (80t) 35% (>= 2 pt) armor shred, and destabilizes the victim in space for 10.0s (200t) with 0 VoidTear DoT!
         int tier = spell.getEffectiveTier();
-        long until = level.getGameTime() + 200L;
-        boolean hasHarm = slotExecutesHarmVerb(slot);
-        float flawPot = spell.flawProfile().getPotencyMultiplier();
-        float strikeDmg = MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.45F, apparatusPotency) * flawPot;
         Vec3 slashDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
 
         SpellWorldVfxManager.broadcastCrescentSlash(
                 level, caster.getEyePosition().subtract(0.0D, 0.28D, 0.0D), slashDir, 2.85D, EssenceType.VOID, null, tier
         );
 
-        var voidTearHolder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.VOID_TEAR.get());
+        if (hitEntities.isEmpty() || spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+
+        long until = level.getGameTime() + 200L;
         for (LivingEntity hit : hitEntities) {
-            if (!hit.isAlive() || hit == caster) continue;
+            if (!hit.isAlive() || hit == caster || isFriendlySummon(hit, caster)) continue;
             if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
                 continue;
             }
 
-            if (!spell.prefix().enforcesZeroEntityHarm() && !hasHarm) {
-                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                        level, hit, caster, strikeDmg, true, 0.35F, true
-                );
-            }
-
-            if (! hit.isAlive()) continue;
+            applyVoidPercentageFloorArmorShred(level, hit, 0.35F, 80L);
             EntityHelper.getPersistentData(hit).putLong(SpellLingeringZoneManager.TAG_VOID_DESTABILIZED_UNTIL, until);
-            hit.addEffect(new MobEffectInstance(voidTearHolder, 200, 0));
 
-            // Immediate initial Void toxicity phase-displacement on strike (unless anchored or boss)!
+            // Immediate initial spatial phase-displacement on strike (unless anchored or boss)!
             if (!SpellCombatReactionEngine.isBlinkAnchored(hit, level.getGameTime())
                     && !SpellCombatReactionEngine.isBossEntity(level, hit)) {
                 Vec3 before = hit.position();
@@ -863,23 +958,22 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
     ) {
         // Section 4.6 & 6.11 Null-Zone Silencing Mine:
         // - Surface-snapped cosmic trap (1.0s arming delay, 10m or Tier 5+ indefinite lifetime, 50% Sneak-Right-Click disarm refund)
-        // - Supports both Single-Use Detonator (100%) and Repeating Glyphic Sentry (3 pulses @ 60%, 2.0s re-arm)
-        // - Releases a 6-block pulse of cosmic distortion disabling mob abilities and silencing player spellcasting for 5.0s (100t)!
+        // - Supports both Single-Use Detonator and Repeating Glyphic Sentry (3 pulses, 2.0s re-arm via slot.formPart().subMode())
+        // - Releases a circular 6-block cosmic distortion pulse disabling mob abilities and silencing player spellcasting
+        //   for the full 5.0s (100t) on ALL pulses, dealing 0 damage unless Harm is slotted!
         int tier = spell.getEffectiveTier();
         int maxWaitTicks = tier >= 5 ? Integer.MAX_VALUE : 12_000;
         BlockPos surfaceBlock = findGroundSurfaceNear(level, BlockPos.containing(glyphCenter));
         Vec3 snappedCenter = new Vec3(glyphCenter.x, surfaceBlock.getY() + 1.02D, glyphCenter.z);
         double padRad = Math.max(2.6D, radius);
 
-        String subMode = slot.primaryEffect().subMode();
-        boolean repeatingSentry = subMode != null && (subMode.contains("repeat") || subMode.contains("sentry"));
-        CompoundTag casterTag = EntityHelper.getPersistentData(caster);
-        String pulseKey = TAG_REPEATING_PULSES_LEFT + "_" + level.getGameTime();
-        String cdKey = TAG_REPEATING_COOLDOWN_UNTIL + "_" + level.getGameTime();
-        if (repeatingSentry) {
-            casterTag.putInt(pulseKey, 3);
-            casterTag.putLong(cdKey, 0L);
-        }
+        String subMode = slot.formPart().subMode();
+        String formSub = subMode == null ? "" : subMode.toLowerCase(Locale.ROOT);
+        final boolean repeatingSentry = formSub.contains("repeat") || formSub.contains("sentry");
+        final int[] pulsesRemaining = {repeatingSentry ? 3 : 1};
+        final long[] cooldownUntilTick = {0L};
+        double trigRad = Math.max(2.3D, Math.min(3.4D, padRad));
+        double trigRadSq = trigRad * trigRad;
 
         SpellWorldVfxManager.broadcast(
                 level, SpellVfxEventPayload.VFX_ARCANE_SEAL,
@@ -906,31 +1000,34 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
 
                     LivingEntity owner = zone.resolveCaster(srv);
                     long now = srv.getGameTime();
-                    if (repeatingSentry && owner != null) {
-                        long cdUntil = EntityHelper.getPersistentData(owner).getLong(cdKey).orElse(0L);
-                        if (now < cdUntil) return true;
+                    if (repeatingSentry && now < cooldownUntilTick[0]) {
+                        return true;
                     }
 
+                    boolean safeWard = zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard();
+                    boolean zeroHarm = zone.spell != null && zone.spell.prefix().enforcesZeroEntityHarm();
+
                     AABB triggerBox = new AABB(
-                            zone.center.x - 2.3D, zone.center.y - 1.0D, zone.center.z - 2.3D,
-                            zone.center.x + 2.3D, zone.center.y + 2.3D, zone.center.z + 2.3D
+                            zone.center.x - trigRad, zone.center.y - 1.0D, zone.center.z - trigRad,
+                            zone.center.x + trigRad, zone.center.y + 2.3D, zone.center.z + trigRad
                     );
-                    List<LivingEntity> stepped = srv.getEntitiesOfClass(LivingEntity.class, triggerBox, e ->
-                            e.isAlive()
-                                    && e != owner
-                                    && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                            e, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard()))
-                    );
+                    List<LivingEntity> stepped = srv.getEntitiesOfClass(LivingEntity.class, triggerBox, e -> {
+                        if (!e.isAlive() || e == owner) return false;
+                        if (isFriendlySummon(e, owner)) return false;
+                        if (owner != null && e.isAlliedTo(owner)) return false;
+                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, owner, safeWard)) {
+                            return false;
+                        }
+                        double dx = e.getX() - zone.center.x;
+                        double dz = e.getZ() - zone.center.z;
+                        return (dx * dx + dz * dz) <= trigRadSq;
+                    });
                     if (stepped.isEmpty()) return true;
 
                     float pulseScale = repeatingSentry ? 0.60F : 1.0F;
-                    int silenceTicks = Math.max(60, Math.round(100.0F * pulseScale)); // 5.0s (100t) on Single-Use Detonator!
+                    int silenceTicks = 100; // Full 5.0s (100t) cosmic silence on both Single and Repeating Sentry pulses!
                     double silenceRad = 6.0D;
-                    boolean hasHarm = slotExecutesHarmVerb(zone.slot);
-                    float flawPot = zone.spell != null ? zone.spell.flawProfile().getPotencyMultiplier() : 1.0F;
-                    float mineDmg = Math.max(3.6F + tier * 1.15F,
-                            MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.45F, zone.apparatusPotency) * 0.75F)
-                            * flawPot * pulseScale;
+                    double silenceRadSq = silenceRad * silenceRad;
 
                     // 3D 6-block Null-Zone Cosmic Distortion Pulse!
                     SpellWorldVfxManager.broadcastVacuumSphere(
@@ -951,28 +1048,32 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                             zone.center.x + silenceRad, zone.center.y + 3.6D, zone.center.z + silenceRad
                     );
                     for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, silenceBox, LivingEntity::isAlive)) {
-                        if (v == owner || v.position().distanceTo(zone.center) > silenceRad + 0.5D) continue;
-                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                v, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard())) {
+                        if (v == owner || isFriendlySummon(v, owner)) continue;
+                        double dx = v.getX() - zone.center.x;
+                        double dz = v.getZ() - zone.center.z;
+                        if ((dx * dx + dz * dz) > silenceRadSq) continue;
+                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(v, owner, safeWard)) {
                             continue;
                         }
 
-                        SpellLingeringZoneManager.applyArcaneSilence(v, silenceTicks);
-                        CompoundTag vTag = EntityHelper.getPersistentData(v);
-                        vTag.putDouble(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_X, v.getX());
-                        vTag.putDouble(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Y, v.getY());
-                        vTag.putDouble(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Z, v.getZ());
-                        if (v.isUsingItem()) {
-                            v.stopUsingItem();
-                        }
-                        if (v instanceof Mob mob) {
-                            mob.setAggressive(false);
-                        } else if (v instanceof Player silencedPlayer) {
-                            silencedPlayer.displayClientMessage(
-                                    Component.literal("§5[Null-Zone] §7Cosmic distortion has silenced your spellcasting for §f"
-                                            + String.format("%.1fs", silenceTicks / 20.0F) + "§7!"),
-                                    true
-                            );
+                        if (!zeroHarm) {
+                            SpellLingeringZoneManager.applyArcaneSilence(v, silenceTicks);
+                            CompoundTag vTag = EntityHelper.getPersistentData(v);
+                            vTag.putDouble(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_X, v.getX());
+                            vTag.putDouble(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Y, v.getY());
+                            vTag.putDouble(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Z, v.getZ());
+                            if (v.isUsingItem()) {
+                                v.stopUsingItem();
+                            }
+                            if (v instanceof Mob mob) {
+                                mob.setAggressive(false);
+                            } else if (v instanceof Player silencedPlayer) {
+                                silencedPlayer.displayClientMessage(
+                                        Component.literal("§5[Null-Zone] §7Cosmic distortion has silenced your spellcasting for §f"
+                                                + String.format("%.1fs", silenceTicks / 20.0F) + "§7!"),
+                                        true
+                                );
+                            }
                         }
 
                         if (zone.spell != null && zone.slot != null) {
@@ -980,23 +1081,12 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                                     srv, owner, v, Vec3.ZERO, zone.spell, zone.slot, zone.fallbackMateria, zone.apparatusPotency * pulseScale
                             );
                         }
-                        if (zone.spell != null && !zone.spell.prefix().enforcesZeroEntityHarm() && !hasHarm && v.isAlive()) {
-                            SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                                    srv, v, owner, mineDmg, false, 0.20F, true
-                            );
-                        }
                     }
 
-                    if (repeatingSentry && owner != null) {
-                        CompoundTag oTag = EntityHelper.getPersistentData(owner);
-                        int rem = oTag.getInt(pulseKey).orElse(1) - 1;
-                        if (rem > 0) {
-                            oTag.putInt(pulseKey, rem);
-                            oTag.putLong(cdKey, now + 40L); // 2.0s re-arm delay (Section 4.6)
-                            return true;
-                        }
-                        oTag.remove(pulseKey);
-                        oTag.remove(cdKey);
+                    pulsesRemaining[0]--;
+                    if (repeatingSentry && pulsesRemaining[0] > 0) {
+                        cooldownUntilTick[0] = now + 40L; // 2.0s re-arm delay (Section 4.6)
+                        return true;
                     }
                     return false;
                 }
@@ -1021,8 +1111,8 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             float apparatusPotency
     ) {
         // Section 6.11 Null-Matter Dispel Spray:
-        // Blasts a 60-degree wave of dark void particles that strips positive potion buffs (and temporary wards)
-        // from struck enemies and deals Void Materia damage (+1 vs Air, -1 vs Earth)!
+        // Blasts an exact 60-degree cone (cos 30° = 0.8660254) of dark void particles that strips positive Potion buffs ONLY
+        // (sparing non-potion golden Absorption shields) with per-target bonus Void Materia damage and 20% armor shred!
         int tier = spell.getEffectiveTier();
         Vec3 normDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
         double effRange = Math.max(8.0D, coneRange);
@@ -1034,52 +1124,6 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                 (float) effRange, VFX_DISPEL_CONE_TICKS, tier
         );
 
-        boolean hasHarm = slotExecutesHarmVerb(slot);
-        float flawPot = spell.flawProfile().getPotencyMultiplier();
-        float baseConeDmg = MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.40F, apparatusPotency) * 0.76F * flawPot;
-
-        Set<UUID> seen = new HashSet<>();
-        List<LivingEntity> candidates = new ArrayList<>(hitTargets);
-        AABB coneBox = caster.getBoundingBox().expandTowards(normDir.scale(effRange)).inflate(effRange * 0.55D);
-        for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, coneBox, LivingEntity::isAlive)) {
-            if (cand == caster) continue;
-            Vec3 to = cand.getBoundingBox().getCenter().subtract(origin);
-            double dist = to.length();
-            if (dist <= effRange + 0.4D && dist > 1.0E-4D && to.scale(1.0D / dist).dot(normDir) >= 0.50D) {
-                candidates.add(cand);
-            }
-        }
-
-        int totalStripped = 0;
-        for (LivingEntity hit : candidates) {
-            if (!hit.isAlive() || !seen.add(hit.getUUID())) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
-                continue;
-            }
-
-            List<MobEffectInstance> copy = new ArrayList<>(hit.getActiveEffects());
-            for (MobEffectInstance inst : copy) {
-                if (inst.getEffect().value().isBeneficial()) {
-                    hit.removeEffect(inst.getEffect());
-                    totalStripped++;
-                }
-            }
-            if (hit.getAbsorptionAmount() > 0.0F) {
-                hit.setAbsorptionAmount(0.0F);
-                totalStripped++;
-            }
-
-            if (!spell.prefix().enforcesZeroEntityHarm() && !hasHarm) {
-                // Bonus null-matter feedback per stripped beneficial buff!
-                float dispelBonus = Math.min(6.0F, totalStripped * 0.75F);
-                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                        level, hit, caster, Math.max(2.6F, baseConeDmg + dispelBonus), false, 0.20F, true
-                );
-            }
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, hit.getX(), hit.getY(0.85D), hit.getZ(),
-                    10, 0.28D, 0.35D, 0.28D, 0.06D);
-        }
-
         Vec3 midCone = origin.add(normDir.scale(effRange * 0.45D));
         level.sendParticles(ParticleTypes.PORTAL, midCone.x, midCone.y, midCone.z,
                 34, 0.95D, 0.55D, 0.95D, 0.20D);
@@ -1089,6 +1133,79 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         );
         level.playSound(null, caster.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.85F, 0.90F);
         level.playSound(null, caster.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.75F, 0.75F);
+
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+
+        boolean hasHarm = slotExecutesHarmVerb(slot);
+        float flawPot = spell.flawProfile().getPotencyMultiplier();
+        float baseConeDmg = Math.max(2.6F,
+                MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.40F, apparatusPotency) * 0.76F * flawPot);
+
+        Set<UUID> seen = new HashSet<>();
+        List<LivingEntity> candidates = new ArrayList<>();
+        for (LivingEntity hit : hitTargets) {
+            if (hit != null && hit.isAlive() && hit != caster && isInsideSixtyDegreeCone(origin, normDir, effRange, hit)) {
+                candidates.add(hit);
+            }
+        }
+        AABB coneBox = caster.getBoundingBox().expandTowards(normDir.scale(effRange)).inflate(effRange * 0.55D);
+        for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, coneBox, LivingEntity::isAlive)) {
+            if (cand != caster && isInsideSixtyDegreeCone(origin, normDir, effRange, cand)) {
+                candidates.add(cand);
+            }
+        }
+
+        for (LivingEntity hit : candidates) {
+            if (!hit.isAlive() || !seen.add(hit.getUUID()) || isFriendlySummon(hit, caster)) continue;
+            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+                continue;
+            }
+
+            int strippedCount = 0;
+            List<MobEffectInstance> copy = new ArrayList<>(hit.getActiveEffects());
+            for (MobEffectInstance inst : copy) {
+                if (inst.getEffect().value().isBeneficial()) {
+                    hit.removeEffect(inst.getEffect());
+                    strippedCount++;
+                }
+            }
+
+            if (!hasHarm) {
+                float coneDmg = resolveNullMatterDispelDamage(baseConeDmg, strippedCount);
+                SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
+                        level, hit, caster, coneDmg, false, 0.20F, false
+                );
+            } else {
+                applyVoidPercentageFloorArmorShred(level, hit, 0.20F, 80L);
+                if (!hitTargets.contains(hit)) {
+                    SpellExecutionEngine.deliverSubSpellOnEntity(
+                            level, caster, hit, normDir, spell, slot, fallbackMateria, apparatusPotency
+                    );
+                }
+            }
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL, hit.getX(), hit.getY(0.85D), hit.getZ(),
+                    10, 0.28D, 0.35D, 0.28D, 0.06D);
+        }
+    }
+
+    private static boolean isInsideSixtyDegreeCone(Vec3 origin, Vec3 normDir, double maxRange, LivingEntity candidate) {
+        Vec3 to = candidate.getBoundingBox().getCenter().subtract(origin);
+        double dist = to.length();
+        return dist <= maxRange + 0.4D
+                && dist > 1.0E-4D
+                && to.scale(1.0D / dist).dot(normDir) >= NULL_MATTER_CONE_HALF_ANGLE_COS;
+    }
+
+    /**
+     * Computes per-target <i>Null-Matter Dispel Spray</i> Void Materia damage from {@code baseDamage}
+     * and ONLY the positive potion buffs stripped on that specific target ({@code +0.75} HP per stripped buff,
+     * capped at {@code +6.0} HP).
+     */
+    public static float resolveNullMatterDispelDamage(float baseDamage, int buffsStrippedOnThisTarget) {
+        float dispelBonus = Math.min(6.0F, Math.max(0, buffsStrippedOnThisTarget) * 0.75F);
+        return Math.max(0.0F, baseDamage) + dispelBonus;
     }
 
     // =========================================================================
@@ -1107,11 +1224,12 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             float apparatusPotency
     ) {
         // Section 4.8 & 6.11 Singularity Vortex Rift:
-        // Opens a cave-ceiling-adaptive dark cosmic rift in the sky for 6.0 seconds (120t) across a 12-block+ zone
-        // that exerts an upward gravitational pull lifting mobs toward the vortex while dealing Void Materia damage,
-        // before snapping shut and dropping them for full vertical fall damage when the rift expires!
+        // Opens a cave-ceiling-adaptive dark cosmic rift scaling from 6.0s (120t) & 12.0m+ area (6.0m+ radius) at Tier 1
+        // up to 13.2s (264t) at Tier 10, lifting mobs upward while dealing all scheduled Void Materia pulses
+        // (including the final second's pulse) BEFORE snapping shut and dropping them for vertical fall damage!
         int tier = spell.getEffectiveTier();
-        double riftRad = Math.max(6.0D, radius); // >= 6.0m radius = 12.0m+ diameter zone!
+        int riftDurationTicks = resolveSingularityVortexDurationTicks(tier);
+        double riftRad = resolveSingularityVortexRadius(tier, radius);
         BlockPos surfacePos = findGroundSurfaceNear(level, BlockPos.containing(impactCenter));
         Vec3 anchoredCenter = new Vec3(impactCenter.x, surfacePos.getY() + 1.0D, impactCenter.z);
         double clearance = probeOverheadClearance(level, BlockPos.containing(anchoredCenter), 10);
@@ -1120,7 +1238,7 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         SpellWorldVfxManager.broadcast(
                 level, SpellVfxEventPayload.VFX_SKYFALL_PILLAR,
                 anchoredCenter, new Vec3(0.0D, -1.0D, 0.0D),
-                EssenceType.VOID, null, (float) riftRad, VFX_VORTEX_RIFT_TICKS, tier
+                EssenceType.VOID, null, (float) riftRad, riftDurationTicks + 10, tier
         );
         level.playSound(null, BlockPos.containing(anchoredCenter), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.95F, 0.72F);
         level.playSound(null, BlockPos.containing(anchoredCenter), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.85F, 0.62F);
@@ -1128,43 +1246,20 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         Map<UUID, Double> peakLiftAboveFloor = new HashMap<>();
 
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                caster, anchoredCenter, riftRad, 120, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
+                caster, anchoredCenter, riftRad, riftDurationTicks, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
                 (srv, zone, elapsed) -> {
+                    if (elapsed > zone.maxDurationTicks) return false;
+
                     Vec3 skyEye = zone.center.add(0.0D, vortexHeight, 0.0D);
                     LivingEntity owner = zone.resolveCaster(srv);
+                    boolean zeroHarm = zone.spell != null && zone.spell.prefix().enforcesZeroEntityHarm();
+                    boolean safeWard = zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard();
                     AABB area = new AABB(
                             zone.center.x - zone.radius, zone.center.y - 2.0D, zone.center.z - zone.radius,
                             zone.center.x + zone.radius, zone.center.y + vortexHeight + 2.5D, zone.center.z + zone.radius
                     );
 
-                    // Final expiration tick (t = 120): snap the cosmic rift shut and drop all lifted mobs for real fall damage!
-                    if (elapsed >= zone.maxDurationTicks) {
-                        SpellWorldVfxManager.broadcastVacuumSphere(
-                                srv, skyEye.subtract(0.0D, 0.8D, 0.0D), Math.min(5.0D, zone.radius * 0.75D),
-                                true, EssenceType.VOID, null, 28, tier
-                        );
-                        srv.playSound(null, BlockPos.containing(zone.center), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
-                                SoundSource.PLAYERS, 1.0F, 0.75F);
-                        for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e != owner)) {
-                            if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                    v, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard())) {
-                                continue;
-                            }
-                            if (SpellCombatReactionEngine.isBossEntity(srv, v)) continue;
-                            v.removeEffect(MobEffects.SLOW_FALLING);
-                            v.removeEffect(MobEffects.LEVITATION);
-                            double lifted = Math.max(v.getY() - zone.center.y, peakLiftAboveFloor.getOrDefault(v.getUUID(), 0.0D));
-                            if (lifted > 1.25D || !v.onGround()) {
-                                // Prime fallDistance so even indoor low-ceiling vortex drops deal genuine vertical fall crunch!
-                                v.fallDistance = Math.max(v.fallDistance, (float) Math.max(5.0D, lifted + 3.0D));
-                                Vec3 cur = v.getDeltaMovement();
-                                SpellExecutionEngine.applySyncedMotion(v, new Vec3(cur.x * 0.25D, -0.42D, cur.z * 0.25D));
-                            }
-                        }
-                        return false;
-                    }
-
-                    if (elapsed % 4 == 0) {
+                    if (elapsed % 4 == 0 && elapsed < zone.maxDurationTicks) {
                         srv.sendParticles(ParticleTypes.REVERSE_PORTAL, skyEye.x, skyEye.y, skyEye.z,
                                 20, zone.radius * 0.35D, 0.45D, zone.radius * 0.35D, 0.14D);
                         srv.sendParticles(
@@ -1174,25 +1269,27 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                         );
                     }
 
-                    // Continuous upward gravitational lift every 4 ticks during active vortex!
-                    if (elapsed % 4 == 0) {
-                        boolean damageTick = (elapsed > 0 && elapsed % 20 == 0);
+                    boolean liftTick = !zeroHarm && elapsed < zone.maxDurationTicks && (elapsed % 4 == 0);
+                    boolean damageTick = (elapsed > 0 && elapsed % 20 == 0);
+
+                    // Execute upward lift AND the scheduled 1.0s Void pulse BEFORE expiration release so all pulses (20..120 -> 6 pulses at T1) land!
+                    if (liftTick || damageTick) {
                         boolean hasHarm = slotExecutesHarmVerb(zone.slot);
                         float flawPot = zone.spell != null ? zone.spell.flawProfile().getPotencyMultiplier() : 1.0F;
                         float tickDmg = Math.max(2.0F + tier * 0.55F,
                                 MateriaStageTable.getBaseCombatDamageHp(tier) * Math.max(0.35F, zone.apparatusPotency) * 0.30F) * flawPot;
 
                         for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e != owner)) {
+                            if (isFriendlySummon(v, owner)) continue;
                             double dx = v.getX() - zone.center.x;
                             double dz = v.getZ() - zone.center.z;
                             double horizDist = Math.sqrt(dx * dx + dz * dz);
-                            if (horizDist > zone.radius + 0.5D) continue;
-                            if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                    v, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard())) {
+                            if (horizDist > zone.radius) continue;
+                            if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(v, owner, safeWard)) {
                                 continue;
                             }
 
-                            if (!SpellCombatReactionEngine.isBossEntity(srv, v)) {
+                            if (liftTick && !SpellCombatReactionEngine.isBossEntity(srv, v)) {
                                 Vec3 toEye = skyEye.subtract(0.0D, 0.65D, 0.0D).subtract(v.position());
                                 double distToEye = toEye.length();
                                 Vec3 unit = distToEye > 1.0E-4D ? toEye.scale(1.0D / distToEye) : new Vec3(0.0D, 1.0D, 0.0D);
@@ -1214,18 +1311,71 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                                             zone.spell, zone.slot, zone.fallbackMateria, zone.apparatusPotency * 0.32F * falloff
                                     );
                                 }
-                                if (zone.spell != null && !zone.spell.prefix().enforcesZeroEntityHarm() && !hasHarm && v.isAlive()) {
+                                if (!zeroHarm && !hasHarm && v.isAlive()) {
                                     SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                                            srv, v, owner, tickDmg * falloff, false, 0.15F, true
+                                            srv, v, owner, tickDmg * falloff, false, 0.15F, false
                                     );
                                 }
                             }
                         }
                     }
+
+                    // Final expiration tick: snap the cosmic rift shut and drop all lifted mobs for real vertical fall damage!
+                    if (elapsed >= zone.maxDurationTicks) {
+                        SpellWorldVfxManager.broadcastVacuumSphere(
+                                srv, skyEye.subtract(0.0D, 0.8D, 0.0D), Math.min(5.0D, zone.radius * 0.75D),
+                                true, EssenceType.VOID, null, 28, tier
+                        );
+                        srv.playSound(null, BlockPos.containing(zone.center), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
+                                SoundSource.PLAYERS, 1.0F, 0.75F);
+                        if (!zeroHarm) {
+                            for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e != owner)) {
+                                if (isFriendlySummon(v, owner)) continue;
+                                if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(v, owner, safeWard)) {
+                                    continue;
+                                }
+                                if (SpellCombatReactionEngine.isBossEntity(srv, v)) continue;
+                                v.removeEffect(MobEffects.SLOW_FALLING);
+                                v.removeEffect(MobEffects.LEVITATION);
+                                double lifted = Math.max(v.getY() - zone.center.y, peakLiftAboveFloor.getOrDefault(v.getUUID(), 0.0D));
+                                if (lifted > 1.25D || !v.onGround()) {
+                                    // Prime fallDistance so even indoor low-ceiling vortex drops deal genuine vertical fall crunch!
+                                    v.fallDistance = Math.max(v.fallDistance, (float) Math.max(5.0D, lifted + 3.0D));
+                                    Vec3 cur = v.getDeltaMovement();
+                                    SpellExecutionEngine.applySyncedMotion(v, new Vec3(cur.x * 0.25D, -0.42D, cur.z * 0.25D));
+                                }
+                            }
+                        }
+                        return false;
+                    }
                     return true;
                 }
         ));
         return true;
+    }
+
+    /**
+     * Tier-scaled <i>Singularity Vortex Rift</i> duration in ticks across Spell Tiers 1–10:
+     * {@code 120} ticks ({@code 6.0s}, {@code 6} Void pulses) at Tier 1 up to {@code 264} ticks ({@code 13.2s}) at Tier 10.
+     */
+    public static int resolveSingularityVortexDurationTicks(int tier) {
+        return 120 + (Math.clamp(tier, 1, 10) - 1) * 16;
+    }
+
+    /**
+     * Tier-scaled <i>Singularity Vortex Rift</i> circular radius across Spell Tiers 1–10:
+     * {@code 6.0D} ({@code 12.0m} diameter) at Tier 1 scaling upward across Tiers 1–10.
+     */
+    public static double resolveSingularityVortexRadius(int tier) {
+        return resolveSingularityVortexRadius(tier, 0.0D);
+    }
+
+    /**
+     * Tier-scaled <i>Singularity Vortex Rift</i> circular radius across Spell Tiers 1–10:
+     * {@code 6.0D} ({@code 12.0m} diameter) at Tier 1 up to {@code 16.8D+} at Tier 10 (or {@code baseRadius} if wider).
+     */
+    public static double resolveSingularityVortexRadius(int tier, double baseRadius) {
+        return Math.max(6.0D + (Math.clamp(tier, 1, 10) - 1) * 1.2D, baseRadius);
     }
 
     // =========================================================================
@@ -1250,7 +1400,13 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         SpellWorldVfxManager.broadcastSummonPillar(
                 level, spawnPos, Math.max(1.25D, radius * 0.45D), EssenceType.VOID, null, tier
         );
-        collapseSingularityOrb(level, spawnPos, caster, summonEntity, spell, slot);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, spawnPos.x, spawnPos.y + 0.85D, spawnPos.z,
+                22, 0.45D, 0.55D, 0.45D, 0.06D);
+        level.sendParticles(
+                TimedTintableParticleOption.linear(ModParticles.TINTABLE_VORTEX.get(), VOID_STALKER_HEX_COLOR, 30, 1.05F, 0.08F),
+                spawnPos.x, spawnPos.y + 0.90D, spawnPos.z, 12, 0.45D, 0.50D, 0.45D, 0.02D
+        );
+        level.playSound(null, BlockPos.containing(spawnPos), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.80F, 0.85F);
     }
 
     // =========================================================================
@@ -1356,9 +1512,12 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             BlockState state,
             int potencyTier
     ) {
-        // Section 5.5 & 6.11 Abyssal Disintegration:
-        // Dissolves organic blocks and loose organic items into raw void slag (Crying Obsidian / End Stone),
-        // strictly protecting chests and block-entity containers!
+        // Section 5.5 & 6.11 Abyssal Disintegration (Transmute only):
+        // - Dense organic blocks -> Crying Obsidian
+        // - Crafted lumber (planks, wooden slabs/stairs/fences) -> Obsidian
+        // - Stone, Cobblestone, Deepslate, Cobbled Deepslate -> Entropica Void Stone
+        // - Delicate 1-block flora -> 1 Void Crystal Shard
+        // - Loose organic items -> 9:1 or 4:1 Crying Obsidian; loose Stone/Cobblestone/Deepslate -> 1:1 Void Stone!
         boolean didAny = false;
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2.25D), Entity::isAlive)) {
             if (onTransmuteDroppedItem(level, caster, item, potencyTier)) {
@@ -1369,19 +1528,33 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         if (SpellExecutionEngine.isProtectedBlockOrContainer(level, pos, state)) {
             return didAny;
         }
+        if (state.is(Blocks.CRYING_OBSIDIAN)
+                || state.is(Blocks.OBSIDIAN)
+                || (ModBlocks.VOID_STONE.isPresent() && state.is(ModBlocks.VOID_STONE.get()))) {
+            return didAny;
+        }
 
-        // 1. Dense organic trunks, turf, soil, gourds, hay, wool & giant mushrooms -> Crying Obsidian raw void slag!
+        // 1. Dense organic trunks, turf, soil, gourds, hay, wool & giant mushrooms -> Crying Obsidian!
         if (state.is(BlockTags.LOGS)
                 || state.is(BlockTags.DIRT)
+                || state.is(Blocks.DIRT)
+                || state.is(Blocks.GRASS_BLOCK)
+                || state.is(Blocks.COARSE_DIRT)
+                || state.is(Blocks.ROOTED_DIRT)
+                || state.is(Blocks.PODZOL)
+                || state.is(Blocks.MYCELIUM)
+                || state.is(Blocks.MUD)
                 || state.is(BlockTags.WOOL)
                 || state.is(Blocks.MOSS_BLOCK)
                 || state.is(Blocks.MANGROVE_ROOTS)
                 || state.is(Blocks.MUDDY_MANGROVE_ROOTS)
                 || state.is(Blocks.MELON)
                 || state.is(Blocks.PUMPKIN)
+                || state.is(Blocks.CARVED_PUMPKIN)
                 || state.is(Blocks.HAY_BLOCK)
                 || state.is(Blocks.CACTUS)
                 || state.is(Blocks.BAMBOO_BLOCK)
+                || state.is(Blocks.STRIPPED_BAMBOO_BLOCK)
                 || state.is(Blocks.BROWN_MUSHROOM_BLOCK)
                 || state.is(Blocks.RED_MUSHROOM_BLOCK)
                 || state.is(Blocks.MUSHROOM_STEM)) {
@@ -1390,7 +1563,7 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             return true;
         }
 
-        // 2. Crafted organic lumber (planks, wooden stairs/slabs/fences) -> solid Obsidian void-glass slag!
+        // 2. Crafted organic lumber (planks, wooden stairs/slabs/fences) -> solid Obsidian!
         if (state.is(BlockTags.PLANKS)
                 || state.is(BlockTags.WOODEN_SLABS)
                 || state.is(BlockTags.WOODEN_STAIRS)
@@ -1400,8 +1573,9 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             return true;
         }
 
-        // 3. Delicate flora (leaves, flowers, saplings, crops, grass, vines) -> dissolves into Crying Obsidian slag!
+        // 3. Delicate 1-block flora -> dissolves into 1 Void Crystal Shard (preventing 1-grass -> 1-Crying-Obsidian exploits)!
         if (state.is(BlockTags.LEAVES)
+                || state.getBlock() instanceof LeavesBlock
                 || state.is(BlockTags.FLOWERS)
                 || state.is(BlockTags.SAPLINGS)
                 || state.is(BlockTags.CROPS)
@@ -1411,23 +1585,28 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                 || state.is(Blocks.LARGE_FERN)
                 || state.is(Blocks.VINE)
                 || state.is(Blocks.BAMBOO)
+                || state.getBlock() instanceof BambooStalkBlock
                 || state.is(Blocks.SUGAR_CANE)
+                || state.getBlock() instanceof SugarCaneBlock
                 || state.is(Blocks.SWEET_BERRY_BUSH)
                 || state.is(Blocks.MOSS_CARPET)) {
             level.removeBlock(pos, false);
-            ItemStack slag = new ItemStack(Items.CRYING_OBSIDIAN, 1);
-            if (caster instanceof Player p && p.getInventory().add(slag.copy())) {
+            ItemStack shard = new ItemStack(ModItems.VOID_CRYSTAL_SHARD.get(), 1);
+            if (caster instanceof Player p && p.getInventory().add(shard.copy())) {
                 // Direct-to-Inventory Void specialization!
             } else {
-                Block.popResource(level, pos, slag);
+                Block.popResource(level, pos, shard);
             }
             emitAbyssalSlagVfx(level, pos);
             return true;
         }
 
-        // 4. Mundane stone & cobblestone -> End-warped stone!
-        if (state.is(Blocks.STONE) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.DEEPSLATE)) {
-            level.setBlockAndUpdate(pos, Blocks.END_STONE.defaultBlockState());
+        // 4. Mundane Stone, Cobblestone, Deepslate, Cobbled Deepslate -> Entropica Void Stone!
+        if (state.is(Blocks.STONE)
+                || state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.DEEPSLATE)
+                || state.is(Blocks.COBBLED_DEEPSLATE)) {
+            level.setBlockAndUpdate(pos, ModBlocks.VOID_STONE.get().defaultBlockState());
             emitAbyssalSlagVfx(level, pos);
             return true;
         }
@@ -1443,48 +1622,239 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             int potencyTier
     ) {
         ItemStack stack = itemEntity.getItem();
-        if (stack.isEmpty() || stack.is(Items.CRYING_OBSIDIAN) || stack.is(Items.END_STONE)) {
+        if (stack.isEmpty()
+                || stack.is(Items.CRYING_OBSIDIAN)
+                || stack.is(Items.OBSIDIAN)
+                || (ModItems.VOID_STONE_ITEM.isPresent() && stack.is(ModItems.VOID_STONE_ITEM.get()))
+                || (ModItems.VOID_CRYSTAL_SHARD.isPresent() && stack.is(ModItems.VOID_CRYSTAL_SHARD.get()))) {
             return false;
         }
         int count = stack.getCount();
 
-        boolean isOrganic = stack.is(ItemTags.LOGS)
-                || stack.is(ItemTags.DIRT)
-                || stack.is(ItemTags.LEAVES)
-                || stack.is(ItemTags.PLANKS)
-                || stack.is(ItemTags.FLOWERS)
-                || stack.is(ItemTags.SAPLINGS)
-                || stack.is(ItemTags.WOOL)
-                || stack.is(ItemTags.MEAT)
-                || stack.is(ItemTags.FISHES)
-                || stack.is(ModItems.RAW_AURORAFOWL.get())
-                || stack.is(ModItems.COOKED_AURORAFOWL.get())
-                || stack.has(DataComponents.FOOD)
-                || stack.is(Items.ROTTEN_FLESH)
-                || stack.is(Items.BONE)
-                || stack.is(Items.BONE_MEAL)
-                || stack.is(Items.LEATHER)
-                || stack.is(Items.WHEAT)
-                || stack.is(Items.WHEAT_SEEDS)
-                || stack.is(Items.SUGAR_CANE)
-                || stack.is(Items.KELP);
-
-        if (isOrganic) {
-            itemEntity.setItem(new ItemStack(Items.CRYING_OBSIDIAN, count));
-            refundSubLinearBatchFuelDiscount(caster, potencyTier, count);
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, itemEntity.getX(), itemEntity.getY(0.3D), itemEntity.getZ(),
-                    10, 0.22D, 0.22D, 0.22D, 0.06D);
-            level.playSound(null, itemEntity.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.55F, 1.35F);
-            return true;
-        }
-        if (stack.is(Items.STONE) || stack.is(Items.COBBLESTONE) || stack.is(Items.COBBLED_DEEPSLATE)) {
-            itemEntity.setItem(new ItemStack(Items.END_STONE, count));
+        // 1:1 Stone / Cobblestone / Deepslate / Cobbled Deepslate -> Entropica Void Stone!
+        if (stack.is(Items.STONE)
+                || stack.is(Items.COBBLESTONE)
+                || stack.is(Items.DEEPSLATE)
+                || stack.is(Items.COBBLED_DEEPSLATE)) {
+            itemEntity.setItem(new ItemStack(ModItems.VOID_STONE_ITEM.get(), count));
             refundSubLinearBatchFuelDiscount(caster, potencyTier, count);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, itemEntity.getX(), itemEntity.getY(0.3D), itemEntity.getZ(),
                     8, 0.20D, 0.20D, 0.20D, 0.05D);
+            level.playSound(null, itemEntity.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.55F, 1.35F);
             return true;
         }
-        return false;
+
+        // 9:1 (tiny flora/seeds/leaves/flowers/saplings/berries/bone-meal/kelp) or 4:1 (logs/planks/dirt/wool/meat/fish/food) -> Crying Obsidian!
+        int itemsPerObsidian = resolveOrganicItemsPerCryingObsidian(stack);
+        if (itemsPerObsidian <= 0 || count < itemsPerObsidian) {
+            return false;
+        }
+
+        int obsidianCount = count / itemsPerObsidian;
+        int remainder = count % itemsPerObsidian;
+        int consumed = obsidianCount * itemsPerObsidian;
+        ItemStack remainderStack = remainder > 0 ? stack.copyWithCount(remainder) : ItemStack.EMPTY;
+
+        itemEntity.setItem(new ItemStack(Items.CRYING_OBSIDIAN, obsidianCount));
+        if (!remainderStack.isEmpty()) {
+            ItemEntity remEntity = new ItemEntity(
+                    level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), remainderStack
+            );
+            remEntity.setDefaultPickUpDelay();
+            level.addFreshEntity(remEntity);
+        }
+
+        refundSubLinearBatchFuelDiscount(caster, potencyTier, consumed);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, itemEntity.getX(), itemEntity.getY(0.3D), itemEntity.getZ(),
+                10, 0.22D, 0.22D, 0.22D, 0.06D);
+        level.playSound(null, itemEntity.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.55F, 1.35F);
+        return true;
+    }
+
+    /**
+     * Resolves the number of dropped organic items required to compress into {@code 1} {@link Items#CRYING_OBSIDIAN}
+     * under <i>Abyssal Disintegration</i>:
+     * <ul>
+     *     <li>{@code 9} — tiny flora, seeds, leaves, flowers, saplings, berries, bone meal, and kelp ({@code 9:1})</li>
+     *     <li>{@code 4} — dense logs, planks, dirt, wool, meat, fish, and food ({@code 4:1})</li>
+     *     <li>{@code 0} — non-organic or already-transmuted items</li>
+     * </ul>
+     */
+    public static int resolveOrganicItemsPerCryingObsidian(ItemStack stack) {
+        if (stack == null
+                || stack.isEmpty()
+                || stack.is(Items.CRYING_OBSIDIAN)
+                || stack.is(Items.OBSIDIAN)
+                || stack.is(Items.STONE)
+                || stack.is(Items.COBBLESTONE)
+                || stack.is(Items.DEEPSLATE)
+                || stack.is(Items.COBBLED_DEEPSLATE)
+                || (ModItems.VOID_STONE_ITEM.isPresent() && stack.is(ModItems.VOID_STONE_ITEM.get()))
+                || (ModItems.VOID_CRYSTAL_SHARD.isPresent() && stack.is(ModItems.VOID_CRYSTAL_SHARD.get()))) {
+            return 0;
+        }
+        String itemPath = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        if ("void_stone".equals(itemPath) || "void_crystal_shard".equals(itemPath)) {
+            return 0;
+        }
+
+        // 1. 9:1 Tiny flora / seeds / leaves / flowers / saplings / berries / bone-meal / kelp (checked BEFORE Food so berries & dried kelp stay 9:1!)
+        if (stack.is(Items.BONE_MEAL)
+                || stack.is(Items.WHEAT_SEEDS)
+                || stack.is(Items.MELON_SEEDS)
+                || stack.is(Items.PUMPKIN_SEEDS)
+                || stack.is(Items.BEETROOT_SEEDS)
+                || stack.is(Items.TORCHFLOWER_SEEDS)
+                || stack.is(Items.PITCHER_POD)
+                || stack.is(Items.COCOA_BEANS)
+                || stack.is(Items.NETHER_WART)
+                || stack.is(Items.SWEET_BERRIES)
+                || stack.is(Items.GLOW_BERRIES)
+                || stack.is(Items.KELP)
+                || stack.is(Items.DRIED_KELP)
+                || stack.is(Items.SEAGRASS)
+                || stack.is(Items.SEA_PICKLE)
+                || stack.is(Items.MANGROVE_PROPAGULE)
+                || stack.is(Items.BAMBOO)
+                || stack.is(Items.SUGAR_CANE)
+                || stack.is(Items.AZALEA)
+                || stack.is(Items.FLOWERING_AZALEA)
+                || stack.is(Items.SHORT_GRASS)
+                || stack.is(Items.TALL_GRASS)
+                || stack.is(Items.FERN)
+                || stack.is(Items.LARGE_FERN)
+                || stack.is(Items.VINE)
+                || stack.is(Items.GLOW_LICHEN)
+                || stack.is(Items.LILY_PAD)
+                || stack.is(Items.MOSS_CARPET)
+                || stack.is(Items.PINK_PETALS)
+                || stack.is(Items.HANGING_ROOTS)
+                || stack.is(Items.SMALL_DRIPLEAF)
+                || stack.is(Items.BIG_DRIPLEAF)
+                || stack.is(Items.SPORE_BLOSSOM)
+                || stack.is(Items.RED_MUSHROOM)
+                || stack.is(Items.BROWN_MUSHROOM)
+                || stack.is(Items.CRIMSON_FUNGUS)
+                || stack.is(Items.WARPED_FUNGUS)
+                || stack.is(Items.CRIMSON_ROOTS)
+                || stack.is(Items.WARPED_ROOTS)
+                || stack.is(Items.NETHER_SPROUTS)
+                || stack.is(Items.DANDELION)
+                || stack.is(Items.POPPY)
+                || stack.is(Items.BLUE_ORCHID)
+                || stack.is(Items.ALLIUM)
+                || stack.is(Items.AZURE_BLUET)
+                || stack.is(Items.RED_TULIP)
+                || stack.is(Items.ORANGE_TULIP)
+                || stack.is(Items.WHITE_TULIP)
+                || stack.is(Items.PINK_TULIP)
+                || stack.is(Items.OXEYE_DAISY)
+                || stack.is(Items.CORNFLOWER)
+                || stack.is(Items.LILY_OF_THE_VALLEY)
+                || stack.is(Items.WITHER_ROSE)
+                || stack.is(Items.TORCHFLOWER)
+                || stack.is(Items.SUNFLOWER)
+                || stack.is(Items.LILAC)
+                || stack.is(Items.ROSE_BUSH)
+                || stack.is(Items.PEONY)
+                || stack.is(Items.PITCHER_PLANT)
+                || stack.is(ItemTags.VILLAGER_PLANTABLE_SEEDS)
+                || stack.is(ItemTags.SAPLINGS)
+                || stack.is(ItemTags.FLOWERS)
+                || stack.is(ItemTags.SMALL_FLOWERS)
+                || stack.is(ItemTags.LEAVES)
+                || itemPath.endsWith("_seeds")
+                || itemPath.endsWith("_sapling")
+                || itemPath.endsWith("_leaves")) {
+            return 9;
+        }
+        if (stack.getItem() instanceof BlockItem bi) {
+            Block b = bi.getBlock();
+            BlockState defaultState = b.defaultBlockState();
+            if (b instanceof LeavesBlock
+                    || defaultState.is(BlockTags.FLOWERS)
+                    || defaultState.is(BlockTags.SAPLINGS)
+                    || defaultState.is(BlockTags.LEAVES)) {
+                return 9;
+            }
+        }
+
+        // 2. 4:1 Dense logs / planks / dirt / wool / meat / fish / food!
+        boolean isModFowl = "raw_aurorafowl".equals(itemPath)
+                || "cooked_aurorafowl".equals(itemPath)
+                || (ModItems.RAW_AURORAFOWL.isPresent() && stack.is(ModItems.RAW_AURORAFOWL.get()))
+                || (ModItems.COOKED_AURORAFOWL.isPresent() && stack.is(ModItems.COOKED_AURORAFOWL.get()));
+        if (isModFowl
+                || stack.is(ItemTags.LOGS)
+                || stack.is(ItemTags.PLANKS)
+                || stack.is(ItemTags.DIRT)
+                || stack.is(ItemTags.WOOL)
+                || stack.is(ItemTags.MEAT)
+                || stack.is(ItemTags.FISHES)
+                || itemPath.endsWith("_log")
+                || itemPath.endsWith("_wood")
+                || itemPath.endsWith("_stem")
+                || itemPath.endsWith("_hyphae")
+                || itemPath.endsWith("_planks")
+                || itemPath.endsWith("_wool")
+                || stack.is(Items.BAMBOO_BLOCK)
+                || stack.is(Items.STRIPPED_BAMBOO_BLOCK)
+                || stack.is(Items.DIRT)
+                || stack.is(Items.GRASS_BLOCK)
+                || stack.is(Items.COARSE_DIRT)
+                || stack.is(Items.ROOTED_DIRT)
+                || stack.is(Items.PODZOL)
+                || stack.is(Items.MYCELIUM)
+                || stack.is(Items.MUD)
+                || stack.is(Items.MOSS_BLOCK)
+                || stack.is(Items.MANGROVE_ROOTS)
+                || stack.is(Items.MUDDY_MANGROVE_ROOTS)
+                || stack.is(Items.MELON)
+                || stack.is(Items.PUMPKIN)
+                || stack.is(Items.CARVED_PUMPKIN)
+                || stack.is(Items.HAY_BLOCK)
+                || stack.is(Items.CACTUS)
+                || stack.is(Items.BROWN_MUSHROOM_BLOCK)
+                || stack.is(Items.RED_MUSHROOM_BLOCK)
+                || stack.is(Items.MUSHROOM_STEM)
+                || stack.is(Items.BEEF)
+                || stack.is(Items.COOKED_BEEF)
+                || stack.is(Items.PORKCHOP)
+                || stack.is(Items.COOKED_PORKCHOP)
+                || stack.is(Items.MUTTON)
+                || stack.is(Items.COOKED_MUTTON)
+                || stack.is(Items.CHICKEN)
+                || stack.is(Items.COOKED_CHICKEN)
+                || stack.is(Items.RABBIT)
+                || stack.is(Items.COOKED_RABBIT)
+                || stack.is(Items.COD)
+                || stack.is(Items.COOKED_COD)
+                || stack.is(Items.SALMON)
+                || stack.is(Items.COOKED_SALMON)
+                || stack.is(Items.TROPICAL_FISH)
+                || stack.is(Items.PUFFERFISH)
+                || stack.is(Items.ROTTEN_FLESH)
+                || stack.is(Items.BONE)
+                || stack.is(Items.LEATHER)
+                || stack.is(Items.SPIDER_EYE)
+                || stack.is(Items.SLIME_BALL)
+                || stack.is(Items.EGG)
+                || stack.is(Items.WHEAT)
+                || stack.is(Items.CARROT)
+                || stack.is(Items.POTATO)
+                || stack.is(Items.BAKED_POTATO)
+                || stack.is(Items.BEETROOT)
+                || stack.is(Items.MELON_SLICE)
+                || stack.is(Items.APPLE)
+                || stack.is(Items.BREAD)
+                || stack.is(Items.CHORUS_FRUIT)
+                || (stack.has(DataComponents.FOOD)
+                        && !stack.is(Items.GOLDEN_APPLE)
+                        && !stack.is(Items.ENCHANTED_GOLDEN_APPLE)
+                        && !stack.is(Items.GOLDEN_CARROT))) {
+            return 4;
+        }
+        return 0;
     }
 
     /**
@@ -1656,16 +2026,17 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
     }
 
     // =========================================================================
-    // SPACETIME ANCHORING CURSE (AFFLICTION) & GRAVITY WELL (KINETIC / GRAVITY)
+    // SPACETIME ANCHORING CURSE (AFFLICTION) & GRAVITY WELL (KINETIC)
     // =========================================================================
 
     @Override
     public boolean onPersistentHexTick(ServerLevel level, LivingEntity target, int potencyTier) {
         // Section 5.6 & 6.11 Spacetime Anchoring Curse:
-        // - Persistent milk-immune dimensional warping curse clinging until cleansed via Restoration/Earth magic or caster defeat
+        // - Persistent milk-immune dimensional warping curse clinging until cleansed via Restoration/Dispel magic or caster defeat
+        // - Deals 0 continuous HP tick damage and 0 periodic armor shred
         // - Periodically rubber-band yanks the victim back to cursed coordinates every 10–20s (300t Stack I, 250t Stack II, 200t Stack III)
         // - Prevents teleportation and Chorus Fruit / Ender Pearl escapes
-        // - Increases incoming Void damage by +50%, and triggers Spacetime Rift Beacon (2x Void-Stalker & Enderman spawns) on players!
+        // - Increases incoming Void damage by +50% / +75% / +100% across Levels I–III, and triggers Spacetime Rift Beacon on players!
         CompoundTag data = EntityHelper.getPersistentData(target);
         long now = level.getGameTime();
         int stack = SpellCombatReactionEngine.getHexStackLevel(target);
@@ -1708,12 +2079,6 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             }
         }
 
-        float mult = SpellCombatReactionEngine.getHexStackMultiplier(target);
-        LivingEntity hexCaster = SpellCombatReactionEngine.resolveHexCaster(level, target);
-        // Note: hurtWithVoidMateriaAdvantage includes the +50% Spacetime Anchoring Curse multiplier!
-        SpellCombatReactionEngine.hurtWithVoidMateriaAdvantage(
-                level, target, hexCaster, (1.10F + potencyTier * 0.42F) * mult, false, 0.15F, false
-        );
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getY(0.75D), target.getZ(),
                 6, 0.25D, 0.35D, 0.25D, 0.05D);
         level.sendParticles(
@@ -1721,6 +2086,19 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                 target.getX(), target.getY(0.80D), target.getZ(), 2, 0.25D, 0.30D, 0.25D, 0.01D
         );
         return true;
+    }
+
+    /**
+     * Incoming Void Materia damage multiplier on targets afflicted by <i>Spacetime Anchoring Curse</i>
+     * across Hex Levels I–III ({@code stackCount} 1–3):
+     * {@code 1.50F} ({@code +50%}), {@code 1.75F} ({@code +75%}), {@code 2.00F} ({@code +100%}).
+     */
+    public static float resolveSpacetimeAnchorVoidMultiplier(int stackCount) {
+        return switch (Math.clamp(stackCount, 1, 3)) {
+            case 1 -> 1.50F;
+            case 2 -> 1.75F;
+            default -> 2.00F;
+        };
     }
 
     @Override
@@ -1733,15 +2111,23 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             int potencyTier,
             SpellAssembly spell
     ) {
-        if (effect == SpellCoreEffect.KINETIC || effect == SpellCoreEffect.GRAVITY) {
-            spawnGravityWell(level, caster, target.position().add(0.0D, 0.35D, 0.0D), potencyTier, spell);
+        if (effect == SpellCoreEffect.KINETIC) {
+            boolean casterCenteredAoe = caster != null
+                    && spell != null
+                    && !spell.subSpells().isEmpty()
+                    && (spell.subSpells().getFirst().formPart().form() == SpellDeliveryForm.RADIAL_BURST
+                            || spell.subSpells().getFirst().formPart().form() == SpellDeliveryForm.AURA);
+            Vec3 wellPos = casterCenteredAoe
+                    ? caster.position().add(0.0D, 0.35D, 0.0D)
+                    : target.position().add(0.0D, 0.35D, 0.0D);
+            spawnGravityWell(level, caster, wellPos, potencyTier, spell);
         }
     }
 
     /**
      * Guide Section 6.11 <i>Gravity Well</i>:
-     * Conjures a stationary, non-destructive 3D black hole that pulls surrounding loose items
-     * and non-boss mobs inward with strong gravitational suction!
+     * Conjures 1 centered stationary, non-destructive 3D black hole per cast (deduplicated across AoE multi-target hits)
+     * that pulls surrounding loose items and non-boss mobs inward with strong gravitational suction!
      */
     public static void spawnGravityWell(
             ServerLevel level,
@@ -1750,6 +2136,22 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
             int potencyTier,
             @Nullable SpellAssembly spell
     ) {
+        long now = level.getGameTime();
+        if (caster != null) {
+            CompoundTag casterData = EntityHelper.getPersistentData(caster);
+            if (casterData.getLong(TAG_LAST_GRAVITY_WELL_TICK).orElse(-1L) == now) {
+                return;
+            }
+            casterData.putLong(TAG_LAST_GRAVITY_WELL_TICK, now);
+        } else {
+            if (lastNullCasterGravityWellTick == now
+                    && lastNullCasterGravityWellPos.distanceToSqr(wellCenter) <= 256.0D) {
+                return;
+            }
+            lastNullCasterGravityWellTick = now;
+            lastNullCasterGravityWellPos = wellCenter;
+        }
+
         int durationTicks = 100 + Math.clamp(potencyTier, 1, 10) * 10; // 5.5s (T1) up to 10.0s (T10)!
         double pullRadius = 6.5D;
         boolean wardSafe = spell == null || spell.hasWardFriendlyFireSafeguard();
@@ -1766,7 +2168,7 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
         level.playSound(null, BlockPos.containing(wellCenter), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.85F, 0.72F);
 
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                caster, wellCenter, pullRadius, durationTicks, level.getGameTime(),
+                caster, wellCenter, pullRadius, durationTicks, now,
                 zoneSpell, zoneSpell.subSpells().getFirst(), EssenceType.VOID, 1.0F,
                 (srv, zone, elapsed) -> {
                     if (elapsed > zone.maxDurationTicks) return false;
@@ -1806,7 +2208,9 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
                             }
                         }
                         for (LivingEntity mob : srv.getEntitiesOfClass(LivingEntity.class, pullBox, LivingEntity::isAlive)) {
-                            if (mob == owner || SpellCombatReactionEngine.isBossEntity(srv, mob)) continue;
+                            if (mob == owner || isFriendlySummon(mob, owner) || SpellCombatReactionEngine.isBossEntity(srv, mob)) {
+                                continue;
+                            }
                             if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(mob, owner, wardSafe)) {
                                 continue;
                             }
@@ -1826,6 +2230,24 @@ public final class VoidSpellMutationHandler implements MateriaPartMutationHandle
     // =========================================================================
     // INTERNAL GEOMETRY & FUEL HELPERS
     // =========================================================================
+
+    private static boolean isFriendlySummon(LivingEntity entity, @Nullable LivingEntity owner) {
+        return entity instanceof SpellEidolonEntity eid && owner != null && eid.isFriendlyTo(owner);
+    }
+
+    private static void applyVoidPercentageFloorArmorShred(
+            ServerLevel level,
+            LivingEntity target,
+            float armorFraction,
+            long durationTicks
+    ) {
+        int armorPts = target.getArmorValue();
+        if (armorPts > 0) {
+            SpellCombatReactionEngine.applyTimedAttributeShred(
+                    target, level, Math.max(2.0D, armorPts * armorFraction), 0.0D, durationTicks
+            );
+        }
+    }
 
     private static boolean slotExecutesHarmVerb(@Nullable SubSpellSlot slot) {
         if (slot == null) return false;

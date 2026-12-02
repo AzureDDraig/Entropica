@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:void_rift_vaults",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 26032601,
+    "spacing": 18,
+    "separation": 8
+  }
+}

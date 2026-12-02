@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "entropica:frost_bite_floes"
+    "entropica:frost_bite_floes",
+    "entropica:boreal_heath"
   ]
 }

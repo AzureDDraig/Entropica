@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "blocks",
+  "group": "mirage_glass",
+  "ingredient": "entropica:vitreous_stone",
+  "result": {
+    "id": "entropica:mirage_glass"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

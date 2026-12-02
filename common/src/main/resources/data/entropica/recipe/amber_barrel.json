@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "entropica:amber_planks"
-    },
-    "S": {
-      "item": "entropica:amber_slab"
-    }
+    "P": "entropica:amber_planks",
+    "S": "entropica:amber_slab"
   },
   "pattern": [
     "PSP",

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:mycologist_timber_longhouse",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 29032901,
+    "spacing": 16,
+    "separation": 6
+  }
+}

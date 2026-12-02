@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sunken_loess_bunker",
+  "biomes": "#entropica:has_structure/sunken_loess_bunker",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

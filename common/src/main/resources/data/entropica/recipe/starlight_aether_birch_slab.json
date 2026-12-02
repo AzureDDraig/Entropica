@@ -4,9 +4,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "entropica:starlight_aether_birch_planks"
-    }
+    "#": "entropica:starlight_aether_birch_planks"
   },
   "result": {
     "count": 6,

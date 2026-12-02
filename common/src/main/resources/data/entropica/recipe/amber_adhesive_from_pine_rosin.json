@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "amber_adhesive",
+  "ingredients": [
+    "entropica:pine_rosin_bead",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "entropica:amber_adhesive",
+    "count": 2
+  }
+}

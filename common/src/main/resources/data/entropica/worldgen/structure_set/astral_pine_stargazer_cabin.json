@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:astral_pine_stargazer_cabin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 34033401,
+    "spacing": 28,
+    "separation": 11
+  }
+}

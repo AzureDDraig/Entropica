@@ -1,0 +1,7 @@
+{
+  "parent": "entropica:block/crypt_siphon_lantern",
+  "textures": {
+    "lantern": "entropica:block/eclipse_ridge_lantern",
+    "particle": "entropica:block/eclipse_ridge_lantern"
+  }
+}

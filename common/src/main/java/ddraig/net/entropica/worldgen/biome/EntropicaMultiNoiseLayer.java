@@ -107,21 +107,22 @@ public final class EntropicaMultiNoiseLayer {
             holdersList.add(rr.holder());
 
             for (Climate.ParameterPoint pt : rule.getParameterPoints()) {
-                this.minT[cursor] = pt.temperature().min();
-                this.maxT[cursor] = pt.temperature().max();
-                this.minH[cursor] = pt.humidity().min();
-                this.maxH[cursor] = pt.humidity().max();
-                this.minC[cursor] = pt.continentalness().min();
-                this.maxC[cursor] = pt.continentalness().max();
-                this.minE[cursor] = pt.erosion().min();
-                this.maxE[cursor] = pt.erosion().max();
-                this.minD[cursor] = pt.depth().min();
+                long maxDist = rule.getMaxFitnessDistanceSq();
+                this.minT[cursor] = expandOuterMin(pt.temperature().min(), maxDist);
+                this.maxT[cursor] = expandOuterMax(pt.temperature().max(), maxDist);
+                this.minH[cursor] = expandOuterMin(pt.humidity().min(), maxDist);
+                this.maxH[cursor] = expandOuterMax(pt.humidity().max(), maxDist);
+                this.minC[cursor] = expandOuterMin(pt.continentalness().min(), maxDist);
+                this.maxC[cursor] = expandOuterMax(pt.continentalness().max(), maxDist);
+                this.minE[cursor] = expandOuterMin(pt.erosion().min(), maxDist);
+                this.maxE[cursor] = expandOuterMax(pt.erosion().max(), maxDist);
+                this.minD[cursor] = pt.depth().min() <= -20000L ? -35000L : pt.depth().min();
                 this.maxD[cursor] = pt.depth().max();
-                this.minW[cursor] = pt.weirdness().min();
-                this.maxW[cursor] = pt.weirdness().max();
+                this.minW[cursor] = expandOuterMin(pt.weirdness().min(), maxDist);
+                this.maxW[cursor] = expandOuterMax(pt.weirdness().max(), maxDist);
                 long off = pt.offset();
                 this.offsetSq[cursor] = off * off;
-                this.maxFitnessDistSq[cursor] = rule.getMaxFitnessDistanceSq();
+                this.maxFitnessDistSq[cursor] = maxDist;
                 cursor++;
             }
             this.biomePointEnd[b] = cursor;
@@ -257,6 +258,14 @@ public final class EntropicaMultiNoiseLayer {
 
     private static boolean baseBiomeRejected(Predicate<Holder<Biome>> filter, Holder<Biome> baseBiome) {
         return baseBiome != null && !filter.test(baseBiome);
+    }
+
+    private static long expandOuterMin(long minVal, long maxDist) {
+        return (maxDist == 0L && minVal <= -10000L) ? -30000L : minVal;
+    }
+
+    private static long expandOuterMax(long maxVal, long maxDist) {
+        return (maxDist == 0L && maxVal >= 10000L) ? 30000L : maxVal;
     }
 
     private static long axisDistSq(long val, long min, long max) {

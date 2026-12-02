@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "entropica:barrow_stone_bricks",
+  "result": {
+    "id": "entropica:chiseled_frost_barrow_stone",
+    "count": 1
+  }
+}

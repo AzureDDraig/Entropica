@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "entropica:void_stone",
+  "result": {
+    "id": "entropica:chiseled_void_stone",
+    "count": 1
+  }
+}

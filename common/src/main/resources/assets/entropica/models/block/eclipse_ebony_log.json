@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "entropica:block/eclipse_ebony_log_top",
+    "side": "entropica:block/eclipse_ebony_log"
+  }
+}

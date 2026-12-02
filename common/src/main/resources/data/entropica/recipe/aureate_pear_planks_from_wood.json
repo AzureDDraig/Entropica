@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:aureate_pear_wood"
+  ],
+  "result": {
+    "id": "entropica:aureate_pear_planks",
+    "count": 4
+  }
+}

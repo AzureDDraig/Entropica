@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_door",
+  "pattern": [
+    "PP",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:abyssal_spore_cypress_planks"
+  },
+  "result": {
+    "id": "entropica:abyssal_spore_cypress_door",
+    "count": 3
+  }
+}

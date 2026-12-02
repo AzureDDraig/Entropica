@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:cliffside_canopy_spore_walk",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 29032903,
+    "spacing": 17,
+    "separation": 6
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:canyon_mesquite_log"
+  ],
+  "result": {
+    "id": "entropica:canyon_mesquite_planks",
+    "count": 4
+  }
+}

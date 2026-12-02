@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:cloud_crest_aura_pavilion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 818394761,
+    "spacing": 16,
+    "separation": 6
+  }
+}

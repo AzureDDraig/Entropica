@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:vapor_mist_pelt",
+    "entropica:alpine_mist_bell",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "entropica:vapor_draught_ampoule",
+    "count": 1
+  }
+}

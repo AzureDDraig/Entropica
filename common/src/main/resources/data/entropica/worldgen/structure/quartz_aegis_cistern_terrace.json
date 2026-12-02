@@ -1,0 +1,7 @@
+{
+  "type": "entropica:quartz_aegis_cistern_terrace",
+  "biomes": "#entropica:has_structure/quartz_aegis_cistern_terrace",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

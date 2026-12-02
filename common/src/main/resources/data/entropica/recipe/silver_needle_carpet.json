@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NN"
+  ],
+  "key": {
+    "N": "entropica:silver_needles"
+  },
+  "result": {
+    "id": "entropica:silver_needle_carpet",
+    "count": 3
+  }
+}

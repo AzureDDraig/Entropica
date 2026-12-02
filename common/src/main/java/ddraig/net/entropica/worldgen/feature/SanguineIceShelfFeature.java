@@ -126,7 +126,7 @@ public class SanguineIceShelfFeature extends Feature<NoneFeatureConfiguration> {
 
         BlockState sanguineIce = sanguineIceBlock.defaultBlockState();
         BlockState redClaySand = redClaySandBlock.defaultBlockState();
-        BlockState sanguineClayBricks = sanguineClayBricksBlock.defaultBlockState();
+        BlockState tuffSupport = Blocks.TUFF.defaultBlockState();
         BlockState blueIce = Blocks.BLUE_ICE.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
@@ -157,7 +157,7 @@ public class SanguineIceShelfFeature extends Feature<NoneFeatureConfiguration> {
                 // 1. Dress underwater sand/gravel/sediment beneath (1..4 blocks deep) into Red Clay Sand
                 dressSeabedIntoRedClaySand(
                         level, cursor, bx, bz, waterTopY, random,
-                        redClaySandBlock, redClaySand, sanguineClayBricks, sanguineIceBlock
+                        redClaySandBlock, redClaySand, tuffSupport, sanguineIceBlock
                 );
 
                 cursor.set(bx, waterTopY, bz);
@@ -300,7 +300,7 @@ public class SanguineIceShelfFeature extends Feature<NoneFeatureConfiguration> {
             RandomSource random,
             Block redClaySandBlock,
             BlockState redClaySand,
-            BlockState sanguineClayBricks,
+            BlockState tuffSupport,
             Block sanguineIceBlock
     ) {
         int minSearchY = Math.max(level.getMinY() + 3, waterTopY - 12);
@@ -325,14 +325,14 @@ public class SanguineIceShelfFeature extends Feature<NoneFeatureConfiguration> {
         int dressDepth = 1 + random.nextInt(4); // 1..4 blocks deep
         int bottomDressY = Math.max(level.getMinY() + 2, seabedTopY - dressDepth + 1);
 
-        // Ensure solid block immediately beneath bottomDressY so Red Clay Sand never falls into caves
+        // Ensure solid natural rock immediately beneath bottomDressY so Red Clay Sand never falls into caves
         cursor.set(bx, bottomDressY - 1, bz);
         BlockState belowBottom = level.getBlockState(cursor);
         if (belowBottom.isAir()
                 || belowBottom.is(Blocks.WATER)
                 || belowBottom.getFluidState().getType() == Fluids.WATER
                 || belowBottom.canBeReplaced()) {
-            level.setBlock(cursor, sanguineClayBricks, 2);
+            level.setBlock(cursor, tuffSupport, 2);
         }
 
         for (int wy = bottomDressY; wy <= seabedTopY; wy++) {

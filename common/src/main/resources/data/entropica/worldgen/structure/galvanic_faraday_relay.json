@@ -1,0 +1,7 @@
+{
+  "type": "entropica:galvanic_faraday_relay",
+  "biomes": "#entropica:has_structure/galvanic_faraday_relay",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

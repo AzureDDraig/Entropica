@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "entropica:item/cloud_plume_jackalope_spawn_egg"
+  }
+}

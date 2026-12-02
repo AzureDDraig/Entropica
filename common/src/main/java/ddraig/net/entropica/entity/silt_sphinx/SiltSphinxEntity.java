@@ -101,8 +101,8 @@ public class SiltSphinxEntity extends Monster {
             SynchedEntityData.defineId(SiltSphinxEntity.class, EntityDataSerializers.INT);
 
     private static final byte EVENT_ATTACK = 4;
-    private static final byte EVENT_AWAKEN = 63;
-    private static final byte EVENT_RETURN_DORMANT = 64;
+    private static final byte EVENT_AWAKEN = 73;
+    private static final byte EVENT_RETURN_DORMANT = 74;
 
     private static final int ATTACK_DURATION_TICKS = 34;         // 1.7s animation
     private static final int AWAKEN_DURATION_TICKS = 44;         // 2.2s animation

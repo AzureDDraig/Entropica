@@ -56,6 +56,10 @@ public final class BarrowCombatHandler {
             Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath("entropica", "barrow_mound_tundra")
     );
+    private static final ResourceKey<Biome> FROST_TOMB_BARROW_KEY = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath("entropica", "frost_tomb_barrow")
+    );
 
     private static final ThreadLocal<Boolean> REENTRANT_BARROW_HURT = ThreadLocal.withInitial(() -> false);
     private static final Map<UUID, Integer> GRAVE_MOSS_STILL_TICKS = new ConcurrentHashMap<>();
@@ -167,13 +171,14 @@ public final class BarrowCombatHandler {
                 return EventResult.interruptFalse();
             }
 
-            // 3b. Necrotic Cold: Undead melee attacks inside Barrow-Mound Tundra inflict Slowness I (60t)
+            // 3b. Necrotic Cold: Undead melee attacks inside Barrow-Mound Tundra or Frost-Tomb Barrow inflict Slowness I (60t)
             if (!source.is(DamageTypeTags.IS_PROJECTILE)) {
                 Entity direct = source.getDirectEntity();
                 if (direct instanceof LivingEntity directAttacker
                         && directAttacker != entity
                         && directAttacker.getType().is(EntityTypeTags.UNDEAD)
-                        && serverLevel.getBiome(entity.blockPosition()).is(BARROW_MOUND_TUNDRA_KEY)) {
+                        && (serverLevel.getBiome(entity.blockPosition()).is(BARROW_MOUND_TUNDRA_KEY)
+                            || serverLevel.getBiome(entity.blockPosition()).is(FROST_TOMB_BARROW_KEY))) {
                     entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0), directAttacker);
                 }
             }

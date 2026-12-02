@@ -5,7 +5,9 @@ import ddraig.net.entropica.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,16 +36,54 @@ import java.util.function.Consumer;
 public class CopperSiltSieveItem extends Item {
     public static final int COOLDOWN_TICKS = 8;
 
+    private static final ResourceLocation WIND_SCOURED_LOESS_ID =
+            ResourceLocation.fromNamespaceAndPath("entropica", "wind_scoured_loess");
+    private static final ResourceLocation ABRASIVE_GRIT_DRIFT_ID =
+            ResourceLocation.fromNamespaceAndPath("entropica", "abrasive_grit_drift");
+    private static final ResourceLocation SCOURED_GRIT_SHARD_ID =
+            ResourceLocation.fromNamespaceAndPath("entropica", "scoured_grit_shard");
+    private static final ResourceLocation STARLIT_TAIGA_LOAM_ID =
+            ResourceLocation.fromNamespaceAndPath("entropica", "starlit_taiga_loam");
+
     public CopperSiltSieveItem(Properties properties) {
         super(properties.stacksTo(1).durability(128));
     }
 
+    public static boolean isAlpineGritOrLoess(BlockState state) {
+        if (state == null) {
+            return false;
+        }
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return WIND_SCOURED_LOESS_ID.equals(blockId) || ABRASIVE_GRIT_DRIFT_ID.equals(blockId);
+    }
+
+    public static boolean isStarlitTaigaLoam(BlockState state) {
+        if (state == null) {
+            return false;
+        }
+        return STARLIT_TAIGA_LOAM_ID.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+    }
+
+    private static final ResourceLocation GREY_SAND_ID =
+            ResourceLocation.fromNamespaceAndPath("entropica", "grey_sand");
+    private static final ResourceLocation QUARTZ_RUBBLE_ID =
+            ResourceLocation.fromNamespaceAndPath("entropica", "quartz_rubble");
+    private static final ResourceLocation COARSE_GRAVEL_ID =
+            ResourceLocation.fromNamespaceAndPath("entropica", "coarse_gravel");
+
     public static boolean isSiftable(BlockState state) {
-        return (ModBlocks.GREY_SAND.isBound() && state.is(ModBlocks.GREY_SAND.get()))
+        if (state == null) {
+            return false;
+        }
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return GREY_SAND_ID.equals(blockId)
+                || QUARTZ_RUBBLE_ID.equals(blockId)
+                || COARSE_GRAVEL_ID.equals(blockId)
+                || isAlpineGritOrLoess(state)
+                || isStarlitTaigaLoam(state)
                 || state.is(Blocks.SAND)
                 || state.is(Blocks.RED_SAND)
-                || state.is(Blocks.GRAVEL)
-                || (ModBlocks.COARSE_GRAVEL.isBound() && state.is(ModBlocks.COARSE_GRAVEL.get()));
+                || state.is(Blocks.GRAVEL);
     }
 
     public static Item rollSiftedMineral(RandomSource random, boolean isGreySand) {
@@ -89,13 +129,19 @@ public class CopperSiltSieveItem extends Item {
 
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
             boolean isGreySand = ModBlocks.GREY_SAND.isBound() && state.is(ModBlocks.GREY_SAND.get());
+            boolean isQuartzRubble = ModBlocks.QUARTZ_RUBBLE.isBound() && state.is(ModBlocks.QUARTZ_RUBBLE.get());
+            boolean isAlpineGrit = isAlpineGritOrLoess(state);
+            boolean isStarlitLoam = isStarlitTaigaLoam(state);
 
             serverLevel.levelEvent(2001, pos, Block.getId(state));
             serverLevel.removeBlock(pos, false);
 
             serverLevel.playSound(null, pos, SoundEvents.SAND_STEP, SoundSource.BLOCKS, 0.85F, 1.0F);
             serverLevel.playSound(null, pos, SoundEvents.BRUSH_SAND_COMPLETED, SoundSource.BLOCKS, 0.9F, 1.1F);
-            serverLevel.sendParticles(ParticleTypes.ASH,
+            if (isQuartzRubble || isAlpineGrit || isStarlitLoam) {
+                serverLevel.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.75F, 1.3F);
+            }
+            serverLevel.sendParticles(isStarlitLoam ? ParticleTypes.END_ROD : ParticleTypes.ASH,
                     pos.getX() + 0.5D, pos.getY() + 0.55D, pos.getZ() + 0.5D,
                     8, 0.25D, 0.2D, 0.25D, 0.02D);
 
@@ -104,36 +150,69 @@ public class CopperSiltSieveItem extends Item {
                 stack.hurtAndBreak(1, player, ctx.getHand());
             }
 
-            int drops = serverLevel.random.nextFloat() < (isGreySand ? 0.65F : 0.35F) ? 2 : 1;
-            for (int i = 0; i < drops; i++) {
-                Item reward = rollSiftedMineral(serverLevel.random, isGreySand);
-                ItemEntity itemEntity = new ItemEntity(
-                        serverLevel,
-                        pos.getX() + 0.5D,
-                        pos.getY() + 0.65D,
-                        pos.getZ() + 0.5D,
-                        new ItemStack(reward)
-                );
-                itemEntity.setDeltaMovement(
-                        (serverLevel.random.nextDouble() - 0.5D) * 0.12D,
-                        0.18D + serverLevel.random.nextDouble() * 0.08D,
-                        (serverLevel.random.nextDouble() - 0.5D) * 0.12D
-                );
-                itemEntity.setDefaultPickUpDelay();
-                serverLevel.addFreshEntity(itemEntity);
+            if (isStarlitLoam) {
+                Item stardust = ModItems.STARDUST_FRAGMENT.isBound() ? ModItems.STARDUST_FRAGMENT.get() : Items.AMETHYST_SHARD;
+                spawnSiftedStack(serverLevel, pos, new ItemStack(stardust, 1 + serverLevel.random.nextInt(2)));
+                if (serverLevel.random.nextFloat() < 0.30F) {
+                    spawnSiftedStack(serverLevel, pos, new ItemStack(Items.QUARTZ, 1));
+                }
+            } else if (isAlpineGrit) {
+                Item shardItem = BuiltInRegistries.ITEM.getOptional(SCOURED_GRIT_SHARD_ID).orElse(Items.QUARTZ);
+                int shardCount = 1 + serverLevel.random.nextInt(2);
+                spawnSiftedStack(serverLevel, pos, new ItemStack(shardItem, shardCount));
+                if (serverLevel.random.nextFloat() < 0.40F) {
+                    spawnSiftedStack(serverLevel, pos, new ItemStack(Items.QUARTZ, 1));
+                }
+                if (serverLevel.random.nextFloat() < 0.25F && ModItems.AEGIS_QUARTZ.isBound()) {
+                    spawnSiftedStack(serverLevel, pos, new ItemStack(ModItems.AEGIS_QUARTZ.get(), 1));
+                }
+                if (serverLevel.random.nextFloat() < 0.20F && ModItems.DUST_CORE_SHARD.isBound()) {
+                    spawnSiftedStack(serverLevel, pos, new ItemStack(ModItems.DUST_CORE_SHARD.get(), 1));
+                }
+            } else if (isQuartzRubble) {
+                spawnSiftedStack(serverLevel, pos, new ItemStack(Items.QUARTZ, 2));
+                if (serverLevel.random.nextFloat() < 0.35F && ModItems.AEGIS_QUARTZ.isBound()) {
+                    spawnSiftedStack(serverLevel, pos, new ItemStack(ModItems.AEGIS_QUARTZ.get(), 1));
+                }
+                if (serverLevel.random.nextFloat() < 0.15F && ModItems.DUST_CORE_SHARD.isBound()) {
+                    spawnSiftedStack(serverLevel, pos, new ItemStack(ModItems.DUST_CORE_SHARD.get(), 1));
+                }
+            } else {
+                int drops = serverLevel.random.nextFloat() < (isGreySand ? 0.65F : 0.35F) ? 2 : 1;
+                for (int i = 0; i < drops; i++) {
+                    Item reward = rollSiftedMineral(serverLevel.random, isGreySand);
+                    spawnSiftedStack(serverLevel, pos, new ItemStack(reward));
+                }
             }
         }
 
         return InteractionResult.SUCCESS;
     }
 
+    private static void spawnSiftedStack(ServerLevel serverLevel, BlockPos pos, ItemStack rewardStack) {
+        ItemEntity itemEntity = new ItemEntity(
+                serverLevel,
+                pos.getX() + 0.5D,
+                pos.getY() + 0.65D,
+                pos.getZ() + 0.5D,
+                rewardStack
+        );
+        itemEntity.setDeltaMovement(
+                (serverLevel.random.nextDouble() - 0.5D) * 0.12D,
+                0.18D + serverLevel.random.nextDouble() * 0.08D,
+                (serverLevel.random.nextDouble() - 0.5D) * 0.12D
+        );
+        itemEntity.setDefaultPickUpDelay();
+        serverLevel.addFreshEntity(itemEntity);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
-        tooltipComponents.accept(Component.literal("Use on Sand/Gravel: Sifts 1-2 mineral drops from Sand, Gravel, or Grey Sand.")
+        tooltipComponents.accept(Component.literal("Use on Sand/Gravel/Rubble/Loess: Sifts mineral drops from Sand, Gravel, Grey Sand, Quartz Rubble, or Alpine Loess & Grit.")
                 .withStyle(ChatFormatting.GOLD));
-        tooltipComponents.accept(Component.literal("Rich Silt: Grey Sand yields higher chances of metals, Quartz, Dust-Core Shards, and Emeralds.")
+        tooltipComponents.accept(Component.literal("Rich Yields: Grey Sand yields metals & Dust-Core Shards; Quartz Rubble yields 2x Quartz; Alpine Loess & Grit yield Scoured Grit-Shards.")
                 .withStyle(ChatFormatting.AQUA));
     }
 }

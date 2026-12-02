@@ -2,6 +2,7 @@ package ddraig.net.entropica.spell.mutation.element;
 
 import ddraig.net.entropica.api.EssenceType;
 import ddraig.net.entropica.client.particle.TimedTintableParticleOption;
+import ddraig.net.entropica.entity.SpellEidolonEntity;
 import ddraig.net.entropica.entity.projectile.SpellProjectileEntity;
 import ddraig.net.entropica.network.SpellVfxEventPayload;
 import ddraig.net.entropica.registry.ModEffects;
@@ -61,6 +62,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -72,19 +74,19 @@ import java.util.UUID;
  *     <li><b>Section 1.7 Stealth Assassination</b>: Suppresses all cast/flight/impact sound and bright light
  *     flashes; striking unaware mobs deals full damage without alerting nearby pack mates.</li>
  *     <li><b>Projectile</b>: <i>Shadow Snare Missile</i> — silent, light-absorbing zero-drop obsidian needle
- *     ({@code #211A21}) that pierces through entire lines of targets, physically pinning each victim's shadow
- *     to the floor with 6 3D obsidian stakes for 2.0 seconds (40 ticks) and dealing Umbral Materia damage
- *     (+1 vs Radiant, -1 vs Void).</li>
+ *     ({@code #211A21}) that pierces through entire lines of targets, physically pinning each non-boss victim's shadow
+ *     to the floor with 6 3D obsidian stakes for 2.0 seconds (40 ticks) (slowing/anchoring bosses) and dealing
+ *     Umbral Materia damage (+1 vs Radiant, -1 vs Void) when Harm is not separately slotted.</li>
  *     <li><b>Beam</b>: <i>Abyssal Shadow Lance</i> — continuous light-absorbing smoky black beam (rigid ray or
- *     45° locking tether) with inward-draining twilight eclipse rings that blinds and silences enemies held in
+ *     45° locking tether) with inward-draining twilight eclipse rings that blinds, darkens, and silences enemies held in
  *     its path, drains all outgoing attack strength (melee, ranged, and magic) by 30%, and deals continuous
  *     Umbral Materia damage (+1 vs Radiant).</li>
- *     <li><b>Radial Burst</b>: <i>Smoke Veil Shockwave</i> — detonates in a completely silent, expanding 6-block+
- *     dome of dense black umbral mist, dealing linear-falloff Umbral Materia damage, blinding all enemies,
- *     completely wiping mob aggro, and rendering the caster Invisible for 4.0 seconds (80 ticks).</li>
+ *     <li><b>Radial Burst</b>: <i>Smoke Veil Shockwave</i> — detonates in a completely silent, expanding circular 6-block+
+ *     dome of dense black umbral mist, dealing linear-falloff Umbral Materia damage, blinding and darkening enemies,
+ *     wiping mob aggro across 10m+, and rendering the caster Invisible for 4.0 seconds (80 ticks).</li>
  *     <li><b>Touch / Strike</b>: <i>Umbral Shroud Cloaking</i> — converts melee strike to pure Umbral Materia
  *     damage (stacking held weapon Materia Advantage) with a 9-tooth 3D obsidian crescent slash; landing the hit
- *     cloaks the player in shadowy mist, granting 2.0 seconds of Invisibility and dropping active mob aggro.</li>
+ *     inflicts 2.25s target Blindness, grants 2.0s caster Invisibility, and drops active mob aggro.</li>
  *     <li><b>Aura / Self</b>: <i>Shroud of Silence &amp; Stealth</i> — registers defense as Umbral (+1 vs Radiant
  *     -&gt; 50% damage, -1 vs Void -&gt; 150% damage), suppresses 100% of acoustic {@code GameEvent} vibrations
  *     (completely undetectable to Sculk Sensors, Calibrated Sculk Sensors, Sculk Shriekers, and Wardens), reduces
@@ -92,25 +94,26 @@ import java.util.UUID;
  *     mist that blinds enemies who step too close.</li>
  *     <li><b>Glyph / Trap</b>: <i>Void-Blind Mine</i> — 1.0s arming delay, 10m (or Tier 5+ indefinite) lifetime,
  *     50% Sneak-Right-Click disarm refund, and Single-Use / Repeating Sentry support; detonates silently in black
- *     smoke that wipes the aggro table of all mobs in an 8-block radius so they lose target and wander aimlessly.</li>
- *     <li><b>Cone / Spray</b>: <i>Shadow Dart Fan</i> — fires a silent 60° arc of 20 3D dark obsidian needles
+ *     smoke that inflicts 5.0s Blindness &amp; Darkness and wipes mob aggro in a circular 8-block radius.</li>
+ *     <li><b>Cone / Spray</b>: <i>Shadow Dart Fan</i> — fires a silent exact 60° arc of 20 3D dark obsidian needles
  *     that stick into struck mobs, cutting their movement speed by an exact 50% and dealing Umbral Materia damage.</li>
- *     <li><b>Rain / Skyfall</b>: <i>Black Rain of Obfuscation</i> — cave-ceiling-adaptive brooding 16-block umbral
- *     eclipse storm raining 32 dark 3D umbral droplets over 6.0 seconds (120 ticks), repeatedly battering enemies
- *     with Umbral Materia damage (+1 vs Radiant), blinding targets, and dropping mob aggro across the entire storm.</li>
+ *     <li><b>Rain / Skyfall</b>: <i>Black Rain of Obfuscation</i> — cave-ceiling-adaptive brooding umbral eclipse storm
+ *     scaling from 6.0s / 16.0m at Tier 1 up to 13.2s / 23.2m at Tier 10, battering enemies with Umbral Materia damage,
+ *     blinding &amp; darkening targets, wiping storm aggro, and stripping Glowing/reveal from allies inside.</li>
  *     <li><b>Summon / Eidolon</b>: <i>Shadow Stalker Suite</i> ({@code #211A21}) — silent triad: indoor ceiling-stalking
- *     Agent pouncing downward for stealth ambushes, 16-block dark-spawn-suppressing Sentry obelisk, and live
- *     equipment-copying Decoy mirage.</li>
+ *     Agent pouncing downward for stealth ambushes, 16-block hostile-Enemy-spawn-suppressing Sentry obelisk, and live
+ *     equipment-copying Decoy mirage that draws and holds mob aggro off the caster.</li>
  *     <li><b>Flow (Chains)</b>: <i>Silent Shadow Chains</i> — leaps along completely silent, invisible shadow
- *     threads, binding chained victims together so 25% of damage dealt to any one echoes across all others.</li>
- *     <li><b>Blink / Step</b>: <i>Shadow-Step</i> — silently teleports the caster from shadow to shadow with
- *     extended dark-zone reach and zero sound or arrival particles.</li>
- *     <li><b>Transmute / Break</b>: <i>Nocturnal Darkening</i> — heat-free conversion of vibrant blocks and
- *     dropped item stacks (with up to 30% bulk fuel discount &amp; strict container protection) into darkened
- *     variants (Dark Oak, Blackstone, Tinted Glass, Soul Torches/Lanterns/Campfires, Charcoal).</li>
- *     <li><b>Affliction</b>: <i>Sensory Void Hex</i> — persistent milk-immune pitch-black curse inflicting total
- *     Blindness, Slowness II, and silencing mob alerts/spellcasting; triggers <i>Vulnerable Darkness</i> on
- *     cursed players (+25% hostile attack damage &amp; Speed I within 16 blocks).</li>
+ *     threads, binding chained victims together so an exact 25% of damage dealt to any one echoes across all others.</li>
+ *     <li><b>Blink / Step</b>: <i>Shadow-Step</i> — silently teleports the caster in any light with a +35%–50% range
+ *     boost in dim shadows (&lt;= 9), zero sound or arrival particles, 2.5s–4.75s Invisibility, and 9m departure aggro drop.</li>
+ *     <li><b>Transmute</b>: <i>Nocturnal Darkening</i> — heat-free conversion of vibrant blocks and dropped item stacks
+ *     (with up to 30% bulk fuel discount &amp; strict container protection) into darkened variants (Dark Oak, 1:1 Charcoal
+ *     from Dark Oak logs, Blackstone, Soul Soil, Smooth Basalt, Tinted Glass, Soul lights, Black wool/terracotta/candles,
+ *     and Crying Obsidian).</li>
+ *     <li><b>Affliction</b>: <i>Sensory Void Hex</i> — immediate milk-immune pitch-black curse (0 tick damage) inflicting
+ *     Blindness, Darkness, Silence, and Slowness II / III / IV; triggers <i>Vulnerable Darkness</i> on cursed players
+ *     (16m hostile Speed I &amp; +25% / +35% / +50% monster attack damage across Levels I–III).</li>
  * </ul>
  */
 public final class UmbralSpellMutationHandler implements MateriaPartMutationHandler {
@@ -120,17 +123,16 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
     /** Twilight umbral-eclipse violet rim accent ({@code #8F5CFF}). */
     public static final int ECLIPSE_VIOLET_HEX_COLOR = 0x8F5CFF;
 
+    /** Exact cosine of the 30-degree half-angle for a canonical 60-degree Shadow Dart Fan ({@code cos(30°) = 0.8660254D}). */
+    public static final double SHADOW_DART_CONE_HALF_ANGLE_COS = Math.cos(Math.toRadians(30.0D));
+
     private static final int VFX_SHADOW_SNARE_TICKS = 48;
     private static final int VFX_SHADOW_LANCE_TICKS = 16;
     private static final int VFX_SMOKE_VEIL_TICKS = 64;
     private static final int VFX_CLOAKING_SLASH_TICKS = 52;
     private static final int VFX_VOID_BLIND_TICKS = 64;
     private static final int VFX_SHADOW_DART_CONE_TICKS = 54;
-    private static final int VFX_BLACK_RAIN_TICKS = 132;
     private static final int VFX_SHADOW_SUMMON_TICKS = 54;
-
-    private static final String TAG_REPEATING_PULSES_LEFT = "SpellUmbralMinePulsesLeft";
-    private static final String TAG_REPEATING_COOLDOWN_UNTIL = "SpellUmbralMineCooldownUntil";
 
     @Override
     public EssenceType materiaType() {
@@ -138,10 +140,18 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
     }
 
     @Override
-    public String resolveFlowTitle(SpellFlowModifier flow) {
+    public @Nullable String resolveFlowTitle(SpellFlowModifier flow) {
         return switch (flow) {
             case CHAIN_LEAP -> "Silent Shadow Chains";
-            default -> "Shadow Eclipse " + flow.getDisplayName();
+            default -> null;
+        };
+    }
+
+    @Override
+    public @Nullable String resolveFlowDescription(SpellFlowModifier flow) {
+        return switch (flow) {
+            case CHAIN_LEAP -> "Silent Shadow Chains: Leaps silently along invisible shadow threads with zero sound or bright arc flashes, binding chained targets together so an exact 25% of damage dealt to any one echoes across all others.";
+            default -> null;
         };
     }
 
@@ -162,12 +172,40 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
     }
 
     @Override
-    public String resolveEffectTitle(SpellCoreEffect effect) {
+    public @Nullable String resolveFormDescription(SpellDeliveryForm form) {
+        return switch (form) {
+            case PROJECTILE -> "Shadow Snare Missile: Silent, light-absorbing obsidian needle (#211A21) flying razor-straight and piercing lines of foes (+1 vs Radiant, -1 vs Void), pinning non-boss shadows to the floor for 2.0s while slowing and anchoring bosses.";
+            case BEAM -> "Abyssal Shadow Lance: Silent smoky black beam (rigid ray or 45-degree locking tether) that blinds, darkens, silences, and drains target attack strength by 30% while dealing continuous Umbral Materia damage.";
+            case RADIAL_BURST -> "Smoke Veil Shockwave: Silent expanding circular 6m+ dome of dense black umbral mist inflicting Blindness and Darkness, wiping mob aggro across 10m+, and granting the caster 4.0s of clean Invisibility.";
+            case TOUCH_STRIKE -> "Umbral Shroud Cloaking: Converts the melee strike to pure Umbral Materia damage with held weapon synergy, inflicting 2.25s Blindness on struck foes while granting 2.0s caster Invisibility and dropping active mob aggro.";
+            case AURA -> "Shroud of Silence & Stealth: Registers defense as Umbral (0.50x incoming Radiant damage, 1.50x incoming Void damage), suppresses 100% of acoustic vibrations for Sculk and Wardens, cuts mob detection range by 60%, and blinds encroaching foes within 3m.";
+            case GLYPH -> "Void-Blind Mine: Silent disarmable proximity glyph (Single-Use or 3-pulse Repeating Sentry) that detonates in an 8m circular cloud of black smoke, wiping mob aggro and inflicting 5.0s Blindness and Darkness.";
+            case CONE -> "Shadow Dart Fan: Fires a silent exact 60-degree fan of dark obsidian needles that cut struck targets' movement speed by an exact 50% and deal Umbral Materia damage.";
+            case SKYFALL -> "Black Rain of Obfuscation: Cave-viable eclipse storm scaling from 6.0s / 16.0m at Tier 1 up to 13.2s / 23.2m at Tier 10, blinding and darkening foes, wiping storm aggro, and stripping Glowing/reveal from allies inside.";
+            case SUMMON_AGENT -> "Shadow Stalker (Agent): Shadow-black (#211A21) silent ceiling-stalking ambusher that pounces downward onto prey without alerting nearby pack mates.";
+            case SUMMON_SENTRY -> "Shadow Stalker (Sentry): Anchored shadow-black (#211A21) dark obelisk suppressing all natural hostile Enemy spawns within a 16-block sphere while sparing passive animals.";
+            case SUMMON_DECOY -> "Shadow Stalker (Decoy): Shadow-black (#211A21) equipment-copying mirage that draws and holds nearby hostile mob aggro off the caster.";
+        };
+    }
+
+    @Override
+    public @Nullable String resolveEffectTitle(SpellCoreEffect effect) {
         return switch (effect) {
             case BLINK -> "Shadow-Step";
-            case TRANSMUTE, BREAK -> "Nocturnal Darkening";
+            case TRANSMUTE -> "Nocturnal Darkening";
+            case BREAK -> null;
             case AFFLICTION -> "Sensory Void Hex";
             default -> "Umbral " + effect.getDisplayName();
+        };
+    }
+
+    @Override
+    public @Nullable String resolveEffectDescription(SpellCoreEffect effect) {
+        return switch (effect) {
+            case BLINK -> "Shadow-Step: Silent zero-particle teleport usable in any light with a +35%-50% range boost in dim shadows (light <= 9), granting 2.5s-4.75s clean Invisibility and a 9m departure aggro drop.";
+            case TRANSMUTE -> "Nocturnal Darkening: Heat-free conversion of vibrant blocks and dropped items (with up to 30% batch fuel discount) into darkened variants including Blackstone, Soul Soil, Smooth Basalt, Tinted Glass, Soul lights, Dark Oak, 1:1 Charcoal from Dark Oak logs, Black wool/terracotta/candles, and Crying Obsidian.";
+            case AFFLICTION -> "Sensory Void Hex: Immediate milk-immune pitch-black curse (0 tick damage) inflicting Blindness, Darkness, Silence, Slowness II / III / IV, and Vulnerable Darkness (16m monster Speed I + +25% / +35% / +50% attack damage across Levels I-III).";
+            default -> null;
         };
     }
 
@@ -184,9 +222,12 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             SpellAssembly spell,
             SubSpellSlot slot
     ) {
+        if (spell != null && spell.flowPart().flow() != SpellFlowModifier.CHAIN_LEAP) {
+            return;
+        }
         // Section 6.9 Silent Shadow Chains:
         // Jumps between targets along completely silent, invisible shadow threads (0 sound, 0 bright arc beam!),
-        // binding chained victims together so 25% of damage taken by any one echoes to all other chained mobs!
+        // binding chained victims together so an exact 25% of damage taken by any one echoes across chained targets!
         long now = level.getGameTime();
         long duration = 200L + spell.getEffectiveTier() * 20L;
         CompoundTag fromData = EntityHelper.getPersistentData(fromTarget);
@@ -260,23 +301,25 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
         if (!(hitEntity instanceof LivingEntity living) || !living.isAlive()) {
             return;
         }
-        if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                living, caster, spell.hasWardFriendlyFireSafeguard())) {
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+        if (isFriendlySummon(living, caster)
+                || (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
+                        living, caster, spell.hasWardFriendlyFireSafeguard()))) {
             return;
         }
 
         int tier = spell.getEffectiveTier();
         float potMult = spell.flawProfile().getPotencyMultiplier();
 
-        // Pin target's shadow to the floor for an exact 2.0 seconds (40 ticks) with 6 3D obsidian stakes (silent!)
+        // Pin non-boss target's shadow to the floor for an exact 2.0 seconds (40 ticks) (bosses receive Slowness + Inertial Anchor)
         pinEntityShadowToFloor(level, living, 40, tier);
 
-        if (!spell.prefix().enforcesZeroEntityHarm()) {
-            float snareDmg = slot.hasHarmVerb()
-                    ? ((1.8F + tier * 0.55F) * potMult)
-                    : ((3.4F + tier * 1.05F) * potMult);
+        if (!hasHarmEffect(spell, slot)) {
+            float snareDmg = (3.4F + tier * 1.05F) * potMult;
             SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(
-                    level, living, caster, snareDmg, false, true
+                    level, living, caster, snareDmg, false
             );
         }
     }
@@ -357,15 +400,21 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                 0.28F + tier * 0.02F, VFX_SHADOW_LANCE_TICKS, tier
         );
 
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+
+        boolean hasHarm = hasHarmEffect(spell, slot);
         float flawPot = spell.flawProfile().getPotencyMultiplier();
         Set<UUID> seen = new HashSet<>();
         for (LivingEntity hit : targets) {
             if (!hit.isAlive() || !seen.add(hit.getUUID())) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (isFriendlySummon(hit, caster)
+                    || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
                 continue;
             }
 
-            // 1. Blind & Silence enemies held in the path!
+            // 1. Blind, Darken & Silence enemies held in the path!
             hit.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 65, 0));
             hit.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 65, 0));
             SpellLingeringZoneManager.applyArcaneSilence(hit, 80);
@@ -375,11 +424,9 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             EntityHelper.getPersistentData(hit)
                     .putLong(SpellLingeringZoneManager.TAG_UMBRAL_WEAKENED_30_UNTIL, now + 80L);
 
-            // 3. Continuous Umbral Materia damage (+1 vs Radiant, -1 vs Void)!
-            if (!spell.prefix().enforcesZeroEntityHarm()) {
-                float lanceDmg = slot.hasHarmVerb()
-                        ? ((1.15F + tier * 0.35F) * apparatusPotency * flawPot)
-                        : ((1.95F + tier * 0.55F) * apparatusPotency * flawPot);
+            // 3. Standalone Umbral Materia damage (+1 vs Radiant, -1 vs Void) when Harm is not separately slotted!
+            if (!hasHarm) {
+                float lanceDmg = (1.95F + tier * 0.55F) * apparatusPotency * flawPot;
                 SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(level, hit, caster, lanceDmg, false);
             }
 
@@ -414,12 +461,14 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.9 Smoke Veil Shockwave:
-        // Completely silent, expanding cloud of dense black umbral mist in a 6-block+ radius,
-        // dealing Umbral Materia damage, blinding all enemies, dropping mob aggro completely,
+        // Completely silent, expanding circular cloud of dense black umbral mist in a 6-block+ radius,
+        // dealing Umbral Materia damage, blinding & darkening enemies, wiping mob aggro across 10m+,
         // and rendering the caster Invisible for 4.0 seconds (80 ticks)!
         int tier = spell.getEffectiveTier();
         double veilRadius = Math.max(6.0D, radius);
+        double veilRadiusSq = veilRadius * veilRadius;
         float flawPot = spell.flawProfile().getPotencyMultiplier();
+        boolean hasHarm = hasHarmEffect(spell, slot);
 
         // Broadcast 64-tick (3.2s) 3D expanding black umbral mist dome & 16 creeping smoke tendrils with ZERO sound!
         SpellWorldVfxManager.broadcast(
@@ -435,40 +484,45 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                 30, veilRadius * 0.42D, 0.50D, veilRadius * 0.42D, 0.020D
         );
 
-        AABB box = new AABB(
-                center.x - veilRadius, center.y - 2.5D, center.z - veilRadius,
-                center.x + veilRadius, center.y + 3.5D, center.z + veilRadius
-        );
-        long obfuscateUntil = level.getGameTime() + 60L;
-        for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            if (foe == caster) continue;
-            double dist = foe.position().distanceTo(center);
-            if (dist > veilRadius + 0.35D) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, spell.hasWardFriendlyFireSafeguard())) {
-                continue;
+        if (!spell.prefix().enforcesZeroEntityHarm()) {
+            AABB box = new AABB(
+                    center.x - veilRadius, center.y - 2.5D, center.z - veilRadius,
+                    center.x + veilRadius, center.y + 3.5D, center.z + veilRadius
+            );
+            long obfuscateUntil = level.getGameTime() + 60L;
+            for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
+                if (foe == caster || isFriendlySummon(foe, caster)) continue;
+                double dx = foe.getX() - center.x;
+                double dz = foe.getZ() - center.z;
+                double distSq = dx * dx + dz * dz;
+                if (distSq > veilRadiusSq) continue;
+                if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, spell.hasWardFriendlyFireSafeguard())) {
+                    continue;
+                }
+
+                double dist = Math.sqrt(distSq);
+                float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, veilRadius)) * 0.67D, 0.33D, 1.0D);
+                foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0));
+                foe.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0));
+                EntityHelper.getPersistentData(foe)
+                        .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, obfuscateUntil);
+
+                if (!hasHarm) {
+                    float burstDmg = (3.8F + tier * 1.15F) * apparatusPotency * flawPot * falloff;
+                    SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(
+                            level, foe, caster, burstDmg, false
+                    );
+                }
             }
 
-            float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, veilRadius)) * 0.67D, 0.33D, 1.0D);
-            foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0));
-            foe.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0));
-            EntityHelper.getPersistentData(foe)
-                    .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, obfuscateUntil);
-
-            if (!spell.prefix().enforcesZeroEntityHarm()) {
-                float burstDmg = slot.hasHarmVerb()
-                        ? ((2.0F + tier * 0.60F) * apparatusPotency * flawPot * falloff)
-                        : ((3.8F + tier * 1.15F) * apparatusPotency * flawPot * falloff);
-                SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(
-                        level, foe, caster, burstDmg, false, true
-                );
+            // Wipe mob aggro across the wider 10m+ smoke veil!
+            wipeMobAggroAround(level, center, Math.max(10.0D, veilRadius + 3.0D), true, caster);
+            if (caster.position().distanceToSqr(center) > 4.0D) {
+                wipeMobAggroAround(level, caster.position(), 10.0D, false, caster);
             }
         }
 
-        // Completely wipe mob aggro across the smoke veil & cloak caster in 4.0s particle-free Invisibility!
-        wipeMobAggroAround(level, center, Math.max(10.0D, veilRadius + 3.0D), true);
-        if (caster.position().distanceToSqr(center) > 4.0D) {
-            wipeMobAggroAround(level, caster.position(), 10.0D, false);
-        }
+        // Caster 4.0s particle-free Invisibility remains safe even on Utility spells!
         grantCleanShadowInvisibility(caster, 80);
     }
 
@@ -488,8 +542,8 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.9 Umbral Shroud Cloaking:
-        // Converts melee strike to pure Umbral Materia damage (stacking held weapon Materia Advantage);
-        // landing the hit cloaks the player in shadowy mist, granting 2.0s (40t) Invisibility & dropping active mob aggro!
+        // Melee strike converts to pure Umbral Materia damage (stacking held weapon Materia Advantage);
+        // landing the hit inflicts 2.25s (45t) target Blindness, grants 2.0s (40t) caster Invisibility & drops active mob aggro!
         int tier = spell.getEffectiveTier();
         Vec3 normDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
         double reach = Math.max(2.6D, SpellDeliveryForm.getCombatRadiusBlocks(SpellDeliveryForm.TOUCH_STRIKE, tier));
@@ -505,29 +559,23 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             return;
         }
 
-        float flawPot = spell.flawProfile().getPotencyMultiplier();
-        long obfuscateUntil = level.getGameTime() + 50L;
-
-        for (int i = 0; i < hitEntities.size(); i++) {
-            LivingEntity hit = hitEntities.get(i);
-            if (!hit.isAlive() || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                    hit, caster, spell.hasWardFriendlyFireSafeguard())) {
-                continue;
+        if (!spell.prefix().enforcesZeroEntityHarm()) {
+            long obfuscateUntil = level.getGameTime() + 50L;
+            for (LivingEntity hit : hitEntities) {
+                if (!hit.isAlive() || hit == caster || isFriendlySummon(hit, caster)
+                        || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
+                                hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+                    continue;
+                }
+                hit.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0));
+                EntityHelper.getPersistentData(hit)
+                        .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, obfuscateUntil);
             }
-            float cleaveScale = (i == 0) ? 1.0F : 0.50F;
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(
-                        level, hit, caster, (3.2F + tier * 0.90F) * apparatusPotency * flawPot * cleaveScale, true, true
-                );
-            }
-            hit.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0));
-            EntityHelper.getPersistentData(hit)
-                    .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, obfuscateUntil);
+            wipeMobAggroAround(level, caster.position(), 14.0D, false, caster);
         }
 
-        // Cloak caster in shadowy mist, grant 2.0s (40t) Invisibility, & drop active mob aggro!
+        // Cloak caster in shadowy mist & grant 2.0s (40t) Invisibility!
         grantCleanShadowInvisibility(caster, 40);
-        wipeMobAggroAround(level, caster.position(), 14.0D, false);
 
         level.sendParticles(ParticleTypes.SMOKE, caster.getX(), caster.getY(0.75D), caster.getZ(),
                 18, 0.42D, 0.55D, 0.42D, 0.018D);
@@ -572,7 +620,6 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                 caster.position().add(0.0D, 0.04D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D),
                 EssenceType.UMBRAL, null, 3.0F, 54, tier
         );
-        wipeMobAggroAround(level, caster.position(), 12.0D, false);
     }
 
     // =========================================================================
@@ -603,15 +650,13 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
         Vec3 snappedCenter = new Vec3(glyphCenter.x, surfaceBlock.getY() + 1.02D, glyphCenter.z);
         double sealRad = Math.max(2.0D, Math.min(3.4D, radius));
 
-        String subMode = slot.primaryEffect().subMode();
-        boolean repeatingSentry = subMode != null && (subMode.contains("repeat") || subMode.contains("sentry"));
-        CompoundTag casterTag = EntityHelper.getPersistentData(caster);
-        String pulseKey = TAG_REPEATING_PULSES_LEFT + "_" + level.getGameTime();
-        String cdKey = TAG_REPEATING_COOLDOWN_UNTIL + "_" + level.getGameTime();
-        if (repeatingSentry) {
-            casterTag.putInt(pulseKey, 3);
-            casterTag.putLong(cdKey, 0L);
-        }
+        String subMode = slot.formPart().subMode();
+        String formSub = subMode == null ? "" : subMode.toLowerCase(Locale.ROOT);
+        final boolean repeatingSentry = formSub.contains("repeat") || formSub.contains("sentry");
+        final int[] pulsesRemaining = {repeatingSentry ? 3 : 1};
+        final long[] cooldownUntilTick = {0L};
+        double trigRad = Math.max(2.15D, sealRad);
+        double trigRadSq = trigRad * trigRad;
 
         // Silent placement eclipse sigil visible to caster/allies, completely camouflaged to hostile mobs!
         SpellWorldVfxManager.broadcast(
@@ -637,22 +682,31 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
 
                     LivingEntity owner = zone.resolveCaster(srv);
                     long now = srv.getGameTime();
-                    if (repeatingSentry && owner != null) {
-                        long cdUntil = EntityHelper.getPersistentData(owner).getLong(cdKey).orElse(0L);
-                        if (now < cdUntil) return true;
+                    if (repeatingSentry && now < cooldownUntilTick[0]) {
+                        return true;
                     }
 
+                    boolean safeWard = zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard();
+                    boolean zeroHarm = zone.spell != null && zone.spell.prefix().enforcesZeroEntityHarm();
+
                     AABB trig = new AABB(
-                            zone.center.x - 2.15D, zone.center.y - 1.0D, zone.center.z - 2.15D,
-                            zone.center.x + 2.15D, zone.center.y + 2.4D, zone.center.z + 2.15D
+                            zone.center.x - trigRad, zone.center.y - 1.0D, zone.center.z - trigRad,
+                            zone.center.x + trigRad, zone.center.y + 2.4D, zone.center.z + trigRad
                     );
                     List<LivingEntity> stepped = srv.getEntitiesOfClass(
                             LivingEntity.class,
                             trig,
-                            e -> e.isAlive()
-                                    && e != owner
-                                    && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                            e, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard()))
+                            e -> {
+                                if (!e.isAlive() || e == owner) return false;
+                                if (isFriendlySummon(e, owner)) return false;
+                                if (owner != null && e.isAlliedTo(owner)) return false;
+                                if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, owner, safeWard)) {
+                                    return false;
+                                }
+                                double dx = e.getX() - zone.center.x;
+                                double dz = e.getZ() - zone.center.z;
+                                return (dx * dx + dz * dz) <= trigRadSq;
+                            }
                     );
                     if (stepped.isEmpty()) {
                         return true;
@@ -674,8 +728,10 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                             36, 3.0D, 0.70D, 3.0D, 0.025D
                     );
 
-                    // Wipe aggro table across the full 8.0-block radius & make mobs wander aimlessly!
-                    wipeMobAggroAround(srv, zone.center, 8.0D, true);
+                    // Wipe aggro table across the circular 8.0-block radius & make mobs wander aimlessly when harm is permitted!
+                    if (!zeroHarm) {
+                        wipeMobAggroAround(srv, zone.center, 8.0D, true, owner);
+                    }
                     long amnesiaUntil = now + (long) ((80 + tier * 8) * pulseScale);
 
                     AABB wipeBox = new AABB(
@@ -683,16 +739,19 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                             zone.center.x + 8.0D, zone.center.y + 4.5D, zone.center.z + 8.0D
                     );
                     for (LivingEntity victim : srv.getEntitiesOfClass(LivingEntity.class, wipeBox, LivingEntity::isAlive)) {
-                        if (victim == owner) continue;
-                        if (victim.position().distanceToSqr(zone.center) > 64.0D) continue;
-                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
-                                victim, owner, zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard())) {
+                        if (victim == owner || isFriendlySummon(victim, owner)) continue;
+                        double dx = victim.getX() - zone.center.x;
+                        double dz = victim.getZ() - zone.center.z;
+                        if ((dx * dx + dz * dz) > 64.0D) continue;
+                        if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(victim, owner, safeWard)) {
                             continue;
                         }
-                        victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, (int) (100 * pulseScale), 0));
-                        victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, (int) (100 * pulseScale), 0));
-                        EntityHelper.getPersistentData(victim)
-                                .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, amnesiaUntil);
+                        if (!zeroHarm) {
+                            victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, (int) (100 * pulseScale), 0));
+                            victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, (int) (100 * pulseScale), 0));
+                            EntityHelper.getPersistentData(victim)
+                                    .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, amnesiaUntil);
+                        }
 
                         if (zone.spell != null && zone.slot != null) {
                             SpellExecutionEngine.deliverSubSpellOnEntity(
@@ -702,16 +761,13 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                         }
                     }
 
-                    if (repeatingSentry && owner != null) {
-                        CompoundTag oTag = EntityHelper.getPersistentData(owner);
-                        int rem = oTag.getInt(pulseKey).orElse(1) - 1;
+                    if (repeatingSentry) {
+                        int rem = pulsesRemaining[0] - 1;
+                        pulsesRemaining[0] = rem;
                         if (rem > 0) {
-                            oTag.putInt(pulseKey, rem);
-                            oTag.putLong(cdKey, now + 40L); // 2.0s re-arm delay (Section 4.6)
+                            cooldownUntilTick[0] = now + 40L; // 2.0s re-arm delay (Section 4.6)
                             return true;
                         }
-                        oTag.remove(pulseKey);
-                        oTag.remove(cdKey);
                     }
                     return false;
                 }
@@ -736,7 +792,7 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.9 Shadow Dart Fan:
-        // Fires a silent 60° arc of 20 dark 3D obsidian needles sticking into mobs,
+        // Fires a silent exact 60° arc of 20 dark 3D obsidian needles sticking into mobs,
         // reducing their movement speed by an exact 50% and dealing Umbral Materia damage!
         int tier = spell.getEffectiveTier();
         Vec3 normDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
@@ -751,25 +807,34 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                 (float) effRange, VFX_SHADOW_DART_CONE_TICKS, tier
         );
 
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+
+        boolean hasHarm = hasHarmEffect(spell, slot);
         Set<UUID> seen = new HashSet<>();
-        List<LivingEntity> candidates = new ArrayList<>(hitTargets);
+        List<LivingEntity> candidates = new ArrayList<>();
+        for (LivingEntity hit : hitTargets) {
+            if (hit != null && hit.isAlive() && hit != caster && isInsideSixtyDegreeCone(origin, normDir, effRange, hit)) {
+                candidates.add(hit);
+            }
+        }
         AABB coneBox = caster.getBoundingBox().expandTowards(normDir.scale(effRange)).inflate(effRange * 0.55D);
         for (LivingEntity cand : level.getEntitiesOfClass(LivingEntity.class, coneBox, LivingEntity::isAlive)) {
             if (cand == caster) continue;
-            Vec3 to = cand.getBoundingBox().getCenter().subtract(origin);
-            double dist = to.length();
-            if (dist <= effRange + 0.4D && dist > 1.0E-4D && to.scale(1.0D / dist).dot(normDir) >= 0.50D) {
+            if (isInsideSixtyDegreeCone(origin, normDir, effRange, cand)) {
                 candidates.add(cand);
             }
         }
 
         for (LivingEntity hit : candidates) {
             if (!hit.isAlive() || !seen.add(hit.getUUID())) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (isFriendlySummon(hit, caster)
+                    || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
                 continue;
             }
 
-            // Exact -50% movement speed reduction for 4.5s (90t) via Attributes.MOVEMENT_SPEED!
+            // Exact -50% movement speed reduction for 4.5s (90t) via Attributes.MOVEMENT_SPEED only!
             SpellCombatReactionEngine.applyTimedMovementSpeedSap(hit, level, 0.50D, 90L);
 
             // Visibly embed 3D dark obsidian needles into the struck mob's body!
@@ -780,12 +845,14 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                     EssenceType.UMBRAL, null, 0.92F, 46, tier
             );
 
-            if (!spell.prefix().enforcesZeroEntityHarm()) {
-                float dartDmg = slot.hasHarmVerb()
-                        ? ((1.8F + tier * 0.50F) * apparatusPotency * flawPot)
-                        : ((3.2F + tier * 0.95F) * apparatusPotency * flawPot);
+            if (!hasHarm) {
+                float dartDmg = (3.2F + tier * 0.95F) * apparatusPotency * flawPot;
                 SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(
-                        level, hit, caster, dartDmg, false, true
+                        level, hit, caster, dartDmg, false
+                );
+            } else if (!hitTargets.contains(hit)) {
+                SpellExecutionEngine.deliverSubSpellOnEntity(
+                        level, caster, hit, normDir, spell, slot, fallbackMateria, apparatusPotency
                 );
             }
         }
@@ -807,24 +874,25 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             float apparatusPotency
     ) {
         // Section 6.9 Black Rain of Obfuscation:
-        // Rains dark umbral droplets over 6.0 seconds (120t) across an entire 16-block radius (cave-ceiling adaptive!),
-        // repeatedly battering enemies with Umbral Materia damage (+1 vs Radiant, -1 vs Void),
-        // blinding all targets caught inside, and dropping mob aggro across the entire 16-block storm!
+        // Rains dark umbral droplets across a tier-scaled duration (120t / 6.0s at T1 -> 264t / 13.2s at T10)
+        // and tier-scaled circular radius (16.0m at T1 -> 23.2m at T10), cave-ceiling adaptive!
+        // Blinds & darkens foes, wipes storm aggro, deals Umbral Materia damage, and strips Glowing/reveal from allies inside!
         int tier = spell.getEffectiveTier();
-        double stormRad = Math.max(16.0D, radius);
+        int stormDurationTicks = resolveBlackRainDurationTicks(tier);
+        double stormRad = resolveBlackRainRadius(tier, radius);
         BlockPos surfacePos = findGroundSurfaceNear(level, BlockPos.containing(impactCenter));
         Vec3 anchoredCenter = new Vec3(impactCenter.x, surfacePos.getY() + 1.0D, impactCenter.z);
         double canopyClearance = probeOverheadClearance(level, BlockPos.containing(anchoredCenter), 9);
 
-        // Silent 132-tick (6.6s) brooding 16m eclipse storm-canopy & 32 falling 3D umbral shadow-droplets!
+        // Silent tier-synced brooding eclipse storm-canopy & 32 falling 3D umbral shadow-droplets!
         SpellWorldVfxManager.broadcast(
                 level, SpellVfxEventPayload.VFX_SKYFALL_PILLAR,
                 anchoredCenter, new Vec3(0.0D, -1.0D, 0.0D),
-                EssenceType.UMBRAL, null, (float) stormRad, VFX_BLACK_RAIN_TICKS, tier
+                EssenceType.UMBRAL, null, (float) stormRad, stormDurationTicks + 12, tier
         );
 
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                caster, anchoredCenter, stormRad, 120, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
+                caster, anchoredCenter, stormRad, stormDurationTicks, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
                 (srv, zone, elapsed) -> {
                     if (elapsed > zone.maxDurationTicks) return false;
 
@@ -839,11 +907,15 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                         );
                     }
 
-                    // Batter enemies, blind targets, & drop mob aggro across the entire 16-block storm every 15 ticks (8 waves over 6.0s)!
+                    // Batter enemies, blind/darken targets, wipe mob aggro, & cloak allies every 15 ticks!
                     if (elapsed % 15 == 0) {
                         LivingEntity owner = zone.resolveCaster(srv);
                         long now = srv.getGameTime();
-                        wipeMobAggroAround(srv, zone.center, zone.radius, true);
+                        boolean zeroHarm = zone.spell != null && zone.spell.prefix().enforcesZeroEntityHarm();
+                        boolean hasHarm = hasHarmEffect(zone.spell, zone.slot);
+                        if (!zeroHarm) {
+                            wipeMobAggroAround(srv, zone.center, zone.radius, true, owner);
+                        }
 
                         AABB area = new AABB(
                                 zone.center.x - zone.radius, zone.center.y - 3.0D, zone.center.z - zone.radius,
@@ -853,10 +925,12 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                         float flawPot = zone.spell != null ? zone.spell.flawProfile().getPotencyMultiplier() : 1.0F;
 
                         for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
-                            double dSq = Math.pow(v.getX() - zone.center.x, 2) + Math.pow(v.getZ() - zone.center.z, 2);
+                            double dx = v.getX() - zone.center.x;
+                            double dz = v.getZ() - zone.center.z;
+                            double dSq = dx * dx + dz * dz;
                             if (dSq > rSq) continue;
 
-                            if (v == owner || (owner != null && v.isAlliedTo(owner))) {
+                            if (v == owner || (owner != null && v.isAlliedTo(owner)) || isFriendlySummon(v, owner)) {
                                 // Cloak friendly caster/allies standing inside their own Black Rain!
                                 v.removeEffect(MobEffects.GLOWING);
                                 EntityHelper.getPersistentData(v).remove(SpellLingeringZoneManager.TAG_RADIANT_HALO_REVEAL_UNTIL);
@@ -870,16 +944,16 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                             double dist = Math.sqrt(dSq);
                             float falloff = (float) Mth.clamp(1.0D - (dist / Math.max(1.0D, zone.radius)) * 0.67D, 0.33D, 1.0D);
 
-                            v.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 55, 0));
-                            v.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 55, 0));
-                            EntityHelper.getPersistentData(v)
-                                    .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, now + 45L);
+                            if (!zeroHarm) {
+                                v.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 55, 0));
+                                v.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 55, 0));
+                                EntityHelper.getPersistentData(v)
+                                        .putLong(SpellLingeringZoneManager.TAG_UMBRAL_OBFUSCATED_UNTIL, now + 45L);
 
-                            if (zone.spell != null && !zone.spell.prefix().enforcesZeroEntityHarm()) {
-                                float rainDmg = (zone.slot != null && zone.slot.hasHarmVerb())
-                                        ? ((1.45F + tier * 0.45F) * zone.apparatusPotency * flawPot * falloff)
-                                        : ((2.15F + tier * 0.65F) * zone.apparatusPotency * flawPot * falloff);
-                                SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(srv, v, owner, rainDmg, false);
+                                if (!hasHarm) {
+                                    float rainDmg = (2.15F + tier * 0.65F) * zone.apparatusPotency * flawPot * falloff;
+                                    SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(srv, v, owner, rainDmg, false);
+                                }
                             }
                             if (zone.spell != null && zone.slot != null) {
                                 SpellExecutionEngine.deliverSubSpellOnEntity(
@@ -915,7 +989,7 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
         tag.putInt("SpellEidolonTintRGB", SHADOW_STALKER_HEX_COLOR);
         summonEntity.setSilent(true);
 
-        // Silent 54-tick 3D umbral shadow-pillar & aggro wipe around summon manifestation!
+        // Silent 54-tick 3D umbral shadow-pillar manifestation!
         SpellWorldVfxManager.broadcast(
                 level, SpellVfxEventPayload.VFX_SUMMON_PILLAR,
                 spawnPos, new Vec3(0.0D, 1.0D, 0.0D),
@@ -925,7 +999,35 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                 TimedTintableParticleOption.linear(ModParticles.TINTABLE_MIST.get(), SHADOW_STALKER_HEX_COLOR, 34, 1.25F, 0.14F),
                 spawnPos.x, spawnPos.y + 0.95D, spawnPos.z, 18, 0.45D, 0.55D, 0.45D, 0.015D
         );
-        wipeMobAggroAround(level, spawnPos, Math.max(8.0D, radius), false);
+
+        // Decoy mirage: drop nearby hostile mobs' aggro off caster ONLY and lock their target cleanly onto the Decoy!
+        if (summonEntity instanceof SpellEidolonEntity decoy
+                && decoy.getArchetype() == SpellEidolonEntity.TriadArchetype.DECOY) {
+            double tauntRadius = Math.max(12.0D, radius);
+            double tauntRadiusSq = tauntRadius * tauntRadius;
+            AABB tauntBox = new AABB(
+                    spawnPos.x - tauntRadius, spawnPos.y - 4.0D, spawnPos.z - tauntRadius,
+                    spawnPos.x + tauntRadius, spawnPos.y + 5.0D, spawnPos.z + tauntRadius
+            );
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, tauntBox, LivingEntity::isAlive)) {
+                if (mob == decoy || decoy.isFriendlyTo(mob)) continue;
+                if (mob.position().distanceToSqr(spawnPos) > tauntRadiusSq) continue;
+                if (mob instanceof Enemy || mob.getTarget() == caster || mob.getLastHurtByMob() == caster) {
+                    if (mob.getLastHurtByMob() == caster) {
+                        mob.setLastHurtByMob(decoy);
+                    }
+                    if (mob instanceof NeutralMob neutral && caster.getUUID().equals(neutral.getPersistentAngerTarget())) {
+                        neutral.setPersistentAngerTarget(decoy.getUUID());
+                    }
+                    if (mob instanceof Warden warden) {
+                        warden.clearAnger(caster);
+                        warden.increaseAngerAt(decoy, 80, true);
+                    }
+                    mob.setTarget(decoy);
+                    mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, decoy);
+                }
+            }
+        }
     }
 
     // =========================================================================
@@ -941,9 +1043,9 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             int potencyTier
     ) {
         // Section 6.9 Shadow-Step:
-        // Silently teleports the caster from one shadow into another with ZERO sound and ZERO arrival particles!
+        // Silently teleports the caster with ZERO sound and ZERO arrival particles, brief Invisibility, and 9m departure aggro drop!
         grantCleanShadowInvisibility(caster, 45 + potencyTier * 5);
-        wipeMobAggroAround(level, departurePos, 9.0D, false);
+        wipeMobAggroAround(level, departurePos, 9.0D, false, caster);
     }
 
     @Override
@@ -955,7 +1057,7 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             int potencyTier
     ) {
         // Section 5.5 & 6.9 Nocturnal Darkening:
-        // Converts vibrant materials into darkened variants (Dark Oak, Blackstone, Tinted Glass, Soul lights, Charcoal)
+        // Converts vibrant materials into darkened variants (Dark Oak, Blackstone, Tinted Glass, Soul lights, 1:1 Charcoal)
         // without heat, strictly preserving chests & containers!
         boolean didAny = false;
         AABB itemArea = new AABB(pos).inflate(2.25D);
@@ -973,7 +1075,7 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
         if (darkened != null) {
             if (darkened.isAir()) {
                 level.removeBlock(pos, false);
-                Block.popResource(level, pos, new ItemStack(Items.CHARCOAL, 2));
+                Block.popResource(level, pos, new ItemStack(Items.CHARCOAL, 1));
             } else {
                 level.setBlockAndUpdate(pos, darkened);
             }
@@ -1012,11 +1114,10 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
     @Override
     public boolean onPersistentHexTick(ServerLevel level, LivingEntity target, int potencyTier) {
         // Section 5.6 & 6.9 Sensory Void Hex:
-        // Persistent milk-immune pitch-black curse clinging until cleansed via Restoration / Radiant light magic
-        // or caster defeat; permanently inflicts total Blindness, Slowness II+, and silences all mob alerts & spellcasting!
-        // Player Hex Vector ("Vulnerable Darkness"): surrounding hostiles within 16m gain +25% attack damage & Speed I!
-        float mult = SpellCombatReactionEngine.getHexStackMultiplier(target);
-        int slowAmp = Math.min(3, 1 + (SpellCombatReactionEngine.getHexStackLevel(target) - 1));
+        // Immediate milk-immune pitch-black curse (0 tick damage) clinging until cleansed via Restoration / Radiant light magic
+        // or caster defeat; inflicts Blindness, Darkness, Slowness II / III / IV, and silences mob alerts & spellcasting!
+        // Player Hex Vector ("Vulnerable Darkness"): surrounding hostiles within 16m gain Speed I & +25% / +35% / +50% attack damage!
+        int slowAmp = resolveSensoryVoidSlownessAmplifier(SpellCombatReactionEngine.getHexStackLevel(target));
         target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 45, 0, true, false));
         target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0, true, false));
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, slowAmp, true, false));
@@ -1031,11 +1132,6 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
             }
         }
 
-        LivingEntity hexCaster = SpellCombatReactionEngine.resolveHexCaster(level, target);
-        SpellCombatReactionEngine.hurtWithUmbralMateriaAdvantage(
-                level, target, hexCaster, (1.15F + potencyTier * 0.50F) * mult, false
-        );
-
         level.sendParticles(
                 TimedTintableParticleOption.linear(ModParticles.TINTABLE_MIST.get(), SHADOW_STALKER_HEX_COLOR, 26, 1.15F, 0.14F),
                 target.getX(), target.getY(0.75D), target.getZ(),
@@ -1049,6 +1145,7 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
 
         if (target instanceof Player) {
             for (Mob m : level.getEntitiesOfClass(Mob.class, target.getBoundingBox().inflate(16.0D), LivingEntity::isAlive)) {
+                if (m instanceof SpellEidolonEntity eid && eid.isFriendlyTo(target)) continue;
                 if (!(m instanceof Enemy) && m.getTarget() != target) continue;
                 if (m.distanceToSqr(target) > 256.0D) continue;
                 m.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, 0, true, false));
@@ -1058,26 +1155,85 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
     }
 
     // =========================================================================
-    // PUBLIC UMBRAL STEALTH & SNARE HELPERS
+    // PUBLIC UMBRAL STEALTH, SKYFALL, TRANSMUTE & HEX HELPERS
     // =========================================================================
 
     /**
+     * Tier-scaled Black Rain of Obfuscation duration across Spell Tiers 1–10:
+     * {@code 120} ticks ({@code 6.0s}) at Tier 1 up to {@code 264} ticks ({@code 13.2s}) at Tier 10.
+     */
+    public static int resolveBlackRainDurationTicks(int tier) {
+        return 120 + (Math.clamp(tier, 1, 10) - 1) * 16;
+    }
+
+    /**
+     * Tier-scaled Black Rain of Obfuscation circular radius across Spell Tiers 1–10:
+     * {@code 16.0D} at Tier 1 up to {@code 23.2D} at Tier 10.
+     */
+    public static double resolveBlackRainRadius(int tier) {
+        return resolveBlackRainRadius(tier, 0.0D);
+    }
+
+    /**
+     * Tier-scaled Black Rain of Obfuscation circular radius across Spell Tiers 1–10:
+     * {@code 16.0D} at Tier 1 up to {@code 23.2D} at Tier 10 (or {@code baseRadius} if wider).
+     */
+    public static double resolveBlackRainRadius(int tier, double baseRadius) {
+        return Math.max(16.0D + (Math.clamp(tier, 1, 10) - 1) * 0.8D, baseRadius);
+    }
+
+    /**
+     * Sensory Void Hex Slowness amplifier across Hex Levels I–III ({@code stackCount} 1–3):
+     * {@code Slowness II} ({@code amp 1}), {@code Slowness III} ({@code amp 2}), {@code Slowness IV} ({@code amp 3}).
+     */
+    public static int resolveSensoryVoidSlownessAmplifier(int stackCount) {
+        return switch (Math.clamp(stackCount, 1, 3)) {
+            case 1 -> 1;
+            case 2 -> 2;
+            default -> 3;
+        };
+    }
+
+    /**
+     * Sensory Void Hex {@code Vulnerable Darkness} monster bonus damage multiplier across Hex Levels I–III:
+     * {@code 1.25F} ({@code +25%}), {@code 1.35F} ({@code +35%}), {@code 1.50F} ({@code +50%}).
+     */
+    public static float resolveVulnerableDarknessBonusMultiplier(int stackCount) {
+        return switch (Math.clamp(stackCount, 1, 3)) {
+            case 1 -> 1.25F;
+            case 2 -> 1.35F;
+            default -> 1.50F;
+        };
+    }
+
+    /**
+     * Returns {@code 1} Charcoal for placed Dark Oak Log / Dark Oak Wood / Stripped Dark Oak Log / Stripped Dark Oak Wood
+     * blocks ({@code 1:1} parity with dropped item Nocturnal Darkening), or {@code 0} otherwise.
+     */
+    public static int resolveDarkOakBlockCharcoalCount(BlockState state) {
+        if (state != null && (state.is(Blocks.DARK_OAK_LOG) || state.is(Blocks.DARK_OAK_WOOD)
+                || state.is(Blocks.STRIPPED_DARK_OAK_LOG) || state.is(Blocks.STRIPPED_DARK_OAK_WOOD))) {
+            return 1;
+        }
+        return 0;
+    }
+
+    /**
      * Pins {@code victim}'s shadow directly onto the floor for {@code durationTicks} (e.g. {@code 40t = 2.0s}),
-     * preventing horizontal movement and jumping while rendering 6 3D obsidian shadow-stakes around their feet.
+     * preventing horizontal movement and jumping on non-boss targets while bosses receive Slowness + Inertial Anchor.
      */
     public static void pinEntityShadowToFloor(ServerLevel level, LivingEntity victim, int durationTicks, int tier) {
         long until = level.getGameTime() + durationTicks;
-        CompoundTag data = EntityHelper.getPersistentData(victim);
-        data.putLong(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_UNTIL,
-                Math.max(until, data.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_UNTIL).orElse(0L)));
-        data.putDouble(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_X, victim.getX());
-        data.putDouble(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_Y, victim.getY());
-        data.putDouble(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_Z, victim.getZ());
-        data.putLong(SpellLingeringZoneManager.TAG_NO_JUMP_UNTIL, until);
-
         victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, durationTicks, 6));
         victim.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.INERTIAL_ANCHOR.get()), durationTicks, 0));
         if (!SpellCombatReactionEngine.isBossEntity(level, victim)) {
+            CompoundTag data = EntityHelper.getPersistentData(victim);
+            data.putLong(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_UNTIL,
+                    Math.max(until, data.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_UNTIL).orElse(0L)));
+            data.putDouble(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_X, victim.getX());
+            data.putDouble(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_Y, victim.getY());
+            data.putDouble(SpellLingeringZoneManager.TAG_UMBRAL_SNARE_Z, victim.getZ());
+            data.putLong(SpellLingeringZoneManager.TAG_NO_JUMP_UNTIL, until);
             SpellExecutionEngine.applySyncedMotion(victim, new Vec3(0.0D, Math.min(0.0D, victim.getDeltaMovement().y), 0.0D));
             if (victim instanceof Mob mob) {
                 mob.getNavigation().stop();
@@ -1095,9 +1251,20 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
 
     /**
      * Completely wipes active targets, hurt-by revenge memory, NeutralMob anger, Warden anger, and Brain attack memory
-     * across {@code radius}, optionally making disoriented PathfinderMobs wander aimlessly.
+     * across circular {@code radius} (while preserving any mob currently aggroed onto a {@link SpellEidolonEntity} Decoy),
+     * optionally making disoriented PathfinderMobs wander aimlessly.
      */
     public static void wipeMobAggroAround(ServerLevel level, Vec3 center, double radius, boolean wanderAimlessly) {
+        wipeMobAggroAround(level, center, radius, wanderAimlessly, null);
+    }
+
+    private static void wipeMobAggroAround(
+            ServerLevel level,
+            Vec3 center,
+            double radius,
+            boolean wanderAimlessly,
+            @Nullable LivingEntity protectedCaster
+    ) {
         AABB box = new AABB(
                 center.x - radius, center.y - 3.5D, center.z - radius,
                 center.x + radius, center.y + 4.5D, center.z + radius
@@ -1105,7 +1272,21 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
         double rSq = radius * radius;
         long amnesiaUntil = level.getGameTime() + (wanderAimlessly ? 60L : 35L);
         for (Mob mob : level.getEntitiesOfClass(Mob.class, box, LivingEntity::isAlive)) {
-            if (mob.position().distanceToSqr(center) > rSq) continue;
+            double dx = mob.getX() - center.x;
+            double dz = mob.getZ() - center.z;
+            if ((dx * dx + dz * dz) > rSq) continue;
+
+            // Never clear a mob whose current target is a SpellEidolonEntity DECOY!
+            if (mob.getTarget() instanceof SpellEidolonEntity targetEid
+                    && targetEid.getArchetype() == SpellEidolonEntity.TriadArchetype.DECOY) {
+                continue;
+            }
+            // Never wipe the caster's own friendly summons or protected allies!
+            if (isFriendlySummon(mob, protectedCaster)
+                    || (protectedCaster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(mob, protectedCaster, true))) {
+                continue;
+            }
+
             LivingEntity prevTarget = mob.getTarget();
             mob.setTarget(null);
             mob.setLastHurtByMob(null);
@@ -1141,6 +1322,36 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
     // =========================================================================
     // INTERNAL HELPERS
     // =========================================================================
+
+    private static boolean hasHarmEffect(@Nullable SpellAssembly spell, @Nullable SubSpellSlot slot) {
+        if (slot != null && slot.hasHarmVerb()) {
+            return true;
+        }
+        if (spell != null) {
+            for (SubSpellSlot s : spell.subSpells()) {
+                if (s.hasHarmVerb()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isFriendlySummon(LivingEntity entity, @Nullable LivingEntity caster) {
+        if (entity instanceof SpellEidolonEntity eid) {
+            return caster != null && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster));
+        }
+        return false;
+    }
+
+    private static boolean isInsideSixtyDegreeCone(Vec3 origin, Vec3 normDir, double maxRange, LivingEntity target) {
+        Vec3 toCenter = target.getBoundingBox().getCenter().subtract(origin);
+        double dist = toCenter.length();
+        if (dist <= 1.0E-4D || dist > maxRange + 0.35D) {
+            return false;
+        }
+        return toCenter.scale(1.0D / dist).dot(normDir) >= SHADOW_DART_CONE_HALF_ANGLE_COS;
+    }
 
     private static void grantCleanShadowInvisibility(LivingEntity entity, int durationTicks) {
         entity.removeEffect(MobEffects.GLOWING);
@@ -1213,7 +1424,7 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
         }
         if (state.is(Blocks.DARK_OAK_LOG) || state.is(Blocks.DARK_OAK_WOOD)
                 || state.is(Blocks.STRIPPED_DARK_OAK_LOG) || state.is(Blocks.STRIPPED_DARK_OAK_WOOD)) {
-            return Blocks.AIR.defaultBlockState(); // Pops 2 heat-free Charcoal in caller!
+            return Blocks.AIR.defaultBlockState(); // Pops 1 heat-free Charcoal (1:1 parity) in caller!
         }
         if (state.is(BlockTags.LOGS)) {
             BlockState darkOak = Blocks.DARK_OAK_LOG.defaultBlockState();
@@ -1284,7 +1495,7 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
     }
 
     @Nullable
-    private static ItemStack resolveDarkenedItemStack(ItemStack stack, int count) {
+    public static ItemStack resolveDarkenedItemStack(ItemStack stack, int count) {
         if (stack.is(Items.TORCH)) return new ItemStack(Items.SOUL_TORCH, count);
         if (stack.is(Items.LANTERN)) return new ItemStack(Items.SOUL_LANTERN, count);
         if (stack.is(Items.CAMPFIRE)) return new ItemStack(Items.SOUL_CAMPFIRE, count);
@@ -1294,8 +1505,15 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
                 || stack.is(Items.SANDSTONE) || stack.is(Items.RED_SANDSTONE)) {
             return new ItemStack(Items.BLACKSTONE, count);
         }
+        if (stack.is(Items.POLISHED_ANDESITE) || stack.is(Items.POLISHED_DIORITE) || stack.is(Items.POLISHED_GRANITE)
+                || stack.is(Items.SMOOTH_STONE)) {
+            return new ItemStack(Items.POLISHED_BLACKSTONE, count);
+        }
         if (stack.is(Items.STONE_BRICKS) || stack.is(Items.MOSSY_STONE_BRICKS) || stack.is(Items.CRACKED_STONE_BRICKS)) {
             return new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS, count);
+        }
+        if (stack.is(Items.CHISELED_STONE_BRICKS)) {
+            return new ItemStack(Items.CHISELED_POLISHED_BLACKSTONE, count);
         }
         if (stack.is(Items.SAND) || stack.is(Items.RED_SAND)) {
             return new ItemStack(Items.SOUL_SOIL, count);
@@ -1315,8 +1533,14 @@ public final class UmbralSpellMutationHandler implements MateriaPartMutationHand
         if (stack.is(ItemTags.WOOL) && !stack.is(Items.BLACK_WOOL)) {
             return new ItemStack(Items.BLACK_WOOL, count);
         }
+        if (stack.is(ItemTags.WOOL_CARPETS) && !stack.is(Items.BLACK_CARPET)) {
+            return new ItemStack(Items.BLACK_CARPET, count);
+        }
         if (stack.is(ItemTags.TERRACOTTA) && !stack.is(Items.BLACK_TERRACOTTA)) {
             return new ItemStack(Items.BLACK_TERRACOTTA, count);
+        }
+        if (stack.is(ItemTags.CANDLES) && !stack.is(Items.BLACK_CANDLE)) {
+            return new ItemStack(Items.BLACK_CANDLE, count);
         }
         if (stack.is(ItemTags.SAPLINGS) && !stack.is(Items.DARK_OAK_SAPLING)) {
             return new ItemStack(Items.DARK_OAK_SAPLING, count);

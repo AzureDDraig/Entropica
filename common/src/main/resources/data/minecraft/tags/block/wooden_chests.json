@@ -10,6 +10,21 @@
     "entropica:amber_chest",
     "entropica:rubber_chest",
     "entropica:silver_pine_chest",
-    "entropica:materia_echo_chest"
+    "entropica:materia_echo_chest",
+    "entropica:amber_pine_chest",
+    "entropica:barrow_pine_chest",
+    "entropica:bristlecone_pine_chest",
+    "entropica:astral_pine_chest",
+    "entropica:sanguine_pine_chest",
+    "entropica:aureate_pear_chest",
+    "entropica:blight_thorn_chest",
+    "entropica:sepulcher_yew_chest",
+    "entropica:auroral_maple_chest",
+    "entropica:eclipse_ebony_chest",
+    "entropica:zephyr_ash_chest",
+    "entropica:lagoon_banyan_chest",
+    "entropica:oasis_palm_chest",
+    "entropica:canyon_mesquite_chest",
+    "entropica:soulfire_ash_chest"
   ]
 }

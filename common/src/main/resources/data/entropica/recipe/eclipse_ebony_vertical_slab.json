@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P",
+    "P",
+    "P"
+  ],
+  "key": {
+    "P": "entropica:eclipse_ebony_planks"
+  },
+  "result": {
+    "count": 6,
+    "id": "entropica:eclipse_ebony_vertical_slab"
+  }
+}

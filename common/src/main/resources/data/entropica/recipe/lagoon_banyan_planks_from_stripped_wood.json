@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_lagoon_banyan_wood"
+  ],
+  "result": {
+    "id": "entropica:lagoon_banyan_planks",
+    "count": 4
+  }
+}

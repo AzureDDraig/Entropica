@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BEB",
+    "GHG",
+    "BTB"
+  ],
+  "key": {
+    "B": "entropica:chiseled_eclipse_basalt",
+    "E": "entropica:eidolite_ingot",
+    "G": "entropica:eclipse_glass_pane",
+    "H": "entropica:eclipse_ibex_horn",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "entropica:eclipse_ridge_lantern",
+    "count": 1
+  }
+}

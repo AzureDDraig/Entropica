@@ -84,6 +84,10 @@ public class EntropicaClient {
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_ICE.get(), ChunkSectionLayer.TRANSLUCENT);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.RED_ALGAE.get(), ChunkSectionLayer.CUTOUT);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.CRIMSON_TIDE_LANTERN.get(), ChunkSectionLayer.CUTOUT);
+
+            // Biome 27 (3.27 Luminous Crags) Cutout Render Layers
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLD_VEINED_AEGIS_CLUSTER.get(), ChunkSectionLayer.CUTOUT);
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.LUMINOUS_CRAG_LANTERN.get(), ChunkSectionLayer.CUTOUT);
         });
     }
 

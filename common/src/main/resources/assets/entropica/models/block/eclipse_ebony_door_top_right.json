@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right",
+  "textures": {
+    "bottom": "entropica:block/eclipse_ebony_door_bottom",
+    "top": "entropica:block/eclipse_ebony_door_top"
+  }
+}

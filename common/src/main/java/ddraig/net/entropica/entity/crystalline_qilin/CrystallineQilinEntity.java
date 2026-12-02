@@ -88,9 +88,9 @@ public class CrystallineQilinEntity extends PathfinderMob {
             SynchedEntityData.defineId(CrystallineQilinEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_ATTACK = 4;
-    private static final byte EVENT_LIGHT_REFRACT = 61;
-    private static final byte EVENT_HURT_FLINCH = 62;
-    private static final byte EVENT_DEATH_BUCKLE = 63;
+    private static final byte EVENT_LIGHT_REFRACT = 71;
+    private static final byte EVENT_HURT_FLINCH = 72;
+    private static final byte EVENT_DEATH_BUCKLE = 73;
 
     public static final int COMBAT_REFRACT_COOLDOWN_TICKS = 160;
     public static final int SCALE_SHED_COOLDOWN_TICKS = 1200;
@@ -133,7 +133,8 @@ public class CrystallineQilinEntity extends PathfinderMob {
                 .add(Attributes.ARMOR, 6.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.45D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
-                .add(Attributes.STEP_HEIGHT, 1.1D);
+                .add(Attributes.STEP_HEIGHT, 1.1D)
+                .add(Attributes.TEMPT_RANGE, 10.0D);
     }
 
     public static boolean isQilinOffering(ItemStack stack) {

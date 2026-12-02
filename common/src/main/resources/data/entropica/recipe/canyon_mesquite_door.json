@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PP",
+    "PP",
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:canyon_mesquite_planks"
+  },
+  "result": {
+    "count": 3,
+    "id": "entropica:canyon_mesquite_door"
+  }
+}

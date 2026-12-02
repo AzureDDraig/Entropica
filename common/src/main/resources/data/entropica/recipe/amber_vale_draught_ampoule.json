@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "amber_vale_draught_ampoule",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:pine_rosin_bead",
+    "entropica:silver_wintergreen",
+    "entropica:amber_nectar_bottle"
+  ],
+  "result": {
+    "id": "entropica:amber_vale_draught_ampoule",
+    "count": 1
+  }
+}

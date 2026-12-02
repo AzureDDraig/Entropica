@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MB",
+    "BM"
+  ],
+  "key": {
+    "M": "minecraft:mud",
+    "B": [
+      "entropica:barrow_moss",
+      "minecraft:moss_block"
+    ]
+  },
+  "result": {
+    "id": "entropica:rotten_peat",
+    "count": 4
+  }
+}

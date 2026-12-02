@@ -1,0 +1,7 @@
+{
+  "type": "entropica:boreal_peat_shieling",
+  "biomes": "#entropica:has_structure/boreal_peat_shieling",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

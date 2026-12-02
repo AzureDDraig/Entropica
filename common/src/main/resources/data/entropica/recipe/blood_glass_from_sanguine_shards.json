@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "entropica:sanguine_hematite_shard",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "GSG",
+    "S S",
+    "GSG"
+  ],
+  "result": {
+    "count": 4,
+    "id": "entropica:blood_glass"
+  }
+}

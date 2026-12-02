@@ -1,0 +1,7 @@
+{
+  "type": "entropica:warm_amber_spring_bathhouse",
+  "biomes": "#entropica:has_structure/warm_amber_spring_bathhouse",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

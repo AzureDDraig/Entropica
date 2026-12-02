@@ -1,8 +1,11 @@
 package ddraig.net.entropica.block.biome6;
 
 import com.mojang.serialization.MapCodec;
+import ddraig.net.entropica.block.biome22.GeyserSinterBlock;
+import ddraig.net.entropica.block.biome22.GeyserSpoutBlock;
 import ddraig.net.entropica.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -17,8 +20,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.MultifaceSpreadeableBlock;
 import net.minecraft.world.level.block.MultifaceSpreader;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -62,6 +68,46 @@ public class VaporWeaverLichenBlock extends MultifaceSpreadeableBlock implements
     @Override
     protected boolean propagatesSkylightDown(BlockState state) {
         return state.getFluidState().isEmpty();
+    }
+
+    public static boolean isAlpineGeothermalSubstrate(BlockState substrate) {
+        if (substrate == null || substrate.isAir()) {
+            return false;
+        }
+        return substrate.is(Blocks.TUFF)
+                || substrate.is(Blocks.CALCITE)
+                || GeyserSinterBlock.isSinterBlock(substrate)
+                || (ModBlocks.STEAMING_SPRING_STONE.isBound() && substrate.is(ModBlocks.STEAMING_SPRING_STONE.get()))
+                || (ModBlocks.SILVER_PINE_LOG.isBound() && substrate.is(ModBlocks.SILVER_PINE_LOG.get()))
+                || (ModBlocks.SILVER_PINE_WOOD.isBound() && substrate.is(ModBlocks.SILVER_PINE_WOOD.get()));
+    }
+
+    @Override
+    public boolean isValidStateForPlacement(BlockGetter level, BlockState state, BlockPos pos, Direction direction) {
+        if (!this.isFaceSupported(direction) || (state.is(this) && hasFace(state, direction))) {
+            return false;
+        }
+        BlockPos attachPos = pos.relative(direction);
+        BlockState attachState = level.getBlockState(attachPos);
+        return isAlpineGeothermalSubstrate(attachState)
+                || MultifaceBlock.canAttachTo(level, direction, attachPos, attachState);
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        boolean anyValid = false;
+        for (Direction dir : DIRECTIONS) {
+            if (hasFace(state, dir)) {
+                BlockPos attachPos = pos.relative(dir);
+                BlockState attachState = level.getBlockState(attachPos);
+                if (!isAlpineGeothermalSubstrate(attachState)
+                        && !MultifaceBlock.canAttachTo(level, dir, attachPos, attachState)) {
+                    return false;
+                }
+                anyValid = true;
+            }
+        }
+        return anyValid;
     }
 
     @Override
@@ -152,6 +198,11 @@ public class VaporWeaverLichenBlock extends MultifaceSpreadeableBlock implements
                 return true;
             }
             if (ModBlocks.STEAMING_SPRING_STONE.isBound() && st.is(ModBlocks.STEAMING_SPRING_STONE.get())) {
+                return true;
+            }
+            if (GeyserSinterBlock.isSinterBlock(st)
+                    || (ModBlocks.GEYSER_SPOUT.isBound() && st.is(ModBlocks.GEYSER_SPOUT.get()))
+                    || st.getBlock() instanceof GeyserSpoutBlock) {
                 return true;
             }
         }

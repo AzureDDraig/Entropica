@@ -23,6 +23,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -114,7 +115,8 @@ public class WindBaffleLanternBlock extends Block implements SimpleWaterloggedBl
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
             pulseCalmAura(serverLevel, pos);
             if (!serverLevel.getBlockTicks().hasScheduledTick(pos, this)) {
-                serverLevel.scheduleTick(pos, this, 40);
+                int delay = serverLevel.getNearestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 28.0D, false) != null ? 10 : 40;
+                serverLevel.scheduleTick(pos, this, delay);
             }
         }
     }
@@ -133,6 +135,9 @@ public class WindBaffleLanternBlock extends Block implements SimpleWaterloggedBl
         ACTIVE_LANTERNS.add(GlobalPos.of(level.dimension(), pos.immutable()));
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
             pulseCalmAura(serverLevel, pos);
+            if (!serverLevel.getBlockTicks().hasScheduledTick(pos, this)) {
+                serverLevel.scheduleTick(pos, this, 10);
+            }
             serverLevel.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.9F, 1.2F);
             serverLevel.playSound(null, pos, SoundEvents.LANTERN_HIT, SoundSource.BLOCKS, 0.7F, 1.1F);
             serverLevel.sendParticles(ParticleTypes.CLOUD,
@@ -149,7 +154,8 @@ public class WindBaffleLanternBlock extends Block implements SimpleWaterloggedBl
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         pulseCalmAura(level, pos);
         if (!level.getBlockTicks().hasScheduledTick(pos, this)) {
-            level.scheduleTick(pos, this, 40);
+            int delay = level.getNearestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 28.0D, false) != null ? 10 : 40;
+            level.scheduleTick(pos, this, delay);
         }
     }
 
@@ -159,7 +165,7 @@ public class WindBaffleLanternBlock extends Block implements SimpleWaterloggedBl
             pulseCalmAura(level, pos);
             if (level.getNearestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 28.0D, false) != null
                     && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-                level.scheduleTick(pos, this, 40);
+                level.scheduleTick(pos, this, 10);
             }
         }
     }
@@ -181,8 +187,32 @@ public class WindBaffleLanternBlock extends Block implements SimpleWaterloggedBl
             if (player.hasEffect(MobEffects.DARKNESS)) {
                 player.removeEffect(MobEffects.DARKNESS);
             }
+            if (player.hasEffect(MobEffects.MINING_FATIGUE)) {
+                player.removeEffect(MobEffects.MINING_FATIGUE);
+            }
+            if (player.getTicksFrozen() > 0) {
+                player.setTicksFrozen(0);
+            }
             if (zephyrHolder != null) {
                 player.addEffect(new MobEffectInstance(zephyrHolder, 260, 0, true, false, true));
+            }
+        }
+
+        List<Projectile> projectiles = level.getEntitiesOfClass(Projectile.class, new AABB(pos).inflate(9.0D),
+                proj -> proj.isAlive()
+                        && proj.getDeltaMovement().lengthSqr() > 0.01D
+                        && !(proj.getOwner() instanceof Player));
+        for (Projectile proj : projectiles) {
+            Vec3 away = proj.position().subtract(center);
+            Vec3 dir = away.lengthSqr() > 1.0E-4D ? away.normalize() : new Vec3(0.0D, 1.0D, 0.0D);
+            if (proj.getDeltaMovement().dot(dir) < 0.15D) {
+                proj.setDeltaMovement(dir.x * 0.48D, Math.max(0.22D, dir.y * 0.35D + 0.18D), dir.z * 0.48D);
+                proj.hurtMarked = true;
+                level.sendParticles(ParticleTypes.CLOUD,
+                        proj.getX(), proj.getY(), proj.getZ(),
+                        4, 0.12D, 0.12D, 0.12D, 0.02D);
+                level.playSound(null, BlockPos.containing(proj.position()),
+                        SoundEvents.BREEZE_DEFLECT, SoundSource.BLOCKS, 0.6F, 1.25F);
             }
         }
     }

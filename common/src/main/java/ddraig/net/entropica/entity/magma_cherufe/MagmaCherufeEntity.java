@@ -85,8 +85,8 @@ public class MagmaCherufeEntity extends Monster {
             SynchedEntityData.defineId(MagmaCherufeEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final byte EVENT_JAW_CLAMP = 4;
-    private static final byte EVENT_TAIL_WHIP = 61;
-    private static final byte EVENT_HURT_SHUDDER = 62;
+    private static final byte EVENT_TAIL_WHIP = 71;
+    private static final byte EVENT_HURT_SHUDDER = 72;
 
     private static final int JAW_CLAMP_DURATION_TICKS = 29; // 1.45s animation
     private static final int JAW_LUNGE_TICK = 6;

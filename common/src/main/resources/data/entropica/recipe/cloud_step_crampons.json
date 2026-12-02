@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "P P",
+    "I I",
+    "Z Z"
+  ],
+  "key": {
+    "P": "entropica:aura_glazed_pinion",
+    "I": "minecraft:iron_ingot",
+    "Z": "entropica:zephyr_ice"
+  },
+  "result": {
+    "id": "entropica:cloud_step_crampons",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PP"
+  ],
+  "key": {
+    "P": "entropica:lagoon_banyan_planks"
+  },
+  "result": {
+    "count": 1,
+    "id": "entropica:lagoon_banyan_pressure_plate"
+  }
+}

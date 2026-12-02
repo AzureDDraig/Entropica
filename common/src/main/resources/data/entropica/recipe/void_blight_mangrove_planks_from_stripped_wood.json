@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_void_blight_mangrove_wood"
+  ],
+  "result": {
+    "id": "entropica:void_blight_mangrove_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "entropica:block/fulgurite_bramble"
+    },
+    "powered=true": {
+      "model": "entropica:block/fulgurite_bramble"
+    }
+  }
+}

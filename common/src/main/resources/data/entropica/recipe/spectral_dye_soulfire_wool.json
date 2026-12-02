@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:white_wool"
-    },
-    {
-      "item": "entropica:spectral_dye_soulfire"
-    }
+    "minecraft:white_wool",
+    "entropica:spectral_dye_soulfire"
   ],
   "result": {
     "count": 1,

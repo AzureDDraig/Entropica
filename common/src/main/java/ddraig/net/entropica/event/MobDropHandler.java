@@ -77,17 +77,18 @@ public class MobDropHandler {
                 return;
             }
 
-            // Arid (#11) Desiccating Mummification Strike: desiccate raw meat/items into dried cured meat + fine sand!
+            // Arid (#11) Desiccating Mummification Strike: desiccate raw meat/items into dried cured meat + 1-2 Sand once!
             if (now <= tag.getLong(ddraig.net.entropica.spell.engine.SpellLingeringZoneManager.TAG_ARID_MUMMIFY_DROPS_UNTIL).orElse(0L)) {
                 ItemStack cured = ddraig.net.entropica.spell.mutation.element.AridSpellMutationHandler
                         .desiccateRawDropToCuredMeat(level, stack);
-                if (!cured.isEmpty()) {
+                if (cured != stack && !cured.isEmpty()) {
                     itemEntity.setItem(cured);
                 }
                 if (!tag.getBoolean("SpellAridSandSpawned").orElse(false)) {
                     tag.putBoolean("SpellAridSandSpawned", true);
                     ItemEntity sandDrop = new ItemEntity(level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(),
                             new ItemStack(net.minecraft.world.item.Items.SAND, 1 + level.random.nextInt(2)));
+                    sandDrop.setDefaultPickUpDelay();
                     level.addFreshEntity(sandDrop);
                 }
                 return;

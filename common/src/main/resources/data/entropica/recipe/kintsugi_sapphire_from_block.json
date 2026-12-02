@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:kintsugi_sapphire_block"
+  ],
+  "result": {
+    "id": "entropica:kintsugi_sapphire",
+    "count": 9
+  }
+}

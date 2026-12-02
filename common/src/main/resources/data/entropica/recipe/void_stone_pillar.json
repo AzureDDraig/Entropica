@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "V",
+    "V"
+  ],
+  "key": {
+    "V": "entropica:void_stone"
+  },
+  "result": {
+    "id": "entropica:void_stone_pillar",
+    "count": 2
+  }
+}

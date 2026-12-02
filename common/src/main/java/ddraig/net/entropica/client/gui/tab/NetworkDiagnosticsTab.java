@@ -2,15 +2,20 @@ package ddraig.net.entropica.client.gui.tab;
 
 import ddraig.net.entropica.api.pressure.IPressureHandler;
 import ddraig.net.entropica.block.entity.VaporPneumaticPipeBlockEntity;
+import ddraig.net.entropica.client.gui.ArcaneScribingGlyphRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Queue;
 import java.util.Set;
@@ -23,35 +28,40 @@ public class NetworkDiagnosticsTab {
         this.pairedPos = pairedPos;
     }
 
-    public void render(GuiGraphics guiGraphics, int x, int y, int width, int height) {
+    public void render(GuiGraphics g, int x, int y, int width, int height) {
         Font font = Minecraft.getInstance().font;
-        guiGraphics.fill(x, y, x + width, y + height, 0xEE0B0D18);
-        guiGraphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF14172B);
+        g.fill(x, y, x + width, y + height, 0xEE0B0D18);
+        g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF14172B);
 
-        guiGraphics.drawString(font, "§b📡 Terminal Telemetry", x + 10, y + 8, 0xFF00FFCC, false);
+        drawAutoFit(g, font, "§b📡 Terminal Telemetry", x + 8, y + 7, width - 16, 0.85F, 0xFF00FFCC);
 
         Level level = Minecraft.getInstance().level;
 
         if (pairedPos == null) {
-            guiGraphics.fill(x + 8, y + 24, x + width - 8, y + height - 8, 0xFF222740);
-            guiGraphics.drawString(font, "§c[UNPAIRED TERMINAL]", x + 14, y + 32, 0xFFFF5555, false);
-            var lines = font.split(net.minecraft.network.chat.Component.literal(
+            g.fill(x + 6, y + 21, x + width - 6, y + height - 6, 0xFF222740);
+            drawAutoFit(g, font, "§c[UNPAIRED TERMINAL]", x + 10, y + 26, width - 20, 0.80F, 0xFFFF5555);
+            float wrapSc = 0.76F;
+            int unscaledW = Math.max(40, Mth.floor((width - 20) / wrapSc));
+            List<FormattedCharSequence> lines = font.split(Component.literal(
                     "Right-click a Materia Terminal block in-world with your Codex to pair remote pipe telemetry."
-            ), Math.max(80, width - 28));
-            int ly = y + 48;
-            for (var line : lines) {
-                if (ly + 10 <= y + height - 8) {
-                    guiGraphics.drawString(font, line, x + 14, ly, 0xFFCBD5E1, false);
-                }
-                ly += 11;
+            ), unscaledW);
+            int ly = y + 38;
+            for (FormattedCharSequence line : lines) {
+                if (ly + 8 > y + height - 6) break;
+                g.pose().pushMatrix();
+                g.pose().translate(x + 10, ly);
+                g.pose().scale(wrapSc, wrapSc);
+                g.drawString(font, line, 0, 0, 0xFFCBD5E1, false);
+                g.pose().popMatrix();
+                ly += 9;
             }
         } else if (level == null || !level.hasChunkAt(pairedPos)) {
-            guiGraphics.fill(x + 8, y + 24, x + width - 8, y + height - 8, 0xFF222740);
-            guiGraphics.drawString(font, "§e[OFFLINE / UNLOADED]", x + 14, y + 32, 0xFFFFAA00, false);
-            guiGraphics.drawString(font, "Pos: " + pairedPos.toShortString(), x + 14, y + 48, 0xFFE0E0FF, false);
+            g.fill(x + 6, y + 21, x + width - 6, y + height - 6, 0xFF222740);
+            drawAutoFit(g, font, "§e[OFFLINE / UNLOADED]", x + 10, y + 28, width - 20, 0.80F, 0xFFFFAA00);
+            drawAutoFit(g, font, "Pos: " + pairedPos.toShortString(), x + 10, y + 42, width - 20, 0.78F, 0xFFE0E0FF);
         } else {
-            guiGraphics.fill(x + 8, y + 24, x + width - 8, y + height - 8, 0xFF1B2038);
-            guiGraphics.drawString(font, "§aPaired: " + pairedPos.toShortString(), x + 12, y + 30, 0xFF00FFCC, false);
+            g.fill(x + 6, y + 21, x + width - 6, y + height - 6, 0xFF1B2038);
+            drawAutoFit(g, font, "§aPaired: " + pairedPos.toShortString(), x + 10, y + 26, width - 20, 0.78F, 0xFF00FFCC);
 
             BlockEntity targetBE = level.getBlockEntity(pairedPos);
             float pressure = 0.0f;
@@ -63,22 +73,30 @@ public class NetworkDiagnosticsTab {
             String statusText = pressure > 1.5f ? "DANGER" : (pressure > 1.0f ? "HIGH" : "NORMAL");
             int statusColor = pressure > 1.5f ? 0xFFFF3333 : (pressure > 1.0f ? 0xFFFFAA00 : 0xFF55FF55);
 
-            int maxBarW = Math.max(60, width - 28);
+            int maxBarW = Math.max(50, width - 20);
             int filledW = Math.min(maxBarW, (int) (Math.min(1.0f, pressure) * maxBarW));
 
-            guiGraphics.drawString(font, String.format(Locale.ROOT, "Conduit: %.1f / 10 Bar (%s)", currentBar, statusText), x + 12, y + 46, statusColor, false);
-            guiGraphics.fill(x + 12, y + 58, x + 12 + maxBarW, y + 66, 0xFF2A2E47);
-            guiGraphics.fill(x + 12, y + 58, x + 12 + filledW, y + 66, statusColor);
+            drawAutoFit(g, font, String.format(Locale.ROOT, "Conduit: %.1f / 10 Bar (%s)", currentBar, statusText),
+                    x + 10, y + 40, width - 20, 0.78F, statusColor);
+            g.fill(x + 10, y + 51, x + 10 + maxBarW, y + 58, 0xFF2A2E47);
+            g.fill(x + 10, y + 51, x + 10 + filledW, y + 58, statusColor);
 
             BlockPos leakPos = findActiveNetworkLeak(level, pairedPos, 32);
             if (leakPos != null) {
-                guiGraphics.fill(x + 12, y + 74, x + 12 + maxBarW, y + 82, 0xFFFF3333);
-                guiGraphics.drawString(font, "§cLeak @ " + leakPos.toShortString(), x + 12, y + 88, 0xFFFF5555, false);
+                g.fill(x + 10, y + 64, x + 10 + maxBarW, y + 71, 0xFFFF3333);
+                drawAutoFit(g, font, "§cLeak @ " + leakPos.toShortString(), x + 10, y + 76, width - 20, 0.76F, 0xFFFF5555);
             } else {
-                guiGraphics.fill(x + 12, y + 74, x + 12 + maxBarW, y + 82, 0xFF00FFCC);
-                guiGraphics.drawString(font, "§aNetwork Stable — No Leaks", x + 12, y + 88, 0xFF55FF55, false);
+                g.fill(x + 10, y + 64, x + 10 + maxBarW, y + 71, 0xFF00FFCC);
+                drawAutoFit(g, font, "§aNetwork Stable — No Leaks", x + 10, y + 76, width - 20, 0.76F, 0xFF55FF55);
             }
         }
+    }
+
+    private static void drawAutoFit(GuiGraphics g, Font font, String text, int x, int y, int availW, float maxSc, int col) {
+        if (availW <= 8) return;
+        float sc = Mth.clamp(Math.min(maxSc, availW / (float) Math.max(1, font.width(text))), 0.55F, maxSc);
+        String fit = ArcaneScribingGlyphRenderer.fitTextToWidth(font, text, availW, sc);
+        ArcaneScribingGlyphRenderer.drawScaledString(g, font, fit, x, y, sc, col, false);
     }
 
     private BlockPos findActiveNetworkLeak(Level level, BlockPos startPos, int radius) {

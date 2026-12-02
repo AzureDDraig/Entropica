@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "decorations",
+  "pattern": [
+    "AGA",
+    "GKG",
+    "ACA"
+  ],
+  "key": {
+    "A": "entropica:aureate_calcite",
+    "G": "minecraft:gold_nugget",
+    "K": "entropica:kintsugi_sapphire",
+    "C": "minecraft:torch"
+  },
+  "result": {
+    "id": "entropica:luminous_crag_lantern",
+    "count": 2
+  }
+}

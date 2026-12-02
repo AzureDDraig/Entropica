@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HEV",
+    " SR",
+    " S "
+  ],
+  "key": {
+    "H": "entropica:eclipse_ibex_horn",
+    "E": "entropica:eidolite_ingot",
+    "V": "entropica:viscanite_ingot",
+    "R": "entropica:tough_fiber_rope",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "entropica:eclipse_climbers_pick",
+    "count": 1
+  }
+}

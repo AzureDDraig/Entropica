@@ -1,23 +1,13 @@
 {
   "type": "entropica:magic_circle",
   "inputs": [
-    {
-      "item": "entropica:materia_blessing_shard"
-    },
-    {
-      "item": "entropica:materia_blessing_shard"
-    },
-    {
-      "item": "entropica:materia_blessing_shard"
-    },
-    {
-      "item": "entropica:materia_blessing_shard"
-    }
+    "entropica:materia_blessing_shard",
+    "entropica:materia_blessing_shard",
+    "entropica:materia_blessing_shard",
+    "entropica:materia_blessing_shard"
   ],
   "runes": [
-    {
-      "item": "entropica:rune_eihwaz"
-    }
+    "entropica:rune_eihwaz"
   ],
   "essences": {
     "regular": 200

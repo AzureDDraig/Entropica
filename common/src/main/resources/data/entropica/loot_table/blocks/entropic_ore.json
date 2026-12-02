@@ -32,6 +32,10 @@
               "type": "minecraft:item",
               "functions": [
                 {
+                  "function": "minecraft:set_custom_data",
+                  "tag": "{EssenceType:\"REGULAR\"}"
+                },
+                {
                   "function": "minecraft:apply_bonus",
                   "enchantment": "minecraft:fortune",
                   "formula": "minecraft:ore_drops"
@@ -40,7 +44,7 @@
                   "function": "minecraft:explosion_decay"
                 }
               ],
-              "name": "entropica:entropic_shard"
+              "name": "entropica:fragment_essence"
             }
           ]
         }

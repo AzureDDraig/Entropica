@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CQ",
+    "QC"
+  ],
+  "key": {
+    "C": "entropica:coarse_gravel",
+    "Q": "minecraft:quartz"
+  },
+  "result": {
+    "id": "entropica:quartz_rubble",
+    "count": 2
+  }
+}

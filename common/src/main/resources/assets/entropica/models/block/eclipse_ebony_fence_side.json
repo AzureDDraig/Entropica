@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_side",
+  "textures": {
+    "texture": "entropica:block/eclipse_ebony_planks"
+  }
+}

@@ -1,8 +1,12 @@
 package ddraig.net.entropica.block.biome3;
 
 import com.mojang.serialization.MapCodec;
+import ddraig.net.entropica.effect.MireWardMobEffect;
+import ddraig.net.entropica.entity.boreal_mire_badger.BorealMireBadgerEntity;
 import ddraig.net.entropica.item.biome3.CryoInsulatedArmorItem;
+import ddraig.net.entropica.registry.ModEffects;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -53,10 +57,21 @@ public class NecroticSlimeBlock extends HalfTransparentBlock {
         }
     }
 
+    private static boolean isExemptFromNecroticSlime(Entity entity) {
+        if (!(entity instanceof LivingEntity living)) {
+            return false;
+        }
+        return living instanceof BorealMireBadgerEntity
+                || CryoInsulatedArmorItem.hasAnyCryoInsulation(living)
+                || MireWardMobEffect.hasMireWard(living)
+                || (ModEffects.MIRE_WARD.isBound()
+                && living.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.MIRE_WARD.get())));
+    }
+
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         double absY = Math.abs(entity.getDeltaMovement().y);
-        if (absY < 0.1D && !entity.isSteppingCarefully()) {
+        if (absY < 0.1D && !entity.isSteppingCarefully() && !isExemptFromNecroticSlime(entity)) {
             double drag = 0.4D + absY * 0.2D;
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(drag, 1.0D, drag));
         }
@@ -72,7 +87,7 @@ public class NecroticSlimeBlock extends HalfTransparentBlock {
     }
 
     private static void applyNecroticContactEffects(Level level, Entity entity) {
-        if (!level.isClientSide() && entity instanceof LivingEntity living && !CryoInsulatedArmorItem.hasAnyCryoInsulation(living)) {
+        if (!level.isClientSide() && entity instanceof LivingEntity living && !isExemptFromNecroticSlime(living)) {
             living.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
         }

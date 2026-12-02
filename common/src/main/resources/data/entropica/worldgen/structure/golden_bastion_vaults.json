@@ -1,0 +1,7 @@
+{
+  "type": "entropica:golden_bastion_vaults",
+  "biomes": "#entropica:has_structure/golden_bastion_vaults",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

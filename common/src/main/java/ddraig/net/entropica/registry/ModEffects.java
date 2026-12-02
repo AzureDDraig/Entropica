@@ -83,4 +83,52 @@ public class ModEffects {
     // Biome 17 (2.17 Astral Skerries): Starlight Grace — +0.5 step height, cushioned falls, +12% speed, frost/darkness purge & steady Night Vision
     public static final RegistrySupplier<MobEffect> STARLIGHT_GRACE = EFFECTS.register("starlight_grace",
             ddraig.net.entropica.effect.StarlightGraceEffect::new);
+
+    // Biome 18 (2.18 Aura-Glazed Peak): Aura Crest — +15% speed, +0.16 jump strength, +5 safe fall, frost/fatigue purge & wind-cushioned descent
+    public static final RegistrySupplier<MobEffect> AURA_CREST = EFFECTS.register("aura_crest",
+            ddraig.net.entropica.effect.AuraCrestEffect::new);
+
+    // Biome 19 (3.19 Silver-Pine Taiga): Boreal Vigor — +15% speed, +20% chop/mine haste, Powder-Snow footing, freeze purge & woodland regen
+    public static final RegistrySupplier<MobEffect> BOREAL_VIGOR = EFFECTS.register("boreal_vigor",
+            ddraig.net.entropica.effect.BorealVigorEffect::new);
+
+    // Biome 20 (3.20 Cragged Scree): Bastion Poise — +4 Armor, +50% KB Res, +0.5 Step Height, -25% projectile/explosion damage & safe scree footing
+    public static final RegistrySupplier<MobEffect> BASTION_POISE = EFFECTS.register("bastion_poise",
+            ddraig.net.entropica.effect.BastionPoiseEffect::new);
+
+    // Biome 21 (3.21 Shaded Ridge): Umbral Aegis — +4 Armor (+6 Strong), -50% fall damage, Blindness/Darkness purge, Night Vision & reduced monster aggro
+    public static final RegistrySupplier<MobEffect> UMBRAL_AEGIS = EFFECTS.register("umbral_aegis",
+            ddraig.net.entropica.effect.UmbralAegisEffect::new);
+
+    // Biome 22 (3.22 Vaporous Alpine): Vapor Veil — +15% (+25% Strong) speed, updraft jump/fall cushioning, freeze/fire thaw & -55% mist stealth
+    public static final RegistrySupplier<MobEffect> VAPOR_VEIL = EFFECTS.register("vapor_veil",
+            ddraig.net.entropica.effect.VaporVeilMobEffect::new);
+
+    // Biome 23 (3.23 Boreal Heath): Mire-Ward — +20% (+30% Strong) speed, +4 (+6 Strong) Armor Toughness & Poison / bog slowness immunity
+    public static final RegistrySupplier<MobEffect> MIRE_WARD = EFFECTS.register("mire_ward",
+            ddraig.net.entropica.effect.MireWardMobEffect::new);
+
+    // Biome 26 (3.26 Void-Cracked Alpine): Rift-Stride — +0.14 jump strength/lvl, +8 safe fall, Levitation immunity & cushioned chasm glide
+    public static final RegistrySupplier<MobEffect> RIFT_STRIDE = EFFECTS.register("rift_stride",
+            ddraig.net.entropica.effect.RiftStrideEffect::new);
+
+    // Biome 27 (3.27 Luminous Crags): Luminous Bastion — +4 (+6 Strong) Armor, +35% KB Res, Wither/freeze purge & warm Vitae regen
+    public static final RegistrySupplier<MobEffect> LUMINOUS_BASTION = EFFECTS.register("luminous_bastion",
+            ddraig.net.entropica.effect.LuminousBastionEffect::new);
+
+    // Biome 28 (3.28 Storm-Swept Ridges): Tempest Ward — +4 (+8 Strong) Armor, +50% KB Res, +12% speed, gale-push & shock ward + freeze thaw
+    public static final RegistrySupplier<MobEffect> TEMPEST_WARD = EFFECTS.register("tempest_ward",
+            ddraig.net.entropica.effect.TempestWardEffect::new);
+
+    // Biome 29 (3.29 Spore-Wood Alpine): Mycelial Ward — +20% (+30% Strong) speed, +25% KB Res, +2 safe fall, Nausea/Poison purge & mist threat outline
+    public static final RegistrySupplier<MobEffect> MYCELIAL_WARD = EFFECTS.register("mycelial_ward",
+            ddraig.net.entropica.effect.MycelialWardEffect::new);
+
+    // Biome 30 (3.30 Mirage Peaks): Polarized Sight — Double Vision & Blindness immunity + 20-block invisible/mirage-entity outline + splash decoy dispel
+    public static final RegistrySupplier<MobEffect> POLARIZED_SIGHT = EFFECTS.register("polarized_sight",
+            ddraig.net.entropica.effect.PolarizedSightEffect::new);
+
+    // Biome 31 (3.31 Amber Pine-Vale): Resin Stride — Seeping Pine-Pitch, Honey, Berry Bush & Powder Snow stride immunity + Slowness purge
+    public static final RegistrySupplier<MobEffect> RESIN_STRIDE = EFFECTS.register("resin_stride",
+            ddraig.net.entropica.effect.ResinStrideEffect::new);
 }

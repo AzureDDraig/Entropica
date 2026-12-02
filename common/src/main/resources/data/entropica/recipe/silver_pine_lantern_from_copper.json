@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "GTG",
+    "SHS"
+  ],
+  "key": {
+    "S": "entropica:silver_pine_slab",
+    "C": "minecraft:copper_ingot",
+    "G": "entropica:taiga_glass_pane",
+    "T": "entropica:silver_needles",
+    "H": "minecraft:torch"
+  },
+  "result": {
+    "id": "entropica:silver_pine_lantern",
+    "count": 1
+  }
+}

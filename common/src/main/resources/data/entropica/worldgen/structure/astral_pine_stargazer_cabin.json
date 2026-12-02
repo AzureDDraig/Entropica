@@ -1,0 +1,7 @@
+{
+  "type": "entropica:astral_pine_stargazer_cabin",
+  "biomes": "#entropica:has_structure/astral_pine_stargazer_cabin",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

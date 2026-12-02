@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/bristlecone_pine_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/bristlecone_pine_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/bristlecone_pine_planks"
+    }
+  }
+}

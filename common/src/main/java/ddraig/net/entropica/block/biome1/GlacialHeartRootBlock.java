@@ -2,6 +2,7 @@ package ddraig.net.entropica.block.biome1;
 
 import com.mojang.serialization.MapCodec;
 import ddraig.net.entropica.registry.ModBlocks;
+import ddraig.net.entropica.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,6 +46,7 @@ import org.jetbrains.annotations.Nullable;
 public class GlacialHeartRootBlock extends Block {
     public static final MapCodec<GlacialHeartRootBlock> CODEC = simpleCodec(GlacialHeartRootBlock::new);
     protected static final VoxelShape SHAPE = Block.box(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
+    protected static final VoxelShape CHAIN_SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 16.0D, 14.0D);
 
     public GlacialHeartRootBlock(Properties properties) {
         super(properties);
@@ -57,14 +59,15 @@ public class GlacialHeartRootBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return level.getBlockState(pos.below()).is(this) ? CHAIN_SHAPE : SHAPE;
     }
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos abovePos = pos.above();
         BlockState aboveState = level.getBlockState(abovePos);
-        return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN)
+        return aboveState.is(this)
+                || aboveState.isFaceSturdy(level, abovePos, Direction.DOWN)
                 || aboveState.is(BlockTags.ICE)
                 || aboveState.is(Blocks.ICE)
                 || aboveState.is(Blocks.PACKED_ICE)
@@ -74,7 +77,9 @@ public class GlacialHeartRootBlock extends Block {
                 || aboveState.is(Blocks.POLISHED_BASALT)
                 || (ModBlocks.BASALT_COLUMN.isBound() && aboveState.is(ModBlocks.BASALT_COLUMN.get()))
                 || (ModBlocks.RUNIC_BLUE_ICE.isBound() && aboveState.is(ModBlocks.RUNIC_BLUE_ICE.get()))
-                || (ModBlocks.RUNED_BASALT_PILLAR.isBound() && aboveState.is(ModBlocks.RUNED_BASALT_PILLAR.get()));
+                || (ModBlocks.RUNED_BASALT_PILLAR.isBound() && aboveState.is(ModBlocks.RUNED_BASALT_PILLAR.get()))
+                || (ModBlocks.MIRAGE_ICE.isBound() && aboveState.is(ModBlocks.MIRAGE_ICE.get()))
+                || (ModBlocks.ZEPHYR_ICE.isBound() && aboveState.is(ModBlocks.ZEPHYR_ICE.get()));
     }
 
     @Override
@@ -125,6 +130,7 @@ public class GlacialHeartRootBlock extends Block {
         if (level instanceof ServerLevel serverLevel && !player.isCreative()) {
             boolean safeHarvest = tool.is(Items.SHEARS)
                     || tool.is(ItemTags.AXES)
+                    || (ModItems.ZEPHYR_ALPENSTOCK.isBound() && tool.is(ModItems.ZEPHYR_ALPENSTOCK.get()))
                     || hasSilkTouch(serverLevel, tool);
             if (!safeHarvest) {
                 player.hurtServer(serverLevel, serverLevel.damageSources().freeze(), 6.0F);

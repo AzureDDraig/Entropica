@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_starlight_aether_birch_log"
+  ],
+  "result": {
+    "id": "entropica:starlight_aether_birch_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " Q ",
+    "FAF",
+    " Q "
+  ],
+  "key": {
+    "Q": "entropica:aegis_quartz",
+    "F": "entropica:zephyr_glass_fiber",
+    "A": "entropica:aura_drift_fiber"
+  },
+  "result": {
+    "id": "entropica:zephyr_gale_disc",
+    "count": 4
+  }
+}

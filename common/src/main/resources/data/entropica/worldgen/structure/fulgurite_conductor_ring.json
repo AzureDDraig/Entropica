@@ -1,0 +1,7 @@
+{
+  "type": "entropica:fulgurite_conductor_ring",
+  "biomes": "#entropica:has_structure/fulgurite_conductor_ring",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}
