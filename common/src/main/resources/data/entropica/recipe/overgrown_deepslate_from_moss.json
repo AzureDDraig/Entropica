@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MR",
+    "RM"
+  ],
+  "key": {
+    "M": "entropica:vitae_moss",
+    "R": "minecraft:deepslate"
+  },
+  "result": {
+    "id": "entropica:overgrown_deepslate",
+    "count": 4
+  }
+}

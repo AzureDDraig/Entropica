@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "entropica:block/rift_plume_grass_bottom"
+    },
+    "half=upper": {
+      "model": "entropica:block/rift_plume_grass_top"
+    }
+  }
+}

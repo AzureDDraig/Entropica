@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "entropica:blighted_bark_flakes"
+  },
+  "result": {
+    "id": "entropica:blighted_bark_mulch",
+    "count": 1
+  }
+}

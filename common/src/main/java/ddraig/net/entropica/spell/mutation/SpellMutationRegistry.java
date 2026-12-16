@@ -113,13 +113,18 @@ public final class SpellMutationRegistry {
         float velMult = switch (materiaType) {
             case CATACLYSM -> 1.50F;
             case AIR -> (flow == SpellFlowModifier.SLOW_HEAVY ? 1.0F : 1.35F);
-            case LIGHTNING, STATIC, ASTRAL, STORM, DAWN -> 1.35F;
+            case LIGHTNING -> (flow == SpellFlowModifier.CHAIN_LEAP ? 1.65F : 1.0F);
+            case STORM -> (flow == SpellFlowModifier.CHAIN_LEAP ? 1.35F : 1.0F);
+            case STATIC, ASTRAL, DAWN -> 1.35F;
             case PRISMATIC, ESCHATON, ENTROPICA -> 1.25F;
             case ECLIPSE, MIRAGE, AURORA -> 1.15F;
-            case MAGMA, GLACIAL, BARROW, AMBER, AEGIS -> 0.85F;
+            case MAGMA -> (isHandlerFlowMutationApplicable(EssenceType.MAGMA, flow) ? 0.85F : 1.0F);
+            case GLACIAL -> (flow == SpellFlowModifier.SLOW_HEAVY ? 0.85F : 1.0F);
+            case BARROW, AMBER, AEGIS -> 0.85F;
             default -> 1.0F;
         };
-        float rangeMult = (materiaType == EssenceType.STORM || materiaType == EssenceType.LIGHTNING
+        float rangeMult = (((materiaType == EssenceType.STORM || materiaType == EssenceType.LIGHTNING)
+                && flow == SpellFlowModifier.CHAIN_LEAP)
                 || materiaType == EssenceType.ASTRAL || family.getFusionTier() >= 5) ? 1.25F : 1.0F;
         // Section 3.3 Strict No-Default-Pierce Rule: Flow modifiers (including FAST_DART) never grant entity pierce by default;
         // entity piercing comes strictly from piercing Form mutations!
@@ -177,12 +182,12 @@ public final class SpellMutationRegistry {
                     EMPYREAN, CATACLYSM, TERMINUS,
                     ESCHATON, APOTHEOSIS, ENTROPICA -> flow == SpellFlowModifier.ORBIT_SATELLITE;
             case BLIGHT, SOULFIRE, MIASMA, OBLIVION, ENTROPIC -> flow == SpellFlowModifier.CHAIN_LEAP;
-            case NATURE, RADIANT, UMBRAL, ARID -> flow == SpellFlowModifier.CHAIN_LEAP;
+            case NATURE, OVERGROWTH, RADIANT, UMBRAL, ARID, LIGHTNING, STORM -> flow == SpellFlowModifier.CHAIN_LEAP;
             case ASTRAL -> flow == SpellFlowModifier.CHAIN_LEAP || flow == SpellFlowModifier.VOID_WARP;
             case AIR -> flow != SpellFlowModifier.SLOW_HEAVY;
             case WATER -> flow == SpellFlowModifier.SLOW_HEAVY || flow == SpellFlowModifier.CHAIN_LEAP;
-            case AMBER, UNDEAD -> flow == SpellFlowModifier.SLOW_HEAVY;
-            case ECLIPSE, VAPOR -> flow == SpellFlowModifier.DOUBLE_BIFURCATE
+            case AMBER, UNDEAD, GLACIAL -> flow == SpellFlowModifier.SLOW_HEAVY;
+            case ECLIPSE, VAPOR, MAGMA -> flow == SpellFlowModifier.DOUBLE_BIFURCATE
                     || flow == SpellFlowModifier.TRIPLE_TRIFURCATE
                     || flow == SpellFlowModifier.OCTUPLE_DOME;
             default -> true;
@@ -231,10 +236,11 @@ public final class SpellMutationRegistry {
                 case ESCHATON_FUSION -> 6;
                 case APEX_FUSION -> 4;
                 default -> switch (materiaType) {
-                    case AIR, WATER, NATURE -> (form == SpellDeliveryForm.BEAM ? 8 : 0);
+                    case AIR, WATER, NATURE, MAGMA, STORM, OVERGROWTH -> (form == SpellDeliveryForm.BEAM ? 8 : 0);
                     case VOID -> (form == SpellDeliveryForm.BEAM ? 4 : 0);
                     case DAWN, AURORA, RIME -> 3;
-                    case GLACIAL, TAIGA, BLOOD, AURA, ASTRAL, WRAITH -> 2;
+                    case GLACIAL -> (form == SpellDeliveryForm.BEAM ? 8 : (form == SpellDeliveryForm.PROJECTILE ? 2 : 0));
+                    case TAIGA, BLOOD, AURA, ASTRAL, WRAITH -> 2;
                     case ECLIPSE, NULL_R, NULL_U -> 1;
                     default -> 0;
                 };
@@ -371,9 +377,11 @@ public final class SpellMutationRegistry {
 
         boolean isHex = effect == SpellCoreEffect.AFFLICTION;
         boolean silkTouch = (MateriaFamilyTier.isFrozenLineage(materiaType) || materiaType == EssenceType.AMBER)
-                && (effect == SpellCoreEffect.BREAK || effect == SpellCoreEffect.TRANSMUTE);
+                && (effect == SpellCoreEffect.BREAK || effect == SpellCoreEffect.TRANSMUTE)
+                && !(materiaType == EssenceType.GLACIAL && effect == SpellCoreEffect.BREAK);
         boolean autoSmelt = (MateriaFamilyTier.isNetherSmeltLineage(materiaType) || materiaType == EssenceType.ECLIPSE || materiaType == EssenceType.PRISMATIC)
-                && (effect == SpellCoreEffect.BREAK || effect == SpellCoreEffect.TRANSMUTE);
+                && (effect == SpellCoreEffect.BREAK || effect == SpellCoreEffect.TRANSMUTE)
+                && !(materiaType == EssenceType.MAGMA && effect == SpellCoreEffect.BREAK);
         float rangeMult = (MateriaFamilyTier.isEarthLineage(materiaType) && effect == SpellCoreEffect.CONSTRUCT) ? 1.50F : 1.0F;
 
         String verbSuffix = switch (effect.getRootFamily()) {

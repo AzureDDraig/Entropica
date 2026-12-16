@@ -65,7 +65,7 @@ public class FissureRimCrystalAndVineFeature extends Feature<NoneFeatureConfigur
 
                 // Rim flora along solid upper edges bordering steeper drops
                 int gy = Biome26FeatureHelper.findGroundYNear(level, centerChunk, cursor, x, rawOrigin.getY(), z, 5, 8);
-                if (gy != Integer.MIN_VALUE && random.nextFloat() < 0.42F) {
+                if (gy != Integer.MIN_VALUE && random.nextFloat() < 0.14F) {
                     boolean nearDrop = false;
                     for (Direction dir : Direction.Plane.HORIZONTAL) {
                         int nGy = Biome26FeatureHelper.findGroundYNear(
@@ -152,10 +152,10 @@ public class FissureRimCrystalAndVineFeature extends Feature<NoneFeatureConfigur
             int bx = cx + lipDir.getStepX();
             int bz = cz + lipDir.getStepZ();
             Biome26FeatureHelper.safeSetBlock(level, centerChunk, cursor, bx, baseGy + 3, bz, voidStone);
-            Biome26FeatureHelper.placeHangingVineStrand(level, centerChunk, cursor, bx, baseGy + 2, bz, 2, lipDir.getOpposite());
+            Biome26FeatureHelper.placeHangingVineStrandDirect(level, centerChunk, cursor, bx, baseGy + 2, bz, 2, lipDir.getOpposite());
             Biome26FeatureHelper.tryPlaceCrystalCluster(level, centerChunk, cursor, cx, baseGy + 4, cz, Direction.UP, false);
             Biome26FeatureHelper.safeSetBlock(level, centerChunk, cursor, cx - lipDir.getStepX(), baseGy, cz - lipDir.getStepZ(), turf);
-            Biome26FeatureHelper.tryPlaceRiftFlora(
+            Biome26FeatureHelper.tryPlaceRiftFloraDirect(
                     level, centerChunk, cursor, cx - lipDir.getStepX(), baseGy + 1, cz - lipDir.getStepZ(), zephyrGrass, true);
             return true;
         }

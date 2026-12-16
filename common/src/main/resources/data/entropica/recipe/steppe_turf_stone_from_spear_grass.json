@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:stone",
+    "entropica:static_spear_grass"
+  ],
+  "result": {
+    "id": "entropica:steppe_turf_stone",
+    "count": 1
+  }
+}

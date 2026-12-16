@@ -1,0 +1,231 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.65,
+  "downfall": 0.72,
+  "creature_spawn_probability": 0.14,
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "entropica:sanguine_bone_tendril"
+  ],
+  "effects": {
+    "sky_color": 5905956,
+    "fog_color": 10763589,
+    "water_color": 8919844,
+    "water_fog_color": 4723996,
+    "grass_color": 9056053,
+    "foliage_color": 7477538,
+    "dry_foliage_color": 6166044,
+    "particle": {
+      "options": {
+        "type": "minecraft:crimson_spore"
+      },
+      "probability": 0.0042
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "music_volume": 1.0
+  },
+  "features": [
+    [
+      "entropica:crimson_orchard_red_clay_gorge_shelf",
+      "entropica:crimson_orchard_red_algae_boulder",
+      "entropica:crimson_orchard_sanguine_root_arch",
+      "entropica:crimson_orchard_crimson_moss_knoll"
+    ],
+    [
+      "minecraft:lake_lava_underground",
+      "entropica:crimson_orchard_sanguine_gorge_brook",
+      "entropica:crimson_orchard_sanguine_well_pool"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [
+      "entropica:crimson_orchard_bone_root_eruption",
+      "entropica:crimson_orchard_succulent_clay_mat"
+    ],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:ore_copper_large",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "entropica:crimson_orchard_great_blood_oak",
+      "entropica:crimson_orchard_iron_oak_copse",
+      "entropica:crimson_orchard_fallen_blood_oak_log",
+      "entropica:crimson_orchard_flora_scatter"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "minecraft:bat",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "axolotls": [],
+    "creature": [
+      {
+        "type": "entropica:sylvan_bramble_fox",
+        "weight": 14,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:mossy_bark_chameleon",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "entropica:moss_core_ironroot_golem",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "entropica:amber_weeping_stag",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:sylvan_bark_boar",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:lichen_back_badger",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "entropica:overgrowth_ovis",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:bloom_crawler",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "misc": [],
+    "monster": [
+      {
+        "type": "entropica:nighthaunt_feline",
+        "weight": 34,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "entropica:grot",
+        "weight": 42,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:spider",
+        "weight": 75,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:zombie",
+        "weight": 75,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:zombie_villager",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "minecraft:skeleton",
+        "weight": 75,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "minecraft:creeper",
+        "weight": 70,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:enderman",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:witch",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "underground_water_creature": [
+      {
+        "type": "minecraft:glow_squid",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "water_ambient": [],
+    "water_creature": []
+  }
+}

@@ -617,7 +617,7 @@ public final class EarthSpellMutationHandler implements MateriaPartMutationHandl
                 BlockPos pillarPos = colBase.above(dy);
                 BlockState existing = level.getBlockState(pillarPos);
                 if ((existing.isAir() || existing.canBeReplaced())
-                        && !SpellExecutionEngine.isProtectedBlockOrContainer(level, pillarPos, existing)) {
+                        && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pillarPos, existing)) {
                     level.setBlockAndUpdate(pillarPos, blockChoice);
                     placedPillars.add(pillarPos.immutable());
                 }
@@ -1605,7 +1605,7 @@ public final class EarthSpellMutationHandler implements MateriaPartMutationHandl
         BlockState at = level.getBlockState(spikePos);
         if ((!at.isAir() && !at.canBeReplaced())
                 || level.getBlockState(spikePos.below()).getCollisionShape(level, spikePos.below()).isEmpty()
-                || SpellExecutionEngine.isProtectedBlockOrContainer(level, spikePos, at)) {
+                || SpellExecutionEngine.isUnbreakableOrBlockEntity(level, spikePos, at)) {
             return;
         }
         level.setBlockAndUpdate(spikePos, Blocks.POINTED_DRIPSTONE.defaultBlockState());
@@ -1636,7 +1636,7 @@ public final class EarthSpellMutationHandler implements MateriaPartMutationHandl
             for (int dy = 0; dy <= 1; dy++) {
                 BlockPos p = basePos.above(dy);
                 BlockState at = level.getBlockState(p);
-                if ((at.isAir() || at.canBeReplaced()) && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, at)) {
+                if ((at.isAir() || at.canBeReplaced()) && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, at)) {
                     level.setBlockAndUpdate(p, Blocks.POINTED_DRIPSTONE.defaultBlockState());
                     placed.add(p.immutable());
                 } else {

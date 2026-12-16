@@ -1,0 +1,50 @@
+{
+  "fallback": "entropica:radiant_fields_sun_cistern/dead_end_pools_and_alcoves",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c10_side_aureate_pear_conservatory",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c11_side_sun_scribe_study",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c12_side_aureate_calcite_geode_chamber",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c13_dead_end_clear_water_cistern",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c14_dead_end_spring_grotto_pool",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

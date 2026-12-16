@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "entropica:blight_blossom_bell",
+    "entropica:cairn_bell_heather",
+    "entropica:phase_snap_bellflower",
+    "entropica:sun_chalice_lily",
+    "entropica:sun_dew_prism_lily",
+    "entropica:amber_tear_orchid"
+  ]
+}

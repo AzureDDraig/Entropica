@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * remain stable on windswept banner boughs without unexpected leaf decay and gently
  * drift dry sage-green needle motes in the wind.
  */
-public class BristleconePineLeavesBlock extends Block {
+public class BristleconePineLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<BristleconePineLeavesBlock> CODEC = simpleCodec(BristleconePineLeavesBlock::new);
 
     public BristleconePineLeavesBlock(Properties properties) {

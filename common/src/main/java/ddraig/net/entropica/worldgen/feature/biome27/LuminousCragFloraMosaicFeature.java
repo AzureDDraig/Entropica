@@ -50,7 +50,7 @@ public class LuminousCragFloraMosaicFeature extends Feature<NoneFeatureConfigura
         BlockState frostbiteBlossom = Biome27FeatureHelper.frostbiteBlossom();
         BlockState shieldingBramble = Biome27FeatureHelper.shieldingBramble();
 
-        int attempts = 14 + random.nextInt(9);
+        int attempts = 5 + random.nextInt(3);
         int placed = 0;
 
         for (int i = 0; i < attempts; i++) {
@@ -71,35 +71,35 @@ public class LuminousCragFloraMosaicFeature extends Feature<NoneFeatureConfigura
             boolean ok;
             if (roll < 0.18F) {
                 // 1-tall Vitae Orchid
-                ok = Biome27FeatureHelper.tryPlaceSingleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceSingleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, vitaeOrchid, true);
             } else if (roll < 0.30F) {
                 // 2-tall Vitae Orchid (LOWER + UPPER)
-                ok = Biome27FeatureHelper.tryPlaceDoubleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceDoubleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, tallVitaeOrchid);
             } else if (roll < 0.48F) {
                 // 1-tall Aegis Rose
-                ok = Biome27FeatureHelper.tryPlaceSingleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceSingleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, aegisRose, true);
             } else if (roll < 0.60F) {
                 // 2-tall Aegis Rose (LOWER + UPPER)
-                ok = Biome27FeatureHelper.tryPlaceDoubleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceDoubleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, tallAegisRose);
             } else if (roll < 0.72F) {
                 // 1-tall Aegis Spire Orchid
-                ok = Biome27FeatureHelper.tryPlaceSingleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceSingleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, aegisSpireOrchid, true);
             } else if (roll < 0.82F) {
                 // 2-tall Aegis Spire Orchid (LOWER + UPPER)
-                ok = Biome27FeatureHelper.tryPlaceDoubleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceDoubleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, tallAegisSpireOrchid);
             } else if (roll < 0.91F) {
                 // Frostbite Blossom (Rimebloom) on high windswept crags
-                ok = Biome27FeatureHelper.tryPlaceSingleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceSingleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, frostbiteBlossom, true);
             } else {
                 // Shielding Bramble tuft anchoring loose crag scree
-                ok = Biome27FeatureHelper.tryPlaceSingleCragFlora(
+                ok = Biome27FeatureHelper.tryPlaceSingleCragFloraDirect(
                         level, centerChunk, cursor, x, plantY, z, shieldingBramble, false);
             }
 
@@ -108,6 +108,6 @@ public class LuminousCragFloraMosaicFeature extends Feature<NoneFeatureConfigura
             }
         }
 
-        return placed >= 2;
+        return placed >= 1;
     }
 }

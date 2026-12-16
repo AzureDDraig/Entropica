@@ -37,7 +37,7 @@ public class SilverNeedleFloorPatchFeature extends Feature<NoneFeatureConfigurat
         BlockState blueMossCarpet = Biome19FeatureHelper.blueFrozenMossCarpet();
 
         int placed = 0;
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 6; i++) {
             int dx = random.nextInt(9) - 4;
             int dz = random.nextInt(9) - 4;
             if (dx * dx + dz * dz > 18) {

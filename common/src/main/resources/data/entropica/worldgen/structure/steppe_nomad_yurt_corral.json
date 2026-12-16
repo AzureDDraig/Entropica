@@ -1,0 +1,7 @@
+{
+  "type": "entropica:steppe_nomad_yurt_corral",
+  "biomes": "#entropica:has_structure/steppe_nomad_yurt_corral",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

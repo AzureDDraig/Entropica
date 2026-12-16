@@ -82,11 +82,18 @@ public class ModClientEvents {
             GLFW.GLFW_KEY_V,
             KeyMapping.Category.MISC
     );
+    public static final KeyMapping OPEN_SPACE_RING_KEY = new KeyMapping(
+            "key.entropica.open_space_ring",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
+            KeyMapping.Category.MISC
+    );
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(DEBUG_KEY);
         event.register(SWAP_LENS_KEY);
+        event.register(OPEN_SPACE_RING_KEY);
     }
 
     @SubscribeEvent
@@ -104,6 +111,13 @@ public class ModClientEvents {
                 if (head.is(ddraig.net.entropica.registry.ModItems.ARKANIST_MONOCLE.get())) {
                     dev.architectury.networking.NetworkManager.sendToServer(new ddraig.net.entropica.network.MonocleLensSwapPayload(false));
                 }
+            }
+        }
+        if (OPEN_SPACE_RING_KEY.consumeClick()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.screen == null) {
+                dev.architectury.networking.NetworkManager.sendToServer(
+                        new ddraig.net.entropica.network.OpenSpaceRingPayload(java.util.Optional.empty()));
             }
         }
     }
@@ -173,6 +187,7 @@ public class ModClientEvents {
         event.register(ModMenuTypes.BARRIER_CONFIG_MENU.get(), BarrierConfigScreen::new);
         event.register(ModMenuTypes.ARCANE_SCRIBING_TABLE_MENU.get(), ddraig.net.entropica.client.gui.ArcaneScribingTableScreen::new);
         event.register(ModMenuTypes.AUTOCAST_PEDESTAL_MENU.get(), ddraig.net.entropica.client.gui.AutocastPedestalScreen::new);
+        event.register(ModMenuTypes.SPACE_RING_MENU.get(), ddraig.net.entropica.client.gui.SpaceRingScreen::new);
     }
 
     @SubscribeEvent
@@ -258,6 +273,7 @@ public class ModClientEvents {
         event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_SCRIBING_TABLE_BE.get(), ddraig.net.entropica.client.renderer.SpellWorkstationBlockRenderer::createScribingTable);
         event.registerBlockEntityRenderer(ModBlockEntities.RUNIC_ANVIL_BE.get(), ddraig.net.entropica.client.renderer.SpellWorkstationBlockRenderer::createRunicAnvil);
         event.registerBlockEntityRenderer(ModBlockEntities.AUTOCAST_PEDESTAL_BE.get(), ddraig.net.entropica.client.renderer.SpellWorkstationBlockRenderer::createAutocastPedestal);
+        event.registerBlockEntityRenderer(ModBlockEntities.HORIZON_PHASE_WAYSTONE_BE.get(), ddraig.net.entropica.client.renderer.HorizonPhaseWaystoneRenderer::new);
 
         event.registerEntityRenderer(ModEntityTypes.FORCEFIELD_BARRIER.get(), ddraig.net.entropica.client.renderer.forcefield.ForcefieldBarrierRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SINGULARITY_GRENADE.get(), ddraig.net.entropica.client.renderer.SingularityGrenadeRenderer::new);
@@ -277,6 +293,8 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntityTypes.SPORE_CLOUD.get(), SporeCloudRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.RIME_BACK_OVIS.get(), RimeBackOvisRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.OVERGROWTH_OVIS.get(), OvergrowthOvisRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.ROTTING_OVIS.get(), ddraig.net.entropica.client.renderer.RottingOvisRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.BLIGHTED_GROUNDSKEEPER.get(), ddraig.net.entropica.client.renderer.blighted_groundskeeper.BlightedGroundskeeperRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.PATINA_OVIS.get(), PatinaOvisRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.RIME_SHEPHERD.get(), RimeShepherdRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BLOOM_CRAWLER.get(), BloomCrawlerRenderer::new);
@@ -298,6 +316,7 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntityTypes.BARROW_HOUND.get(), ddraig.net.entropica.client.renderer.BarrowHoundRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BARROW_CRYPT_GLOW_OWL.get(), ddraig.net.entropica.client.renderer.BarrowCryptGlowOwlRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.VOID_RIFT_SHADE.get(), ddraig.net.entropica.client.renderer.VoidRiftShadeRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.RED_VOID_SHADE.get(), ddraig.net.entropica.client.renderer.RedVoidShadeRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.CRYSTALLINE_QILIN.get(), ddraig.net.entropica.client.renderer.CrystallineQilinRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SANDSTONE_GOLEM.get(), ddraig.net.entropica.client.renderer.SandstoneGolemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.PEAT_MUD_KELPIE.get(), ddraig.net.entropica.client.renderer.PeatMudKelpieRenderer::new);
@@ -314,6 +333,8 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntityTypes.SOUL_SAND_HYDRA.get(), ddraig.net.entropica.client.renderer.SoulSandHydraRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.VOID_SHADOW_GARGOYLE.get(), ddraig.net.entropica.client.renderer.VoidShadowGargoyleRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BARROW_WIGHT_GOLEM.get(), ddraig.net.entropica.client.renderer.BarrowWightGolemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.HELIO_PRISM_SENTINEL.get(), ddraig.net.entropica.client.renderer.HelioPrismSentinelRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.SUN_ROOT_WARDEN.get(), ddraig.net.entropica.client.renderer.SunRootWardenRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.OBSIDIAN_SCORPIOID.get(), ddraig.net.entropica.client.renderer.ObsidianScorpioidRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BRIMSTONE_WYVERN.get(), ddraig.net.entropica.client.renderer.BrimstoneWyvernRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.OBSIDIAN_GOLEM.get(), ddraig.net.entropica.client.renderer.ObsidianGolemRenderer::new);
@@ -335,6 +356,8 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntityTypes.HEMATITE_RIDGE_SPIKE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.STARDUST_FLARE_DART.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.ZEPHYR_GALE_DISC.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.HADAL_DEPTH_CHARGE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.POCKET_GLADE_POD.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.MUD_LURKER_SALAMANDER.get(), ddraig.net.entropica.client.renderer.mud_lurker_salamander.MudLurkerSalamanderRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DUST_CORE_GOLEM.get(), ddraig.net.entropica.client.renderer.dust_core_golem.DustCoreGolemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SANGUINE_SEA_ANGEL.get(), ddraig.net.entropica.client.renderer.sanguine_sea_angel.SanguineSeaAngelRenderer::new);
@@ -347,6 +370,19 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntityTypes.VAPOR_MIST_WOLF.get(), ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BOREAL_MIRE_BADGER.get(), ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.VOID_ROOT_MAW_LIZARD.get(), ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.STORM_CHARGED_DRAGONFLY.get(), ddraig.net.entropica.client.renderer.StormChargedDragonflyRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.AURORA_WINGED_ZEPHYR.get(), ddraig.net.entropica.client.renderer.AuroraWingedZephyrRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.FUNGAL_MUD_SOW.get(), ddraig.net.entropica.client.renderer.FungalMudSowRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.PEAT_COMPOST_BEAST.get(), ddraig.net.entropica.client.renderer.PeatCompostBeastRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.MOSSY_LOG_OWL.get(), ddraig.net.entropica.client.renderer.MossyLogOwlRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.MOSSY_BARK_CHAMELEON.get(), ddraig.net.entropica.client.renderer.MossyBarkChameleonRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.SYLVAN_BARK_BOAR.get(), ddraig.net.entropica.client.renderer.SylvanBarkBoarRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.SYLVAN_BRAMBLE_FOX.get(), ddraig.net.entropica.client.renderer.SylvanBrambleFoxRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.LICHEN_BACK_BADGER.get(), ddraig.net.entropica.client.renderer.LichenBackBadgerRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.SILICA_SCARAB.get(), ddraig.net.entropica.client.renderer.SilicaScarabRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.NIGHTHAUNT_FELINE.get(), ddraig.net.entropica.client.renderer.NighthauntFelineRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.MOSS_CORE_IRONROOT_GOLEM.get(), ddraig.net.entropica.client.renderer.MossCoreIronrootGolemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.ASTRAL_MIRAGE_STALKER.get(), ddraig.net.entropica.client.renderer.AstralMirageStalkerRenderer::new);
     }
 
     @SubscribeEvent
@@ -384,7 +420,7 @@ public class ModClientEvents {
                 return ddraig.net.entropica.client.AmbientEssenceTintRegistry.getAmbientEssenceColor(level, pos);
             }
             return 0xFFFFFF;
-        }, ModBlocks.SHIMMERPETAL.get());
+        }, ModBlocks.SHIMMERPETAL.get(), ModBlocks.POTTED_SHIMMERPETAL.get());
 
         event.register((state, level, pos, tintIndex) -> {
             if (level != null && pos != null && tintIndex == 0) {
@@ -440,6 +476,21 @@ public class ModClientEvents {
             }
 
         }, ModFluidsNeoForge.DILUTED_ESSENCE_FLUID_TYPE.get());
+
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            private static final ResourceLocation STILL = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "block/liquid_starlight_still");
+            private static final ResourceLocation FLOW = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "block/liquid_starlight_flow");
+
+            @Override
+            public ResourceLocation getStillTexture() {
+                return STILL;
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return FLOW;
+            }
+        }, ModFluidsNeoForge.LIQUID_STARLIGHT_FLUID_TYPE.get());
     }
 
     @SubscribeEvent
@@ -459,6 +510,7 @@ public class ModClientEvents {
 
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        ddraig.net.entropica.client.model.armor.EntropicaArmorModels.registerAll(event::registerLayerDefinition);
         event.registerLayerDefinition(EidolicShadowModel.LAYER_LOCATION, EidolicShadowModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.GROT, GrotModel::createBodyLayer);
         event.registerLayerDefinition(VeilFoxModel.LAYER_LOCATION, VeilFoxModel::createBodyLayer);
@@ -521,6 +573,20 @@ public class ModClientEvents {
         event.registerLayerDefinition(ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel::createBodyLayer);
         event.registerLayerDefinition(ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel::createBodyLayer);
         event.registerLayerDefinition(ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.renderer.blighted_groundskeeper.BlightedGroundskeeperModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.blighted_groundskeeper.BlightedGroundskeeperModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.StormChargedDragonflyModel.LAYER_LOCATION, ddraig.net.entropica.client.model.StormChargedDragonflyModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.AuroraWingedZephyrModel.LAYER_LOCATION, ddraig.net.entropica.client.model.AuroraWingedZephyrModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.FungalMudSowModel.LAYER_LOCATION, ddraig.net.entropica.client.model.FungalMudSowModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.PeatCompostBeastModel.LAYER_LOCATION, ddraig.net.entropica.client.model.PeatCompostBeastModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.MossyLogOwlModel.LAYER_LOCATION, ddraig.net.entropica.client.model.MossyLogOwlModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.MossyBarkChameleonModel.LAYER_LOCATION, ddraig.net.entropica.client.model.MossyBarkChameleonModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.SylvanBarkBoarModel.LAYER_LOCATION, ddraig.net.entropica.client.model.SylvanBarkBoarModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.SylvanBrambleFoxModel.LAYER_LOCATION, ddraig.net.entropica.client.model.SylvanBrambleFoxModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.LichenBackBadgerModel.LAYER_LOCATION, ddraig.net.entropica.client.model.LichenBackBadgerModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.SilicaScarabModel.LAYER_LOCATION, ddraig.net.entropica.client.model.SilicaScarabModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.NighthauntFelineModel.LAYER_LOCATION, ddraig.net.entropica.client.model.NighthauntFelineModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.MossCoreIronrootGolemModel.LAYER_LOCATION, ddraig.net.entropica.client.model.MossCoreIronrootGolemModel::createBodyLayer);
+        event.registerLayerDefinition(ddraig.net.entropica.client.model.AstralMirageStalkerModel.LAYER_LOCATION, ddraig.net.entropica.client.model.AstralMirageStalkerModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -746,6 +812,8 @@ public class ModClientEvents {
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_VERDANT_PARASOL_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ABYSSAL_LANTERN_CAP_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_ABYSSAL_LANTERN_CAP_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.DEEP_MOSS_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_DEEP_MOSS_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.OCHRE_BOLETE_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_OCHRE_BOLETE_MUSHROOM.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AUREATE_PEAR_LEAVES.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
@@ -819,6 +887,67 @@ public class ModClientEvents {
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_AURA_WIND_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_RIBBON_VINE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ZEPHYR_RIBBON_VINE_PLANT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ABYSSAL_LICHEN.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.HADAL_BELL_ANEMONE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_HADAL_BELL_ANEMONE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ABYSS_RIME_TENDRIL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ABYSS_RIME_TENDRIL_PLANT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SUN_DEW_CLOVER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.MEADOW_BUTTER_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_MEADOW_BUTTER_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.MOSS_CURTAIN_VINE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.MOSS_CURTAIN_VINE_PLANT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.WHISPER_REED.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.HUSH_BELL_LILY.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_HUSH_BELL_LILY.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CANOPY_WHISPER_TENDRIL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CANOPY_WHISPER_TENDRIL_PLANT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.ECHOING_HUSH_CHIME.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.GALVANIC_FEATHER_GRASS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SPARK_THISTLE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SPARK_THISTLE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.LODESTONE_LICHEN_MAT.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.BLIGHT_BLOSSOM_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_BLIGHT_BLOSSOM_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.CAIRN_BELL_HEATHER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_CAIRN_BELL_HEATHER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SEPULCHER_LYCH_BELL.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.RIFT_PLUME_GRASS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.PHASE_SNAP_BELLFLOWER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_PHASE_SNAP_BELLFLOWER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.HORIZON_PHASE_WAYSTONE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLDEN_POLLEN_GRASS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SUN_CHALICE_LILY.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SUN_CHALICE_LILY.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.VITAE_CORE.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SUN_DEW_PRISM_LILY.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_SUN_DEW_PRISM_LILY.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.MIRAGE_SUN_CATCHER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AMBER_TEAR_ORCHID.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_AMBER_TEAR_ORCHID.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.AMBER_SAP_CONDENSER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.SANGUINE_SAP_PRESS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.STAR_DEW_CONDENSER.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModFluidsNeoForge.getLiquidStarlightSource(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModFluidsNeoForge.getLiquidStarlightFlowing(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+            for (net.minecraft.world.level.block.Block translucentGroveWood : java.util.List.of(
+                    ModBlocks.ASTRAL_WOOD_LOG.get(), ModBlocks.STRIPPED_ASTRAL_WOOD_LOG.get(),
+                    ModBlocks.ASTRAL_WOOD_WOOD.get(), ModBlocks.STRIPPED_ASTRAL_WOOD_WOOD.get(),
+                    ModBlocks.ASTRAL_WOOD_LEAVES.get(),
+                    ModBlocks.CONSTELLATION_WOOD_LOG.get(), ModBlocks.STRIPPED_CONSTELLATION_WOOD_LOG.get(),
+                    ModBlocks.CONSTELLATION_WOOD_WOOD.get(), ModBlocks.STRIPPED_CONSTELLATION_WOOD_WOOD.get(),
+                    ModBlocks.CONSTELLATION_WOOD_LEAVES.get()
+            )) {
+                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(translucentGroveWood, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+            }
+            for (net.minecraft.world.level.block.Block cutoutGroveWood : java.util.List.of(
+                    ModBlocks.ASTRAL_WOOD_SAPLING.get(), ModBlocks.POTTED_ASTRAL_WOOD_SAPLING.get(),
+                    ModBlocks.ASTRAL_WOOD_DOOR.get(), ModBlocks.ASTRAL_WOOD_TRAPDOOR.get(),
+                    ModBlocks.CONSTELLATION_WOOD_SAPLING.get(), ModBlocks.POTTED_CONSTELLATION_WOOD_SAPLING.get(),
+                    ModBlocks.CONSTELLATION_WOOD_DOOR.get(), ModBlocks.CONSTELLATION_WOOD_TRAPDOOR.get()
+            )) {
+                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(cutoutGroveWood, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+            }
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.STATIC_SPEAR_GRASS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(ModBlocks.POTTED_STATIC_SPEAR_GRASS.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             for (net.minecraft.world.level.block.Block cutoutWood : java.util.List.of(
@@ -831,7 +960,10 @@ public class ModClientEvents {
                     ModBlocks.ABYSSAL_SPORE_CYPRESS_DOOR.get(), ModBlocks.ABYSSAL_SPORE_CYPRESS_TRAPDOOR.get(), ModBlocks.POTTED_ABYSSAL_SPORE_CYPRESS_SAPLING.get(),
                     ModBlocks.STARLIGHT_AETHER_BIRCH_DOOR.get(), ModBlocks.STARLIGHT_AETHER_BIRCH_TRAPDOOR.get(), ModBlocks.POTTED_STARLIGHT_AETHER_BIRCH_SAPLING.get(),
                     ModBlocks.BLOOD_ROOT_IRON_OAK_DOOR.get(), ModBlocks.BLOOD_ROOT_IRON_OAK_TRAPDOOR.get(), ModBlocks.POTTED_BLOOD_ROOT_IRON_OAK_SAPLING.get(),
-                    ModBlocks.MATERIA_ECHO_DOOR.get(), ModBlocks.MATERIA_ECHO_TRAPDOOR.get(), ModBlocks.POTTED_MATERIA_ECHO_SAPLING.get()
+                    ModBlocks.MATERIA_ECHO_DOOR.get(), ModBlocks.MATERIA_ECHO_TRAPDOOR.get(), ModBlocks.POTTED_MATERIA_ECHO_SAPLING.get(),
+                    ModBlocks.POTTED_SHIMMERPETAL.get(), ModBlocks.POTTED_AEGIS_ROSE.get(), ModBlocks.POTTED_SOUL_FLAME_ORCHID.get(),
+                    ModBlocks.POTTED_AURORAL_BUTTERCUP.get(), ModBlocks.POTTED_GALE_BLOOM_DANDELION.get(), ModBlocks.POTTED_GALE_THISTLE.get(),
+                    ModBlocks.POTTED_MIST_VEIL_MARSHMALLOW.get(), ModBlocks.POTTED_PYRE_SPROUT.get()
             )) {
                 net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(cutoutWood, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
             }
@@ -874,11 +1006,12 @@ public class ModClientEvents {
         PoseStack poseStack = event.getPoseStack();
         if (poseStack != null) {
             Minecraft mc = Minecraft.getInstance();
+            float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             ddraig.net.entropica.client.renderer.CelestialSkyRenderer.renderSky(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
         }
     }
@@ -888,70 +1021,71 @@ public class ModClientEvents {
         PoseStack poseStack = event.getPoseStack();
         if (poseStack != null) {
             Minecraft mc = Minecraft.getInstance();
+            float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             ddraig.net.entropica.client.renderer.AstrolabeGhostRenderer.renderGhost(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.AstralLinkingWandGuideRenderer.renderGuide(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.SpellWorldVfxRenderer.renderWorldVfx(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.BiomeSkyPhenomenaRenderer.renderSkyPhenomena(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.BiomeWaterSurfaceRenderer.renderWaterOptics(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.BiomeVolumetricFogRenderer.renderVolumetricFog(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.VoidFissureOutpourRenderer.renderFissureOutpour(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.GeyserVolumetricPlumeRenderer.renderGeyserPlumes(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.LightningPeakThundercloudRenderer.renderThunderclouds(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.DoubleVisionClientRenderer.renderWorldDoubleVision(
                 poseStack,
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.forcefield.FirmamentHologramPreviewRenderer.renderPreview(
                 poseStack,
                 event.getModelViewMatrix(),
                 mc.gameRenderer.getMainCamera(),
-                mc.getDeltaTracker().getGameTimeDeltaTicks()
+                partialTick
             );
         }
     }
@@ -960,7 +1094,7 @@ public class ModClientEvents {
     public static void onRenderGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            float partialTick = mc.getDeltaTracker().getGameTimeDeltaTicks();
+            float partialTick = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             ddraig.net.entropica.client.LookingGlassOverlayRenderer.render(event.getGuiGraphics(), partialTick);
             ddraig.net.entropica.client.gui.OpticalInspectionHudOverlay.render(event.getGuiGraphics(), partialTick);
             ddraig.net.entropica.client.gui.BarrierTelemetryHudOverlay.render(event.getGuiGraphics(), partialTick);

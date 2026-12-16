@@ -1,0 +1,32 @@
+{
+  "fallback": "entropica:radiant_fields_sun_cistern/dead_end_pools_and_alcoves",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c07a_prism_pillared_nave_spawner",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c07b_octagonal_mirror_court_spawner",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c07c_twin_pillar_warden_hall_spawner",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

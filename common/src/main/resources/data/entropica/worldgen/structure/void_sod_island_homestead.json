@@ -1,0 +1,7 @@
+{
+  "type": "entropica:void_sod_island_homestead",
+  "biomes": "#entropica:has_structure/void_sod_island_homestead",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

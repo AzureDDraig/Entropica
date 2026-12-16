@@ -1,0 +1,7 @@
+{
+  "type": "entropica:storm_vane_weather_mill",
+  "biomes": "entropica:storm_swept_plains",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

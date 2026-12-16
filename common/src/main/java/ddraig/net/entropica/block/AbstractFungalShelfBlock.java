@@ -4,12 +4,15 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -20,10 +23,10 @@ import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractFungalShelfBlock extends HorizontalDirectionalBlock {
 
-    protected static final VoxelShape SHAPE_NORTH = Block.box(1.0, 6.0, 4.0, 15.0, 10.0, 16.0);
-    protected static final VoxelShape SHAPE_SOUTH = Block.box(1.0, 6.0, 0.0, 15.0, 10.0, 12.0);
-    protected static final VoxelShape SHAPE_WEST  = Block.box(4.0, 6.0, 1.0, 16.0, 10.0, 15.0);
-    protected static final VoxelShape SHAPE_EAST  = Block.box(0.0, 6.0, 1.0, 12.0, 10.0, 15.0);
+    protected static final VoxelShape SHAPE_NORTH = Block.box(1.0D, 3.5D, 4.5D, 15.0D, 12.0D, 16.0D);
+    protected static final VoxelShape SHAPE_SOUTH = Block.box(1.0D, 3.5D, 0.0D, 15.0D, 12.0D, 11.5D);
+    protected static final VoxelShape SHAPE_WEST  = Block.box(4.5D, 3.5D, 1.0D, 16.0D, 12.0D, 15.0D);
+    protected static final VoxelShape SHAPE_EAST  = Block.box(0.0D, 3.5D, 1.0D, 11.5D, 12.0D, 15.0D);
 
     public AbstractFungalShelfBlock(Properties properties) {
         super(properties);
@@ -55,12 +58,30 @@ public abstract class AbstractFungalShelfBlock extends HorizontalDirectionalBloc
         Direction direction = state.getValue(FACING);
         BlockPos supportPos = pos.relative(direction.getOpposite());
         BlockState supportState = level.getBlockState(supportPos);
-
-        boolean isLogOrStem = supportState.is(BlockTags.LOGS) ||
+        if (supportState.isAir() || EntropicaFloraGroundHelper.isLeavesBlock(supportState)) {
+            return false;
+        }
+        boolean isLogOrStem = EntropicaFloraGroundHelper.isLogOrWoodOrPlanks(supportState);
+        if (!isLogOrStem) {
+            try {
+                isLogOrStem = supportState.is(BlockTags.LOGS) ||
                               supportState.is(BlockTags.WART_BLOCKS) ||
                               supportState.is(BlockTags.MUSHROOM_GROW_BLOCK);
+            } catch (IllegalStateException ignored) {
+            }
+        }
 
         return isLogOrStem && supportState.isFaceSturdy(level, supportPos, direction);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess tickAccess,
+                                     BlockPos pos, Direction direction, BlockPos neighborPos,
+                                     BlockState neighborState, RandomSource random) {
+        if (direction.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Nullable

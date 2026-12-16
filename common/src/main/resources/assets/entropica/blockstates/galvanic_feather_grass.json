@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "shape=single": {
+      "model": "entropica:block/galvanic_feather_grass_single"
+    },
+    "shape=lower": {
+      "model": "entropica:block/galvanic_feather_grass_bottom"
+    },
+    "shape=upper": {
+      "model": "entropica:block/galvanic_feather_grass_top"
+    }
+  }
+}

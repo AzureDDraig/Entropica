@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -12,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Barrow Black-Pine Leaves — deep blue-black spruce needles that drape weeping barrow
  * boughs without unexpected leaf decay and gently shed dark slate-spruce needle motes.
  */
-public class BarrowPineLeavesBlock extends Block {
+public class BarrowPineLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<BarrowPineLeavesBlock> CODEC = simpleCodec(BarrowPineLeavesBlock::new);
 
     public BarrowPineLeavesBlock(Properties properties) {

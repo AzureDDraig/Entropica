@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "entropica:block/constellation_wood_slab"
+    },
+    "type=top": {
+      "model": "entropica:block/constellation_wood_slab_top"
+    },
+    "type=double": {
+      "model": "entropica:block/constellation_wood_planks"
+    }
+  }
+}

@@ -12,6 +12,7 @@ public class AmberWeepingStagRenderer extends MobRenderer<AmberWeepingStagEntity
     private static final ResourceLocation TEXTURE_AMBER = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/amber_weeping_stag/amber_weeping_stag.png");
     private static final ResourceLocation TEXTURE_FROST = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/amber_weeping_stag/amber_weeping_stag_frost.png");
     private static final ResourceLocation TEXTURE_SOLAR = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/amber_weeping_stag/amber_weeping_stag_solar.png");
+    private static final ResourceLocation TEXTURE_ROTTING = ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "textures/entity/amber_weeping_stag/amber_weeping_stag_rotting.png");
 
     public AmberWeepingStagRenderer(EntityRendererProvider.Context context) {
         super(context, new AmberWeepingStagModel(context.bakeLayer(AmberWeepingStagModel.LAYER_LOCATION)), 0.7F);
@@ -37,6 +38,8 @@ public class AmberWeepingStagRenderer extends MobRenderer<AmberWeepingStagEntity
             return TEXTURE_FROST;
         } else if (state.variant == AmberStagVariant.SOLAR) {
             return TEXTURE_SOLAR;
+        } else if (state.variant == AmberStagVariant.ROTTING) {
+            return TEXTURE_ROTTING;
         }
         return TEXTURE_AMBER;
     }

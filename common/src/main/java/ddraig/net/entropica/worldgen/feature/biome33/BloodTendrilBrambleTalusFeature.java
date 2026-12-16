@@ -66,13 +66,13 @@ public class BloodTendrilBrambleTalusFeature extends Feature<NoneFeatureConfigur
                 BloodStoneFeatureHelper.fillFoundationDown(level, center, cursor, x, gy + bump, z, sStone, cap, 4);
                 placed++;
 
-                if (random.nextFloat() < 0.36F) {
+                if (random.nextFloat() < 0.08F) {
                     String bramble = switch (random.nextInt(3)) {
                         case 0 -> "blood_tendril_bramble";
                         case 1 -> "shielding_bramble";
                         default -> "hematite_spurge";
                     };
-                    BloodStoneFeatureHelper.tryPlaceFlora(level, center, cursor, x, gy + bump + 1, z, bramble);
+                    BloodStoneFeatureHelper.tryPlaceFloraDirect(level, center, cursor, x, gy + bump + 1, z, bramble);
                 }
             }
         }

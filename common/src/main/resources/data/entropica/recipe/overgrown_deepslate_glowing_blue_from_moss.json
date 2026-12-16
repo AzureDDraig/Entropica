@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MR",
+    "RM"
+  ],
+  "key": {
+    "M": "entropica:glowing_deep_moss_blue_block",
+    "R": "minecraft:deepslate"
+  },
+  "result": {
+    "id": "entropica:overgrown_deepslate",
+    "count": 4,
+    "components": {
+      "minecraft:block_state": {
+        "moss_type": "glowing_blue"
+      }
+    }
+  }
+}

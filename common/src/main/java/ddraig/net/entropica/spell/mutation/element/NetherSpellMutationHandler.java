@@ -1364,17 +1364,10 @@ public final class NetherSpellMutationHandler implements MateriaPartMutationHand
         level.playSound(null, BlockPos.containing(anchoredCenter), SoundEvents.BLAZE_AMBIENT, SoundSource.PLAYERS, 0.95F, 0.78F);
         emitInfernalThreatPulse(level, caster, anchoredCenter, spell, 30.0D);
 
-        List<BlockPos> stormFires = new ArrayList<>();
-
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
                 caster, anchoredCenter, r, stormDurationTicks, level.getGameTime(), spell, slot, fallbackMateria, apparatusPotency,
                 (srv, zone, elapsed) -> {
                     if (elapsed > zone.maxDurationTicks) {
-                        for (BlockPos fp : stormFires) {
-                            if (srv.getBlockState(fp).is(Blocks.FIRE)) {
-                                srv.removeBlock(fp, false);
-                            }
-                        }
                         return false;
                     }
 
@@ -1404,7 +1397,7 @@ public final class NetherSpellMutationHandler implements MateriaPartMutationHand
                             if ((dx * dx + dz * dz) > zRadSq) continue;
 
                             BlockState bs = srv.getBlockState(p);
-                            if (SpellExecutionEngine.isProtectedBlockOrContainer(srv, p, bs)) continue;
+                            if (SpellExecutionEngine.isUnbreakableOrBlockEntity(srv, p, bs)) continue;
                             if (bs.is(Blocks.WATER) || bs.is(Blocks.BUBBLE_COLUMN)) {
                                 srv.removeBlock(p, false);
                                 evaporatedAny = true;
@@ -1418,7 +1411,6 @@ public final class NetherSpellMutationHandler implements MateriaPartMutationHand
                                 evaporatedAny = true;
                             } else if (!zeroHarm && bs.isAir() && srv.getBlockState(p.below()).isSolidRender() && srv.random.nextFloat() < 0.08F) {
                                 srv.setBlockAndUpdate(p, Blocks.FIRE.defaultBlockState());
-                                stormFires.add(p.immutable());
                             }
                         }
                         if (evaporatedAny) {

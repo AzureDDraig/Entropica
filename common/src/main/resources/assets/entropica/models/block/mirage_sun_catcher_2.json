@@ -1,0 +1,7 @@
+{
+  "parent": "entropica:block/mirage_sun_catcher",
+  "textures": {
+    "particle": "entropica:block/mirage_sun_catcher_frame",
+    "core": "entropica:block/mirage_sun_catcher_core_2"
+  }
+}

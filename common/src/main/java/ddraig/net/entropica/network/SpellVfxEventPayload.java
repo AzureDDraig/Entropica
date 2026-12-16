@@ -22,8 +22,12 @@ public record SpellVfxEventPayload(
         int essenceOrdinal,
         float radiusOrScale,
         int durationTicks,
-        int tier
+        int tier,
+        int casterEntityId,
+        byte vfxFlags
 ) implements CustomPacketPayload {
+
+    public static final byte FLAG_FIRST_PERSON_LOW_OPACITY = 1;
 
     public static final byte VFX_BEAM = 0;
     public static final byte VFX_CHAIN_ARC = 1;
@@ -53,6 +57,40 @@ public record SpellVfxEventPayload(
     public static final StreamCodec<FriendlyByteBuf, SpellVfxEventPayload> STREAM_CODEC =
             CustomPacketPayload.codec(SpellVfxEventPayload::write, SpellVfxEventPayload::new);
 
+    public SpellVfxEventPayload(
+            byte vfxType,
+            float sx,
+            float sy,
+            float sz,
+            float ex,
+            float ey,
+            float ez,
+            int primaryRgb,
+            int accentRgb,
+            int essenceOrdinal,
+            float radiusOrScale,
+            int durationTicks,
+            int tier
+    ) {
+        this(
+                vfxType,
+                sx,
+                sy,
+                sz,
+                ex,
+                ey,
+                ez,
+                primaryRgb,
+                accentRgb,
+                essenceOrdinal,
+                radiusOrScale,
+                durationTicks,
+                tier,
+                -1,
+                (byte) 0
+        );
+    }
+
     public SpellVfxEventPayload(FriendlyByteBuf buf) {
         this(
                 buf.readByte(),
@@ -67,7 +105,9 @@ public record SpellVfxEventPayload(
                 buf.readVarInt(),
                 buf.readFloat(),
                 buf.readVarInt(),
-                buf.readVarInt()
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readByte()
         );
     }
 
@@ -85,6 +125,8 @@ public record SpellVfxEventPayload(
         buf.writeFloat(radiusOrScale);
         buf.writeVarInt(durationTicks);
         buf.writeVarInt(tier);
+        buf.writeVarInt(casterEntityId);
+        buf.writeByte(vfxFlags);
     }
 
     @Override

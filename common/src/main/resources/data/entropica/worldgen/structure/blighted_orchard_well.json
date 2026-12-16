@@ -1,0 +1,7 @@
+{
+  "type": "entropica:blighted_orchard_well",
+  "biomes": "#entropica:has_structure/blighted_orchard_well",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

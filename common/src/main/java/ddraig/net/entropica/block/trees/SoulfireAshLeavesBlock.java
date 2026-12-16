@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Brimstone Chimneys, Soulfire Basalt-Fjords, Blighted Volcanic, Void-Cracked Nether, and Radiant Basalt-Flats.
  * Stays stable across candelabra and caldera canopies without decay and flickers azure soulfire ember sparks.
  */
-public class SoulfireAshLeavesBlock extends Block {
+public class SoulfireAshLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<SoulfireAshLeavesBlock> CODEC = simpleCodec(SoulfireAshLeavesBlock::new);
 
     public SoulfireAshLeavesBlock(Properties properties) {

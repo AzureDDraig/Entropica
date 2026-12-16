@@ -70,7 +70,8 @@ public class RedAlgaeBlock extends Block implements SimpleWaterloggedBlock, Bone
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
-        return this.defaultBlockState().setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        return candidate.canSurvive(context.getLevel(), context.getClickedPos()) ? candidate : null;
     }
 
     @Override
@@ -82,6 +83,11 @@ public class RedAlgaeBlock extends Block implements SimpleWaterloggedBlock, Bone
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockState below = level.getBlockState(belowPos);
+        if (below.isAir()
+                || EntropicaFloraGroundHelper.isLeavesBlock(below)
+                || below.is(Blocks.SNOW)) {
+            return false;
+        }
 
         if (below.isFaceSturdy(level, belowPos, Direction.UP)
                 || Block.isFaceFull(below.getCollisionShape(level, belowPos), Direction.UP)) {

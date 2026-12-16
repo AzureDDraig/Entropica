@@ -1,0 +1,190 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "entropica:block/overgrown_granite_slab"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_1"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_2"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_3"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_3",
+        "y": 270
+      }
+    ],
+    "type=top": [
+      {
+        "model": "entropica:block/overgrown_granite_slab_top"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_slab_top_3",
+        "y": 270
+      }
+    ],
+    "type=double": [
+      {
+        "model": "entropica:block/overgrown_granite"
+      },
+      {
+        "model": "entropica:block/overgrown_granite",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_1"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_2"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_granite_3"
+      },
+      {
+        "model": "entropica:block/overgrown_granite_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_granite_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_granite_3",
+        "y": 270
+      }
+    ]
+  }
+}

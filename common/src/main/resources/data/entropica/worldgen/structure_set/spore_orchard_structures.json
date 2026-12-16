@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:spore_orchard_parasol_still_house",
+      "weight": 3
+    },
+    {
+      "structure": "entropica:spore_orchard_giant_stump_cellar",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 7,
+    "salt": 45045045
+  }
+}

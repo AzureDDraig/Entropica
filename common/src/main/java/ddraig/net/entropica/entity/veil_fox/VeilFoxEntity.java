@@ -995,12 +995,18 @@ public class VeilFoxEntity extends TamableAnimal {
         private int howlTimer = 0;
         private int currentMelodyId = -1;
         private int noteIndex = 0;
-        private int noteDelay = 10;
+        private float noteDelay = 5.0F;
+        private float nextNoteTick = 0.0F;
         private int songTick = 0;
         private int cooldown = 0;
         private List<VeilFoxEntity> participants;
 
         public HarmonicHowlingGoal() { this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK)); }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
 
         @Override
         public boolean canUse() {
@@ -1073,6 +1079,7 @@ public class VeilFoxEntity extends TamableAnimal {
 
             noteIndex = 0;
             songTick = 0;
+            nextNoteTick = 0.0F;
 
             boolean forced = VeilFoxEntity.this.forcedPackGame.equals("howling");
             currentMelodyId = PackChorusMelodies.selectMelody(
@@ -1095,21 +1102,23 @@ public class VeilFoxEntity extends TamableAnimal {
                 noteDelay = def.stepTicks();
                 howlTimer = def.totalDurationTicks();
             } else {
-                noteDelay = 30;
-                howlTimer = 150;
+                noteDelay = 14.0F;
+                howlTimer = 90;
             }
         }
 
         @Override
         public boolean canContinueToUse() {
-            return howlTimer > 0 && VeilFoxEntity.this.getTarget() == null && !VeilFoxEntity.this.isSleeping();
+            return howlTimer > 0 && VeilFoxEntity.this.forcedPackGame.isEmpty()
+                    && VeilFoxEntity.this.getTarget() == null && !VeilFoxEntity.this.isSleeping();
         }
 
         @Override
         public void tick() {
             howlTimer--;
 
-            if (songTick % noteDelay == 0) {
+            while (songTick >= nextNoteTick && howlTimer > 0) {
+                nextNoteTick += Math.max(1.0F, noteDelay);
                 float pitch = 1.0f;
                 boolean play = false;
 
@@ -1117,7 +1126,7 @@ public class VeilFoxEntity extends TamableAnimal {
                 if (def == null) {
                     pitch = 0.5f + (VeilFoxEntity.this.getRandom().nextFloat() * 1.5f);
                     play = true;
-                    if (songTick > 100) howlTimer = 0;
+                    if (songTick > 75) howlTimer = 0;
                 } else if (noteIndex < def.notes().length) {
                     int semitone = def.notes()[noteIndex];
                     if (semitone != PackChorusMelodies.REST) {
@@ -1127,6 +1136,7 @@ public class VeilFoxEntity extends TamableAnimal {
                     noteIndex++;
                 } else {
                     howlTimer = 0;
+                    break;
                 }
 
                 if (play) {
@@ -1167,7 +1177,7 @@ public class VeilFoxEntity extends TamableAnimal {
         @Override
         public void stop() {
             VeilFoxEntity.this.isPlayingPackGame = false;
-            cooldown = 200;
+            cooldown = VeilFoxEntity.this.forcedPackGame.isEmpty() ? 200 : 0;
             if (participants != null) {
                 for (VeilFoxEntity f : participants) {
                     f.isPlayingPackGame = false;

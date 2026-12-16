@@ -61,7 +61,7 @@ public class ZephyrAshStandFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         String[] underFlora = {"aura_wind_bell", "alpine_edelweiss", "silver_star_fern", "zephyr_glass_grass"};
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 2; i++) {
             int fx = ox + random.nextInt(9) - 4;
             int fz = oz + random.nextInt(9) - 4;
             int fy = AuraAlpineFeatureHelper.findGroundYNear(level, center, cursor, fx, gyMain, fz, 2, 3);

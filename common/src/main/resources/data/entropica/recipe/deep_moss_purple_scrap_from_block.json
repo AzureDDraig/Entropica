@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:deep_moss_purple_block"
+  ],
+  "result": {
+    "id": "entropica:deep_moss_purple_scrap",
+    "count": 4
+  }
+}

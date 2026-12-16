@@ -66,9 +66,26 @@ public class FrozenSpruceBranchBlock extends Block implements SimpleWaterloggedB
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
-        return this.defaultBlockState()
+        BlockState candidate = this.defaultBlockState()
                 .setValue(FACING, context.getClickedFace())
                 .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        return candidate.canSurvive(context.getLevel(), context.getClickedPos()) ? candidate : null;
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        BlockPos supportPos = pos.relative(facing.getOpposite());
+        BlockState supportState = level.getBlockState(supportPos);
+        if (supportState.isAir()
+                || !supportState.getFluidState().isEmpty()
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isLeavesBlock(supportState)
+                || supportState.is(net.minecraft.world.level.block.Blocks.SNOW)) {
+            return false;
+        }
+        return supportState.isFaceSturdy(level, supportPos, facing)
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isLogOrWoodOrPlanks(supportState)
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isAnyIce(supportState);
     }
 
     @Override
@@ -77,6 +94,9 @@ public class FrozenSpruceBranchBlock extends Block implements SimpleWaterloggedB
                                      BlockState neighborState, RandomSource random) {
         if (state.getValue(WATERLOGGED)) {
             tickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        if (direction == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)) {
+            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         }
         return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
     }

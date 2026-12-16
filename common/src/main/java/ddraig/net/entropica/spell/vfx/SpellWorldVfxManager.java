@@ -2,9 +2,16 @@ package ddraig.net.entropica.spell.vfx;
 
 import ddraig.net.entropica.api.EssenceType;
 import ddraig.net.entropica.network.SpellVfxEventPayload;
+import ddraig.net.entropica.spell.engine.SpellLingeringZoneManager;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,16 +31,29 @@ public final class SpellWorldVfxManager {
 
     public static final class ActiveVfxInstance {
         public final byte vfxType;
-        public final Vec3 start;
-        public final Vec3 endOrDir;
-        public final int primaryRgb;
-        public final int accentRgb;
+        public Vec3 start;
+        public Vec3 endOrDir;
+        public int primaryRgb;
+        public int accentRgb;
         public final EssenceType essence;
-        public final float radiusOrScale;
-        public final int maxTicks;
-        public final int tier;
+        @Nullable
+        public EssenceType secondaryEssence;
+        public float radiusOrScale;
+        public int maxTicks;
+        public int tier;
+        public final int casterEntityId;
+        public byte vfxFlags;
         public final int seed;
         public int ageTicks;
+
+        public boolean newlyQueued = true;
+        public Vec3 prevStart;
+        public Vec3 prevEndOrDir;
+        public int streamLerpAgeStart = -1;
+        public int streamLerpTicks = 0;
+        public boolean mergedContinuousStream = false;
+        public int initialSpawnAgeTicks = 0;
+        long lastMergedClientTick = 0L;
 
         public ActiveVfxInstance(SpellVfxEventPayload payload, int seed) {
             this.vfxType = payload.vfxType();
@@ -42,16 +62,70 @@ public final class SpellWorldVfxManager {
             this.primaryRgb = payload.primaryRgb();
             this.accentRgb = payload.accentRgb();
             this.essence = SpellParticleHelper.fromOrdinal(payload.essenceOrdinal());
+            this.secondaryEssence = inferSecondaryEssence(this.essence, this.accentRgb);
             this.radiusOrScale = Math.max(0.1F, payload.radiusOrScale());
             this.maxTicks = Math.max(2, payload.durationTicks());
             this.tier = Math.clamp(payload.tier(), 1, 10);
+            this.casterEntityId = payload.casterEntityId();
+            this.vfxFlags = payload.vfxFlags();
             this.seed = seed;
             this.ageTicks = 0;
+            this.prevStart = this.start;
+            this.prevEndOrDir = this.endOrDir;
+            this.mergedContinuousStream =
+                    (this.vfxType == SpellVfxEventPayload.VFX_BEAM && this.maxTicks <= 10)
+                            || (this.vfxType == SpellVfxEventPayload.VFX_VORTEX_CONE && this.maxTicks <= 12);
+            this.lastMergedClientTick = clientVfxTicks;
+        }
+
+        public boolean hasFirstPersonLowOpacityFlag() {
+            return (this.vfxFlags & SpellVfxEventPayload.FLAG_FIRST_PERSON_LOW_OPACITY) != 0;
+        }
+
+        public Vec3 getSmoothStart(float partialTick) {
+            if (this.streamLerpTicks <= 0 || this.prevStart == null || this.streamLerpAgeStart < 0) {
+                return this.start;
+            }
+            float t = Mth.clamp(((this.ageTicks + partialTick) - this.streamLerpAgeStart) / (float) this.streamLerpTicks, 0.0F, 1.0F);
+            return this.prevStart.lerp(this.start, t);
+        }
+
+        public Vec3 getSmoothEndOrDir(float partialTick) {
+            if (this.streamLerpTicks <= 0 || this.prevEndOrDir == null || this.streamLerpAgeStart < 0) {
+                return this.endOrDir;
+            }
+            float t = Mth.clamp(((this.ageTicks + partialTick) - this.streamLerpAgeStart) / (float) this.streamLerpTicks, 0.0F, 1.0F);
+            Vec3 lerped = this.prevEndOrDir.lerp(this.endOrDir, t);
+            if (this.vfxType == SpellVfxEventPayload.VFX_VORTEX_CONE
+                    || this.vfxType == SpellVfxEventPayload.VFX_CAST_CIRCLE) {
+                double len = lerped.length();
+                return len > 1.0E-4D ? lerped.scale(1.0D / len) : this.endOrDir;
+            }
+            return lerped;
+        }
+
+        public float computeContinuousStreamEnvelope(float partialTick, float defaultFadeInEnd, float defaultFadeOutStart) {
+            float alive = this.ageTicks + partialTick;
+            if (this.mergedContinuousStream) {
+                float rem = this.maxTicks - alive;
+                float fadeIn = Mth.clamp(alive / 2.5F, 0.0F, 1.0F);
+                float fadeOut = Mth.clamp(rem / 3.0F, 0.0F, 1.0F);
+                return fadeIn * fadeOut;
+            }
+            float progress = Mth.clamp(alive / (float) Math.max(1, this.maxTicks), 0.0F, 1.0F);
+            if (progress < defaultFadeInEnd && defaultFadeInEnd > 0.001F) {
+                return Mth.clamp(progress / defaultFadeInEnd, 0.0F, 1.0F);
+            }
+            if (progress > defaultFadeOutStart && defaultFadeOutStart < 0.999F) {
+                return Mth.clamp(1.0F - (progress - defaultFadeOutStart) / (1.0F - defaultFadeOutStart), 0.0F, 1.0F);
+            }
+            return 1.0F;
         }
     }
 
     private static final List<ActiveVfxInstance> CLIENT_EVENTS = new ArrayList<>();
     private static int nextSeed = 1;
+    private static volatile long clientVfxTicks = 0L;
 
     private SpellWorldVfxManager() {
     }
@@ -60,23 +134,248 @@ public final class SpellWorldVfxManager {
     // CLIENT STORAGE & TICKING
     // =========================================================================
 
+    public static long getClientVfxTicks() {
+        return clientVfxTicks;
+    }
+
+    static boolean isClientPaused() {
+        try {
+            return ClientPauseProbe.isPaused();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static final class ClientPauseProbe {
+        static boolean isPaused() {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            return mc != null && mc.isPaused();
+        }
+    }
+
+    public static boolean isFootCircle(Vec3 dir) {
+        return dir != null && Math.abs(dir.y) > 0.96D && dir.horizontalDistanceSqr() < 0.01D;
+    }
+
+    @Nullable
+    private static EssenceType inferSecondaryEssence(EssenceType primary, int accentRgb) {
+        if (primary == null || primary.isDynamic()) {
+            return null;
+        }
+        if (accentRgb == SpellParticleHelper.resolveVibrantAccentRgb(primary)) {
+            return null;
+        }
+        for (EssenceType candidate : EssenceType.values()) {
+            if (candidate != primary && candidate != EssenceType.REGULAR && !candidate.isDynamic()) {
+                if (SpellParticleHelper.resolveVibrantPrimaryRgb(candidate, 12.0D) == accentRgb) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static double computeRayDirectionDot(Vec3 s0, Vec3 e0, Vec3 s1, Vec3 e1) {
+        Vec3 d0 = e0.subtract(s0);
+        Vec3 d1 = e1.subtract(s1);
+        double l0 = d0.length();
+        double l1 = d1.length();
+        if (l0 <= 1.0E-4D || l1 <= 1.0E-4D) {
+            return 1.0D;
+        }
+        return d0.dot(d1) / (l0 * l1);
+    }
+
     public static synchronized void enqueueClientEvent(SpellVfxEventPayload payload) {
+        ActiveVfxInstance incoming = new ActiveVfxInstance(payload, nextSeed);
+        if (tryMergeIncomingClientEvent(incoming)) {
+            return;
+        }
+        nextSeed++;
         if (CLIENT_EVENTS.size() >= MAX_CLIENT_VFX_EVENTS) {
             CLIENT_EVENTS.removeFirst();
         }
-        CLIENT_EVENTS.add(new ActiveVfxInstance(payload, nextSeed++));
+        CLIENT_EVENTS.add(incoming);
+    }
+
+    private static boolean tryMergeIncomingClientEvent(ActiveVfxInstance incoming) {
+        switch (incoming.vfxType) {
+            case SpellVfxEventPayload.VFX_SKYFALL_PILLAR -> {
+                for (ActiveVfxInstance existing : CLIENT_EVENTS) {
+                    if (existing.vfxType != SpellVfxEventPayload.VFX_SKYFALL_PILLAR
+                            || existing.essence != incoming.essence) {
+                        continue;
+                    }
+                    double dx = existing.start.x - incoming.start.x;
+                    double dz = existing.start.z - incoming.start.z;
+                    if (dx * dx + dz * dz <= 2.25D) {
+                        existing.maxTicks = Math.max(existing.maxTicks, existing.ageTicks + incoming.maxTicks);
+                        existing.radiusOrScale = Math.max(existing.radiusOrScale, incoming.radiusOrScale);
+                        existing.tier = Math.max(existing.tier, incoming.tier);
+                        int defaultAccent = !existing.essence.isDynamic()
+                                ? SpellParticleHelper.resolveVibrantAccentRgb(existing.essence)
+                                : existing.accentRgb;
+                        if ((existing.secondaryEssence == null
+                                || existing.secondaryEssence == existing.essence
+                                || existing.accentRgb == defaultAccent)
+                                && ((incoming.secondaryEssence != null && incoming.secondaryEssence != incoming.essence)
+                                || (!existing.essence.isDynamic() && incoming.accentRgb != defaultAccent))) {
+                            existing.secondaryEssence = incoming.secondaryEssence;
+                            existing.accentRgb = incoming.accentRgb;
+                        }
+                        existing.lastMergedClientTick = clientVfxTicks;
+                        return true;
+                    }
+                }
+            }
+            case SpellVfxEventPayload.VFX_ARCANE_SEAL -> {
+                for (ActiveVfxInstance existing : CLIENT_EVENTS) {
+                    if (existing.vfxType != SpellVfxEventPayload.VFX_ARCANE_SEAL
+                            || existing.essence != incoming.essence) {
+                        continue;
+                    }
+                    if (existing.start.distanceToSqr(incoming.start) <= 0.7225D
+                            && Math.abs(existing.radiusOrScale - incoming.radiusOrScale) <= 0.75F) {
+                        existing.mergedContinuousStream = true;
+                        existing.maxTicks = Math.max(existing.maxTicks, existing.ageTicks + incoming.maxTicks);
+                        existing.lastMergedClientTick = clientVfxTicks;
+                        return true;
+                    }
+                }
+            }
+            case SpellVfxEventPayload.VFX_BEAM -> {
+                if (incoming.maxTicks <= 10) {
+                    ActiveVfxInstance bestMatch = null;
+                    double bestScore = Double.MAX_VALUE;
+                    for (ActiveVfxInstance existing : CLIENT_EVENTS) {
+                        if (existing.vfxType != SpellVfxEventPayload.VFX_BEAM
+                                || existing.essence != incoming.essence) {
+                            continue;
+                        }
+                        if (existing.maxTicks > 16 && !existing.mergedContinuousStream) {
+                            continue;
+                        }
+                        boolean casterMatches = (incoming.casterEntityId > 0 && existing.casterEntityId == incoming.casterEntityId)
+                                || (incoming.casterEntityId <= 0 && existing.start.distanceToSqr(incoming.start) <= 2.25D);
+                        if (!casterMatches) {
+                            continue;
+                        }
+                        double startDistSq = existing.start.distanceToSqr(incoming.start);
+                        double rayDot = computeRayDirectionDot(existing.start, existing.endOrDir, incoming.start, incoming.endOrDir);
+                        if (existing.lastMergedClientTick == clientVfxTicks && (startDistSq > 0.25D || rayDot < 0.992D)) {
+                            continue;
+                        }
+                        double score = startDistSq + (1.0D - rayDot) * 16.0D;
+                        if (score < bestScore) {
+                            bestScore = score;
+                            bestMatch = existing;
+                        }
+                    }
+                    if (bestMatch != null) {
+                        bestMatch.prevStart = bestMatch.getSmoothStart(0.0F);
+                        bestMatch.prevEndOrDir = bestMatch.getSmoothEndOrDir(0.0F);
+                        bestMatch.start = incoming.start;
+                        bestMatch.endOrDir = incoming.endOrDir;
+                        bestMatch.radiusOrScale = incoming.radiusOrScale;
+                        bestMatch.primaryRgb = incoming.primaryRgb;
+                        bestMatch.accentRgb = incoming.accentRgb;
+                        bestMatch.streamLerpAgeStart = bestMatch.ageTicks;
+                        bestMatch.streamLerpTicks = 2;
+                        bestMatch.mergedContinuousStream = true;
+                        bestMatch.maxTicks = bestMatch.ageTicks + Math.max(5, incoming.maxTicks);
+                        bestMatch.lastMergedClientTick = clientVfxTicks;
+                        return true;
+                    }
+                }
+            }
+            case SpellVfxEventPayload.VFX_VORTEX_CONE -> {
+                for (ActiveVfxInstance existing : CLIENT_EVENTS) {
+                    if (existing.vfxType != SpellVfxEventPayload.VFX_VORTEX_CONE
+                            || existing.essence != incoming.essence) {
+                        continue;
+                    }
+                    boolean casterOrOriginMatches = (incoming.casterEntityId > 0 && existing.casterEntityId == incoming.casterEntityId)
+                            || (incoming.casterEntityId <= 0 && existing.start.distanceToSqr(incoming.start) <= 2.25D)
+                            || (existing.casterEntityId <= 0 && existing.start.distanceToSqr(incoming.start) <= 2.25D);
+                    if (!casterOrOriginMatches) {
+                        continue;
+                    }
+                    boolean rapidOrChanneled = incoming.maxTicks <= 12
+                            || existing.mergedContinuousStream
+                            || existing.ageTicks <= 4
+                            || (clientVfxTicks - existing.lastMergedClientTick) <= 4L;
+                    if (!rapidOrChanneled) {
+                        continue;
+                    }
+                    existing.prevStart = existing.getSmoothStart(0.0F);
+                    existing.prevEndOrDir = existing.getSmoothEndOrDir(0.0F);
+                    existing.start = incoming.start;
+                    existing.endOrDir = incoming.endOrDir;
+                    existing.radiusOrScale = incoming.radiusOrScale;
+                    existing.primaryRgb = incoming.primaryRgb;
+                    existing.accentRgb = incoming.accentRgb;
+                    existing.streamLerpAgeStart = existing.ageTicks;
+                    existing.streamLerpTicks = 2;
+                    existing.mergedContinuousStream = true;
+                    existing.maxTicks = existing.ageTicks + Math.min(12, Math.max(5, incoming.maxTicks));
+                    existing.lastMergedClientTick = clientVfxTicks;
+                    return true;
+                }
+            }
+            case SpellVfxEventPayload.VFX_CAST_CIRCLE -> {
+                if (incoming.casterEntityId > 0) {
+                    boolean incomingFoot = isFootCircle(incoming.endOrDir);
+                    for (ActiveVfxInstance existing : CLIENT_EVENTS) {
+                        if (existing.vfxType != SpellVfxEventPayload.VFX_CAST_CIRCLE
+                                || existing.essence != incoming.essence
+                                || existing.casterEntityId != incoming.casterEntityId) {
+                            continue;
+                        }
+                        if (isFootCircle(existing.endOrDir) == incomingFoot) {
+                            existing.prevStart = existing.getSmoothStart(0.0F);
+                            existing.prevEndOrDir = existing.getSmoothEndOrDir(0.0F);
+                            existing.start = incoming.start;
+                            existing.endOrDir = incoming.endOrDir;
+                            existing.radiusOrScale = incoming.radiusOrScale;
+                            existing.primaryRgb = incoming.primaryRgb;
+                            existing.accentRgb = incoming.accentRgb;
+                            existing.vfxFlags = incoming.vfxFlags;
+                            existing.streamLerpAgeStart = existing.ageTicks;
+                            existing.streamLerpTicks = 2;
+                            existing.mergedContinuousStream = true;
+                            existing.maxTicks = Math.max(existing.maxTicks, existing.ageTicks + incoming.maxTicks);
+                            existing.lastMergedClientTick = clientVfxTicks;
+                            return true;
+                        }
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+        return false;
     }
 
     public static synchronized void tickClient(boolean hasActiveLevel) {
         SpellWardClientManager.tickClient(hasActiveLevel);
         if (!hasActiveLevel) {
             CLIENT_EVENTS.clear();
+            clientVfxTicks = 0L;
             return;
         }
+        if (isClientPaused()) {
+            return;
+        }
+        clientVfxTicks++;
         Iterator<ActiveVfxInstance> it = CLIENT_EVENTS.iterator();
         while (it.hasNext()) {
             ActiveVfxInstance inst = it.next();
+            if (inst.newlyQueued) {
+                inst.newlyQueued = false;
+                continue;
+            }
             inst.ageTicks++;
+            inst.initialSpawnAgeTicks++;
             if (inst.ageTicks >= inst.maxTicks) {
                 it.remove();
             }
@@ -86,6 +385,11 @@ public final class SpellWorldVfxManager {
     public static synchronized List<ActiveVfxInstance> snapshotClientEvents() {
         if (CLIENT_EVENTS.isEmpty()) {
             return List.of();
+        }
+        for (ActiveVfxInstance inst : CLIENT_EVENTS) {
+            if (inst.newlyQueued) {
+                inst.newlyQueued = false;
+            }
         }
         return new ArrayList<>(CLIENT_EVENTS);
     }
@@ -105,6 +409,34 @@ public final class SpellWorldVfxManager {
             int durationTicks,
             int tier
     ) {
+        broadcast(
+                level,
+                vfxType,
+                start,
+                endOrDir,
+                primaryMateria,
+                secondaryMateria,
+                radiusOrScale,
+                durationTicks,
+                tier,
+                -1,
+                (byte) 0
+        );
+    }
+
+    public static void broadcast(
+            ServerLevel level,
+            byte vfxType,
+            Vec3 start,
+            Vec3 endOrDir,
+            @Nullable EssenceType primaryMateria,
+            @Nullable EssenceType secondaryMateria,
+            float radiusOrScale,
+            int durationTicks,
+            int tier,
+            int casterEntityId,
+            byte vfxFlags
+    ) {
         EssenceType pMat = primaryMateria != null ? primaryMateria : EssenceType.REGULAR;
         long gameTime = level.getGameTime();
         int pRgb = SpellParticleHelper.resolveVibrantPrimaryRgb(pMat, gameTime);
@@ -119,7 +451,9 @@ public final class SpellWorldVfxManager {
                 pMat.ordinal(),
                 radiusOrScale,
                 durationTicks,
-                tier
+                tier,
+                casterEntityId,
+                vfxFlags
         );
 
         boolean endIsWorldPos = vfxType == SpellVfxEventPayload.VFX_BEAM
@@ -157,6 +491,36 @@ public final class SpellWorldVfxManager {
     ) {
         float beamRadius = 0.09F + Math.clamp(tier, 1, 10) * 0.015F;
         broadcast(level, SpellVfxEventPayload.VFX_BEAM, start, end, primary, secondary, beamRadius, Math.max(2, durationTicks), tier);
+    }
+
+    public static void broadcastChanneledBeamSlice(
+            ServerLevel level,
+            @Nullable EssenceType essence,
+            @Nullable EssenceType secondaryEssence,
+            int tier,
+            Vec3 start,
+            Vec3 end,
+            float widthScale,
+            int durationTicks,
+            int casterEntityId
+    ) {
+        float baseRadius = 0.09F + Math.clamp(tier, 1, 10) * 0.015F;
+        float beamRadius = (widthScale > 0.02F && widthScale <= 0.35F)
+                ? widthScale
+                : baseRadius * Math.clamp(widthScale <= 0.0F ? 1.0F : widthScale, 0.4F, 2.5F);
+        broadcast(
+                level,
+                SpellVfxEventPayload.VFX_BEAM,
+                start,
+                end,
+                essence,
+                secondaryEssence,
+                beamRadius,
+                Math.max(2, durationTicks),
+                tier,
+                casterEntityId,
+                (byte) 0
+        );
     }
 
     public static void broadcastChainArc(
@@ -237,6 +601,33 @@ public final class SpellWorldVfxManager {
                 primary, secondary, (float) Math.max(2.0D, range), 50, tier);
     }
 
+    public static void broadcastChanneledVortexCone(
+            ServerLevel level,
+            @Nullable EssenceType essence,
+            @Nullable EssenceType secondaryEssence,
+            int tier,
+            Vec3 apex,
+            Vec3 dir,
+            float scale,
+            int durationTicks,
+            int casterEntityId
+    ) {
+        Vec3 normDir = (dir != null && dir.lengthSqr() > 1.0E-4D) ? dir.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+        broadcast(
+                level,
+                SpellVfxEventPayload.VFX_VORTEX_CONE,
+                apex,
+                normDir,
+                essence,
+                secondaryEssence,
+                Math.max(2.0F, scale),
+                Math.max(2, durationTicks),
+                tier,
+                casterEntityId,
+                (byte) 0
+        );
+    }
+
     public static void broadcastSkyfallPillar(
             ServerLevel level,
             Vec3 impactGround,
@@ -290,7 +681,7 @@ public final class SpellWorldVfxManager {
         EssenceType pMat = materia != null ? materia : EssenceType.REGULAR;
         int stateId = net.minecraft.world.level.block.Block.getId(blockState);
         int clampedFall = Math.max(1, fallTicks);
-        int totalTicks = Math.max(clampedFall + 1, clampedFall + Math.max(0, holdTicks));
+        int totalTicks = Math.max(clampedFall + 1, clampedFall + Math.max(0, holdTicks) + 4);
         Vec3 targetCorner = new Vec3(targetBase.getX(), targetBase.getY(), targetBase.getZ());
 
         SpellVfxEventPayload payload = new SpellVfxEventPayload(
@@ -429,9 +820,25 @@ public final class SpellWorldVfxManager {
             int durationTicks,
             int tier
     ) {
+        broadcastCastCircle(level, center, normalOrAimDir, primary, secondary, radius, durationTicks, tier, -1, false);
+    }
+
+    public static void broadcastCastCircle(
+            ServerLevel level,
+            Vec3 center,
+            Vec3 normalOrAimDir,
+            @Nullable EssenceType primary,
+            @Nullable EssenceType secondary,
+            float radius,
+            int durationTicks,
+            int tier,
+            int casterEntityId,
+            boolean firstPersonLowOpacity
+    ) {
         Vec3 normDir = (normalOrAimDir != null && normalOrAimDir.lengthSqr() > 1.0E-4D)
                 ? normalOrAimDir.normalize()
                 : new Vec3(0.0D, 1.0D, 0.0D);
+        byte flags = firstPersonLowOpacity ? SpellVfxEventPayload.FLAG_FIRST_PERSON_LOW_OPACITY : (byte) 0;
         broadcast(
                 level,
                 SpellVfxEventPayload.VFX_CAST_CIRCLE,
@@ -441,7 +848,9 @@ public final class SpellWorldVfxManager {
                 secondary,
                 Math.max(0.35F, radius),
                 Math.clamp(durationTicks, 8, 200),
-                tier
+                tier,
+                casterEntityId,
+                flags
         );
     }
 
@@ -455,6 +864,18 @@ public final class SpellWorldVfxManager {
             @Nullable EssenceType secondary,
             int tier
     ) {
+        broadcastCasterFootCircle(level, footPos, primary, secondary, tier, -1, false);
+    }
+
+    public static void broadcastCasterFootCircle(
+            ServerLevel level,
+            Vec3 footPos,
+            @Nullable EssenceType primary,
+            @Nullable EssenceType secondary,
+            int tier,
+            int casterEntityId,
+            boolean firstPersonLowOpacity
+    ) {
         int clampedTier = Math.clamp(tier, 1, 10);
         float radius = 0.85F + clampedTier * 0.085F;
         int duration = 26 + clampedTier * 2;
@@ -466,7 +887,9 @@ public final class SpellWorldVfxManager {
                 secondary,
                 radius,
                 duration,
-                clampedTier
+                clampedTier,
+                casterEntityId,
+                firstPersonLowOpacity
         );
     }
 
@@ -522,28 +945,160 @@ public final class SpellWorldVfxManager {
         return baseDurationTicks;
     }
 
+    public static boolean isUnbreakableOrBlockEntity(
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state
+    ) {
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        return state.getDestroySpeed(level, pos) < 0.0F
+                || state.hasBlockEntity()
+                || (level != null && level.getBlockEntity(pos) != null);
+    }
+
+    public static boolean canReplaceForSkyfallMaterialization(
+            ServerLevel level,
+            BlockPos pos,
+            BlockState cur,
+            boolean phaseGlass
+    ) {
+        if (cur == null || isUnbreakableOrBlockEntity(level, pos, cur)) {
+            return false;
+        }
+        if (cur.isAir()
+                || cur.canBeReplaced()
+                || !cur.getFluidState().isEmpty()
+                || cur.is(Blocks.WATER)
+                || cur.is(Blocks.LAVA)
+                || cur.is(Blocks.SNOW)
+                || cur.is(Blocks.POWDER_SNOW)
+                || cur.is(BlockTags.ICE)
+                || cur.is(Blocks.ICE)
+                || cur.is(Blocks.PACKED_ICE)
+                || cur.is(Blocks.BLUE_ICE)
+                || cur.is(Blocks.FROSTED_ICE)
+                || isModdedOrSafeIceSurface(cur)
+                || cur.is(BlockTags.FLOWERS)
+                || cur.is(BlockTags.SMALL_FLOWERS)
+                || cur.is(BlockTags.SAPLINGS)
+                || cur.is(BlockTags.LEAVES)
+                || cur.is(BlockTags.REPLACEABLE)
+                || cur.is(BlockTags.FIRE)
+                || cur.is(Blocks.MOSS_CARPET)
+                || cur.is(Blocks.FERN)
+                || cur.is(Blocks.LARGE_FERN)
+                || cur.is(Blocks.SHORT_GRASS)
+                || cur.is(Blocks.TALL_GRASS)
+                || cur.is(Blocks.DEAD_BUSH)
+                || cur.is(Blocks.SWEET_BERRY_BUSH)
+                || cur.is(Blocks.AZALEA)
+                || cur.is(Blocks.FLOWERING_AZALEA)
+                || cur.is(Blocks.BROWN_MUSHROOM)
+                || cur.is(Blocks.RED_MUSHROOM)
+                || cur.is(Blocks.CRIMSON_FUNGUS)
+                || cur.is(Blocks.WARPED_FUNGUS)
+                || cur.is(Blocks.CRIMSON_ROOTS)
+                || cur.is(Blocks.WARPED_ROOTS)
+                || cur.is(Blocks.NETHER_SPROUTS)
+                || cur.is(Blocks.LILY_PAD)
+                || cur.is(Blocks.SUGAR_CANE)
+                || cur.is(Blocks.VINE)
+                || cur.is(Blocks.CAVE_VINES)
+                || cur.is(Blocks.CAVE_VINES_PLANT)
+                || cur.is(Blocks.GLOW_LICHEN)
+                || cur.is(Blocks.SCULK_VEIN)
+                || cur.is(Blocks.COBWEB)) {
+            return true;
+        }
+        if (phaseGlass) {
+            return cur.is(Blocks.GLASS)
+                    || cur.is(Blocks.TINTED_GLASS)
+                    || cur.is(Blocks.GLASS_PANE)
+                    || BuiltInRegistries.BLOCK.getKey(cur.getBlock()).getPath().contains("glass");
+        }
+        return false;
+    }
+
+    private static boolean isModdedOrSafeIceSurface(BlockState state) {
+        net.minecraft.resources.ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (id == null || "minecraft".equals(id.getNamespace())) {
+            return false;
+        }
+        String path = id.getPath();
+        if ("runic_blue_ice".equals(path)
+                || "zephyr_ice".equals(path)
+                || "glimmer_ice".equals(path)
+                || "blue_frozen_moss".equals(path)
+                || "radiant_glaze_ice".equals(path)
+                || "steaming_ice".equals(path)
+                || "mirage_ice".equals(path)
+                || "spore_glazed_ice".equals(path)) {
+            return true;
+        }
+        try {
+            return SpellLingeringZoneManager.isIceSurface(state);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean isSkyfallFoliageOrFluidPassThrough(BlockState state) {
+        if (state == null || state.isAir()) {
+            return true;
+        }
+        return !state.getFluidState().isEmpty()
+                || state.is(BlockTags.LEAVES)
+                || state.is(BlockTags.FLOWERS)
+                || state.is(BlockTags.SMALL_FLOWERS)
+                || state.is(BlockTags.SAPLINGS)
+                || state.is(BlockTags.REPLACEABLE)
+                || state.is(BlockTags.FIRE)
+                || state.is(Blocks.SNOW)
+                || state.is(Blocks.POWDER_SNOW)
+                || state.is(Blocks.MOSS_CARPET)
+                || state.is(Blocks.AZALEA)
+                || state.is(Blocks.FLOWERING_AZALEA)
+                || state.is(Blocks.SWEET_BERRY_BUSH)
+                || state.is(Blocks.LILY_PAD)
+                || state.is(Blocks.VINE)
+                || state.is(Blocks.CAVE_VINES)
+                || state.is(Blocks.CAVE_VINES_PLANT)
+                || state.is(Blocks.GLOW_LICHEN)
+                || state.is(Blocks.SCULK_VEIN)
+                || state.is(Blocks.COBWEB);
+    }
+
+    private static boolean isSkyfallSolidSupport(ServerLevel level, BlockPos pos, BlockState state) {
+        return !state.isAir()
+                && !state.getCollisionShape(level, pos).isEmpty()
+                && !isSkyfallFoliageOrFluidPassThrough(state);
+    }
+
     /**
      * Resolves the first air/replaceable block directly atop solid ground near {@code nearPos},
-     * ensuring Skyfall Pseudoblocks land cleanly on top of terrain rather than buried inside stone/dirt.
+     * ensuring Skyfall Pseudoblocks land cleanly on top of terrain (including farmland, paths, slabs,
+     * stairs, soul sand, mud, glass, and solid ice) rather than sinking 1 block inside them.
      */
-    public static net.minecraft.core.BlockPos findSkyfallSurfaceBase(
+    public static BlockPos findSkyfallSurfaceBase(
             ServerLevel level,
-            net.minecraft.core.BlockPos nearPos
+            BlockPos nearPos
     ) {
-        net.minecraft.core.BlockPos cursor = nearPos;
-        if (level.getBlockState(cursor).isSolidRender()) {
+        if (isSkyfallSolidSupport(level, nearPos, level.getBlockState(nearPos))) {
             for (int up = 1; up <= 8; up++) {
-                net.minecraft.core.BlockPos above = nearPos.above(up);
-                if (!level.getBlockState(above).isSolidRender()) {
+                BlockPos above = nearPos.above(up);
+                if (!isSkyfallSolidSupport(level, above, level.getBlockState(above))) {
                     return above;
                 }
             }
             return nearPos.above();
         }
         for (int down = 0; down <= 8; down++) {
-            net.minecraft.core.BlockPos candidate = nearPos.below(down);
-            if (!level.getBlockState(candidate).isSolidRender()
-                    && level.getBlockState(candidate.below()).isSolidRender()) {
+            BlockPos candidate = nearPos.below(down);
+            BlockPos below = candidate.below();
+            if (!isSkyfallSolidSupport(level, candidate, level.getBlockState(candidate))
+                    && isSkyfallSolidSupport(level, below, level.getBlockState(below))) {
                 return candidate;
             }
         }
@@ -553,48 +1108,44 @@ public final class SpellWorldVfxManager {
     /**
      * Permanently places the exact {@code blockState} column ({@code basePos .. basePos.above(columnHeight - 1)})
      * represented by a 3D Skyfall Pseudoblock once the Skyfall spell finishes, safely pushing overlapping
-     * entities clear and skipping protected blocks or containers.
+     * entities clear and skipping unbreakable blocks or block entities.
      */
-    public static void materializeSkyfallPseudoblockColumn(
+    public static int materializeSkyfallPseudoblockColumn(
             ServerLevel level,
-            net.minecraft.core.BlockPos basePos,
-            net.minecraft.world.level.block.state.BlockState blockState,
+            BlockPos basePos,
+            BlockState blockState,
             int columnHeight
+    ) {
+        return materializeSkyfallPseudoblockColumn(level, basePos, blockState, columnHeight, false);
+    }
+
+    public static int materializeSkyfallPseudoblockColumn(
+            ServerLevel level,
+            BlockPos basePos,
+            BlockState blockState,
+            int columnHeight,
+            boolean phaseGlass
     ) {
         int h = Math.max(1, columnHeight);
         repelEntitiesFromPseudoblockColumn(level, basePos, h, true);
-        boolean placedAny = false;
+        int placedCount = 0;
         for (int y = 0; y < h; y++) {
-            net.minecraft.core.BlockPos p = basePos.above(y);
-            net.minecraft.world.level.block.state.BlockState cur = level.getBlockState(p);
-            if (ddraig.net.entropica.spell.engine.SpellExecutionEngine.isProtectedBlockOrContainer(level, p, cur)) {
+            BlockPos p = basePos.above(y);
+            BlockState cur = level.getBlockState(p);
+            if (isUnbreakableOrBlockEntity(level, p, cur)) {
                 if (y > 0) {
                     break;
                 }
                 continue;
             }
-            if (cur.isAir()
-                    || cur.canBeReplaced()
-                    || cur.is(net.minecraft.world.level.block.Blocks.WATER)
-                    || cur.is(net.minecraft.world.level.block.Blocks.LAVA)
-                    || cur.is(net.minecraft.world.level.block.Blocks.SNOW)
-                    || cur.is(net.minecraft.world.level.block.Blocks.MOSS_CARPET)
-                    || cur.is(net.minecraft.world.level.block.Blocks.FERN)
-                    || cur.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS)
-                    || cur.is(net.minecraft.world.level.block.Blocks.TALL_GRASS)
-                    || cur.is(net.minecraft.world.level.block.Blocks.DEAD_BUSH)
-                    || cur.is(net.minecraft.world.level.block.Blocks.AZALEA)
-                    || cur.is(net.minecraft.world.level.block.Blocks.FLOWERING_AZALEA)
-                    || cur.is(net.minecraft.world.level.block.Blocks.ICE)
-                    || cur.is(net.minecraft.world.level.block.Blocks.PACKED_ICE)
-                    || cur.is(net.minecraft.world.level.block.Blocks.FROSTED_ICE)) {
+            if (canReplaceForSkyfallMaterialization(level, p, cur, phaseGlass)) {
                 level.setBlockAndUpdate(p, blockState);
-                placedAny = true;
+                placedCount++;
             } else if (y > 0) {
                 break;
             }
         }
-        if (placedAny) {
+        if (placedCount > 0) {
             net.minecraft.world.level.block.SoundType soundType = blockState.getSoundType();
             level.playSound(
                     null,
@@ -605,5 +1156,6 @@ public final class SpellWorldVfxManager {
                     soundType.getPitch() * 0.90F
             );
         }
+        return placedCount;
     }
 }

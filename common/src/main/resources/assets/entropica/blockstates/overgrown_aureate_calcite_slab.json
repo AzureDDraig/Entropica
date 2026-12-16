@@ -1,0 +1,190 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_1"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_2"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_3"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_3",
+        "y": 270
+      }
+    ],
+    "type=top": [
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_slab_top_3",
+        "y": 270
+      }
+    ],
+    "type=double": [
+      {
+        "model": "entropica:block/overgrown_aureate_calcite"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_1"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_2"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_3"
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_aureate_calcite_3",
+        "y": 270
+      }
+    ]
+  }
+}

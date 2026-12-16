@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:mossy_meadow_shepherd_cote",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 13,
+    "salt": 37023702
+  }
+}

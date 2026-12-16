@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "entropica:dust_woven_talisman",
+    "entropica:dust_core_shard",
+    "entropica:dry_fibers"
+  ],
+  "result": {
+    "id": "entropica:dust_woven_talisman",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "StoredMateria": 100
+      }
+    }
+  }
+}

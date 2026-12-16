@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    "ASA",
+    " W "
+  ],
+  "key": {
+    "M": "entropica:auroral_feather_moss",
+    "A": "entropica:astral_marble",
+    "S": "entropica:stardust_fragment",
+    "W": "entropica:astral_wood_planks"
+  },
+  "result": {
+    "id": "entropica:star_moss_astrolabe_charm",
+    "count": 1
+  }
+}

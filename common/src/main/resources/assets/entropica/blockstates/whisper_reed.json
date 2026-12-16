@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "shape=single,waterlogged=false": {
+      "model": "entropica:block/whisper_reed"
+    },
+    "shape=single,waterlogged=true": {
+      "model": "entropica:block/whisper_reed"
+    },
+    "shape=lower,waterlogged=false": {
+      "model": "entropica:block/whisper_reed_bottom"
+    },
+    "shape=lower,waterlogged=true": {
+      "model": "entropica:block/whisper_reed_bottom"
+    },
+    "shape=upper,waterlogged=false": {
+      "model": "entropica:block/whisper_reed_top"
+    },
+    "shape=upper,waterlogged=true": {
+      "model": "entropica:block/whisper_reed_top"
+    }
+  }
+}

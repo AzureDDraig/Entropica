@@ -1,0 +1,7 @@
+{
+  "type": "entropica:void_twin_phase_waystation",
+  "biomes": "#entropica:has_structure/void_twin_phase_waystation",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:echo_fruit",
+    "#minecraft:saplings"
+  ],
+  "result": {
+    "id": "entropica:materia_echo_sapling",
+    "count": 1
+  }
+}

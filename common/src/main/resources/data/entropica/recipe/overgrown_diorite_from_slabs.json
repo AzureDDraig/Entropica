@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:overgrown_diorite_slab",
+    "entropica:overgrown_diorite_slab"
+  ],
+  "result": {
+    "id": "entropica:overgrown_diorite",
+    "count": 1
+  }
+}

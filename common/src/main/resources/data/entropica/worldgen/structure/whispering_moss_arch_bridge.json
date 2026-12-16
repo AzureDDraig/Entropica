@@ -1,0 +1,7 @@
+{
+  "type": "entropica:whispering_moss_arch_bridge",
+  "biomes": "#entropica:has_structure/whispering_moss_arch_bridge",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

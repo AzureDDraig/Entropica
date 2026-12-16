@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:moss_weave_canopy_shrine",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 12,
+    "salt": 37013701
+  }
+}

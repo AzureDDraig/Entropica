@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * metallic silver-green pine-needle particles from branches, and yields Silver Needles when
  * pruned with Shears (while breaking with Shears drops the intact leaf block via loot table).
  */
-public class SilverPineLeavesBlock extends Block {
+public class SilverPineLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<SilverPineLeavesBlock> CODEC = simpleCodec(SilverPineLeavesBlock::new);
 
     public SilverPineLeavesBlock(Properties properties) {

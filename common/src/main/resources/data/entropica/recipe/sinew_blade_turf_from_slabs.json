@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:sinew_blade_turf_slab",
+    "entropica:sinew_blade_turf_slab"
+  ],
+  "result": {
+    "id": "entropica:sinew_blade_turf",
+    "count": 1
+  }
+}

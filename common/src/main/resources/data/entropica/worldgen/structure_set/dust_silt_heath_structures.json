@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:dust_silt_heath_wind_shelter",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 48044804,
+    "spacing": 36,
+    "separation": 18
+  }
+}

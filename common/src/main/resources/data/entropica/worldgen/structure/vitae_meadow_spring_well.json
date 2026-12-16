@@ -1,0 +1,7 @@
+{
+  "type": "entropica:vitae_meadow_spring_well",
+  "biomes": "#entropica:has_structure/vitae_meadow_spring_well",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "entropica:block/sanguine_sap_press",
+  "textures": {
+    "particle": "entropica:block/sanguine_sap_press_side_2",
+    "side": "entropica:block/sanguine_sap_press_side_2",
+    "top": "entropica:block/sanguine_sap_press_top_2"
+  }
+}

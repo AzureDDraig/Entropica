@@ -768,12 +768,6 @@ public final class StaticSpellMutationHandler implements MateriaPartMutationHand
                     if (elapsed > zone.maxDurationTicks) return false;
                     boolean stormActive = elapsed <= 360;
 
-                    if (stormActive && elapsed > 0 && elapsed % 90 == 0) {
-                        SpellWorldVfxManager.broadcastSkyfallPillar(
-                                srv, zone.center, zone.radius, EssenceType.STATIC, EssenceType.LIGHTNING,
-                                (int) Math.max(40L, 360L - elapsed), tier
-                        );
-                    }
                     if (stormActive && elapsed % 12 == 0) {
                         double ang = srv.random.nextDouble() * (Math.PI * 2.0D);
                         double dist = Math.sqrt(srv.random.nextDouble()) * (zone.radius * 0.85D);

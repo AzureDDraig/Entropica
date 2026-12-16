@@ -62,10 +62,20 @@ public final class LightningPeakStormField {
 
     private static final ResourceLocation SIMURGH_TURBINE_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "simurgh_wind_turbine");
+    private static final ResourceLocation STORM_CAPACITOR_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "storm_capacitor");
     private static final ResourceLocation AEGIS_PLATED_STONE_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "aegis_plated_stone");
     private static final ResourceLocation FULGURITE_BLOCK_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "fulgurite_block");
+    private static final ResourceLocation CHARGED_FULGURITE_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "charged_fulgurite");
+    private static final ResourceLocation SHATTERED_FULGURITE_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "shattered_fulgurite");
+    private static final ResourceLocation FULGURITE_GRAVEL_GLASS_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "fulgurite_gravel_glass");
+    private static final ResourceLocation MAGNETIC_IRON_SAND_ID =
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "magnetic_iron_sand");
     private static final ResourceLocation WIND_SHEARED_FULGURITE_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "wind_sheared_fulgurite");
     private static final ResourceLocation FULGURITE_ICE_ID =
@@ -90,8 +100,19 @@ public final class LightningPeakStormField {
      * with natural sky channels between banks for cloud-to-cloud lightning arcs.
      */
     public static float sampleCloudBankDensity(double wx, double wz, double worldTicks) {
-        double driftX = worldTicks * 0.048D;
-        double driftZ = worldTicks * 0.022D;
+        return sampleCloudBankDensity(wx, wz, worldTicks, false);
+    }
+
+    /**
+     * Evaluates continuous anisotropic wind-stretched FBM storm-cloud bank density in {@code [0.0 .. 1.0]}.
+     * When {@code supercellPlains} is {@code true} ({@code 4.44 Storm-Swept Plains}), cloud banks thicken and
+     * expand across {@code ~88%} of the sky canopy with faster squall-line drift while preserving narrow
+     * razor-sharp sky channels for nonstop inter-cloud lightning arcs.
+     */
+    public static float sampleCloudBankDensity(double wx, double wz, double worldTicks, boolean supercellPlains) {
+        double speedMult = supercellPlains ? 1.35D : 1.0D;
+        double driftX = worldTicks * 0.048D * speedMult;
+        double driftZ = worldTicks * 0.022D * speedMult;
         double sx = wx - driftX;
         double sz = wz - driftZ;
 
@@ -104,7 +125,9 @@ public final class LightningPeakStormField {
         double n3 = 0.22D * Math.sin(u * 6.1D + v * 3.7D + 2.7D) * Math.cos(u * 2.9D - v * 4.8D);
         double raw = n1 + n2 + n3; // ~[-1.12 .. +1.12]
 
-        float t = Mth.clamp((float) ((raw + 0.14D) / 0.68D), 0.0F, 1.0F);
+        float bias = supercellPlains ? 0.54F : 0.14F;
+        float denom = supercellPlains ? 0.54F : 0.68F;
+        float t = Mth.clamp((float) ((raw + bias) / denom), 0.0F, 1.0F);
         // C1 Hermite curve creating distinct sky channels between thick flat-bottomed cloud banks
         return t * t * (3.0F - 2.0F * t);
     }
@@ -135,7 +158,7 @@ public final class LightningPeakStormField {
         }
         Block block = state.getBlock();
         ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
-        if (SIMURGH_TURBINE_ID.equals(key)) {
+        if (SIMURGH_TURBINE_ID.equals(key) || STORM_CAPACITOR_ID.equals(key)) {
             return CONDUCTOR_PRIORITY_LIGHTNING_ROD;
         }
         if (state.is(Blocks.RAW_COPPER_BLOCK)
@@ -149,11 +172,20 @@ public final class LightningPeakStormField {
                 || state.is(Blocks.WAXED_EXPOSED_COPPER)
                 || state.is(Blocks.WAXED_WEATHERED_COPPER)
                 || state.is(Blocks.WAXED_OXIDIZED_COPPER)
+                || state.is(Blocks.CUT_COPPER)
+                || state.is(Blocks.EXPOSED_CUT_COPPER)
+                || state.is(Blocks.WEATHERED_CUT_COPPER)
+                || state.is(Blocks.OXIDIZED_CUT_COPPER)
+                || state.is(Blocks.LODESTONE)
                 || state.is(Blocks.IRON_BLOCK)
                 || state.is(Blocks.GOLD_BLOCK)
                 || state.is(Blocks.ANVIL)
                 || AEGIS_PLATED_STONE_ID.equals(key)
                 || FULGURITE_BLOCK_ID.equals(key)
+                || CHARGED_FULGURITE_ID.equals(key)
+                || SHATTERED_FULGURITE_ID.equals(key)
+                || FULGURITE_GRAVEL_GLASS_ID.equals(key)
+                || MAGNETIC_IRON_SAND_ID.equals(key)
                 || WIND_SHEARED_FULGURITE_ID.equals(key)
                 || FULGURITE_ICE_ID.equals(key)
                 || ZEPHYR_ICE_ID.equals(key)) {
@@ -163,9 +195,51 @@ public final class LightningPeakStormField {
     }
 
     public static long getSectorPeriodTicks(int secX, int secZ, boolean thundering) {
+        return getSectorPeriodTicks(secX, secZ, thundering, false, false);
+    }
+
+    public static long getSectorPeriodTicks(int secX, int secZ, boolean thundering, boolean hyperActiveSteppe) {
+        return getSectorPeriodTicks(secX, secZ, thundering, hyperActiveSteppe, false);
+    }
+
+    /**
+     * Returns the strike period (in ticks) for storm sector {@code (secX, secZ)}.
+     * <ul>
+     *   <li>{@code supercellPlains == true} ({@code 4.44 Storm-Swept Plains}): relentless supercell barrage
+     *       every {@code 14..25t} ({@code 0.70..1.25s}) in thunder, {@code 20..31t} ({@code 1.00..1.55s}) otherwise!</li>
+     *   <li>{@code hyperActiveSteppe == true} ({@code 4.39 Static Steppe}): {@code 32..47t} / {@code 42..57t}.</li>
+     *   <li>Baseline ({@code 3.24 Lightning Peak} / {@code 3.28 Storm-Swept Ridges}): {@code 110..173t} / {@code 170..233t}.</li>
+     * </ul>
+     */
+    public static long getSectorPeriodTicks(
+            int secX, int secZ, boolean thundering, boolean hyperActiveSteppe, boolean supercellPlains) {
         int h = hashInt(secX * 73856093 ^ secZ * 19349663 ^ 0x5A17);
+        if (supercellPlains) {
+            long base = thundering ? 14L : 20L;
+            return base + (h & 11); // 14..25 ticks in thunder, 20..31 ticks otherwise (~8x faster than Lightning Peak!)
+        }
+        if (hyperActiveSteppe) {
+            long base = thundering ? 32L : 42L;
+            return base + (h & 15); // 32..47 ticks (1.6..2.35s) in thunder, 42..57 ticks (2.1..2.85s) otherwise!
+        }
         long base = thundering ? 110L : 170L;
         return base + (h & 63); // 110..173 ticks (5.5..8.6s) in thunder, 170..233 ticks (8.5..11.6s) otherwise
+    }
+
+    public static boolean isHyperActiveSteppeAt(Level level, int wx, int wy, int wz) {
+        if (level == null || !level.hasChunk(wx >> 4, wz >> 4)) {
+            return false;
+        }
+        return level.getBiome(new BlockPos(wx, Mth.clamp(wy, level.getMinY() + 1, level.getMaxY() - 2), wz))
+                .is(ddraig.net.entropica.config.EntropicaBiome.STATIC_STEPPE.resourceKey());
+    }
+
+    public static boolean isSupercellStormPlainsAt(Level level, int wx, int wy, int wz) {
+        if (level == null || !level.hasChunk(wx >> 4, wz >> 4)) {
+            return false;
+        }
+        return level.getBiome(new BlockPos(wx, Mth.clamp(wy, level.getMinY() + 1, level.getMaxY() - 2), wz))
+                .is(ddraig.net.entropica.config.EntropicaBiome.STORM_SWEPT_PLAINS.resourceKey());
     }
 
     public static long getSectorPhaseTicks(int secX, int secZ, long period) {
@@ -191,15 +265,16 @@ public final class LightningPeakStormField {
         int seed = computeStrikeSeed(secX, secZ, strikeIdx);
         int centerWx = secX * STORM_SECTOR_SIZE + (STORM_SECTOR_SIZE / 2);
         int centerWz = secZ * STORM_SECTOR_SIZE + (STORM_SECTOR_SIZE / 2);
+        boolean supercell = isSupercellStormPlainsAt(level, centerWx, level != null ? level.getSeaLevel() + 12 : 76, centerWz);
 
         // Require actual storm-cloud presence overhead or within sector
         double approxTick = strikeIdx * 150.0D;
-        if (sampleCloudBankDensity(centerWx, centerWz, approxTick) < 0.16F
-                && sampleCloudBankDensity(centerWx + 14, centerWz - 10, approxTick) < 0.16F) {
+        if (sampleCloudBankDensity(centerWx, centerWz, approxTick, supercell) < 0.16F
+                && sampleCloudBankDensity(centerWx + 14, centerWz - 10, approxTick, supercell) < 0.16F) {
             return null;
         }
 
-        // Check if an ungrounded metal-armored player is outdoors inside this sector
+        // Check if an ungrounded metal-armored (or Storm-Capacitor-carrying) player is outdoors inside this sector
         Player vulnerablePlayer = null;
         if (candidatePlayers != null) {
             for (Player p : candidatePlayers) {
@@ -208,7 +283,7 @@ public final class LightningPeakStormField {
                 }
                 if (Math.floorDiv(p.getBlockX(), STORM_SECTOR_SIZE) == secX
                         && Math.floorDiv(p.getBlockZ(), STORM_SECTOR_SIZE) == secZ
-                        && isWearingConductiveArmorWithoutCoil(p)
+                        && (isWearingConductiveArmorWithoutCoil(p) || (supercell && isCarryingStormCapacitor(p)))
                         && level.canSeeSky(p.blockPosition().above())) {
                     vulnerablePlayer = p;
                     break;
@@ -296,6 +371,23 @@ public final class LightningPeakStormField {
             }
         }
         return true;
+    }
+
+    public static boolean isCarryingStormCapacitor(Player player) {
+        if (player == null) {
+            return false;
+        }
+        if (STORM_CAPACITOR_ID.equals(BuiltInRegistries.ITEM.getKey(player.getOffhandItem().getItem()))) {
+            return true;
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (!s.isEmpty() && STORM_CAPACITOR_ID.equals(BuiltInRegistries.ITEM.getKey(s.getItem()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static int hashInt(int n) {

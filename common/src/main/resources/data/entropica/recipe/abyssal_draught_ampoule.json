@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:abyssal_lichen",
+    "entropica:hadal_bell_anemone",
+    "entropica:rime_cap_mushroom"
+  ],
+  "result": {
+    "id": "entropica:abyssal_draught_ampoule",
+    "count": 1
+  }
+}

@@ -152,8 +152,8 @@ public final class LightningPeakThundercloudRenderer {
         private static final double[] ROT_COS = new double[9];
         private static final double[] ROT_SIN = new double[9];
 
-        // Active flashing flash-centers per frame (up to 16 active cloud-to-cloud or ground strikes)
-        private static final int MAX_ACTIVE_FLASHES = 16;
+        // Active flashing flash-centers per frame (up to 32 active cloud-to-cloud or ground strikes for Biome 44 supercells)
+        private static final int MAX_ACTIVE_FLASHES = 32;
         private static final float[] FLASH_WX = new float[MAX_ACTIVE_FLASHES];
         private static final float[] FLASH_WZ = new float[MAX_ACTIVE_FLASHES];
         private static final float[] FLASH_STRENGTH = new float[MAX_ACTIVE_FLASHES];
@@ -166,6 +166,7 @@ public final class LightningPeakThundercloudRenderer {
         private static double skyOriginX = Double.NaN;
         private static double skyOriginZ = Double.NaN;
         private static BiomeAtmosphereProfile activeProfile = null;
+        private static boolean activeSupercellPlains = false;
         private static float maxPresenceInGrid = 0.0F;
 
         static {
@@ -217,7 +218,8 @@ public final class LightningPeakThundercloudRenderer {
             float maxVista = Mth.clamp(renderChunks * 16.0F + 48.0F, 192.0F, MAX_CLOUD_VISTA_RADIUS);
 
             float shaderScale = ShaderModCompatBridge.getVolumetricMistShaderScale();
-            float densityScale = profile.getThundercloudDensity() * shaderScale * Mth.clamp(mistMult, 0.65F, 1.50F);
+            float densityScale = profile.getThundercloudDensity() * shaderScale * Mth.clamp(mistMult, 0.65F, 1.50F)
+                    * (activeSupercellPlains ? 1.18F : 1.0F);
             float cloudThickness = Math.max(16.0F, profile.getThundercloudThicknessBlocks()) * Mth.clamp(mistMult, 0.75F, 1.45F);
 
             boolean lightningEnabled = EntropicaConfig.safeGetEnableBiomeCloudLightning();
@@ -546,10 +548,10 @@ public final class LightningPeakThundercloudRenderer {
                 return 0.0F;
             }
 
-            // Sample anisotropic storm-ridge FBM (widening slightly in upper anvil layer!)
-            float bank = LightningPeakStormField.sampleCloudBankDensity(wx, wz, worldTicks);
+            // Sample anisotropic storm-ridge FBM (widening slightly in upper anvil layer, and heavily thickened on Storm-Swept Plains!)
+            float bank = LightningPeakStormField.sampleCloudBankDensity(wx, wz, worldTicks, activeSupercellPlains);
             if (anvilSpread > 0.02F) {
-                float downwindBank = LightningPeakStormField.sampleCloudBankDensity(wx - 14.0D, wz - 6.0D, worldTicks);
+                float downwindBank = LightningPeakStormField.sampleCloudBankDensity(wx - 14.0D, wz - 6.0D, worldTicks, activeSupercellPlains);
                 bank = Math.max(bank, downwindBank * (0.55F + 0.45F * anvilSpread));
             }
             return presence * ringWeight * bank;
@@ -584,10 +586,16 @@ public final class LightningPeakThundercloudRenderer {
                     int secZ = camSecZ + dz;
                     float wx = secX * LightningPeakStormField.STORM_SECTOR_SIZE + 24.0F;
                     float wz = secZ * LightningPeakStormField.STORM_SECTOR_SIZE + 24.0F;
-                    if (sampleSkyPresence(wx, wz) <= 0.15F) {
+                    float presence = sampleSkyPresence(wx, wz);
+                    if (presence <= 0.15F) {
                         continue;
                     }
-                    long period = LightningPeakStormField.getSectorPeriodTicks(secX, secZ, thundering);
+                    boolean hyperSteppe = LightningPeakStormField.isHyperActiveSteppeAt(
+                            level, Mth.floor(wx), level.getSeaLevel() + 16, Mth.floor(wz));
+                    boolean supercell = LightningPeakStormField.isSupercellStormPlainsAt(
+                            level, Mth.floor(wx), level.getSeaLevel() + 12, Mth.floor(wz))
+                            || (activeSupercellPlains && presence > 0.50F);
+                    long period = LightningPeakStormField.getSectorPeriodTicks(secX, secZ, thundering, hyperSteppe, supercell);
                     long phase = LightningPeakStormField.getSectorPhaseTicks(secX, secZ, period);
                     long shifted = gameTime + phase;
                     long cycTick = Math.floorMod(shifted, period);
@@ -671,7 +679,12 @@ public final class LightningPeakThundercloudRenderer {
                         continue;
                     }
 
-                    long period = LightningPeakStormField.getSectorPeriodTicks(secX, secZ, thundering);
+                    boolean hyperSteppe = LightningPeakStormField.isHyperActiveSteppeAt(
+                            level, Mth.floor(wx), level.getSeaLevel() + 16, Mth.floor(wz));
+                    boolean supercell = LightningPeakStormField.isSupercellStormPlainsAt(
+                            level, Mth.floor(wx), level.getSeaLevel() + 12, Mth.floor(wz))
+                            || (activeSupercellPlains && presence > 0.50F);
+                    long period = LightningPeakStormField.getSectorPeriodTicks(secX, secZ, thundering, hyperSteppe, supercell);
                     long phase = LightningPeakStormField.getSectorPhaseTicks(secX, secZ, period);
                     long shifted = gameTime + phase;
                     long cycTick = Math.floorMod(shifted, period);
@@ -691,9 +704,9 @@ public final class LightningPeakThundercloudRenderer {
                         continue;
                     }
 
-                    // Every 2nd sector cycle within loaded chunks triggers a Synchronized Ground Strike;
-                    // distant or alternate cycles jump Cloud-to-Cloud across sky channels!
-                    boolean tryGround = ((strikeIdx + secX + secZ) & 1L) == 0L && hDist < 192.0F;
+                    // Storm-Swept Plains & Static Steppe discharge ground strikes on EVERY sector cycle!
+                    boolean tryGround = (supercell || hyperSteppe || ((strikeIdx + secX + secZ) & 1L) == 0L)
+                            && hDist < (supercell ? 236.0F : 192.0F);
                     BlockPos groundTarget = tryGround
                             ? LightningPeakStormField.findSectorGroundTarget(level, secX, secZ, strikeIdx, level.players())
                             : null;
@@ -717,6 +730,21 @@ public final class LightningPeakThundercloudRenderer {
                                 emitGroundZapShockRing(mat, vc, overlay, entityVertexFormat, tx, ty + 0.12F, tz, prog, envAlpha, br, bg, bb);
                             }
                             emitted = true;
+                        }
+                        // On Storm-Swept Plains supercells, also ripple simultaneous spider/sheet lightning across the cloud belly!
+                        if (supercell && (seed & 1) == 0) {
+                            double jumpAng = LightningPeakStormField.hash01(seed + 53) * Math.PI * 2.0D;
+                            float jumpDist = 48.0F + (float) (LightningPeakStormField.hash01(seed + 67) * 44.0D);
+                            float endWx = startWx + (float) Math.cos(jumpAng) * jumpDist;
+                            float endWz = startWz + (float) Math.sin(jumpAng) * jumpDist;
+                            if (sampleSkyPresence(endWx, endWz) > 0.12F) {
+                                float endBaseY = sampleSkyBaseY(endWx, endWz, cloudBaseY);
+                                emitJaggedBolt3D(mat, vc, overlay, entityVertexFormat,
+                                        sx, (float) (cloudBaseY + cloudThickness * 0.28F - camY), sz,
+                                        (float) (endWx - camX), (float) (endBaseY + cloudThickness * 0.38F - camY), (float) (endWz - camZ),
+                                        prog, envAlpha * 0.88F, seed ^ 0x3B9A, false, sr, sg, sb);
+                                emitted = true;
+                            }
                         }
                     } else {
                         // Cloud-to-Cloud arc jumping across the sky channel to a neighbouring storm bank (42..86m)!
@@ -854,7 +882,7 @@ public final class LightningPeakThundercloudRenderer {
             }
         }
 
-        private static final int[] UNLOADED_PROBE_YS = {152, 184, 212, 124};
+        private static final int[] UNLOADED_PROBE_YS = {72, 92, 152, 184, 212, 124};
 
         private static BiomeAtmosphereProfile probeStormColumnProfile(
                 ClientLevel level, int wx, int wz, boolean hasChunk, int surfY, int minY, int maxY) {
@@ -898,6 +926,7 @@ public final class LightningPeakThundercloudRenderer {
             int minY = level.getMinY();
             int maxY = level.getMaxY();
             BiomeAtmosphereProfile foundProfile = null;
+            boolean foundSupercell = false;
             float peakPresence = 0.0F;
             float sumStormSurfY = 0.0F;
             int stormCellHits = 0;
@@ -911,18 +940,24 @@ public final class LightningPeakThundercloudRenderer {
                     boolean hasChunk = level.hasChunk(wx >> 4, wz >> 4);
                     int surfYInt = hasChunk
                             ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz)
-                            : 154;
+                            : 84;
                     float surfY = (float) surfYInt;
 
                     // Probe the real terrain surface biome so flying high above peaks (camY = 200+) or standing on
-                    // lower mountain cols (surfY < 140) ALWAYS detects Lightning Peak storm clouds!
+                    // lower plains / mountain cols ALWAYS detects storm clouds!
                     BiomeAtmosphereProfile p = probeStormColumnProfile(level, wx, wz, hasChunk, surfYInt, minY, maxY);
 
                     if (p != null && p.hasVolumetricThunderclouds()) {
+                        boolean isPlainsSupercell = p.getBiome() == ddraig.net.entropica.config.EntropicaBiome.STORM_SWEPT_PLAINS
+                                || p.getBiome() == ddraig.net.entropica.config.EntropicaBiome.STATIC_STEPPE;
+                        if (p.getBiome() == ddraig.net.entropica.config.EntropicaBiome.STORM_SWEPT_PLAINS) {
+                            foundSupercell = true;
+                        }
                         RAW_PRESENCE[idx] = 1.0F;
                         foundProfile = p;
                         peakPresence = 1.0F;
-                        float deckY = Math.max(surfY + p.getThundercloudElevationBlocks(), 168.0F);
+                        float minFloorY = isPlainsSupercell ? 102.0F : 168.0F;
+                        float deckY = Math.max(surfY + p.getThundercloudElevationBlocks(), minFloorY);
                         RAW_BASE_Y[idx] = deckY;
                         sumStormSurfY += deckY;
                         stormCellHits++;
@@ -995,6 +1030,7 @@ public final class LightningPeakThundercloudRenderer {
             }
 
             activeProfile = foundProfile;
+            activeSupercellPlains = foundSupercell;
             maxPresenceInGrid = peakPresence;
         }
 

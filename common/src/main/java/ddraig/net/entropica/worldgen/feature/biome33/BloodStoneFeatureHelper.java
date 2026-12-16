@@ -227,8 +227,22 @@ public final class BloodStoneFeatureHelper {
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static void tryPlaceFlora(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,
                                      int x, int y, int z, String blockId) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return;
+        }
+        tryPlaceFloraDirect(level, center, cursor, x, y, z, blockId);
+    }
+
+    public static void tryPlaceFloraDirect(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,
+                                           int x, int y, int z, String blockId) {
         if (!isWithinWriteWindow(center, x, z) || y <= level.getMinY() || y >= level.getMaxY() - 1) {
             return;
         }
@@ -239,8 +253,17 @@ public final class BloodStoneFeatureHelper {
                     if (here.isAir() && here.getFluidState().isEmpty()) {
                         cursor.set(x, y - 1, z);
                         if (isNaturalRidgeGround(level.getBlockState(cursor))) {
-                            cursor.set(x, y, z);
-                            level.setBlock(cursor, b.defaultBlockState(), 2);
+                            BlockState st = b.defaultBlockState();
+                            BlockPos targetPos = new BlockPos(x, y, z);
+                            boolean ok;
+                            try {
+                                ok = st.canSurvive(level, targetPos);
+                            } catch (IllegalStateException | LinkageError ignored) {
+                                ok = true;
+                            }
+                            if (ok) {
+                                level.setBlock(targetPos, st, 2);
+                            }
                         }
                     }
                 });
@@ -248,6 +271,14 @@ public final class BloodStoneFeatureHelper {
 
     public static void tryPlaceTallFlora(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,
                                          int x, int y, int z, String blockId) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return;
+        }
+        tryPlaceTallFloraDirect(level, center, cursor, x, y, z, blockId);
+    }
+
+    public static void tryPlaceTallFloraDirect(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,
+                                               int x, int y, int z, String blockId) {
         if (!isWithinWriteWindow(center, x, z) || y <= level.getMinY() || y >= level.getMaxY() - 2) {
             return;
         }
@@ -266,10 +297,17 @@ public final class BloodStoneFeatureHelper {
                                 lower = lower.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
                                 upper = upper.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
                             }
-                            cursor.set(x, y, z);
-                            level.setBlock(cursor, lower, 2);
-                            cursor.set(x, y + 1, z);
-                            level.setBlock(cursor, upper, 2);
+                            BlockPos lowPos = new BlockPos(x, y, z);
+                            boolean ok;
+                            try {
+                                ok = lower.canSurvive(level, lowPos);
+                            } catch (IllegalStateException | LinkageError ignored) {
+                                ok = true;
+                            }
+                            if (ok) {
+                                level.setBlock(lowPos, lower, 2);
+                                level.setBlock(lowPos.above(), upper, 2);
+                            }
                         }
                     }
                 });
@@ -281,7 +319,10 @@ public final class BloodStoneFeatureHelper {
      */
     public static void tryHangMixedCliffTendril(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,
                                                 RandomSource random, int x, int topHangY, int z, int length) {
-        if (!isWithinWriteWindow(center, x, z) || length < 1) {
+        if (!sparseGarnishPass(x, topHangY, z)) {
+            return;
+        }
+        if (!isWithinWriteWindow(center, x, z) || length < 1 || topHangY + 1 >= level.getMaxY()) {
             return;
         }
         var headOpt = BuiltInRegistries.BLOCK.getOptional(
@@ -289,6 +330,22 @@ public final class BloodStoneFeatureHelper {
         var bodyOpt = BuiltInRegistries.BLOCK.getOptional(
                 ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "sanguine_cliff_tendril_plant"));
         if (headOpt.isEmpty() || bodyOpt.isEmpty()) {
+            return;
+        }
+        cursor.set(x, topHangY + 1, z);
+        BlockState anchor = level.getBlockState(cursor);
+        if (anchor.isAir() || !anchor.getFluidState().isEmpty() || anchor.canBeReplaced()) {
+            return;
+        }
+        BlockPos topPos = new BlockPos(x, topHangY, z);
+        boolean canHang;
+        try {
+            canHang = headOpt.get().defaultBlockState().canSurvive(level, topPos);
+        } catch (IllegalStateException | LinkageError ignored) {
+            canHang = anchor.isFaceSturdy(level, topPos.above(), Direction.DOWN)
+                    || ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper.isImplementedEntropicaHostLeaves(anchor);
+        }
+        if (!canHang) {
             return;
         }
         int actualLen = 0;

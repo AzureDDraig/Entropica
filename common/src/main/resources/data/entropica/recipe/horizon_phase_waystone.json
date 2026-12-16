@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VBV",
+    "MCM",
+    "VVV"
+  ],
+  "key": {
+    "V": "entropica:void_stone",
+    "B": "entropica:phase_snap_bellflower",
+    "M": "minecraft:moss_block",
+    "C": "entropica:void_crystal_block"
+  },
+  "result": {
+    "id": "entropica:horizon_phase_waystone",
+    "count": 2
+  }
+}

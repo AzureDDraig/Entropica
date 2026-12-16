@@ -1,0 +1,7 @@
+{
+  "type": "entropica:whispering_cypress_pool_house",
+  "biomes": "#entropica:has_structure/whispering_cypress_pool_house",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

@@ -1033,7 +1033,7 @@ public final class AetherSpellMutationHandler implements MateriaPartMutationHand
                         ApexEschatonSingularityHelper.purgeCursesAndElevateEquipment(caster, 1, 0.35F, 1);
                     }
                     BlockPos waterPos = level.getBlockState(pos).isAir() ? pos : (level.getBlockState(pos.above()).isAir() ? pos.above() : null);
-                    if (waterPos != null && !SpellExecutionEngine.isProtectedBlockOrContainer(level, waterPos, level.getBlockState(waterPos))) {
+                    if (waterPos != null && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, waterPos, level.getBlockState(waterPos))) {
                         level.setBlockAndUpdate(waterPos, Blocks.WATER.defaultBlockState());
                         registerPurifiedAethericSpringZone(level, caster, Vec3.atCenterOf(waterPos), potencyTier);
                     }
@@ -1041,7 +1041,7 @@ public final class AetherSpellMutationHandler implements MateriaPartMutationHand
             return true;
         }
 
-        if (SpellExecutionEngine.isProtectedBlockOrContainer(level, pos, state)) {
+        if (SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pos, state)) {
             return false;
         }
         if (state.isAir()) {

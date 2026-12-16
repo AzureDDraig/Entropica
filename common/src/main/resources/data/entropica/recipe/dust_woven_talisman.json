@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "CDC",
+    " F "
+  ],
+  "key": {
+    "R": "entropica:tough_fiber_rope",
+    "C": "minecraft:copper_ingot",
+    "D": "entropica:dust_core_shard",
+    "F": "entropica:dry_fibers"
+  },
+  "result": {
+    "id": "entropica:dust_woven_talisman",
+    "count": 1
+  }
+}

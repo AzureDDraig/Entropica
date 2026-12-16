@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MS",
+    "SM"
+  ],
+  "key": {
+    "M": "entropica:whispering_moss",
+    "S": "minecraft:stone"
+  },
+  "result": {
+    "id": "entropica:abyssal_root_stone",
+    "count": 4
+  }
+}

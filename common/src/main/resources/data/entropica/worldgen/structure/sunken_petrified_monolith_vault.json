@@ -1,0 +1,7 @@
+{
+  "type": "entropica:sunken_petrified_monolith_vault",
+  "biomes": "#entropica:has_structure/sunken_petrified_monolith_vault",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

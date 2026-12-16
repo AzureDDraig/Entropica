@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/viscanite_blossom"
-  }
+  "parent": "entropica:block/viscanite_blossom"
 }

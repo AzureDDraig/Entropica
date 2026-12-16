@@ -2,8 +2,8 @@
   "feature": "entropica:astral_valleys_flora_mosaic",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 3
+      "type": "minecraft:rarity_filter",
+      "chance": 2
     },
     {
       "type": "minecraft:in_square"

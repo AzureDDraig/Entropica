@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/fulgurite_gravel_glass"
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_1"
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_2"
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_3"
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/fulgurite_gravel_glass_3",
+        "y": 270
+      }
+    ]
+  }
+}

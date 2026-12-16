@@ -47,7 +47,8 @@ public class ChandelierCrownAstralPineFeature extends Feature<NoneFeatureConfigu
         int groundY = isSaplingGrowth
                 ? origin.getY() - 1
                 : PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-        if (groundY == Integer.MIN_VALUE) {
+        if (groundY == Integer.MIN_VALUE
+                || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, 1, false)) {
             return false;
         }
 

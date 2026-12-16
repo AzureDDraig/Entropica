@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:cairn_bell_heather",
+    "entropica:barrow_moss_fiber",
+    "entropica:crypt_grave_fibers"
+  ],
+  "result": {
+    "id": "entropica:sepulcher_ward_ampoule",
+    "count": 1
+  }
+}

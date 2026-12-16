@@ -26,6 +26,8 @@
     "entropica:oasis_palm_fence",
     "entropica:canyon_mesquite_fence",
     "entropica:soulfire_ash_fence",
-    "entropica:materia_echo_fence"
+    "entropica:materia_echo_fence",
+    "entropica:astral_wood_fence",
+    "entropica:constellation_wood_fence"
   ]
 }

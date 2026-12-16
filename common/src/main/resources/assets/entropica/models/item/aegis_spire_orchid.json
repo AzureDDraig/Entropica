@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/aegis_spire_orchid"
-  }
+  "parent": "entropica:block/aegis_spire_orchid"
 }

@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/pyrocyst_algae_top"
-  }
+  "parent": "entropica:block/pyrocyst_algae"
 }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:glass_sandstone_slab",
+    "entropica:glass_sandstone_slab"
+  ],
+  "result": {
+    "id": "entropica:glass_sandstone",
+    "count": 1
+  }
+}

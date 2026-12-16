@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/lodestone_lichen_mat"
+      },
+      {
+        "model": "entropica:block/lodestone_lichen_mat",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/lodestone_lichen_mat",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/lodestone_lichen_mat",
+        "y": 270
+      }
+    ]
+  }
+}

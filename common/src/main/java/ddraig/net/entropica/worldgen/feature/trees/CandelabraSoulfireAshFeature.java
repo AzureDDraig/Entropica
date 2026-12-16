@@ -152,7 +152,9 @@ public class CandelabraSoulfireAshFeature extends Feature<NoneFeatureConfigurati
             BlockState ground = level.getBlockState(cursor);
             cursor.set(x, y + 1, z);
             BlockState above = level.getBlockState(cursor);
-            if (isVolcanicOrSoil(ground) && isReplaceable(above)) {
+            if (isVolcanicOrSoil(ground)
+                    && isReplaceable(above)
+                    && !PonderosaSpireAmberPineFeature.hasWorldgenTreeConflictOverhead(level, center, cursor, x, y, z)) {
                 return y;
             }
         }

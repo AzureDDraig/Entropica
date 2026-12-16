@@ -8,9 +8,7 @@
     "minecraft:cave_extra_underground",
     "minecraft:canyon",
     "entropica:alpine_horn_arete",
-    "entropica:alpine_cirque_col",
-    "entropica:alpine_glacial_valley",
-    "entropica:storm_wind_pass"
+    "entropica:alpine_cirque_col"
   ],
   "effects": {
     "sky_color": 4482202,

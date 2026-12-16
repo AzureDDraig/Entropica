@@ -1,0 +1,17 @@
+{
+  "type": "entropica:cold_abyssal_trench",
+  "config": {
+    "probability": 0.65,
+    "y": {
+      "type": "minecraft:constant",
+      "value": {
+        "absolute": -24
+      }
+    },
+    "yScale": 1.0,
+    "lava_level": {
+      "above_bottom": 8
+    },
+    "replaceable": "#minecraft:overworld_carver_replaceables"
+  }
+}

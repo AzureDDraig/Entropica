@@ -34,9 +34,17 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -58,7 +66,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -68,7 +78,7 @@ import java.util.UUID;
  * <p>Canonical Advantage: <b>Strong against WATER (+1) and EARTH (+1)</b> |
  * <b>Weak against NETHER (-1), FROZEN (-1), UMBRAL (-1), and AIR (-1)</b>
  * (Dominance: {@code overgrowth_earth_dom} -&gt; Strong against Void, Weak against Nether, Frozen, Umbral &amp; Air,
- * computed automatically by {@code VisInteractionManager};
+ * computed automatically by the elemental interaction manager;
  * Tier 1 Elemental Fusion: {@code 10%} base physical armor bypass &amp; {@code 1} base armor shred point).</p>
  */
 public final class OvergrowthSpellMutationHandler implements MateriaPartMutationHandler {
@@ -87,20 +97,19 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
     // =========================================================================
 
     @Override
-    public String resolveFlowTitle(SpellFlowModifier flow) {
+    public @Nullable String resolveFlowTitle(SpellFlowModifier flow) {
         return switch (flow) {
             case CHAIN_LEAP -> "Entangling Briar Chains";
-            default -> "Verdant Overgrowth " + flow.getDisplayName();
+            default -> null;
         };
     }
 
     @Override
-    public String resolveFlowDescription(SpellFlowModifier flow) {
+    public @Nullable String resolveFlowDescription(SpellFlowModifier flow) {
         return switch (flow) {
             case CHAIN_LEAP ->
-                    "Leaping chains jump along thick thorny wooden vines; each leap tethers consecutive victims to each other within 5 blocks, dragging them together and rooting them for 1.5 seconds.";
-            default ->
-                    "Channels the spell along dense jungle-verdant (#1A5923) briar vines and fertile earthen currents.";
+                    "Entangling Briar Chains: Leaping chains jump along thick thorny wooden vines (#1A5923); each leap tethers consecutive victims to each other across a 5-block briar leash, actively dragging pairs together toward their midpoint and rooting them for an exact 1.5 seconds while sustaining the 5-block tether for 5 seconds.";
+            default -> null;
         };
     }
 
@@ -124,35 +133,36 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
     public String resolveFormDescription(SpellDeliveryForm form) {
         return switch (form) {
             case PROJECTILE ->
-                    "Fires an explosive seed pod wrapped in earthen thorns (#1A5923); on hit, erupts into a dense bramble cage that roots the target in place for 2.5 seconds and spreads moss and tall grass onto nearby floor blocks.";
+                    "Fires an explosive seed pod wrapped in earthen thorns (#1A5923) dealing innate Overgrowth Materia damage; erupts into a bramble cage that roots struck foes for 2.5 seconds on both direct hits and 1.85-block block-impact splash while spreading moss and tall grass across nearby ground.";
             case BEAM ->
-                    "Channels a sustained emerald beam wrapped in root tendrils (#1A5923); drags struck mobs in clinging roots (cutting speed by 60%), while rapidly accelerating the growth of all crops, saplings, and flora passed over by the ray.";
+                    "Channels a sustained jungle-verdant beam wrapped in root tendrils (#1A5923, up to 8 pierces); drags struck mobs toward the caster in clinging roots with an exact 60% speed cut, while rapidly accelerating the growth of all crops, saplings, and flora passed over by the ray.";
             case RADIAL_BURST ->
-                    "Detonates in an explosive 360-degree eruption of stone spires and thorny brambles (6-block radius); knocks enemies back, roots grounded hostiles in briars for 2.5 seconds, and carpets floor blocks in fertile moss and wildflowers.";
+                    "Detonates in a 360-degree eruption of thorny brambles and 5-second stone-and-root rampart spires (tier-scaled 6-block+ radius); knocks hostiles back (sparing peaceful villagers and farm animals), roots grounded hostiles for an exact 2.5 seconds, and carpets the full blast radius in moss and wildflowers.";
             case TOUCH_STRIKE ->
-                    "Strikes with crushing vegetative force, knocking the victim flat onto the floor and causing dense floral roots to erupt beneath them.";
+                    "Strikes with crushing vegetative force across direct and primed melee swings; knocks the primary target flat for 1.4 seconds, roots them in erupting floral briars for 2.25 seconds, and blooms moss and wildflowers underfoot, with 50% cleave splash on nearby secondary foes.";
             case AURA ->
-                    "Standing still for 2 seconds roots the caster into the earth, granting +8 Armor and regenerating 1 HP per second until movement resumes.";
+                    "Standing still for 2 seconds roots the caster (or friendly allies inside a Sneak-Anchored bastion sanctuary) into the earth, granting +8 Armor, 1 HP/s regeneration, and +85% knockback resistance until movement resumes.";
             case GLYPH ->
-                    "When tripped, dense living roots and stone spires violently erupt in a 4-block radius; traps entering mobs inside an entangled wooden root cage for 4 seconds, immobilizing them with continuous strangling damage (disarmable via Sneak-Right-Click).";
+                    "Surface-snapped disarmable trap (1.0s arming, Single or Repeating mode, 50% Sneak-Right-Click disarm refund); when tripped, living roots and stone spires erupt across a 4-block+ radius to trap foes inside a 4-second wooden root-and-stone cage with continuous Overgrowth strangling damage.";
             case CONE ->
-                    "Sprays a wide 60-degree cone of sharp wooden thorns and fertile earth; knocks mobs back, roots enemies for 1.5 seconds, carpets ground in lush moss, and instantly harvests and replants all mature crops in the cone.";
+                    "Sprays sharp wooden thorns and fertile earth across an exact 60-degree cone; knocks enemies back, roots them in briars for an exact 1.5 seconds, carpets ground in lush moss, and instantly harvests and replants all mature crops inside the cone.";
             case SKYFALL ->
-                    "Summons a 16-block verdant cloud for 8 seconds that supercharges crop growth, instantly matures saplings into trees, and heals friendly summoned constructs.";
+                    "Summons a cave-ready verdant canopy downpour (16-block+ uncapped diameter) for 8 seconds that supercharges crop growth, matures saplings into full trees across the entire zone, and heals both friendly summoned constructs and the caster and allies.";
             case SUMMON_AGENT ->
-                    "Summons a dense jungle-verdant (#1A5923) Sylvan-Goliath Agent whose heavy ground-smashing punches root enemies in briars.";
+                    "Summons a dense jungle-verdant (#1A5923) Sylvan-Goliath Agent that projects a 4-block tank taunt aura and delivers heavy ground-smashing punches that root enemies in briars (with no death snare).";
             case SUMMON_SENTRY ->
-                    "Anchors a Living Root Totem (#1A5923) firing piercing thorn darts while pulsing crop growth across 6 blocks.";
+                    "Anchors a Living Root Totem (#1A5923) firing briar-rooting thorn darts while pulsing passive crop growth across a 6-block radius (with no death snare).";
             case SUMMON_DECOY ->
-                    "Conjures an Overgrowth Floral Effigy (#1A5923) that taunts mobs and detonates into a 4-block root snare upon destruction.";
+                    "Conjures an Overgrowth Floral Effigy (#1A5923) that taunts nearby hostiles and detonates into a 4-block briar root-snare strictly upon combat destruction.";
         };
     }
 
     @Override
-    public String resolveEffectTitle(SpellCoreEffect effect) {
+    public @Nullable String resolveEffectTitle(SpellCoreEffect effect) {
         return switch (effect) {
             case BLINK -> "Tree-Stepping";
-            case TRANSMUTE, BREAK -> "Botanical Synthesis";
+            case TRANSMUTE -> "Botanical Synthesis";
+            case BREAK -> null;
             case AFFLICTION -> "Strangling Phyto-Bramble Hex";
             case RESTORATION -> "Photosynthesis Mending";
             default -> "Overgrowth " + effect.getDisplayName();
@@ -160,19 +170,154 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
     }
 
     @Override
-    public String resolveEffectDescription(SpellCoreEffect effect) {
+    public @Nullable String resolveEffectDescription(SpellCoreEffect effect) {
         return switch (effect) {
             case BLINK ->
-                    "Teleports between trees and foliage (24m+ range & tree phasing), leaving an entangling flower bush at departure.";
-            case TRANSMUTE, BREAK ->
-                    "Turns stone to mossy stone, dirt to podzol and moss, and matures crops.";
+                    "Teleports between trees, roots, and foliage with boosted forest range (24m+ near trees) while phasing strictly through logs, mangrove roots, and leaves (never solid stone walls) and leaving a temporary entangling Flowering Azalea bush at departure.";
+            case TRANSMUTE ->
+                    "Synthesizes mossy cobblestone and mossy stone bricks (including walls, slabs, and stairs), enriches dirt and mud into podzol or moss, converts sand into dirt, revives dead bushes into saplings, and matures crops, saplings, and flora.";
+            case BREAK -> null;
             case AFFLICTION ->
-                    "Persistent milk-immune parasitic curse (burned away via Fire, cleansed via Restoration magic, or caster defeat): permanently silences spellcasting and mob special abilities, shreds 35% armor toughness, and continuously sprouts grasping brambles beneath their feet when moving.";
+                    "Persistent milk-immune parasitic curse with instant 0s setup (30s boss cap; burned away via Fire/Heat reactions, cleansed via Restoration magic, or lifted on caster defeat): silences spellcasting and mob special abilities, shreds 35% armor toughness, and sprouts grasping foot-brambles whenever the victim moves.";
             case RESTORATION ->
-                    "Grants regenerative sap healing that doubles under direct sunlight.";
+                    "Infuses the caster and friendly non-hostile allies with photosynthetic sap mending, cleanly doubling (2x) both upfront Restoration healing and 8 seconds of regenerative sap pulses under direct clear-sky sunlight (never heals hostile mobs or hostile undead).";
             default ->
                     "Infuses the spell effect with Tier 1 Fusion Overgrowth Materia (+1 vs Water & Earth, -1 vs Nether, Frozen, Umbral & Air, 10% armor bypass).";
         };
+    }
+
+    // =========================================================================
+    // SHARED PUBLIC STATIC OVERGROWTH HELPERS (A4, A5, A13, A17)
+    // =========================================================================
+
+    /**
+     * Evaluates whether {@code target} is eligible for {@code Bramble Rampart Bloom}'s offensive knockback,
+     * grounded briar root, and slotted offensive Radial Burst effects ({@code A4}), sparing the caster,
+     * friendly {@link SpellEidolonEntity} summons, protected allies, villagers/NPCs, peaceful golems, allays,
+     * ambient/water creatures, and non-hostile animals unless actively targeting or angry at {@code caster}.
+     */
+    public static boolean isValidOvergrowthHostileTarget(
+            LivingEntity target,
+            @Nullable LivingEntity caster,
+            boolean wardSafe
+    ) {
+        if (target == null || !target.isAlive() || target == caster) {
+            return false;
+        }
+        if (target instanceof SpellEidolonEntity eid && caster != null && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster))) {
+            return false;
+        }
+        if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(target, caster, wardSafe)) {
+            return false;
+        }
+        boolean activelyHostileToCaster = (target instanceof Mob m && caster != null && m.getTarget() == caster)
+                || (target instanceof NeutralMob nm && caster != null && target.level() instanceof ServerLevel sl && nm.isAngryAt(caster, sl));
+        if (!activelyHostileToCaster) {
+            if (target instanceof Npc
+                    || (target instanceof AbstractGolem && !(target instanceof Enemy))
+                    || target instanceof Allay
+                    || target instanceof AmbientCreature
+                    || target instanceof WaterAnimal
+                    || (target instanceof Animal && !(target instanceof Enemy))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Shared {@code Botanical Ground Slam} rider ({@code A5}) invoked across direct Touch casts and primed physical swings:
+     * applies {@code 28t} ({@code 1.4s} primary {@code 1.0F}) / {@code 14t} ({@code 0.7s} secondary cleave {@code 0.50F})
+     * knockdown ({@link ModEffects#PARALYZED}), {@code 45t} ({@code 2.25s} primary) / {@code 23t} (secondary) briar root,
+     * downward ground-slam motion, and floral moss/wildflower bloom underfoot, with {@code 0} extra non-{@code Harm} HP damage.
+     */
+    public static void applyBotanicalGroundSlamToTarget(
+            ServerLevel level,
+            @Nullable LivingEntity caster,
+            LivingEntity target,
+            float splashScale,
+            int tier
+    ) {
+        if (level == null || target == null || !target.isAlive() || target == caster || isFriendlySummon(target, caster)) {
+            return;
+        }
+        int flatTicks = Math.max(8, Math.round(28.0F * splashScale));
+        int rootTicks = Math.max(12, Math.round(45.0F * splashScale));
+
+        target.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), flatTicks, 0));
+        applyBriarStoneRoot(level, target, rootTicks, 0);
+        if (!SpellCombatReactionEngine.isBossEntity(level, target)) {
+            SpellExecutionEngine.applySyncedMotion(target, new Vec3(0.0D, -0.80D * splashScale, 0.0D));
+        }
+
+        if (splashScale >= 0.75F) {
+            SpellWorldVfxManager.broadcastArcaneSeal(
+                    level, target.position().add(0.0D, 0.04D, 0.0D), 1.75D, EssenceType.OVERGROWTH, EssenceType.EARTH, 46, tier
+            );
+            SpellWorldVfxManager.broadcastWardShell(
+                    level, target.position(), Math.max(1.25D, target.getBbWidth() * 1.35D), EssenceType.OVERGROWTH, EssenceType.EARTH, 42, tier
+            );
+            spreadMossAndWildflowers(level, target.blockPosition(), 1);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSSY_COBBLESTONE.defaultBlockState()),
+                    target.getX(), target.getY(0.2D), target.getZ(), 14, 0.32D, 0.18D, 0.32D, 0.12D);
+            level.playSound(null, target.blockPosition(), SoundEvents.DRIPSTONE_BLOCK_BREAK, SoundSource.PLAYERS, 0.85F, 0.76F);
+            level.playSound(null, target.blockPosition(), SoundEvents.VINE_PLACE, SoundSource.PLAYERS, 0.85F, 0.90F);
+        } else {
+            SpellWorldVfxManager.broadcastWardShell(
+                    level, target.position(), Math.max(1.10D, target.getBbWidth() * 1.20D), EssenceType.OVERGROWTH, EssenceType.EARTH, 30, tier
+            );
+            spreadMossAndWildflowers(level, target.blockPosition(), 1);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSSY_COBBLESTONE.defaultBlockState()),
+                    target.getX(), target.getY(0.2D), target.getZ(), 7, 0.28D, 0.15D, 0.28D, 0.10D);
+        }
+    }
+
+    /**
+     * Evaluates whether {@code target} may receive {@code Photosynthesis Mending} ({@code A17}):
+     * strictly rejects hostile monsters and non-allied {@code Undead} even on {@code Utility}/{@code Misc} casts.
+     */
+    public static boolean canApplyPhotosynthesisToTarget(@Nullable LivingEntity caster, LivingEntity target) {
+        if (target == null || !target.isAlive()) {
+            return false;
+        }
+        boolean ownedSummon = target instanceof SpellEidolonEntity eid
+                && caster != null
+                && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster));
+        boolean explicitAlly = target == caster || ownedSummon || (caster != null && target.isAlliedTo(caster));
+        if (target.getType().is(EntityTypeTags.UNDEAD) && !explicitAlly) {
+            return false;
+        }
+        if (!explicitAlly
+                && (target instanceof Enemy
+                        || (target instanceof Mob m && caster != null && m.getTarget() == caster)
+                        || (target instanceof NeutralMob nm && caster != null && target.level() instanceof ServerLevel sl && nm.isAngryAt(caster, sl)))) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Evaluates whether {@code aboveTargetPos} stands under direct clear-sky daytime sunlight ({@code A17})
+     * for {@code Photosynthesis Mending}'s exact {@code 2.0x} healing multiplier.
+     */
+    public static boolean isInDirectClearSunlight(ServerLevel level, BlockPos aboveTargetPos) {
+        if (level == null || aboveTargetPos == null) {
+            return false;
+        }
+        return level.dimensionType().hasSkyLight()
+                && level.canSeeSky(aboveTargetPos)
+                && level.isBrightOutside()
+                && !level.isRaining()
+                && !level.isThundering();
+    }
+
+    /**
+     * Evaluates whether {@code Entangling Briar Chains} ({@code A13}) should pull two tethered victims toward their midpoint:
+     * on {@code initialLeap == true}, actively pulls any pair separated by {@code > 0.85} blocks (including pairs within 5 blocks);
+     * on {@code initialLeap == false}, clamps sustained tether separation whenever distance exceeds {@code 5.0} blocks.
+     */
+    public static boolean shouldPullEntanglingBriarPair(double currentDistanceBlocks, boolean initialLeap) {
+        return initialLeap ? currentDistanceBlocks > 0.85D : currentDistanceBlocks > 5.0D;
     }
 
     // =========================================================================
@@ -188,9 +333,10 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             SpellAssembly spell,
             SubSpellSlot slot
     ) {
-        // Section 6.17 Entangling Briar Chains:
+        // Section 6.17 Entangling Briar Chains (A13):
         // Leaping chains jump along thick thorny wooden vines; each leap tethers consecutive victims
-        // to each other within 5 blocks, dragging them together and rooting them for 1.5 seconds (30t)!
+        // to each other across a 5-block leash, actively dragging pairs together toward their midpoint
+        // and rooting them for an exact 1.5 seconds (30t)!
         int tier = spell.getEffectiveTier();
         SpellWorldVfxManager.broadcastChainArc(
                 level,
@@ -200,10 +346,14 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                 EssenceType.EARTH,
                 tier
         );
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
 
         double initialDist = fromTarget.distanceTo(toTarget);
-        int initialSkid = initialDist > 5.0D ? 6 : 0;
-        if (initialDist > 5.0D) {
+        boolean pullInitial = shouldPullEntanglingBriarPair(initialDist, true);
+        int initialSkid = pullInitial ? 6 : 0;
+        if (pullInitial) {
             pullPairTowardMidpoint(level, fromTarget, toTarget, 0.72D);
         }
         applyBriarStoneRoot(level, fromTarget, 30, initialSkid);
@@ -228,7 +378,8 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                                 EssenceType.OVERGROWTH, EssenceType.EARTH, tier
                         );
                     }
-                    if (lA.distanceTo(lB) > 5.0D) {
+                    double currentDist = lA.distanceTo(lB);
+                    if (elapsed <= 12 ? currentDist > 1.65D : shouldPullEntanglingBriarPair(currentDist, false)) {
                         pullPairTowardMidpoint(srv, lA, lB, 0.58D);
                     }
                     return true;
@@ -293,18 +444,23 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             SpellAssembly spell,
             SubSpellSlot slot
     ) {
-        // Section 6.17 Verdant Briar-Spike Seed:
-        // Explosive seed pod wrapped in earthen thorns (#1A5923); on hit, erupts into a dense 3D bramble cage
-        // that roots the target in place for 2.5 seconds (50t) and spreads moss and tall grass onto nearby floor blocks!
+        // Section 6.17 Verdant Briar-Spike Seed (A2):
+        // Explosive seed pod wrapped in earthen thorns (#1A5923); deals innate Overgrowth Materia damage
+        // and erupts into a dense 3D bramble cage that roots the target in place for 2.5 seconds (50t)
+        // while spreading moss and tall grass onto nearby floor blocks!
         int tier = spell.getEffectiveTier();
         if (hitEntity instanceof LivingEntity living
+                && living != caster
+                && !isFriendlySummon(living, caster)
                 && (caster == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
                         living, caster, spell.hasWardFriendlyFireSafeguard()))) {
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                float podDmg = (3.4F + tier * 0.95F) * spell.flawProfile().getPotencyMultiplier();
-                SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(level, living, caster, podDmg, false, true);
+            if (!spell.prefix().enforcesZeroEntityHarm()) {
+                if (!slot.hasHarmVerb()) {
+                    float podDmg = (3.4F + tier * 0.95F) * spell.flawProfile().getPotencyMultiplier();
+                    SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(level, living, caster, podDmg, false, true);
+                }
+                applyBriarStoneRoot(level, living, 50, 0);
             }
-            applyBriarStoneRoot(level, living, 50, 0);
             double cageRad = Math.max(1.35D, living.getBbWidth() * 1.45D);
             SpellWorldVfxManager.broadcastWardShell(level, living.position(), cageRad, EssenceType.OVERGROWTH, EssenceType.EARTH, 54, tier);
         }
@@ -333,12 +489,25 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
         );
         SpellWorldVfxManager.broadcastWardShell(level, loc, 1.75D, EssenceType.OVERGROWTH, EssenceType.EARTH, 46, tier);
 
-        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
-        for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, new AABB(loc, loc).inflate(1.85D), LivingEntity::isAlive)) {
-            if (foe == caster || (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, wardSafe))) {
-                continue;
+        if (!spell.prefix().enforcesZeroEntityHarm()) {
+            boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+            float podDmg = (3.4F + tier * 0.95F) * spell.flawProfile().getPotencyMultiplier();
+            double maxSplashDistSq = 1.85D * 1.85D;
+            for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, new AABB(loc, loc).inflate(1.85D), LivingEntity::isAlive)) {
+                if (foe == caster
+                        || isFriendlySummon(foe, caster)
+                        || (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, wardSafe))) {
+                    continue;
+                }
+                double distSq = Math.min(foe.distanceToSqr(loc), foe.getBoundingBox().getCenter().distanceToSqr(loc));
+                if (distSq > maxSplashDistSq) {
+                    continue;
+                }
+                if (!slot.hasHarmVerb()) {
+                    SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(level, foe, caster, podDmg, false, true);
+                }
+                applyBriarStoneRoot(level, foe, 50, 0);
             }
-            applyBriarStoneRoot(level, foe, 50, 0);
         }
         spreadMossAndGrass(level, blockHit.getBlockPos(), 2, true);
         level.playSound(null, blockHit.getBlockPos(), SoundEvents.MOSS_PLACE, SoundSource.PLAYERS, 0.85F, 0.95F);
@@ -361,10 +530,10 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.17 Verdant Growth Tether Ray:
-        // Channels a sustained emerald beam wrapped in root tendrils (#1A5923); drags struck mobs in clinging roots
-        // (cutting speed by exact 60%), while rapidly accelerating the growth of all crops, saplings, and flora passed over by the ray!
-        int tier = spell.getEffectiveTier();
+        // Section 6.17 Verdant Growth Tether Ray (A3):
+        // Channels a sustained emerald beam wrapped in root tendrils (#1A5923, up to 8 pierces); drags struck mobs
+        // in clinging roots with an exact 60% speed cut (no potion stacking, Harm-gated HP damage), while rapidly
+        // accelerating the growth of all crops, saplings, and flora passed over by the ray!
         Vec3 eye = caster.getEyePosition();
         Vec3 normDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
 
@@ -387,17 +556,19 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             }
         }
 
+        if (spell.prefix().enforcesZeroEntityHarm()) {
+            return;
+        }
+
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
         for (LivingEntity hit : hitEntities) {
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (hit == caster
+                    || isFriendlySummon(hit, caster)
+                    || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, wardSafe)) {
                 continue;
             }
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                float rayDmg = (1.25F + tier * 0.38F) * Math.max(0.35F, apparatusPotency) * spell.flawProfile().getPotencyMultiplier();
-                SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(level, hit, caster, rayDmg, false, true);
-            }
-            // Exact -60% movement speed + clinging root drag toward the caster!
+            // Exact -60% movement speed sap (0 potion compounding) + clinging root drag toward the caster!
             SpellCombatReactionEngine.applyTimedMovementSpeedSap(hit, level, 0.60D, 40L);
-            hit.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 3));
             if (!SpellCombatReactionEngine.isBossEntity(level, hit)) {
                 Vec3 toCaster = caster.position().subtract(hit.position());
                 Vec3 horiz = new Vec3(toCaster.x, 0.0D, toCaster.z);
@@ -430,41 +601,38 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.17 Bramble Rampart Bloom:
-        // Detonates in an explosive 360-degree eruption of stone spires and thorny brambles (6-block radius);
-        // knocks enemies back, roots grounded hostiles in briars for 2.5 seconds (50t),
-        // and carpets floor blocks in fertile moss and wildflowers!
+        // Section 6.17 Bramble Rampart Bloom (A4):
+        // Detonates in an explosive 360-degree eruption of stone spires and thorny brambles (tier-scaled 6-block+ radius);
+        // knocks hostiles back (sparing peaceful farm animals and villagers), roots grounded hostiles in briars
+        // for an exact 2.5 seconds (50t), and carpets the full blast radius in fertile moss and wildflowers!
         int tier = spell.getEffectiveTier();
         double r = Math.max(6.0D, radius);
         boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
-        float novaDmg = MateriaStageTable.getBaseCombatDamageHp(tier)
-                * Math.max(0.45F, apparatusPotency) * 0.60F * spell.flawProfile().getPotencyMultiplier();
 
         SpellWorldVfxManager.broadcastRadialNova(level, center, r, EssenceType.OVERGROWTH, EssenceType.EARTH, tier);
 
-        AABB box = new AABB(center.x - r, center.y - 2.0D, center.z - r, center.x + r, center.y + 3.0D, center.z + r);
-        for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            double dx = foe.getX() - center.x;
-            double dz = foe.getZ() - center.z;
-            if (foe == caster || dx * dx + dz * dz > (r + 0.5D) * (r + 0.5D)) continue;
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, wardSafe)) continue;
+        if (!spell.prefix().enforcesZeroEntityHarm()) {
+            AABB box = new AABB(center.x - r, center.y - 2.0D, center.z - r, center.x + r, center.y + 3.0D, center.z + r);
+            for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
+                double dx = foe.getX() - center.x;
+                double dz = foe.getZ() - center.z;
+                if (dx * dx + dz * dz > (r + 0.5D) * (r + 0.5D)) continue;
+                if (!isValidOvergrowthHostileTarget(foe, caster, wardSafe)) continue;
 
-            boolean wasGrounded = isEntityGrounded(level, foe);
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(level, foe, caster, novaDmg, false, true);
-            }
-            if (!SpellCombatReactionEngine.isBossEntity(level, foe)) {
-                Vec3 horiz = new Vec3(dx, 0.0D, dz);
-                Vec3 away = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
-                SpellExecutionEngine.applySyncedMotion(foe, new Vec3(away.x * 1.05D, 0.30D, away.z * 1.05D));
-            }
-            if (wasGrounded) {
-                // 6 skid ticks let the outward knockback travel cleanly before briars lock them fast for 2.5s (50t)!
-                applyBriarStoneRoot(level, foe, 50, 6);
+                boolean wasGrounded = isEntityGrounded(level, foe);
+                if (!SpellCombatReactionEngine.isBossEntity(level, foe)) {
+                    Vec3 horiz = new Vec3(dx, 0.0D, dz);
+                    Vec3 away = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
+                    SpellExecutionEngine.applySyncedMotion(foe, new Vec3(away.x * 1.05D, 0.30D, away.z * 1.05D));
+                }
+                if (wasGrounded) {
+                    // 6 skid ticks let the outward knockback travel freely before briars lock them fast for an exact 2.5s (50t)!
+                    applyBriarStoneRoot(level, foe, 50, 6);
+                }
             }
         }
 
-        spreadMossAndWildflowers(level, BlockPos.containing(center), (int) Math.min(6, Math.ceil(r)));
+        spreadMossAndWildflowers(level, BlockPos.containing(center), (int) Math.ceil(r));
 
         // Raise 8 temporary 2-block Mossy Stone & Mangrove-Root Rampart Spires around the perimeter for 5.0s (100t)!
         List<BlockPos> raisedSpires = new ArrayList<>();
@@ -476,7 +644,7 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             BlockPos ground = findGroundSurfaceNear(level, col);
             BlockPos spireBase = ground.above().immutable();
             if ((level.getBlockState(spireBase).isAir() || level.getBlockState(spireBase).is(Blocks.MOSS_CARPET))
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, spireBase, level.getBlockState(spireBase))) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, spireBase, level.getBlockState(spireBase))) {
                 Block baseBlock = (i % 2 == 0) ? Blocks.MOSSY_COBBLESTONE : Blocks.MANGROVE_ROOTS;
                 level.setBlockAndUpdate(spireBase, baseBlock.defaultBlockState());
                 raisedSpires.add(spireBase);
@@ -528,47 +696,40 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.17 Botanical Ground Slam:
-        // Strikes with crushing vegetative force, knocking the victim flat onto the floor
-        // and causing dense floral roots to erupt beneath them!
+        // Section 6.17 Botanical Ground Slam (A5):
+        // Strikes with crushing vegetative force, knocking the primary target flat for 1.4s (28t) and rooting
+        // for 2.25s (45t) with floral bloom underfoot, plus 50% cleave splash on secondary targets (Harm-gated HP damage)!
         int tier = spell.getEffectiveTier();
-        boolean cleaveSplash = apparatusPotency < 0.75F;
-        int rootTicks = cleaveSplash ? 25 : 45;
-        int flatTicks = cleaveSplash ? 14 : 28;
-        Vec3 dir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+        boolean allowHarm = !spell.prefix().enforcesZeroEntityHarm();
+        boolean singleCleaveCall = apparatusPotency < 0.75F;
+        Vec3 dir = direction.lengthSqr() > 1.0E-4D
+                ? direction.normalize()
+                : (caster != null ? caster.getLookAngle().normalize() : new Vec3(0.0D, 0.0D, 1.0D));
 
-        if (!cleaveSplash) {
+        if (!singleCleaveCall && caster != null) {
             SpellWorldVfxManager.broadcastCrescentSlash(
                     level, caster.getEyePosition().subtract(0.0D, 0.22D, 0.0D),
                     dir, 2.2D, EssenceType.OVERGROWTH, EssenceType.EARTH, tier
             );
         }
 
+        if (!allowHarm) {
+            return;
+        }
+
+        int idx = 0;
+        Set<UUID> seen = new HashSet<>();
         for (LivingEntity hit : hitEntities) {
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (hit == null || !hit.isAlive() || hit == caster || isFriendlySummon(hit, caster) || !seen.add(hit.getUUID())) {
                 continue;
             }
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                float slamDmg = (3.4F + tier * 0.92F) * apparatusPotency * spell.flawProfile().getPotencyMultiplier();
-                SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(level, hit, caster, slamDmg, true, true);
+            if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, wardSafe)) {
+                continue;
             }
-            hit.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), flatTicks, 0));
-            applyBriarStoneRoot(level, hit, rootTicks, 0);
-            if (!SpellCombatReactionEngine.isBossEntity(level, hit)) {
-                SpellExecutionEngine.applySyncedMotion(hit, new Vec3(0.0D, -0.80D, 0.0D));
-            }
-
-            SpellWorldVfxManager.broadcastArcaneSeal(
-                    level, hit.position().add(0.0D, 0.04D, 0.0D), 1.75D, EssenceType.OVERGROWTH, EssenceType.EARTH, 46, tier
-            );
-            SpellWorldVfxManager.broadcastWardShell(
-                    level, hit.position(), Math.max(1.25D, hit.getBbWidth() * 1.35D), EssenceType.OVERGROWTH, EssenceType.EARTH, 42, tier
-            );
-            spreadMossAndWildflowers(level, hit.blockPosition(), 1);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSSY_COBBLESTONE.defaultBlockState()),
-                    hit.getX(), hit.getY(0.2D), hit.getZ(), 14, 0.32D, 0.18D, 0.32D, 0.12D);
-            level.playSound(null, hit.blockPosition(), SoundEvents.DRIPSTONE_BLOCK_BREAK, SoundSource.PLAYERS, 0.85F, 0.76F);
-            level.playSound(null, hit.blockPosition(), SoundEvents.VINE_PLACE, SoundSource.PLAYERS, 0.85F, 0.90F);
+            float splashScale = singleCleaveCall ? 0.50F : (idx == 0 ? 1.0F : 0.50F);
+            applyBotanicalGroundSlamToTarget(level, caster, hit, splashScale, tier);
+            idx++;
         }
     }
 
@@ -638,7 +799,7 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
         BlockPos surfaceFloor = findGroundSurfaceNear(level, BlockPos.containing(glyphCenter));
         Vec3 snappedCenter = new Vec3(surfaceFloor.getX() + 0.5D, surfaceFloor.getY() + 1.02D, surfaceFloor.getZ() + 0.5D);
 
-        String subMode = slot.primaryEffect().subMode();
+        String subMode = slot.formPart().subMode();
         boolean repeating = subMode != null && (subMode.contains("repeat") || subMode.contains("sentry"));
         int maxCharges = repeating ? 3 : 1;
         int[] chargesUsed = {0};
@@ -674,6 +835,7 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                     List<LivingEntity> stepped = srv.getEntitiesOfClass(LivingEntity.class, triggerBox, e ->
                             e.isAlive()
                                     && e != owner
+                                    && !(e instanceof SpellEidolonEntity eid && owner != null && (eid.isOwnedBy(owner) || eid.isFriendlyTo(owner)))
                                     && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, owner, wardSafe))
                     );
                     if (stepped.isEmpty()) return true;
@@ -692,7 +854,7 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                         BlockPos floor = findGroundSurfaceNear(srv, col);
                         BlockPos barBase = floor.above().immutable();
                         if (srv.getBlockState(barBase).isAir()
-                                && !SpellExecutionEngine.isProtectedBlockOrContainer(srv, barBase, srv.getBlockState(barBase))) {
+                                && !SpellExecutionEngine.isUnbreakableOrBlockEntity(srv, barBase, srv.getBlockState(barBase))) {
                             Block barType = (i % 2 == 0) ? Blocks.MANGROVE_ROOTS : Blocks.MOSSY_COBBLESTONE_WALL;
                             srv.setBlockAndUpdate(barBase, barType.defaultBlockState());
                             batchBars.add(barBase);
@@ -724,19 +886,27 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                                     return false;
                                 }
                                 LivingEntity cOwner = czone.resolveCaster(csrv);
-                                for (LivingEntity v : csrv.getEntitiesOfClass(LivingEntity.class, cageBox, e -> e.isAlive() && e != cOwner)) {
+                                boolean allowHarm = czone.spell == null || !czone.spell.prefix().enforcesZeroEntityHarm();
+                                for (LivingEntity v : csrv.getEntitiesOfClass(LivingEntity.class, cageBox, e ->
+                                        e.isAlive()
+                                                && e != cOwner
+                                                && !(e instanceof SpellEidolonEntity eid && cOwner != null && (eid.isOwnedBy(cOwner) || eid.isFriendlyTo(cOwner))))) {
                                     if (v.position().distanceTo(czone.center) > cageRad + 0.5D) continue;
                                     if (cOwner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(v, cOwner, wardSafe)) {
                                         continue;
                                     }
-                                    if (v.position().distanceTo(czone.center) > cageRad * 0.76D && !SpellCombatReactionEngine.isBossEntity(csrv, v)) {
-                                        Vec3 inward = czone.center.subtract(v.position()).normalize().scale(0.50D);
-                                        SpellExecutionEngine.applySyncedMotion(v, new Vec3(inward.x, 0.05D, inward.z));
+                                    if (allowHarm) {
+                                        if (v.position().distanceTo(czone.center) > cageRad * 0.76D && !SpellCombatReactionEngine.isBossEntity(csrv, v)) {
+                                            Vec3 inward = czone.center.subtract(v.position()).normalize().scale(0.50D);
+                                            SpellExecutionEngine.applySyncedMotion(v, new Vec3(inward.x, 0.05D, inward.z));
+                                        }
+                                        applyBriarStoneRoot(csrv, v, 24, 0);
                                     }
-                                    applyBriarStoneRoot(csrv, v, 24, 0);
                                     if (celapsed % 16 == 0) {
-                                        float strangleDmg = (2.3F + tier * 0.65F) * chargeScale;
-                                        SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(csrv, v, cOwner, strangleDmg, false, true);
+                                        if (allowHarm) {
+                                            float strangleDmg = (2.3F + tier * 0.65F) * chargeScale;
+                                            SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(csrv, v, cOwner, strangleDmg, false, true);
+                                        }
                                         if (czone.spell != null && czone.slot != null) {
                                             SpellExecutionEngine.deliverSubSpellOnEntity(
                                                     csrv, cOwner, v, Vec3.ZERO,
@@ -791,44 +961,51 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.17 Bramble Flurry & Phyto-Wave:
+        // Section 6.17 Bramble Flurry & Phyto-Wave (A8):
         // Sprays a wide 60-degree cone of sharp wooden thorns and fertile earth; knocks mobs back,
-        // roots enemies for 1.5 seconds (30t), carpets ground in lush moss, and instantly harvests
-        // and replants all mature crops in the cone!
+        // roots enemies for an exact 1.5 seconds (30t, Harm-gated HP damage), carpets ground in lush moss,
+        // and instantly harvests and replants all mature crops inside the cone!
         int tier = spell.getEffectiveTier();
         Vec3 dir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
         double reach = Math.max(7.5D, coneRange);
+        Vec3 eye = caster.getEyePosition();
 
         SpellWorldVfxManager.broadcast(
                 level, SpellVfxEventPayload.VFX_VORTEX_CONE,
-                caster.getEyePosition().subtract(0.0D, 0.18D, 0.0D),
+                eye.subtract(0.0D, 0.18D, 0.0D),
                 dir, EssenceType.OVERGROWTH, EssenceType.EARTH, (float) reach, 26, tier
         );
 
-        float coneDmg = (3.0F + tier * 0.85F) * Math.max(0.40F, apparatusPotency) * spell.flawProfile().getPotencyMultiplier();
-        for (LivingEntity hit : hitTargets) {
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
-                continue;
+        if (!spell.prefix().enforcesZeroEntityHarm()) {
+            boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+            for (LivingEntity hit : hitTargets) {
+                if (hit == null || !hit.isAlive() || hit == caster || isFriendlySummon(hit, caster)) {
+                    continue;
+                }
+                Vec3 to = hit.getBoundingBox().getCenter().subtract(eye);
+                double dist = to.length();
+                if (dist > reach + 0.75D || (dist > 1.0E-4D && to.scale(1.0D / dist).dot(dir) < 0.8660254D)) {
+                    continue;
+                }
+                if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, wardSafe)) {
+                    continue;
+                }
+                if (!SpellCombatReactionEngine.isBossEntity(level, hit)) {
+                    SpellExecutionEngine.applySyncedMotion(hit, new Vec3(dir.x * 0.95D, 0.28D, dir.z * 0.95D));
+                }
+                // 5 skid ticks let the thorn wave knock mobs back cleanly before rooting them fast for an exact 1.5s (30t)!
+                applyBriarStoneRoot(level, hit, 30, 5);
             }
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(level, hit, caster, coneDmg, false, true);
-            }
-            if (!SpellCombatReactionEngine.isBossEntity(level, hit)) {
-                SpellExecutionEngine.applySyncedMotion(hit, new Vec3(dir.x * 0.95D, 0.28D, dir.z * 0.95D));
-            }
-            // 5 skid ticks let the thorn wave knock mobs back cleanly before rooting them fast for 1.5s (30t)!
-            applyBriarStoneRoot(level, hit, 30, 5);
         }
 
         // Sweep the true 60-degree cone: harvest & replant all mature crops and carpet ground in lush moss!
-        Vec3 eye = caster.getEyePosition();
         int rSteps = (int) Math.ceil(reach);
         BlockPos origin = caster.blockPosition();
         for (BlockPos p : BlockPos.betweenClosed(origin.offset(-rSteps, -2, -rSteps), origin.offset(rSteps, 2, rSteps))) {
             Vec3 toBlock = Vec3.atCenterOf(p).subtract(eye);
             double d = toBlock.length();
             if (d < 0.8D || d > reach) continue;
-            if (toBlock.scale(1.0D / d).dot(dir) < 0.866D) continue; // cos(30 deg) = 60-degree cone!
+            if (toBlock.scale(1.0D / d).dot(dir) < 0.8660254D) continue; // cos(30 deg) = exact 60-degree cone!
 
             BlockState bs = level.getBlockState(p);
             if (harvestAndReplantMatureCrop(level, caster, p, bs)) {
@@ -894,9 +1071,10 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.17 Phyto-Canopy Downpour:
-        // Summons a 16-block verdant cloud for 8 seconds (160t) that supercharges crop growth,
-        // instantly matures saplings into trees, and heals friendly summoned constructs (100% cave-viable)!
+        // Section 6.17 Phyto-Canopy Downpour (A9):
+        // Summons a 16-block+ verdant cloud for 8 seconds (160t) that supercharges crop growth,
+        // instantly matures saplings into trees across the full uncapped radius, and heals both
+        // friendly summoned constructs and the caster/allies (100% cave-viable)!
         int tier = spell.getEffectiveTier();
         double r = Math.max(8.0D, radius);
         BlockPos groundFloor = findGroundSurfaceNear(level, BlockPos.containing(impactCenter));
@@ -922,7 +1100,7 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                     if (elapsed % 20 == 0) {
                         LivingEntity owner = zone.resolveCaster(srv);
                         BlockPos cPos = BlockPos.containing(zone.center);
-                        int br = Math.min(12, (int) Math.ceil(zone.radius));
+                        int br = (int) Math.ceil(zone.radius);
                         double rSq = (zone.radius + 0.5D) * (zone.radius + 0.5D);
 
                         for (BlockPos p : BlockPos.betweenClosed(cPos.offset(-br, -2, -br), cPos.offset(br, 2, br))) {
@@ -954,8 +1132,9 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                             double dz = e.getZ() - zone.center.z;
                             if (dx * dx + dz * dz > rSq) continue;
 
-                            boolean friendlyConstruct = (e instanceof SpellEidolonEntity eidolon && (owner == null || eidolon.isFriendlyTo(owner)))
-                                    || e instanceof AbstractGolem
+                            boolean friendlyConstruct = (e instanceof SpellEidolonEntity eidolon
+                                            && (owner == null || eidolon.isOwnedBy(owner) || eidolon.isFriendlyTo(owner)))
+                                    || (e instanceof AbstractGolem && !(e instanceof Enemy))
                                     || (e instanceof OwnableEntity pet && owner != null && pet.getOwner() == owner);
                             if (friendlyConstruct) {
                                 float constructHeal = 5.0F + tier * 1.25F;
@@ -1012,14 +1191,16 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
     }
 
     // =========================================================================
-    // PART 3: CORE EFFECT SYNERGIES (BLINK, TRANSMUTE/BREAK, HEX, RESTORATION)
+    // PART 3: CORE EFFECT SYNERGIES (BLINK, TRANSMUTE, HEX, RESTORATION)
     // =========================================================================
 
     @Override
     public void onBlinkCast(ServerLevel level, LivingEntity caster, Vec3 departurePos, Vec3 arrivalPos, int potencyTier) {
-        // Section 6.17 Tree-Stepping:
-        // Teleports between trees and foliage (24m+ range & tree trunk phasing handled in SpellExecutionEngine),
-        // leaving an entangling flower bush at departure that snares pursuers!
+        // Section 6.17 Tree-Stepping (A14):
+        // Teleports between trees, roots, and foliage (24m+ range & tree/foliage-only phasing handled in SpellExecutionEngine),
+        // leaving a temporary Flowering Azalea bush at departure that snares pursuers on non-Utility casts!
+        boolean zeroHarm = caster != null && EntityHelper.getPersistentData(caster).getBoolean("SpellBlinkZeroHarm").orElse(false);
+
         BlockPos dep = BlockPos.containing(departurePos);
         BlockPos bushPos = null;
         for (BlockPos cand : List.of(dep, dep.below(), dep.above())) {
@@ -1027,7 +1208,7 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             BlockState under = level.getBlockState(cand.below());
             if ((at.isAir() || at.is(Blocks.MOSS_CARPET))
                     && !under.getCollisionShape(level, cand.below()).isEmpty()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, cand, at)) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, cand, at)) {
                 bushPos = cand.immutable();
                 break;
             }
@@ -1042,9 +1223,13 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                 departurePos.x - 2.8D, departurePos.y - 1.2D, departurePos.z - 2.8D,
                 departurePos.x + 2.8D, departurePos.y + 2.2D, departurePos.z + 2.8D
         );
-        for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, snareBox, LivingEntity::isAlive)) {
-            if (foe != caster && !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, true)) {
-                applyBriarStoneRoot(level, foe, 50, 0);
+        if (!zeroHarm) {
+            for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, snareBox, LivingEntity::isAlive)) {
+                if (foe != caster
+                        && !isFriendlySummon(foe, caster)
+                        && (caster == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, true))) {
+                    applyBriarStoneRoot(level, foe, 50, 0);
+                }
             }
         }
 
@@ -1057,10 +1242,14 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
                         }
                         return false;
                     }
-                    LivingEntity owner = zone.resolveCaster(srv);
-                    for (LivingEntity foe : srv.getEntitiesOfClass(LivingEntity.class, snareBox, LivingEntity::isAlive)) {
-                        if (foe != owner && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, true))) {
-                            applyBriarStoneRoot(srv, foe, 24, 0);
+                    if (!zeroHarm) {
+                        LivingEntity owner = zone.resolveCaster(srv);
+                        for (LivingEntity foe : srv.getEntitiesOfClass(LivingEntity.class, snareBox, LivingEntity::isAlive)) {
+                            if (foe != owner
+                                    && !isFriendlySummon(foe, owner)
+                                    && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, true))) {
+                                applyBriarStoneRoot(srv, foe, 24, 0);
+                            }
                         }
                     }
                     return true;
@@ -1081,8 +1270,9 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
 
     @Override
     public boolean onTransmuteBlock(ServerLevel level, @Nullable LivingEntity caster, BlockPos pos, BlockState state, int potencyTier) {
-        // Section 6.17 Botanical Synthesis:
-        // Turns stone to mossy stone, dirt to podzol and moss, and matures crops!
+        // Section 6.17 Botanical Synthesis (A15):
+        // Turns stone/bricks (including walls, slabs & stairs) to mossy stone/bricks, dirt/mud to podzol and moss,
+        // sand to dirt, dead bush to sapling, and matures crops, saplings, and flora!
         if (SpellExecutionEngine.isProtectedBlockOrContainer(level, pos, state)) {
             return false;
         }
@@ -1153,8 +1343,37 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             itemEntity.setItem(new ItemStack(Items.MOSSY_STONE_BRICKS, count));
             return true;
         }
-        if (in.is(Items.DIRT) || in.is(Items.COARSE_DIRT) || in.is(Items.ROOTED_DIRT)) {
-            itemEntity.setItem(new ItemStack(in.is(Items.COARSE_DIRT) ? Items.PODZOL : Items.MOSS_BLOCK, count));
+        if (in.is(Items.COBBLESTONE_WALL)) {
+            itemEntity.setItem(new ItemStack(Items.MOSSY_COBBLESTONE_WALL, count));
+            return true;
+        }
+        if (in.is(Items.STONE_BRICK_WALL)) {
+            itemEntity.setItem(new ItemStack(Items.MOSSY_STONE_BRICK_WALL, count));
+            return true;
+        }
+        if (in.is(Items.COBBLESTONE_SLAB)) {
+            itemEntity.setItem(new ItemStack(Items.MOSSY_COBBLESTONE_SLAB, count));
+            return true;
+        }
+        if (in.is(Items.STONE_BRICK_SLAB)) {
+            itemEntity.setItem(new ItemStack(Items.MOSSY_STONE_BRICK_SLAB, count));
+            return true;
+        }
+        if (in.is(Items.COBBLESTONE_STAIRS)) {
+            itemEntity.setItem(new ItemStack(Items.MOSSY_COBBLESTONE_STAIRS, count));
+            return true;
+        }
+        if (in.is(Items.STONE_BRICK_STAIRS)) {
+            itemEntity.setItem(new ItemStack(Items.MOSSY_STONE_BRICK_STAIRS, count));
+            return true;
+        }
+        if (in.is(Items.DIRT) || in.is(Items.COARSE_DIRT) || in.is(Items.ROOTED_DIRT) || in.is(Items.MUD)) {
+            itemEntity.setItem(new ItemStack(
+                    (in.is(Items.COARSE_DIRT) || (in.is(Items.MUD) && level.random.nextBoolean()))
+                            ? Items.PODZOL
+                            : Items.MOSS_BLOCK,
+                    count
+            ));
             return true;
         }
         if (in.is(Items.SAND) || in.is(Items.RED_SAND)) {
@@ -1170,15 +1389,15 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
 
     @Override
     public boolean onPersistentHexTick(ServerLevel level, LivingEntity target, int potencyTier) {
-        // Section 6.17 Strangling Phyto-Bramble Hex:
-        // Persistent milk-immune parasitic curse until burned away via Fire, cleansed via Restoration, or caster defeat:
-        // - Permanently silences spellcasting & mob special abilities (also enforced every 5t in SpellCombatReactionEngine)
-        // - Permanently shreds 35% Armor Toughness
+        // Section 6.17 Strangling Phyto-Bramble Hex (A16):
+        // Persistent milk-immune parasitic curse with instant 0s setup (30s boss cap; burned away via Fire/Heat reactions,
+        // cleansed via Restoration magic, or lifted on caster defeat):
+        // - Silences spellcasting & mob special abilities (also enforced every 5t in SpellCombatReactionEngine)
+        // - Shreds 35% Armor Toughness (0 flat Armor shred)
         // - Continuously sprouts grasping brambles beneath feet when moving (tracked every 4t in SpellLingeringZoneManager)!
         float mult = SpellCombatReactionEngine.getHexStackMultiplier(target);
         SpellLingeringZoneManager.applyArcaneSilence(target, 45);
         SpellCombatReactionEngine.applyPercentageArmorShred(target, level, 0.0D, Math.min(0.85D, 0.35D * mult), 45L);
-        SpellCombatReactionEngine.applyTimedAttributeShred(target, level, 2.5D * mult, 0.0D, 45L);
 
         SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(
                 level, target, null, (1.25F + potencyTier * 0.45F) * mult, false, true
@@ -1206,34 +1425,25 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
         if (effect != SpellCoreEffect.RESTORATION) {
             return;
         }
-        boolean ownedSummon = target instanceof SpellEidolonEntity eid && caster != null && eid.isOwnedBy(caster);
-        boolean alliedTarget = target == caster || ownedSummon || (caster != null && target.isAlliedTo(caster));
-        if (!spell.prefix().enforcesZeroEntityHarm() && !alliedTarget && target.getType().is(EntityTypeTags.UNDEAD)) {
+        if (!canApplyPhotosynthesisToTarget(caster, target)) {
             return;
         }
 
-        // Section 6.17 Photosynthesis Mending:
-        // Grants regenerative sap healing that DOUBLES (2.0x) under direct sunlight!
-        boolean inDirectSun = level.dimensionType().hasSkyLight()
-                && level.canSeeSky(target.blockPosition().above())
-                && level.isBrightOutside()
-                && !level.isRaining();
+        // Section 6.17 Photosynthesis Mending (A17):
+        // Upfront Restoration mending (doubled 2.0x in SpellExecutionEngine) + 8 seconds (160t) of 1s sap pulses
+        // (doubled 2.0x in SpellLingeringZoneManager) deliver an exact 2.0x total heal under direct clear-sky sunlight!
+        boolean inDirectSun = isInDirectClearSunlight(level, target.blockPosition().above());
 
         CompoundTag data = EntityHelper.getPersistentData(target);
         data.putLong(SpellLingeringZoneManager.TAG_OVERGROWTH_PHOTOSYNTHESIS_UNTIL, level.getGameTime() + 160L);
         data.putInt("SpellPhotosynthesisTier", potencyTier);
 
-        if (inDirectSun) {
-            float sunBurstHeal = 3.5F + potencyTier * 1.15F;
-            SpellCombatReactionEngine.notifyMagicalHeal(target, sunBurstHeal);
-            target.heal(sunBurstHeal);
-            target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 160, 2, false, true));
-        } else {
-            target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1, false, true));
-        }
-
         level.sendParticles(
-                TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), inDirectSun ? 0xFFD83D : VERDANT_BLOOM_HEX_COLOR, 28, 1.0F, 0.06F),
+                TimedTintableParticleOption.linear(
+                        ModParticles.TINTABLE_LEAF.get(),
+                        inDirectSun ? 0xFFD83D : SYLVAN_GOLIATH_HEX_COLOR,
+                        28, 1.0F, 0.06F
+                ),
                 target.getX(), target.getY(0.85D), target.getZ(), inDirectSun ? 20 : 12, 0.40D, 0.50D, 0.40D, 0.03D
         );
         level.playSound(null, target.blockPosition(), SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.PLAYERS, 0.85F, inDirectSun ? 1.32F : 1.08F);
@@ -1242,6 +1452,12 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
     // =========================================================================
     // INTERNAL HELPERS
     // =========================================================================
+
+    private static boolean isFriendlySummon(@Nullable LivingEntity entity, @Nullable LivingEntity caster) {
+        return entity instanceof SpellEidolonEntity eid
+                && caster != null
+                && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster));
+    }
 
     public static void applyBriarStoneRoot(ServerLevel level, LivingEntity target, int rootTicks, int skidTicks) {
         if (!target.isAlive()) return;
@@ -1261,12 +1477,11 @@ public final class OvergrowthSpellMutationHandler implements MateriaPartMutation
             target.setDeltaMovement(0.0D, Math.min(0.0D, target.getDeltaMovement().y), 0.0D);
             target.hasImpulse = true;
             data.putLong(SpellLingeringZoneManager.TAG_NO_JUMP_UNTIL,
-                    Math.max(now + total, data.getLong(SpellLingeringZoneManager.TAG_NO_JUMP_UNTIL).orElse(0L)));
+                    Math.max(now + effRoot, data.getLong(SpellLingeringZoneManager.TAG_NO_JUMP_UNTIL).orElse(0L)));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, effRoot, 6, false, true));
+            target.addEffect(new MobEffectInstance(
+                    BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.INERTIAL_ANCHOR.get()), effRoot, 0, false, false));
         }
-
-        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, total, 6, false, true));
-        target.addEffect(new MobEffectInstance(
-                BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.INERTIAL_ANCHOR.get()), total, 0, false, false));
     }
 
     private static void emitBotanicalTransmuteFx(ServerLevel level, @Nullable LivingEntity caster, BlockPos pos, int tier) {

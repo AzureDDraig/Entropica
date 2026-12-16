@@ -1,0 +1,12 @@
+{
+  "multipart": [
+    {
+      "apply": { "model": "entropica:block/abyss_rime_tendril_plant" },
+      "when": { "berries": "false" }
+    },
+    {
+      "apply": { "model": "entropica:block/abyss_rime_tendril_plant_lit" },
+      "when": { "berries": "true" }
+    }
+  ]
+}

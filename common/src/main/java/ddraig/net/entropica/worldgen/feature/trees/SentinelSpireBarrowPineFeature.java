@@ -1,13 +1,16 @@
 package ddraig.net.entropica.worldgen.feature.trees;
 
 import com.mojang.serialization.Codec;
-import ddraig.net.entropica.registry.ModBlocks;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -27,7 +30,9 @@ public class SentinelSpireBarrowPineFeature extends Feature<NoneFeatureConfigura
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        if (!ModBlocks.BARROW_PINE_LOG.isBound() || !ModBlocks.BARROW_PINE_LEAVES.isBound()) {
+        var logOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "barrow_pine_log"));
+        var leavesOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "barrow_pine_leaves"));
+        if (logOpt.isEmpty() || leavesOpt.isEmpty()) {
             return false;
         }
 
@@ -43,28 +48,30 @@ public class SentinelSpireBarrowPineFeature extends Feature<NoneFeatureConfigura
 
         int groundY = isSaplingGrowth
                 ? origin.getY() - 1
-                : PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-        if (groundY == Integer.MIN_VALUE) {
+                : PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz);
+        if (groundY == Integer.MIN_VALUE
+                || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, 1, true)) {
             return false;
         }
 
-        int height = 16 + random.nextInt(7); // 16..22 blocks tall narrow sentinel
+        int height = 16 + random.nextInt(7);
         if (groundY + height + 4 >= level.getMaxY() - 1) {
             return false;
         }
 
         for (int dy = 1; dy <= height; dy++) {
             cursor.set(tx, groundY + dy, tz);
-            if (!PonderosaSpireAmberPineFeature.isReplaceableForTree(level.getBlockState(cursor))
-                    && !(ModBlocks.BARROW_PINE_SAPLING.isBound() && level.getBlockState(cursor).is(ModBlocks.BARROW_PINE_SAPLING.get()))) {
+            if (!PonderosaSpireAmberPineFeature.isReplaceableForTree(level.getBlockState(cursor))) {
                 return false;
             }
         }
 
-        BlockState logY = ModBlocks.BARROW_PINE_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState leaves = ModBlocks.BARROW_PINE_LEAVES.get().defaultBlockState();
+        Block logBlock = logOpt.get();
+        BlockState logY = logBlock.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? logBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
+                : logBlock.defaultBlockState();
+        BlockState leaves = leavesOpt.get().defaultBlockState();
 
-        // 1. Dark charcoal-slate trunk rooted 1 block into soil
         for (int dy = 0; dy <= height - 1; dy++) {
             if (PonderosaSpireAmberPineFeature.canWrite(level, center, tx, groundY + dy, tz)) {
                 cursor.set(tx, groundY + dy, tz);
@@ -72,13 +79,12 @@ public class SentinelSpireBarrowPineFeature extends Feature<NoneFeatureConfigura
             }
         }
 
-        // 2. Tight candle-like sentinel tiers starting low (dy=3) and tapering smoothly into a needle spire
         int crownStart = 3;
         for (int dy = crownStart; dy <= height; dy++) {
             double prog = (dy - crownStart) / (double) Math.max(1, height - crownStart);
             double envelope;
             if (prog < 0.22D) {
-                envelope = 1.65D + prog * 2.2D; // neat rounded lower skirt (1.65 -> 2.13)
+                envelope = 1.65D + prog * 2.2D;
             } else {
                 envelope = 2.15D * (1.0D - Math.pow((prog - 0.22D) / 0.78D, 0.92D)) + 0.55D;
             }
@@ -99,11 +105,11 @@ public class SentinelSpireBarrowPineFeature extends Feature<NoneFeatureConfigura
             }
         }
 
-        // 3. Tall 3-block sentinel candle tip
         for (int sy = height; sy <= height + 3; sy++) {
             placeLeaf(level, center, cursor, tx, groundY + sy, tz, leaves);
         }
 
+        EchoFruitingLeavesHelper.tryPlaceRareWorldgenEchoFruit(level, new BlockPos(tx, groundY + height / 2, tz), random, 40);
         return true;
     }
 
@@ -112,8 +118,7 @@ public class SentinelSpireBarrowPineFeature extends Feature<NoneFeatureConfigura
         if (PonderosaSpireAmberPineFeature.canWrite(level, center, x, y, z)) {
             cursor.set(x, y, z);
             BlockState existing = level.getBlockState(cursor);
-            if (PonderosaSpireAmberPineFeature.isReplaceableForTree(existing)
-                    || (ModBlocks.BARROW_PINE_SAPLING.isBound() && existing.is(ModBlocks.BARROW_PINE_SAPLING.get()))) {
+            if (PonderosaSpireAmberPineFeature.isReplaceableForTree(existing)) {
                 level.setBlock(cursor, leaves, 2);
             }
         }

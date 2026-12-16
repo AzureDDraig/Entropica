@@ -1,0 +1,83 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:block_state",
+    "block_state_property": "moss_type",
+    "cases": [
+      {
+        "when": "teal",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_teal"
+        }
+      },
+      {
+        "when": "yellow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_yellow"
+        }
+      },
+      {
+        "when": "red",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_red"
+        }
+      },
+      {
+        "when": "blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_blue"
+        }
+      },
+      {
+        "when": "purple",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_purple"
+        }
+      },
+      {
+        "when": "glowing_orange",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_glowing_orange"
+        }
+      },
+      {
+        "when": "glowing_lime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_glowing_lime"
+        }
+      },
+      {
+        "when": "glowing_blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_glowing_blue"
+        }
+      },
+      {
+        "when": "glowing_neon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_glowing_neon"
+        }
+      },
+      {
+        "when": "glowing_argon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "entropica:item/deep_moss_mushroom_glowing_argon"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "entropica:item/deep_moss_mushroom_normal"
+    }
+  }
+}

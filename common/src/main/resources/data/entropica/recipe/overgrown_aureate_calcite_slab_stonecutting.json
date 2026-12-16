@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "entropica:overgrown_aureate_calcite",
+  "result": {
+    "id": "entropica:overgrown_aureate_calcite_slab",
+    "count": 2
+  }
+}

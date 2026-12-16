@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.entropica.sealed"
+  },
+  "supported_items": "#entropica:enchantable/sealed",
+  "primary_items": "#entropica:enchantable/sealed",
+  "weight": 10,
+  "max_level": 10,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 4
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "any"
+  ]
+}

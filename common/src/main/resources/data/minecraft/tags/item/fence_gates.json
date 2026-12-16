@@ -24,6 +24,8 @@
     "entropica:void_blight_mangrove_fence_gate",
     "entropica:silver_pine_fence_gate",
     "entropica:amber_fence_gate",
-    "entropica:materia_echo_fence_gate"
+    "entropica:materia_echo_fence_gate",
+    "entropica:astral_wood_fence_gate",
+    "entropica:constellation_wood_fence_gate"
   ]
 }

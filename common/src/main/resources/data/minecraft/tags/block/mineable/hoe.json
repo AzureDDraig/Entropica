@@ -47,6 +47,26 @@
     "entropica:abyssal_spore_cypress_leaves",
     "entropica:starlight_aether_birch_leaves",
     "entropica:blood_root_iron_oak_leaves",
-    "entropica:materia_echo_leaves"
+    "entropica:materia_echo_leaves",
+    "entropica:vitae_moss",
+    "entropica:whispering_moss",
+    "entropica:lagoon_turf_moss",
+    "entropica:blight_fungal_cap_block",
+    "entropica:vitae_moss_slab",
+    "entropica:deep_moss_teal_block",
+    "entropica:deep_moss_yellow_block",
+    "entropica:deep_moss_red_block",
+    "entropica:deep_moss_blue_block",
+    "entropica:deep_moss_purple_block",
+    "entropica:glowing_deep_moss_orange_block",
+    "entropica:glowing_deep_moss_lime_block",
+    "entropica:glowing_deep_moss_blue_block",
+    "entropica:glowing_deep_moss_neon_block",
+    "entropica:glowing_deep_moss_argon_block",
+    "entropica:deep_moss_mushroom_pore_block",
+    "entropica:deep_moss_mushroom_cap_block",
+    "entropica:deep_moss_mushroom_gill_block",
+    "entropica:astral_wood_leaves",
+    "entropica:constellation_wood_leaves"
   ]
 }

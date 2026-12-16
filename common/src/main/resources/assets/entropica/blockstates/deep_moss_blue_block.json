@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/deep_moss_blue_block"
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_1"
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_2"
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_3"
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_blue_block_3",
+        "y": 270
+      }
+    ]
+  }
+}

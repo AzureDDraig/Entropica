@@ -414,7 +414,23 @@ public final class Biome25FeatureHelper {
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static void tryPlaceBarrowFlora(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, BlockState flora
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return;
+        }
+        tryPlaceBarrowFloraDirect(level, centerChunk, cursor, x, y, z, flora);
+    }
+
+    public static void tryPlaceBarrowFloraDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, BlockState flora
     ) {
@@ -431,6 +447,16 @@ public final class Biome25FeatureHelper {
     }
 
     public static void tryPlaceTallJericho(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return;
+        }
+        tryPlaceTallJerichoDirect(level, centerChunk, cursor, x, y, z);
+    }
+
+    public static void tryPlaceTallJerichoDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z
     ) {

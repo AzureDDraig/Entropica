@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule",
+    "entropica:phase_snap_bellflower",
+    "entropica:void_fiber",
+    "minecraft:moss_block"
+  ],
+  "result": {
+    "id": "entropica:void_verge_ampoule",
+    "count": 1
+  }
+}

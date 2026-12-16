@@ -29,4 +29,8 @@ public class ModMenuTypes {
 
     public static final RegistrySupplier<MenuType<AutocastPedestalMenu>> AUTOCAST_PEDESTAL_MENU =
             MENU_TYPES.register("autocast_pedestal", () -> MenuRegistry.ofExtended(AutocastPedestalMenu::new));
+
+    // Space Ring Portable Dynamic Storage Menu
+    public static final RegistrySupplier<MenuType<ddraig.net.entropica.inventory.SpaceRingMenu>> SPACE_RING_MENU =
+            MENU_TYPES.register("space_ring", () -> MenuRegistry.ofExtended(ddraig.net.entropica.inventory.SpaceRingMenu::new));
 }

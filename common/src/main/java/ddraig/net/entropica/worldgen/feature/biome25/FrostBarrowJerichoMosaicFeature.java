@@ -45,7 +45,7 @@ public class FrostBarrowJerichoMosaicFeature extends Feature<NoneFeatureConfigur
         }
 
         int placed = 0;
-        int attempts = 14 + random.nextInt(8);
+        int attempts = 5 + random.nextInt(3);
         for (int i = 0; i < attempts; i++) {
             int ox = random.nextInt(9) - 4;
             int oz = random.nextInt(9) - 4;
@@ -61,35 +61,35 @@ public class FrostBarrowJerichoMosaicFeature extends Feature<NoneFeatureConfigur
 
             int roll = random.nextInt(100);
             if (roll < 16) {
-                Biome25FeatureHelper.tryPlaceBarrowFlora(
+                Biome25FeatureHelper.tryPlaceBarrowFloraDirect(
                         level, centerChunk, cursor, x, gy + 1, z, Biome25FeatureHelper.necroticRoseOfJericho(random.nextFloat() < 0.45F));
                 placed++;
             } else if (roll < 24) {
-                Biome25FeatureHelper.tryPlaceTallJericho(level, centerChunk, cursor, x, gy + 1, z);
+                Biome25FeatureHelper.tryPlaceTallJerichoDirect(level, centerChunk, cursor, x, gy + 1, z);
                 placed++;
             } else if (roll < 40) {
-                Biome25FeatureHelper.tryPlaceBarrowFlora(
+                Biome25FeatureHelper.tryPlaceBarrowFloraDirect(
                         level, centerChunk, cursor, x, gy + 1, z, Biome25FeatureHelper.rimeCapMushroom());
                 placed++;
             } else if (roll < 56) {
-                Biome25FeatureHelper.tryPlaceBarrowFlora(
+                Biome25FeatureHelper.tryPlaceBarrowFloraDirect(
                         level, centerChunk, cursor, x, gy + 1, z, Biome25FeatureHelper.barrowMossCarpet());
                 placed++;
             } else if (roll < 70) {
-                Biome25FeatureHelper.tryPlaceBarrowFlora(
+                Biome25FeatureHelper.tryPlaceBarrowFloraDirect(
                         level, centerChunk, cursor, x, gy + 1, z, Biome25FeatureHelper.silverNeedleCarpet());
                 placed++;
             } else if (roll < 82) {
-                Biome25FeatureHelper.tryPlaceBarrowFlora(
+                Biome25FeatureHelper.tryPlaceBarrowFloraDirect(
                         level, centerChunk, cursor, x, gy + 1, z, Biome25FeatureHelper.graveMoss());
                 placed++;
             } else if (roll < 90) {
-                Biome25FeatureHelper.tryPlaceBarrowFlora(
+                Biome25FeatureHelper.tryPlaceBarrowFloraDirect(
                         level, centerChunk, cursor, x, gy + 1, z, Biome25FeatureHelper.cryptGraveRoot());
                 placed++;
             } else {
                 BlockState fern = Blocks.FERN.defaultBlockState();
-                Biome25FeatureHelper.tryPlaceBarrowFlora(level, centerChunk, cursor, x, gy + 1, z, fern);
+                Biome25FeatureHelper.tryPlaceBarrowFloraDirect(level, centerChunk, cursor, x, gy + 1, z, fern);
                 placed++;
             }
         }

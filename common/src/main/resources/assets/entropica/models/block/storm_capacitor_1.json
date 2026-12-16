@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "entropica:block/storm_capacitor_bottom",
+    "top": "entropica:block/storm_capacitor_top_1",
+    "side": "entropica:block/storm_capacitor_side_1"
+  }
+}

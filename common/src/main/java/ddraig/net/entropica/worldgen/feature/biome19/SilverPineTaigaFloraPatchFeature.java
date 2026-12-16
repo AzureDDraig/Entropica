@@ -37,7 +37,7 @@ public class SilverPineTaigaFloraPatchFeature extends Feature<NoneFeatureConfigu
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
         int placed = 0;
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 6; i++) {
             int dx = random.nextInt(11) - 5;
             int dz = random.nextInt(11) - 5;
             int wx = rawOrigin.getX() + dx;
@@ -56,7 +56,7 @@ public class SilverPineTaigaFloraPatchFeature extends Feature<NoneFeatureConfigu
 
             float roll = random.nextFloat();
             if (roll < 0.30F) {
-                Biome19FeatureHelper.tryPlaceFlora(
+                Biome19FeatureHelper.tryPlaceFloraDirect(
                         level, centerChunk, cursor, wx, gy + 1, wz,
                         Biome19FeatureHelper.SILVER_WINTERGREEN_ID, Blocks.SWEET_BERRY_BUSH);
                 placed++;
@@ -67,12 +67,12 @@ public class SilverPineTaigaFloraPatchFeature extends Feature<NoneFeatureConfigu
                     placed++;
                 }
             } else if (roll < 0.68F) {
-                Biome19FeatureHelper.tryPlaceFlora(
+                Biome19FeatureHelper.tryPlaceFloraDirect(
                         level, centerChunk, cursor, wx, gy + 1, wz,
                         Biome19FeatureHelper.MIST_VEIL_FERN_ID, Blocks.FERN);
                 placed++;
             } else if (roll < 0.80F) {
-                Biome19FeatureHelper.tryPlaceFlora(
+                Biome19FeatureHelper.tryPlaceFloraDirect(
                         level, centerChunk, cursor, wx, gy + 1, wz,
                         Biome19FeatureHelper.RIMEBLOOM_ID, Blocks.FERN);
                 placed++;

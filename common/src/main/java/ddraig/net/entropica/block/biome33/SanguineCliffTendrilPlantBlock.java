@@ -55,7 +55,8 @@ public class SanguineCliffTendrilPlantBlock extends GrowingPlantBodyBlock implem
 
     @Override
     protected GrowingPlantHeadBlock getHeadBlock() {
-        return ModBlocks.SANGUINE_CLIFF_TENDRIL.get();
+        return (GrowingPlantHeadBlock) net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ddraig.net.entropica.Entropica.MODID, "sanguine_cliff_tendril"));
     }
 
     @Override
@@ -80,7 +81,8 @@ public class SanguineCliffTendrilPlantBlock extends GrowingPlantBodyBlock implem
         if (aboveState.is(this) || aboveState.is(this.getHeadBlock())) {
             return true;
         }
-        return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN) || aboveState.is(BlockTags.LEAVES);
+        return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN)
+                || ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper.isImplementedEntropicaHostLeaves(aboveState);
     }
 
     @Override

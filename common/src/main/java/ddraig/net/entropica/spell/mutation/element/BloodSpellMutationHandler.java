@@ -622,7 +622,7 @@ public final class BloodSpellMutationHandler implements MateriaPartMutationHandl
                     BlockPos c = BlockPos.containing(zone.center);
                     for (BlockPos p : BlockPos.betweenClosed(c.offset(-1, 0, -1), c.offset(1, 0, 1))) {
                         BlockState cur = srv.getBlockState(p);
-                        if (cur.isAir() && !SpellExecutionEngine.isProtectedBlockOrContainer(srv, p, cur)
+                        if (cur.isAir() && !SpellExecutionEngine.isUnbreakableOrBlockEntity(srv, p, cur)
                                 && !srv.getBlockState(p.below()).getCollisionShape(srv, p.below()).isEmpty()) {
                             srv.setBlockAndUpdate(p, Blocks.CRIMSON_ROOTS.defaultBlockState());
                             spikes.add(p.immutable());

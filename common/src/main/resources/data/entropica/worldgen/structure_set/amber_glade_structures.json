@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:amber_glade_resin_tapper_pavilion",
+      "weight": 4
+    },
+    {
+      "structure": "entropica:amber_glade_wayside_footbridge",
+      "weight": 5
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 17,
+    "separation": 7,
+    "salt": 47047047
+  }
+}

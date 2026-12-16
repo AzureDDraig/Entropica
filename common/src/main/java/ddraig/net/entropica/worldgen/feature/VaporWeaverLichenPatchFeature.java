@@ -47,7 +47,7 @@ public class VaporWeaverLichenPatchFeature extends Feature<NoneFeatureConfigurat
         Block springStoneBlock = resolveBlock(STEAMING_SPRING_STONE_ID, Blocks.BASALT);
 
         int placed = 0;
-        int tries = 28;
+        int tries = 10;
         BlockPos.MutableBlockPos targetPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < tries; i++) {

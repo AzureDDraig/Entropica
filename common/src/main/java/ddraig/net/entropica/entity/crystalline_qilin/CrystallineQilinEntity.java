@@ -10,12 +10,15 @@ import ddraig.net.entropica.entity.void_rift_shade.VoidRiftShadeEntity;
 import ddraig.net.entropica.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -28,6 +31,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -39,6 +43,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -60,6 +65,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,10 +88,29 @@ import java.util.Optional;
  */
 public class CrystallineQilinEntity extends PathfinderMob {
 
+    public static final int VARIANT_JADE = 0;
+    public static final int VARIANT_SOLAR = 1;
+    public static final int VARIANT_ASTRAL = 2;
+
+    public static final ResourceKey<Biome> RADIANT_FIELDS = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "radiant_fields")
+    );
+    public static final ResourceKey<Biome> ASTRAL_GROVE = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "astral_grove")
+    );
+    public static final ResourceKey<Biome> ASTRAL_VALLEYS = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "astral_valleys")
+    );
+
     private static final EntityDataAccessor<Boolean> PROVOKED =
             SynchedEntityData.defineId(CrystallineQilinEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> REFRACTING =
             SynchedEntityData.defineId(CrystallineQilinEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> VARIANT =
+            SynchedEntityData.defineId(CrystallineQilinEntity.class, EntityDataSerializers.INT);
 
     private static final byte EVENT_ATTACK = 4;
     private static final byte EVENT_LIGHT_REFRACT = 71;
@@ -193,6 +218,10 @@ public class CrystallineQilinEntity extends PathfinderMob {
                 || "radiant_snow_block".equals(path)
                 || "radiant_glaze_ice".equals(path)
                 || "vitae_spring_stone".equals(path)
+                || "gilded_vitae_turf".equals(path)
+                || "overgrown_aureate_calcite".equals(path)
+                || "vitae_moss".equals(path)
+                || "aureate_calcite".equals(path)
                 || "glimmer_ice".equals(path)
                 || "aegis_quartz_block".equals(path)
                 || "qilin_light_refractor".equals(path)
@@ -241,6 +270,10 @@ public class CrystallineQilinEntity extends PathfinderMob {
         String path = BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath();
         if ("radiant_snow_block".equals(path)
                 || "vitae_spring_stone".equals(path)
+                || "gilded_vitae_turf".equals(path)
+                || "overgrown_aureate_calcite".equals(path)
+                || "vitae_moss".equals(path)
+                || "aureate_calcite".equals(path)
                 || below.is(Blocks.GRASS_BLOCK)
                 || below.is(Blocks.SNOW_BLOCK)) {
             return 10.0F;
@@ -253,6 +286,39 @@ public class CrystallineQilinEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(PROVOKED, false);
         builder.define(REFRACTING, false);
+        builder.define(VARIANT, VARIANT_JADE);
+    }
+
+    public int getVariant() {
+        return this.entityData.get(VARIANT);
+    }
+
+    public void setVariant(int variant) {
+        if (variant == VARIANT_ASTRAL) {
+            this.entityData.set(VARIANT, VARIANT_ASTRAL);
+        } else if (variant == VARIANT_SOLAR) {
+            this.entityData.set(VARIANT, VARIANT_SOLAR);
+        } else {
+            this.entityData.set(VARIANT, VARIANT_JADE);
+        }
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            EntitySpawnReason spawnReason,
+            @Nullable SpawnGroupData spawnGroupData
+    ) {
+        Holder<Biome> biomeHolder = level.getBiome(this.blockPosition());
+        if (biomeHolder.is(ASTRAL_GROVE) || biomeHolder.is(ASTRAL_VALLEYS)) {
+            this.setVariant(VARIANT_ASTRAL);
+        } else if (biomeHolder.is(RADIANT_FIELDS)) {
+            this.setVariant(VARIANT_SOLAR);
+        } else {
+            this.setVariant(VARIANT_JADE);
+        }
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     @Override
@@ -682,13 +748,14 @@ public class CrystallineQilinEntity extends PathfinderMob {
             this.idleAnimationState.startIfStopped(this.tickCount);
         }
 
-        // Shimmering emerald-jade & golden refractive motes around crystalline flank scales
+        // Shimmering emerald-jade or solar-gold refractive motes around crystalline flank scales
         if (this.tickCount % (this.isRefracting() ? 4 : 14) == 0) {
             double ox = this.getX() + (this.random.nextDouble() - 0.5D) * 1.2D;
             double oy = this.getY() + 0.85D + this.random.nextDouble() * 0.95D;
             double oz = this.getZ() + (this.random.nextDouble() - 0.5D) * 1.2D;
+            DustParticleOptions dust = this.getVariant() == VARIANT_SOLAR ? SOLAR_REFRACT_DUST : JADE_SPARKLE_DUST;
             this.level().addParticle(
-                    this.random.nextBoolean() ? JADE_SPARKLE_DUST : ParticleTypes.END_ROD,
+                    this.random.nextBoolean() ? dust : ParticleTypes.END_ROD,
                     ox,
                     oy,
                     oz,
@@ -704,6 +771,7 @@ public class CrystallineQilinEntity extends PathfinderMob {
         super.addAdditionalSaveData(output);
         output.store("ScaleShedCooldown", Codec.INT, this.scaleShedCooldown);
         output.store("RefractCooldown", Codec.INT, this.refractCooldown);
+        output.store("Variant", Codec.INT, this.getVariant());
     }
 
     @Override
@@ -711,6 +779,7 @@ public class CrystallineQilinEntity extends PathfinderMob {
         super.readAdditionalSaveData(input);
         this.scaleShedCooldown = input.read("ScaleShedCooldown", Codec.INT).orElse(0);
         this.refractCooldown = input.read("RefractCooldown", Codec.INT).orElse(0);
+        this.setVariant(input.read("Variant", Codec.INT).orElse(VARIANT_JADE));
     }
 
     @Override

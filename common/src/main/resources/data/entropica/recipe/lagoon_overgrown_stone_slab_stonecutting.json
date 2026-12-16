@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "entropica:lagoon_overgrown_stone",
+  "result": {
+    "id": "entropica:lagoon_overgrown_stone_slab",
+    "count": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": "entropica:astral_marble_slab"
+  },
+  "result": {
+    "id": "entropica:astral_marble",
+    "count": 1
+  }
+}

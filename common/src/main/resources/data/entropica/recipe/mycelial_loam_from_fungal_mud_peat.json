@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DP",
+    "PD"
+  ],
+  "key": {
+    "D": "minecraft:dirt",
+    "P": "entropica:fungal_mud_peat"
+  },
+  "result": {
+    "id": "entropica:mycelial_taiga_loam",
+    "count": 4
+  }
+}

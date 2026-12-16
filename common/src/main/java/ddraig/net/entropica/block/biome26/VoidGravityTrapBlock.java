@@ -55,6 +55,7 @@ public class VoidGravityTrapBlock extends Block {
     private static final Set<String> EXEMPT_FAUNA_IDS = Set.of(
             "enderman",
             "void_rift_shade",
+            "red_void_shade",
             "void_shadow_gargoyle",
             "void_arachne",
             "obsidian_golem",

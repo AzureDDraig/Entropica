@@ -12,6 +12,12 @@ public class CrystallineQilinRenderer extends MobRenderer<CrystallineQilinEntity
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             Entropica.MODID, "textures/entity/crystalline_qilin/crystalline_qilin.png"
     );
+    private static final ResourceLocation SOLAR_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            Entropica.MODID, "textures/entity/crystalline_qilin/crystalline_qilin_solar.png"
+    );
+    public static final ResourceLocation ASTRAL_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            Entropica.MODID, "textures/entity/crystalline_qilin/crystalline_qilin_astral.png"
+    );
 
     public CrystallineQilinRenderer(EntityRendererProvider.Context context) {
         super(context, new CrystallineQilinModel(context.bakeLayer(CrystallineQilinModel.LAYER_LOCATION)), 0.75F);
@@ -34,6 +40,7 @@ public class CrystallineQilinRenderer extends MobRenderer<CrystallineQilinEntity
         state.deathAnimationState.copyFrom(entity.deathAnimationState);
         state.isRefracting = entity.isRefracting();
         state.isProvoked = entity.isProvoked();
+        state.variant = entity.getVariant();
     }
 
     @Override
@@ -49,6 +56,9 @@ public class CrystallineQilinRenderer extends MobRenderer<CrystallineQilinEntity
 
     @Override
     public ResourceLocation getTextureLocation(CrystallineQilinRenderState state) {
-        return TEXTURE;
+        if (state.variant == CrystallineQilinEntity.VARIANT_ASTRAL) {
+            return ASTRAL_TEXTURE;
+        }
+        return state.variant == CrystallineQilinEntity.VARIANT_SOLAR ? SOLAR_TEXTURE : TEXTURE;
     }
 }

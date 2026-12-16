@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/null_clover_turf"
+      },
+      {
+        "model": "entropica:block/null_clover_turf",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/null_clover_turf",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/null_clover_turf",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/null_clover_turf_1"
+      },
+      {
+        "model": "entropica:block/null_clover_turf_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/null_clover_turf_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/null_clover_turf_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/null_clover_turf_2"
+      },
+      {
+        "model": "entropica:block/null_clover_turf_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/null_clover_turf_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/null_clover_turf_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/null_clover_turf_3"
+      },
+      {
+        "model": "entropica:block/null_clover_turf_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/null_clover_turf_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/null_clover_turf_3",
+        "y": 270
+      }
+    ]
+  }
+}

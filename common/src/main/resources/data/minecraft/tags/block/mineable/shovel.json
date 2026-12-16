@@ -19,6 +19,14 @@
     "entropica:wind_scoured_loess",
     "entropica:abrasive_grit_drift",
     "entropica:star_sparkle_grass_block",
-    "entropica:starlit_taiga_loam"
+    "entropica:starlit_taiga_loam",
+    "entropica:magnetic_iron_sand",
+    "entropica:blighted_bark_mulch",
+    "entropica:barrow_heath_turf",
+    "entropica:null_clover_turf",
+    "entropica:gilded_vitae_turf",
+    "entropica:vitae_moss_slab",
+    "entropica:sinew_blade_turf",
+    "entropica:sinew_blade_turf_slab"
   ]
 }

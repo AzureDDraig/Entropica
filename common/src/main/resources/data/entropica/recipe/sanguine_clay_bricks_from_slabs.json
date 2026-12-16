@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:sanguine_clay_brick_slab",
+    "entropica:sanguine_clay_brick_slab"
+  ],
+  "result": {
+    "id": "entropica:sanguine_clay_bricks",
+    "count": 1
+  }
+}

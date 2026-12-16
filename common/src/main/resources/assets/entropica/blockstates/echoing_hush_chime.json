@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "entropica:block/echoing_hush_chime"
+    },
+    "waterlogged=true": {
+      "model": "entropica:block/echoing_hush_chime"
+    }
+  }
+}

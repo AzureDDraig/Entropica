@@ -56,14 +56,12 @@ public class CraggyBloodRidgeSanguinePineFeature extends Feature<NoneFeatureConf
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int groundY;
-        if (isSaplingGrowth) {
-            groundY = origin.getY() - 1;
-        } else {
-            groundY = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-            if (groundY == Integer.MIN_VALUE) {
-                return false;
-            }
+        int groundY = isSaplingGrowth
+                ? origin.getY() - 1
+                : PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
+        if (groundY == Integer.MIN_VALUE
+                || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, this.mega ? 2 : 1, false)) {
+            return false;
         }
 
         int height = this.mega ? (15 + random.nextInt(6)) : (11 + random.nextInt(5));

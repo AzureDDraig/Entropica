@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CMC",
+    "OGO",
+    "CSC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "M": "entropica:vitae_moss",
+    "O": "entropica:blood_root_iron_oak_log",
+    "G": "minecraft:glass",
+    "S": "entropica:sanguine_stone"
+  },
+  "result": {
+    "id": "entropica:sanguine_sap_press",
+    "count": 1
+  }
+}

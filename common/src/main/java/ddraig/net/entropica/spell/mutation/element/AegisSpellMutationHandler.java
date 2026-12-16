@@ -983,7 +983,7 @@ public final class AegisSpellMutationHandler implements MateriaPartMutationHandl
         for (Map.Entry<BlockPos, BlockState> entry : desired.entrySet()) {
             BlockPos p = entry.getKey();
             BlockState cur = level.getBlockState(p);
-            if ((cur.isAir() || cur.canBeReplaced()) && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, cur)) {
+            if ((cur.isAir() || cur.canBeReplaced()) && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, cur)) {
                 saved.put(p.immutable(), cur);
                 placedTypes.add(entry.getValue());
                 level.setBlockAndUpdate(p, entry.getValue());

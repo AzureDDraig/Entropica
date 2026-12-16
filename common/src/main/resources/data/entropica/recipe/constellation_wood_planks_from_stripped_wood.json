@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "entropica:stripped_constellation_wood_wood"
+  ],
+  "result": {
+    "id": "entropica:constellation_wood_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "A A",
+    " A "
+  ],
+  "key": {
+    "A": "entropica:arcanite_ingot"
+  },
+  "result": {
+    "id": "entropica:arcanite_ring_band",
+    "count": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "fallback": "entropica:radiant_fields_sun_cistern/dead_end_pools_and_alcoves",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c08a_dry_grand_stepped_stair",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c08b_dry_helical_lightwell_stair",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c08c_dry_twin_flight_landing_stair",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

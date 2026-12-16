@@ -174,7 +174,7 @@ public class TaigaMarginPineBerryMosaicFeature extends Feature<NoneFeatureConfig
         }
 
         // Pass 2: Scatter Fern, Silver Wintergreen, Sweet Berry Bushes, and Amber/Silver Pine Saplings
-        int attempts = 18 + random.nextInt(10);
+        int attempts = 4 + random.nextInt(3);
         int floraPlaced = 0;
         for (int i = 0; i < attempts; i++) {
             int dx = random.nextInt(radius * 2 + 1) - radius;
@@ -194,16 +194,16 @@ public class TaigaMarginPineBerryMosaicFeature extends Feature<NoneFeatureConfig
             float roll = random.nextFloat();
             boolean placed;
             if (roll < 0.36F) {
-                placed = tryPlaceValeFlora(level, centerChunk, cursor, random, x, py, z, fern, true);
+                placed = tryPlaceValeFloraDirect(level, centerChunk, cursor, random, x, py, z, fern, true);
             } else if (roll < 0.72F) {
                 BlockState wg = random.nextBoolean() ? wintergreenBerried : wintergreenLeafy;
-                placed = tryPlaceValeFlora(level, centerChunk, cursor, random, x, py, z, wg, true);
+                placed = tryPlaceValeFloraDirect(level, centerChunk, cursor, random, x, py, z, wg, true);
             } else if (roll < 0.80F) {
-                placed = tryPlaceValeFlora(level, centerChunk, cursor, random, x, py, z, sweetBerryBush(random), true);
+                placed = tryPlaceValeFloraDirect(level, centerChunk, cursor, random, x, py, z, sweetBerryBush(random), true);
             } else if (roll < 0.90F) {
-                placed = tryPlaceValeFlora(level, centerChunk, cursor, random, x, py, z, amberSapling, true);
+                placed = tryPlaceValeFloraDirect(level, centerChunk, cursor, random, x, py, z, amberSapling, true);
             } else {
-                placed = tryPlaceValeFlora(level, centerChunk, cursor, random, x, py, z, silverSapling, true);
+                placed = tryPlaceValeFloraDirect(level, centerChunk, cursor, random, x, py, z, silverSapling, true);
             }
 
             if (placed) {
@@ -213,7 +213,7 @@ public class TaigaMarginPineBerryMosaicFeature extends Feature<NoneFeatureConfig
             }
         }
 
-        return floraPlaced >= 3;
+        return soilCells >= 6;
     }
 
     // =========================================================================
@@ -649,7 +649,23 @@ public class TaigaMarginPineBerryMosaicFeature extends Feature<NoneFeatureConfig
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     static boolean tryPlaceNeedleCarpet(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, BlockState carpetState
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceNeedleCarpetDirect(level, centerChunk, cursor, x, y, z, carpetState);
+    }
+
+    static boolean tryPlaceNeedleCarpetDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, BlockState carpetState
     ) {
@@ -681,6 +697,16 @@ public class TaigaMarginPineBerryMosaicFeature extends Feature<NoneFeatureConfig
     }
 
     static boolean tryPlaceValeFlora(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
+            int x, int y, int z, BlockState floraState, boolean allowSoilPocket
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceValeFloraDirect(level, centerChunk, cursor, random, x, y, z, floraState, allowSoilPocket);
+    }
+
+    static boolean tryPlaceValeFloraDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
             int x, int y, int z, BlockState floraState, boolean allowSoilPocket
     ) {

@@ -811,7 +811,7 @@ public final class DustSpellMutationHandler implements MateriaPartMutationHandle
         final double finalCanopyH = canopyHeight;
 
         SpellWorldVfxManager.broadcastSkyfallPillar(
-                level, impactCenter, stormRad, EssenceType.DUST, EssenceType.AIR, 68, tier
+                level, impactCenter, stormRad, EssenceType.DUST, EssenceType.AIR, stormTicks, tier
         );
         level.playSound(null, baseBlock, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.95F, 0.82F);
 
@@ -820,11 +820,6 @@ public final class DustSpellMutationHandler implements MateriaPartMutationHandle
                 (srv, zone, elapsed) -> {
                     if (elapsed > zone.maxDurationTicks) return false;
 
-                    if (elapsed > 0 && elapsed % 48 == 0) {
-                        SpellWorldVfxManager.broadcastSkyfallPillar(
-                                srv, zone.center, zone.radius, EssenceType.DUST, EssenceType.AIR, 56, tier
-                        );
-                    }
                     if (elapsed % 5 == 0) {
                         srv.sendParticles(
                                 new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SANDSTONE.defaultBlockState()),

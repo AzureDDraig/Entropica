@@ -29,6 +29,7 @@ public class CuriosTagProvider extends TagsProvider<Item> {
         TagKey<Item> CURIOS_HANDS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "hands"));
         TagKey<Item> CURIOS_CHARM = ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "charm"));
         TagKey<Item> CURIOS_FEET = ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "feet"));
+        TagKey<Item> CURIOS_RING = ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "ring"));
 
         // Spools -> Belt
         // Using getOrCreateRawBuilder safely initializes the empty JSON tag file!
@@ -46,5 +47,8 @@ public class CuriosTagProvider extends TagsProvider<Item> {
 
         // Graviton Soles -> Feet
         this.getOrCreateRawBuilder(CURIOS_FEET).addElement(ResourceLocation.fromNamespaceAndPath("entropica", "graviton_soles"));
+
+        // Space Ring -> Ring
+        this.getOrCreateRawBuilder(CURIOS_RING).addElement(ResourceLocation.fromNamespaceAndPath("entropica", "space_ring"));
     }
 }

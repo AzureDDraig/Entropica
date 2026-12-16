@@ -105,12 +105,6 @@
     "axolotls": [],
     "creature": [
       {
-        "type": "entropica:grot",
-        "weight": 12,
-        "minCount": 1,
-        "maxCount": 3
-      },
-      {
         "type": "entropica:zephyr_simurgh",
         "weight": 5,
         "minCount": 1,
@@ -146,6 +140,12 @@
       {
         "type": "minecraft:stray",
         "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:grot",
+        "weight": 12,
         "minCount": 1,
         "maxCount": 3
       }

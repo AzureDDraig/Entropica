@@ -994,4 +994,235 @@ public class ModEntityTypes {
                             .updateInterval(10)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE,
                                      ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "zephyr_gale_disc"))));
+
+    // --- HADAL DEPTH-CHARGE (BIOME 36 DISPOSABLE THROWN HYDRO-PRESSURE SPHERE) ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.HadalDepthChargeEntity>> HADAL_DEPTH_CHARGE =
+            ENTITY_TYPES.register("hadal_depth_charge",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.HadalDepthChargeEntity>of(
+                                    ddraig.net.entropica.entity.projectile.HadalDepthChargeEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.32F, 0.32F)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "hadal_depth_charge"))));
+
+    // --- BIOME 40 (4.40 BLIGHTED ORCHARD) FAUNA: BLIGHTED GROUNDSKEEPER & ROTTING BACK OVIS ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity>> BLIGHTED_GROUNDSKEEPER =
+            ENTITY_TYPES.register("blighted_groundskeeper",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity>of(
+                                    ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.7F, 1.95F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "blighted_groundskeeper"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.ovis.RottingOvisEntity>> ROTTING_OVIS =
+            ENTITY_TYPES.register("rotting_ovis",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.ovis.RottingOvisEntity>of(
+                                    ddraig.net.entropica.entity.ovis.RottingOvisEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.95F, 1.3F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "rotting_ovis"))));
+
+    // --- BIOME 42 (4.42 VOID-TOUCHED GRASSLANDS) THROWN SEED-POD PROJECTILE & CORRUPTED RED VOID-SHADE ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.projectile.PocketGladePodEntity>> POCKET_GLADE_POD =
+            ENTITY_TYPES.register("pocket_glade_pod",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.projectile.PocketGladePodEntity>of(
+                                    ddraig.net.entropica.entity.projectile.PocketGladePodEntity::new,
+                                    MobCategory.MISC)
+                            .sized(0.28F, 0.28F)
+                            .clientTrackingRange(8)
+                            .updateInterval(5)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "pocket_glade_pod"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.void_rift_shade.RedVoidShadeEntity>> RED_VOID_SHADE =
+            ENTITY_TYPES.register("red_void_shade",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.void_rift_shade.RedVoidShadeEntity>of(
+                                    ddraig.net.entropica.entity.void_rift_shade.RedVoidShadeEntity::new,
+                                    MobCategory.MONSTER)
+                            .sized(0.95F, 3.6F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "red_void_shade"))));
+
+    // --- BIOME 43 (4.43 RADIANT FIELDS) HOSTILE SUN-CISTERN GUARDIANS: HELIO-PRISM SENTINEL & SUN-SCORCHED ROOT-WARDEN ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.helio_prism_sentinel.HelioPrismSentinelEntity>> HELIO_PRISM_SENTINEL =
+            ENTITY_TYPES.register("helio_prism_sentinel",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.helio_prism_sentinel.HelioPrismSentinelEntity>of(
+                                    ddraig.net.entropica.entity.helio_prism_sentinel.HelioPrismSentinelEntity::new,
+                                    MobCategory.MONSTER)
+                            .sized(0.95F, 1.85F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "helio_prism_sentinel"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.sun_root_warden.SunRootWardenEntity>> SUN_ROOT_WARDEN =
+            ENTITY_TYPES.register("sun_root_warden",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.sun_root_warden.SunRootWardenEntity>of(
+                                    ddraig.net.entropica.entity.sun_root_warden.SunRootWardenEntity::new,
+                                    MobCategory.MONSTER)
+                            .sized(1.35F, 2.75F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "sun_root_warden"))));
+
+    // --- BIOME 44 (4.44 STORM-SWEPT PLAINS) FAUNA 12 & FAUNA 11: STORM-CHARGED DRAGONFLY & AURORA-WINGED ZEPHYR ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.storm_charged_dragonfly.StormChargedDragonflyEntity>> STORM_CHARGED_DRAGONFLY =
+            ENTITY_TYPES.register("storm_charged_dragonfly",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.storm_charged_dragonfly.StormChargedDragonflyEntity>of(
+                                    ddraig.net.entropica.entity.storm_charged_dragonfly.StormChargedDragonflyEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.85F, 0.55F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "storm_charged_dragonfly"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.aurora_winged_zephyr.AuroraWingedZephyrEntity>> AURORA_WINGED_ZEPHYR =
+            ENTITY_TYPES.register("aurora_winged_zephyr",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.aurora_winged_zephyr.AuroraWingedZephyrEntity>of(
+                                    ddraig.net.entropica.entity.aurora_winged_zephyr.AuroraWingedZephyrEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(1.05F, 0.85F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "aurora_winged_zephyr"))));
+
+    // --- BIOME 45 (4.45 SPORE ORCHARD) FAUNA 16 & FAUNA 36: FUNGAL MUD-SOW & PEAT COMPOST-BEAST ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.fungal_mud_sow.FungalMudSowEntity>> FUNGAL_MUD_SOW =
+            ENTITY_TYPES.register("fungal_mud_sow",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.fungal_mud_sow.FungalMudSowEntity>of(
+                                    ddraig.net.entropica.entity.fungal_mud_sow.FungalMudSowEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.95F, 1.05F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "fungal_mud_sow"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.peat_compost_beast.PeatCompostBeastEntity>> PEAT_COMPOST_BEAST =
+            ENTITY_TYPES.register("peat_compost_beast",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.peat_compost_beast.PeatCompostBeastEntity>of(
+                                    ddraig.net.entropica.entity.peat_compost_beast.PeatCompostBeastEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(1.35F, 1.65F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "peat_compost_beast"))));
+
+    // --- BIOME 46 (4.46 SHIMMERING GLADE) FAUNA 26, FAUNA 10 & FAUNA 27: MOSSY-LOG OWL, TRANSLUCENT MOSSY BARK-CHAMELEON & SYLVAN BARK-BOAR ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.mossy_log_owl.MossyLogOwlEntity>> MOSSY_LOG_OWL =
+            ENTITY_TYPES.register("mossy_log_owl",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.mossy_log_owl.MossyLogOwlEntity>of(
+                                    ddraig.net.entropica.entity.mossy_log_owl.MossyLogOwlEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.70F, 0.85F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "mossy_log_owl"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.mossy_bark_chameleon.MossyBarkChameleonEntity>> MOSSY_BARK_CHAMELEON =
+            ENTITY_TYPES.register("mossy_bark_chameleon",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.mossy_bark_chameleon.MossyBarkChameleonEntity>of(
+                                    ddraig.net.entropica.entity.mossy_bark_chameleon.MossyBarkChameleonEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.85F, 0.55F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "mossy_bark_chameleon"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.sylvan_bark_boar.SylvanBarkBoarEntity>> SYLVAN_BARK_BOAR =
+            ENTITY_TYPES.register("sylvan_bark_boar",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.sylvan_bark_boar.SylvanBarkBoarEntity>of(
+                                    ddraig.net.entropica.entity.sylvan_bark_boar.SylvanBarkBoarEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(1.15F, 1.15F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "sylvan_bark_boar"))));
+
+    // --- BIOME 47 (4.47 AMBER GLADE) FAUNA 29 & FAUNA 28: SYLVAN BRAMBLE-FOX & LICHEN-BACK BADGER ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.sylvan_bramble_fox.SylvanBrambleFoxEntity>> SYLVAN_BRAMBLE_FOX =
+            ENTITY_TYPES.register("sylvan_bramble_fox",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.sylvan_bramble_fox.SylvanBrambleFoxEntity>of(
+                                    ddraig.net.entropica.entity.sylvan_bramble_fox.SylvanBrambleFoxEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.65F, 0.80F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "sylvan_bramble_fox"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.lichen_back_badger.LichenBackBadgerEntity>> LICHEN_BACK_BADGER =
+            ENTITY_TYPES.register("lichen_back_badger",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.lichen_back_badger.LichenBackBadgerEntity>of(
+                                    ddraig.net.entropica.entity.lichen_back_badger.LichenBackBadgerEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.80F, 0.70F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "lichen_back_badger"))));
+
+    // --- BIOME 48 (4.48 DUST-SILT HEATH) FAUNA 38: SILICA SCARAB ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.silica_scarab.SilicaScarabEntity>> SILICA_SCARAB =
+            ENTITY_TYPES.register("silica_scarab",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.silica_scarab.SilicaScarabEntity>of(
+                                    ddraig.net.entropica.entity.silica_scarab.SilicaScarabEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(0.75F, 0.45F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "silica_scarab"))));
+
+    // --- BIOME 49 (4.49 CRIMSON ORCHARD) FAUNA 35 & FAUNA 24: NIGHTHAUNT FELINE & MOSS-CORE IRONROOT GOLEM ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.nighthaunt_feline.NighthauntFelineEntity>> NIGHTHAUNT_FELINE =
+            ENTITY_TYPES.register("nighthaunt_feline",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.nighthaunt_feline.NighthauntFelineEntity>of(
+                                    ddraig.net.entropica.entity.nighthaunt_feline.NighthauntFelineEntity::new,
+                                    MobCategory.MONSTER)
+                            .sized(0.90F, 1.05F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "nighthaunt_feline"))));
+
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.moss_core_ironroot_golem.MossCoreIronrootGolemEntity>> MOSS_CORE_IRONROOT_GOLEM =
+            ENTITY_TYPES.register("moss_core_ironroot_golem",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.moss_core_ironroot_golem.MossCoreIronrootGolemEntity>of(
+                                    ddraig.net.entropica.entity.moss_core_ironroot_golem.MossCoreIronrootGolemEntity::new,
+                                    MobCategory.CREATURE)
+                            .sized(1.45F, 1.85F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "moss_core_ironroot_golem"))));
+
+    // --- BIOME 50 (4.50 ASTRAL GROVE) FAUNA 6: ASTRAL MIRAGE STALKER ---
+    public static final RegistrySupplier<EntityType<ddraig.net.entropica.entity.astral_mirage_stalker.AstralMirageStalkerEntity>> ASTRAL_MIRAGE_STALKER =
+            ENTITY_TYPES.register("astral_mirage_stalker",
+                    () -> EntityType.Builder.<ddraig.net.entropica.entity.astral_mirage_stalker.AstralMirageStalkerEntity>of(
+                                    ddraig.net.entropica.entity.astral_mirage_stalker.AstralMirageStalkerEntity::new,
+                                    MobCategory.MONSTER)
+                            .sized(0.95F, 1.08F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                                     ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "astral_mirage_stalker"))));
 }

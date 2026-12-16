@@ -43,7 +43,7 @@ public class CraggedScreeFloraPatchFeature extends Feature<NoneFeatureConfigurat
         BlockState screeSlab = Biome20FeatureHelper.looseScreeSlab(SlabType.BOTTOM);
 
         int placed = 0;
-        int tries = 14 + random.nextInt(8);
+        int tries = 5 + random.nextInt(3);
         for (int i = 0; i < tries; i++) {
             int dx = random.nextInt(9) - 4;
             int dz = random.nextInt(9) - 4;

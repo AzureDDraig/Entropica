@@ -1,0 +1,59 @@
+{
+  "fallback": "entropica:void_grasslands_null_observatory/floor2_terminators",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:void_grasslands_null_observatory/d02_straight_obsidian_hallway",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:void_grasslands_null_observatory/d03_left_switchback_hallway",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:void_grasslands_null_observatory/d04_right_switchback_hallway",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:void_grasslands_null_observatory/d08_stepped_crimson_ramp",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:void_grasslands_null_observatory/d10_four_way_obsidian_crossroads",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:void_grasslands_null_observatory/d12_dogleg_phase_anchor_outpost",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

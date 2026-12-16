@@ -1243,7 +1243,7 @@ public final class TerminusSpellMutationHandler implements MateriaPartMutationHa
         // Condense active rainfall onto exposed surfaces into solid Blue Ice!
         if (level.isRainingAt(pos.above())
                 && level.getBlockState(pos.above()).isAir()
-                && !SpellExecutionEngine.isProtectedBlockOrContainer(level, pos.above(), level.getBlockState(pos.above()))) {
+                && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pos.above(), level.getBlockState(pos.above()))) {
             level.setBlockAndUpdate(pos.above(), Blocks.BLUE_ICE.defaultBlockState());
         }
         if (state.is(Blocks.STONE) || state.is(Blocks.COBBLESTONE)

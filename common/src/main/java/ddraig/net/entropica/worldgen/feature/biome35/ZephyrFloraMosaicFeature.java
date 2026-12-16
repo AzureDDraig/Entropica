@@ -39,17 +39,17 @@ public class ZephyrFloraMosaicFeature extends Feature<NoneFeatureConfiguration> 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
         int placed = 0;
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 5; i++) {
             int fx = origin.getX() + random.nextInt(9) - 4;
             int fz = origin.getZ() + random.nextInt(9) - 4;
             int fy = AuraAlpineFeatureHelper.findGroundYNear(level, center, cursor, fx, origin.getY(), fz, 4, 5);
             if (fy != Integer.MIN_VALUE) {
-                if (i == 0 || random.nextInt(6) == 0) {
-                    AuraAlpineFeatureHelper.tryPlaceTallFlora(
+                if (random.nextInt(6) == 0) {
+                    AuraAlpineFeatureHelper.tryPlaceTallFloraDirect(
                             level, center, cursor, fx, fy + 1, fz, "tall_aegis_spire_orchid");
                 } else {
                     String floraId = SHORT_FLORA[(i + random.nextInt(SHORT_FLORA.length)) % SHORT_FLORA.length];
-                    AuraAlpineFeatureHelper.tryPlaceFlora(level, center, cursor, fx, fy + 1, fz, floraId);
+                    AuraAlpineFeatureHelper.tryPlaceFloraDirect(level, center, cursor, fx, fy + 1, fz, floraId);
                 }
                 placed++;
             }

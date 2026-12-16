@@ -73,13 +73,13 @@ public class ShieldingBrambleTalusFeature extends Feature<NoneFeatureConfigurati
                 AuraAlpineFeatureHelper.fillFoundationDown(level, center, cursor, x, gy + bump, z, andesite, cap, 4);
                 placed++;
 
-                if (random.nextFloat() < 0.38F) {
+                if (random.nextFloat() < 0.08F) {
                     String flora = switch (random.nextInt(4)) {
                         case 0, 1 -> "shielding_bramble";
                         case 2 -> "zephyr_glass_grass";
                         default -> "alpine_edelweiss";
                     };
-                    AuraAlpineFeatureHelper.tryPlaceFlora(level, center, cursor, x, gy + bump + 1, z, flora);
+                    AuraAlpineFeatureHelper.tryPlaceFloraDirect(level, center, cursor, x, gy + bump + 1, z, flora);
                 }
             }
         }

@@ -4,16 +4,20 @@ import ddraig.net.entropica.block.biome8.CryptSiphonLanternBlock;
 import ddraig.net.entropica.block.biome8.GraveMossBlock;
 import ddraig.net.entropica.block.biome8.NecroticSoilBlock;
 import ddraig.net.entropica.effect.BarrowWardEffect;
+import ddraig.net.entropica.effect.SepulcherWardMobEffect;
 import ddraig.net.entropica.entity.SpellEidolonEntity;
+import ddraig.net.entropica.item.biome41.BarrowTreadBootsItem;
 import ddraig.net.entropica.item.biome8.BarrowSlateGreavesItem;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.TickEvent;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -34,9 +38,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.Structure;
 
 import java.util.Map;
 import java.util.UUID;
@@ -59,6 +65,14 @@ public final class BarrowCombatHandler {
     private static final ResourceKey<Biome> FROST_TOMB_BARROW_KEY = ResourceKey.create(
             Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath("entropica", "frost_tomb_barrow")
+    );
+    private static final ResourceKey<Biome> BARROW_HEATH_KEY = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath("entropica", "barrow_heath")
+    );
+    private static final ResourceKey<Structure> BARROW_HEATH_LONG_BARROW_KEY = ResourceKey.create(
+            Registries.STRUCTURE,
+            ResourceLocation.fromNamespaceAndPath("entropica", "barrow_heath_long_barrow")
     );
 
     private static final ThreadLocal<Boolean> REENTRANT_BARROW_HURT = ThreadLocal.withInitial(() -> false);
@@ -241,20 +255,86 @@ public final class BarrowCombatHandler {
 
             long syncedTick = serverLevel.getGameTime() + player.getId();
 
-            // Grave-Moss -50% mob follow range stealth check every 10 ticks
-            if (onGraveMoss && syncedTick % 10L == 0L) {
+            // 4b. Biome #41 (4.41 Barrow Heath) Sepulcher Shroud:
+            //     Enclosed Long-Barrow tombs snuff out ordinary Night Vision unless protected by Sepulcher-Ward!
+            if (syncedTick % 10L == 0L
+                    && !player.isCreative()
+                    && !player.isSpectator()
+                    && player.hasEffect(MobEffects.NIGHT_VISION)
+                    && !SepulcherWardMobEffect.hasSepulcherWard(player)
+                    && isInsideSepulcherShroudTomb(serverLevel, player.blockPosition())) {
+                player.removeEffect(MobEffects.NIGHT_VISION);
+                serverLevel.playSound(null, player.blockPosition(),
+                        SoundEvents.CANDLE_EXTINGUISH, SoundSource.AMBIENT, 0.75F, 0.70F);
+                serverLevel.sendParticles(ParticleTypes.SMOKE,
+                        player.getX(), player.getEyeY() - 0.15D, player.getZ(),
+                        8, 0.25D, 0.18D, 0.25D, 0.015D);
+                player.displayClientMessage(
+                        Component.literal("The barrow's sepulcher shroud snuffs out ordinary Night Vision...")
+                                .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC),
+                        true);
+            }
+
+            // 4c. Grave-Moss (-50% all mobs) & Barrow-Tread Boots (-40% Undead/Barrow sentries, unless Lych-Bell provoked!)
+            boolean hasTreadBoots = BarrowTreadBootsItem.hasBarrowTreadBoots(player);
+            if ((onGraveMoss || hasTreadBoots) && syncedTick % 10L == 0L) {
                 for (Mob mob : serverLevel.getEntitiesOfClass(
                         Mob.class,
                         player.getBoundingBox().inflate(32.0D),
-                        m -> m.isAlive() && m.getTarget() == player && m.getLastHurtByMob() != player
+                        m -> m.isAlive() && m.getTarget() == player && m.getLastHurtByMob() != player && !m.hasEffect(MobEffects.GLOWING)
                 )) {
-                    double effectiveRange = mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 0.5D;
-                    if (mob.distanceToSqr(player) > effectiveRange * effectiveRange) {
-                        mob.setTarget(null);
-                        mob.getNavigation().stop();
+                    double mult = onGraveMoss ? 0.50D : (isUndeadOrBarrowSentry(mob) ? 0.60D : 1.0D);
+                    if (mult < 0.99D) {
+                        double effectiveRange = mob.getAttributeValue(Attributes.FOLLOW_RANGE) * mult;
+                        if (mob.distanceToSqr(player) > effectiveRange * effectiveRange) {
+                            mob.setTarget(null);
+                            mob.getNavigation().stop();
+                        }
                     }
                 }
             }
         });
+    }
+
+    private static boolean isUndeadOrBarrowSentry(Mob mob) {
+        if (isUndeadOrBarrowHound(mob)) {
+            return true;
+        }
+        String path = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
+        return "barrow_wight_golem".equals(path);
+    }
+
+    public static boolean isInsideSepulcherShroudTomb(ServerLevel level, BlockPos pos) {
+        if (level.getBrightness(LightLayer.SKY, pos) > 0) {
+            return false;
+        }
+        try {
+            var structOpt = level.registryAccess()
+                    .lookupOrThrow(Registries.STRUCTURE)
+                    .getOptional(BARROW_HEATH_LONG_BARROW_KEY);
+            if (structOpt.isPresent()
+                    && level.structureManager().getStructureWithPieceAt(pos, structOpt.get()).isValid()) {
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        if (!level.getBiome(pos).is(BARROW_HEATH_KEY)) {
+            return false;
+        }
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -2; dx <= 2; dx += 2) {
+            for (int dy = -1; dy <= 2; dy++) {
+                for (int dz = -2; dz <= 2; dz += 2) {
+                    cursor.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+                    String path = BuiltInRegistries.BLOCK.getKey(level.getBlockState(cursor).getBlock()).getPath();
+                    if ("barrow_stone_bricks".equals(path)
+                            || "mossy_barrow_bricks".equals(path)
+                            || "cracked_barrow_bricks".equals(path)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

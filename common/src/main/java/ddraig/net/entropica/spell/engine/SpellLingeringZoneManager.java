@@ -709,6 +709,32 @@ public final class SpellLingeringZoneManager {
         ZONES_BY_DIMENSION.remove(dimension);
     }
 
+    public static void clearAllZones() {
+        ZONES_BY_DIMENSION.clear();
+        SYLVAN_TRAIL_BLOOMS.clear();
+    }
+
+    public static void flushAndClearAllZones(net.minecraft.server.MinecraftServer server) {
+        if (server != null) {
+            for (ServerLevel level : server.getAllLevels()) {
+                CopyOnWriteArrayList<ActiveSpellZone> zones = ZONES_BY_DIMENSION.get(level.dimension());
+                if (zones == null || zones.isEmpty()) {
+                    continue;
+                }
+                for (ActiveSpellZone zone : zones) {
+                    if (zone == null || zone.behavior == null || zone.maxDurationTicks >= Integer.MAX_VALUE) {
+                        continue;
+                    }
+                    try {
+                        zone.behavior.tick(level, zone, zone.maxDurationTicks + 1);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        }
+        clearAllZones();
+    }
+
     public static boolean isEntityWetOrSoaked(LivingEntity entity) {
         if (entity.isInWaterOrRain()) return true;
         long now = entity.level().getGameTime();
@@ -814,6 +840,7 @@ public final class SpellLingeringZoneManager {
         tag.remove(TAG_FROZEN_STASIS_YAW);
         tag.remove(TAG_FROZEN_STASIS_PITCH);
         target.removeEffect(ddraig.net.entropica.registry.ModEffects.PARALYZED);
+        SpellCombatReactionEngine.refreshPostStasisMovementSpeedSap(level, target);
 
         if (!SpellCombatReactionEngine.syncEntityBarrierState(level, target, 1.25F, hitOrigin)) {
             ddraig.net.entropica.spell.vfx.SpellWardClientManager.broadcastWardShatter(
@@ -1074,8 +1101,12 @@ public final class SpellLingeringZoneManager {
                     );
                 }
                 // Seamlessly refresh the 3D surface-oriented Arcane Seal on armed Glyphs & multi-second lingering zones!
+                // (Skip Skyfall zones since Skyfall pillars already render a continuous ground target seal without random-seed rotation jumps.)
+                boolean isSkyfallZone = !zone.disarmableGlyph
+                        && zone.slot != null
+                        && zone.slot.formPart().form() == ddraig.net.entropica.spell.SpellDeliveryForm.SKYFALL;
                 long remTicks = (long) zone.maxDurationTicks - elapsed;
-                if (!invisibleUndeadMine && elapsed > 0 && elapsed % 40 == 0 && remTicks > 12L) {
+                if (!invisibleUndeadMine && !isSkyfallZone && elapsed > 0 && elapsed % 40 == 0 && remTicks > 12L) {
                     int remaining = (int) Math.min(52L, Math.max(44L, remTicks));
                     SpellWorldVfxManager.broadcast(
                             level,
@@ -1180,6 +1211,10 @@ public final class SpellLingeringZoneManager {
                 }
             } else if (fastTag.getBoolean(TAG_FROZEN_STASIS_SHATTER_PENDING).orElse(false)) {
                 clearFrozenStasisAndShatter(level, living, fastTag, null);
+            } else if (stasisUntil > 0L) {
+                fastTag.remove(TAG_FROZEN_STASIS_UNTIL);
+                fastTag.remove(TAG_FROZEN_STASIS_SKID_UNTIL);
+                SpellCombatReactionEngine.refreshPostStasisMovementSpeedSap(level, living);
             }
 
             // Nether (#6) Immolation Shroud — Every-Tick Fire Clearing & Smooth Water-Like Lava Swimming Buoyancy (Section 6.7):
@@ -1213,7 +1248,7 @@ public final class SpellLingeringZoneManager {
                 }
             }
 
-            // Magma (#13) Igneous Armor Mantle — Every-Tick Fire/Freeze Clearing & Unquenchable Underwater Fire Enforcement (Section 6.14):
+            // Magma (#13) Igneous Armor Mantle — Every-Tick Fire/Freeze Clearing, 2-Tick Heat Aura & Unquenchable Underwater Fire Enforcement (Section 6.14):
             if (fastTag.getLong(TAG_MAGMA_MANTLE_UNTIL).orElse(0L) > now) {
                 if (living.isOnFire() || living.getRemainingFireTicks() > 0) {
                     living.clearFire();
@@ -1223,6 +1258,10 @@ public final class SpellLingeringZoneManager {
                 }
                 if (living.isInLava()) {
                     living.resetFallDistance();
+                }
+                if (now % 2L == 0L) {
+                    ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler
+                            .radiateIgneousMantleHeat(level, living.position());
                 }
             }
             if ((fastTag.getLong(TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L) > now
@@ -1245,7 +1284,8 @@ public final class SpellLingeringZoneManager {
 
             // Storm (#14) Squall-Rider Shroud — Every-Tick Continuous Glider Flight Drift & Slow-Fall (2.0x Speed in Rain/Thunder!):
             if (fastTag.getLong(TAG_STORM_SHROUD_UNTIL).orElse(0L) > now) {
-                if (living.isOnFire() || living.getRemainingFireTicks() > 0) {
+                if ((living.isOnFire() || living.getRemainingFireTicks() > 0)
+                        && now > fastTag.getLong(TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
                     living.clearFire();
                 }
                 living.resetFallDistance();
@@ -1272,30 +1312,57 @@ public final class SpellLingeringZoneManager {
                 }
             }
 
-            // Glacial (#15) Absolute-Zero Cryo-Hex — Every-Tick Sprint & Jump Solid-Ice Stasis Trigger (Section 6.16):
+            // Glacial (#15) Absolute-Zero Cryo-Hex — Every-Tick Sprint & Jump Solid-Ice Stasis Trigger & Fire/Lava Thaw (Section 6.16):
             if (SpellCombatReactionEngine.hasActiveMutatedHexOnEntity(living, now, EssenceType.GLACIAL)) {
-                boolean wasGrounded = fastTag.getBoolean("SpellCryoHexWasGrounded").orElse(living.onGround());
-                fastTag.putBoolean("SpellCryoHexWasGrounded", living.onGround());
-                boolean sprintAttempt = living.isSprinting();
-                boolean jumpAttempt = wasGrounded && !living.onGround()
-                        && living.getDeltaMovement().y >= 0.32D && living.hurtTime == 0;
-                if (sprintAttempt) {
-                    living.setSprinting(false);
-                }
-                if ((sprintAttempt || jumpAttempt)
-                        && now > fastTag.getLong(TAG_FROZEN_STASIS_UNTIL).orElse(0L)
-                        && now > fastTag.getLong("SpellCryoHexLockCooldownUntil").orElse(0L)) {
-                    fastTag.putLong("SpellCryoHexLockCooldownUntil", now + 65L);
-                    ddraig.net.entropica.spell.mutation.element.FrozenSpellMutationHandler.applyIceStasis(
-                            level, null, living, 40, null, null
-                    );
+                if (living.isInLava()
+                        || living.isOnFire()
+                        || living.getRemainingFireTicks() > 0
+                        || level.getBlockState(living.blockPosition()).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock) {
+                    SpellCombatReactionEngine.checkElementalHexCounterCleanse(living, EssenceType.NETHER);
+                    living.setTicksFrozen(0);
+                    fastTag.remove("SpellCryoHexWasGrounded");
+                    fastTag.remove("SpellCryoHexLockCooldownUntil");
+                } else {
+                    boolean wasGrounded = fastTag.getBoolean("SpellCryoHexWasGrounded").orElse(living.onGround());
+                    fastTag.putBoolean("SpellCryoHexWasGrounded", living.onGround());
+                    boolean sprintAttempt = living.isSprinting();
+                    if (sprintAttempt) {
+                        living.setSprinting(false);
+                    }
+                    if (now > fastTag.getLong(TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
+                        boolean jumpAttempt = wasGrounded && !living.onGround()
+                                && living.getDeltaMovement().y >= 0.32D && living.hurtTime == 0;
+                        if (sprintAttempt || jumpAttempt) {
+                            ddraig.net.entropica.spell.mutation.element.FrozenSpellMutationHandler.applyIceStasis(
+                                    level, null, living, 40, 0, null, null
+                            );
+                        }
+                    }
                 }
             } else if (fastTag.contains("SpellCryoHexWasGrounded")) {
                 fastTag.remove("SpellCryoHexWasGrounded");
+                fastTag.remove("SpellCryoHexLockCooldownUntil");
             }
 
-            // Glacial (#15) Permafrost Cryo-Shroud — Every-Tick Frostbite & Powder Snow Immunity (Section 6.16):
+            // Overgrowth (#16) Strangling Phyto-Bramble Hex — Every-Tick Environmental Fire / Lava Immersion Burn-Away Cleanse (Section 6.17):
+            if (SpellCombatReactionEngine.hasActiveMutatedHexOnEntity(living, now, EssenceType.OVERGROWTH)
+                    && (living.isInLava()
+                        || living.isOnFire()
+                        || living.getRemainingFireTicks() > 0
+                        || level.getBlockState(living.blockPosition()).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock)) {
+                SpellCombatReactionEngine.checkElementalHexCounterCleanse(living, EssenceType.NETHER);
+                fastTag.remove(TAG_SILENCED_UNTIL);
+                fastTag.remove("SpellOvergrowthHexLastX");
+                fastTag.remove("SpellOvergrowthHexLastZ");
+                fastTag.remove("SpellOvergrowthHexBrambleNextTick");
+            }
+
+            // Glacial (#15) Permafrost Cryo-Shroud — Every-Tick Frostbite, Powder Snow & Normal-Fire Sanctuary (Section 6.16):
             if (fastTag.getLong(TAG_GLACIAL_SHROUD_UNTIL).orElse(0L) > now) {
+                if ((living.isOnFire() || living.getRemainingFireTicks() > 0)
+                        && now > fastTag.getLong(TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                    living.clearFire();
+                }
                 if (living.getTicksFrozen() > 0) {
                     living.setTicksFrozen(0);
                 }
@@ -1315,30 +1382,49 @@ public final class SpellLingeringZoneManager {
 
             // Glacial (#15) Cryo-Cocoon Mending — Every-Tick Invulnerable Ice Chrysalis Stasis (Section 6.16):
             if (fastTag.getLong(TAG_CRYO_COCOON_UNTIL).orElse(0L) > now) {
-                if (living.isOnFire() || living.getRemainingFireTicks() > 0) {
-                    living.clearFire();
-                }
-                if (living.getTicksFrozen() > 0) {
-                    living.setTicksFrozen(0);
-                }
-                living.setSprinting(false);
-                Vec3 cv = living.getDeltaMovement();
-                if (cv.x * cv.x + cv.z * cv.z > 1.0E-4D || cv.y > 0.02D) {
-                    SpellExecutionEngine.applySyncedMotion(living, new Vec3(0.0D, Math.min(0.0D, cv.y), 0.0D));
+                if (living.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
+                        && !(living instanceof Player)
+                        && !(living instanceof ddraig.net.entropica.entity.SpellEidolonEntity)) {
+                    fastTag.remove(TAG_CRYO_COCOON_UNTIL);
+                    fastTag.remove("SpellCryoCocoonTier");
+                } else {
+                    if ((living.isOnFire() || living.getRemainingFireTicks() > 0)
+                            && now > fastTag.getLong(TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                        living.clearFire();
+                    }
+                    if (living.getTicksFrozen() > 0) {
+                        living.setTicksFrozen(0);
+                    }
+                    living.setSprinting(false);
+                    Vec3 cv = living.getDeltaMovement();
+                    if (cv.x * cv.x + cv.z * cv.z > 1.0E-4D || cv.y > 0.02D) {
+                        SpellExecutionEngine.applySyncedMotion(living, new Vec3(0.0D, Math.min(0.0D, cv.y), 0.0D));
+                    }
                 }
             }
 
             // Overgrowth (#16) Briar-Stone Root Snare — Every-Tick Grounded Briar Pinning after Optional Knockback Skid (Section 6.17):
-            if (fastTag.getLong(TAG_OVERGROWTH_BRIAR_ROOT_UNTIL).orElse(0L) > now
+            long briarRootUntil = fastTag.getLong(TAG_OVERGROWTH_BRIAR_ROOT_UNTIL).orElse(0L);
+            if (now <= briarRootUntil
                     && now > fastTag.getLong(TAG_OVERGROWTH_BRIAR_SKID_UNTIL).orElse(0L)
                     && !SpellCombatReactionEngine.isBossEntity(level, living)) {
+                if (fastTag.contains(TAG_OVERGROWTH_BRIAR_SKID_UNTIL)) {
+                    fastTag.remove(TAG_OVERGROWTH_BRIAR_SKID_UNTIL);
+                    int remRoot = (int) Math.max(1L, briarRootUntil - now + 1L);
+                    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, remRoot, 6, false, true));
+                    living.addEffect(new MobEffectInstance(
+                            BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.INERTIAL_ANCHOR.get()), remRoot, 0, false, false));
+                }
+                if (fastTag.getLong(TAG_NO_JUMP_UNTIL).orElse(0L) < briarRootUntil) {
+                    fastTag.putLong(TAG_NO_JUMP_UNTIL, briarRootUntil);
+                }
                 living.setSprinting(false);
                 if (living instanceof Mob rootedMob) {
                     rootedMob.getNavigation().stop();
                     rootedMob.setJumping(false);
                 }
                 Vec3 rv = living.getDeltaMovement();
-                if (rv.x * rv.x + rv.z * rv.z > 1.0E-4D || rv.y > 0.01D) {
+                if (rv.x != 0.0D || rv.z != 0.0D || rv.y > 0.0D) {
                     SpellExecutionEngine.applySyncedMotion(living, new Vec3(0.0D, Math.min(0.0D, rv.y), 0.0D));
                 }
             }
@@ -1648,6 +1734,14 @@ public final class SpellLingeringZoneManager {
             if (fastTag.getLong(TAG_ARID_SHROUD_UNTIL).orElse(0L) > now) {
                 tickAridSandstormVeil(level, living, now);
             }
+
+            // Every-tick Lightning (#12) Static Shroud: +30% sprint-only speed & natural lightning rod absorption!
+            long lightningShroudUntil = fastTag.getLong(TAG_LIGHTNING_SHROUD_UNTIL).orElse(0L);
+            if (lightningShroudUntil > now) {
+                tickLightningStaticShroud(level, living, now);
+            } else if (lightningShroudUntil == now && now > 0L) {
+                SpellCombatReactionEngine.clearMovementSpeedBoost(living);
+            }
         }
 
         // 2. Tick active Elemental Shroud Auras, Fear Panic, Unquenchable Fire & Spatial Anchors every 4 ticks
@@ -1843,11 +1937,6 @@ public final class SpellLingeringZoneManager {
                 }
             }
 
-            // Lightning (#12) Static Shroud (Living Lightning Rod): +30% sprint speed, crackling #FFE600 aura & natural lightning rod capture!
-            if (tag.getLong(TAG_LIGHTNING_SHROUD_UNTIL).orElse(0L) > now) {
-                tickLightningStaticShroud(level, living, now);
-            }
-
             // Pinned / Sticky No-Jump Clamp (#14 Storm Downburst, #24 Amber Resin & Stasis Hex)
             if (tag.getLong(TAG_NO_JUMP_UNTIL).orElse(0L) > now) {
                 Vec3 v = living.getDeltaMovement();
@@ -1918,19 +2007,34 @@ public final class SpellLingeringZoneManager {
 
             // Glacial (#15) Cryo-Cocoon Mending: 2s (40t) invincible ice shell with rapid regeneration!
             if (tag.getLong(TAG_CRYO_COCOON_UNTIL).orElse(0L) > now) {
-                living.clearFire();
-                living.setTicksFrozen(0);
-                int cTier = Math.clamp(tag.getInt("SpellCryoCocoonTier").orElse(1), 1, 10);
-                float pulseHeal = 1.5F + cTier * 0.45F;
-                SpellCombatReactionEngine.notifyMagicalHeal(living, pulseHeal);
-                living.heal(pulseHeal);
+                boolean hostileUndead = living.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
+                        && !(living instanceof Player)
+                        && !(living instanceof ddraig.net.entropica.entity.SpellEidolonEntity);
+                if (hostileUndead) {
+                    tag.remove(TAG_CRYO_COCOON_UNTIL);
+                    tag.remove("SpellCryoCocoonTier");
+                    SpellCombatReactionEngine.syncEntityBarrierState(level, living, 0.0F, null);
+                } else {
+                    if (now > tag.getLong(TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                        living.clearFire();
+                    }
+                    living.setTicksFrozen(0);
+                    int cTier = Math.clamp(tag.getInt("SpellCryoCocoonTier").orElse(1), 1, 10);
+                    float pulseHeal = 1.5F + cTier * 0.45F;
+                    SpellCombatReactionEngine.notifyMagicalHeal(living, pulseHeal);
+                    living.heal(pulseHeal);
+                    SpellCombatReactionEngine.syncEntityBarrierState(level, living, 0.0F, null);
+                    level.sendParticles(
+                            TimedTintableParticleOption.linear(ModParticles.TINTABLE_CRYSTAL.get(), 0x98DCF2, 18, 0.95F, 0.06F),
+                            living.getX(), living.getY(0.85D), living.getZ(), 4, 0.40D, 0.50D, 0.40D, 0.02D
+                    );
+                    level.sendParticles(ParticleTypes.SNOWFLAKE, living.getX(), living.getY(0.85D), living.getZ(),
+                            5, 0.42D, 0.52D, 0.42D, 0.02D);
+                }
+            } else if (tag.contains(TAG_CRYO_COCOON_UNTIL)) {
+                tag.remove(TAG_CRYO_COCOON_UNTIL);
+                tag.remove("SpellCryoCocoonTier");
                 SpellCombatReactionEngine.syncEntityBarrierState(level, living, 0.0F, null);
-                level.sendParticles(
-                        TimedTintableParticleOption.linear(ModParticles.TINTABLE_CRYSTAL.get(), 0x98DCF2, 18, 0.95F, 0.06F),
-                        living.getX(), living.getY(0.85D), living.getZ(), 4, 0.40D, 0.50D, 0.40D, 0.02D
-                );
-                level.sendParticles(ParticleTypes.SNOWFLAKE, living.getX(), living.getY(0.85D), living.getZ(),
-                        5, 0.42D, 0.52D, 0.42D, 0.02D);
             }
 
             // True Sustained AI Pacification (#20 Oasis Blessing Touch / Greening Mist / Mirage Decoy, #18 Spore Decoy)
@@ -1960,25 +2064,39 @@ public final class SpellLingeringZoneManager {
                 }
             }
 
-            // Overgrowth (#16) Earth-Root Bastion: standing still 2s grants +8 Armor & 1 HP/s regen until moving
+            // Overgrowth (#16) Earth-Root Bastion: standing still 2s grants +8 Armor, +85% KB resistance & 1 HP/s regen until moving
             if (tag.getLong(TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L) > now) {
                 tickOvergrowthEarthRootBastion(level, living, tag, now);
+            } else if (tag.contains(TAG_OVERGROWTH_STILL_TICKS)) {
+                if (tag.getInt(TAG_OVERGROWTH_STILL_TICKS).orElse(0) >= 40) {
+                    SpellCombatReactionEngine.applyTimedArmorAndToughnessBuff(living, level, 0.0D, 0.0D, 0.0D, 0.0D, 1L);
+                }
+                tag.remove(TAG_OVERGROWTH_STILL_TICKS);
+                tag.remove(TAG_OVERGROWTH_LAST_X);
+                tag.remove(TAG_OVERGROWTH_LAST_Z);
+                SpellCombatReactionEngine.syncEntityBarrierState(level, living, 0.0F, null);
             }
 
-            // Overgrowth (#16) Photosynthesis Mending: regenerative sap healing that DOUBLES under direct sunlight!
-            if (tag.getLong(TAG_OVERGROWTH_PHOTOSYNTHESIS_UNTIL).orElse(0L) > now && now % 20L == 0L) {
-                int pTier = Math.clamp(tag.getInt("SpellPhotosynthesisTier").orElse(1), 1, 10);
-                boolean inDirectSun = level.dimensionType().hasSkyLight()
-                        && level.canSeeSky(living.blockPosition().above())
-                        && level.isBrightOutside()
-                        && !level.isRaining();
-                float sapHeal = (1.0F + pTier * 0.25F) * (inDirectSun ? 2.0F : 1.0F);
-                SpellCombatReactionEngine.notifyMagicalHeal(living, sapHeal);
-                living.heal(sapHeal);
-                level.sendParticles(
-                        TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), inDirectSun ? 0xFFD83D : 0x2CE668, 22, 0.95F, 0.06F),
-                        living.getX(), living.getY(0.85D), living.getZ(), inDirectSun ? 6 : 3, 0.32D, 0.40D, 0.32D, 0.02D
-                );
+            // Overgrowth (#16) Photosynthesis Mending: regenerative sap healing that DOUBLES (2.0x) under direct clear sunlight!
+            if (tag.getLong(TAG_OVERGROWTH_PHOTOSYNTHESIS_UNTIL).orElse(0L) > now) {
+                if (!ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.canApplyPhotosynthesisToTarget(null, living)) {
+                    tag.remove(TAG_OVERGROWTH_PHOTOSYNTHESIS_UNTIL);
+                    tag.remove("SpellPhotosynthesisTier");
+                } else if (now % 20L == 0L) {
+                    int pTier = Math.clamp(tag.getInt("SpellPhotosynthesisTier").orElse(1), 1, 10);
+                    boolean inDirectSun = ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler
+                            .isInDirectClearSunlight(level, living.blockPosition().above());
+                    float sapHeal = (1.0F + pTier * 0.25F) * (inDirectSun ? 2.0F : 1.0F);
+                    SpellCombatReactionEngine.notifyMagicalHeal(living, sapHeal);
+                    living.heal(sapHeal);
+                    level.sendParticles(
+                            TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), inDirectSun ? 0xFFD83D : 0x1A5923, 22, 0.95F, 0.06F),
+                            living.getX(), living.getY(0.85D), living.getZ(), inDirectSun ? 6 : 3, 0.32D, 0.40D, 0.32D, 0.02D
+                    );
+                }
+            } else if (tag.contains(TAG_OVERGROWTH_PHOTOSYNTHESIS_UNTIL)) {
+                tag.remove(TAG_OVERGROWTH_PHOTOSYNTHESIS_UNTIL);
+                tag.remove("SpellPhotosynthesisTier");
             }
 
             // Overgrowth (#16) Strangling Phyto-Bramble Hex: continuously sprouts grasping brambles beneath feet when moving!
@@ -3466,11 +3584,11 @@ public final class SpellLingeringZoneManager {
                 || belowState.is(Blocks.PODZOL) || belowState.is(Blocks.COARSE_DIRT)
                 || belowState.is(Blocks.ROOTED_DIRT) || belowState.is(Blocks.MOSS_BLOCK);
         if (moving && naturalSoil && level.getBlockState(feet).isAir()
-                && !SpellExecutionEngine.isProtectedBlockOrContainer(level, feet, level.getBlockState(feet))
+                && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, feet, level.getBlockState(feet))
                 && level.random.nextFloat() < 0.55F) {
             BlockPos aboveFeet = feet.above();
             boolean canPlaceTall = level.getBlockState(aboveFeet).isAir()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, aboveFeet, level.getBlockState(aboveFeet));
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, aboveFeet, level.getBlockState(aboveFeet));
 
             BlockState chosen;
             if (canPlaceTall && level.random.nextFloat() < 0.36F) {
@@ -3972,53 +4090,14 @@ public final class SpellLingeringZoneManager {
         caster.clearFire();
         caster.setTicksFrozen(0);
         // Maintain +4 Armor, +50% knockback resistance, and minor -10% movement speed penalty continuously while active!
+        // (4.0m snow/ice melting and <= 1.5m adjacent water source vaporization run every 2 ticks via MagmaSpellMutationHandler.radiateIgneousMantleHeat.)
         SpellCombatReactionEngine.applyTimedArmorAndToughnessBuff(caster, level, 4.0D, 0.0D, 0.50D, -0.10D, 16L);
         if (now % 16L == 0L) {
             SpellCombatReactionEngine.syncEntityBarrierState(level, caster, 0.0F, null);
         }
-        if (now % 8L != 0L) {
-            return;
-        }
-        level.sendParticles(ParticleTypes.DRIPPING_LAVA, caster.getX(), caster.getY(0.65D), caster.getZ(),
-                2, 0.35D, 0.35D, 0.35D, 0.01D);
-
-        // Radiate intense volcanic heat in a 4-block radius: instantly melt snow/ice and vaporize adjacent water sources into steam!
-        BlockPos center = caster.blockPosition();
-        int vaporizedWater = 0;
-        boolean hissed = false;
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, -1, -4), center.offset(4, 2, 4))) {
-            if (p.distSqr(center) > 18.0D) continue;
-            BlockState bs = level.getBlockState(p);
-            if (bs.isAir()) continue;
-
-            if (bs.is(Blocks.SNOW) || bs.is(Blocks.SNOW_BLOCK) || bs.is(Blocks.POWDER_SNOW)) {
-                level.removeBlock(p, false);
-                level.sendParticles(ParticleTypes.CLOUD, p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D,
-                        3, 0.2D, 0.2D, 0.2D, 0.02D);
-                hissed = true;
-            } else if (bs.is(BlockTags.ICE) || bs.is(Blocks.ICE) || bs.is(Blocks.FROSTED_ICE)
-                    || bs.is(Blocks.PACKED_ICE) || bs.is(Blocks.BLUE_ICE)) {
-                // Vaporize surface ice within 2.5m straight to steam, or melt outer 4m ice to water (which vaporizes next pulse)!
-                if (p.distSqr(center) <= 7.0D) {
-                    level.removeBlock(p, false);
-                } else {
-                    level.setBlockAndUpdate(p, Blocks.WATER.defaultBlockState());
-                }
-                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.getX() + 0.5D, p.getY() + 0.6D, p.getZ() + 0.5D,
-                        3, 0.2D, 0.2D, 0.2D, 0.02D);
-                hissed = true;
-            } else if (bs.is(Blocks.WATER) && vaporizedWater < 12) {
-                level.removeBlock(p, false);
-                vaporizedWater++;
-                hissed = true;
-                level.sendParticles(ParticleTypes.CLOUD, p.getX() + 0.5D, p.getY() + 0.65D, p.getZ() + 0.5D,
-                        4, 0.22D, 0.25D, 0.22D, 0.025D);
-                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.getX() + 0.5D, p.getY() + 0.7D, p.getZ() + 0.5D,
-                        2, 0.18D, 0.22D, 0.18D, 0.015D);
-            }
-        }
-        if (hissed) {
-            level.playSound(null, center, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.45F, 1.35F);
+        if (now % 8L == 0L) {
+            level.sendParticles(ParticleTypes.DRIPPING_LAVA, caster.getX(), caster.getY(0.65D), caster.getZ(),
+                    2, 0.35D, 0.35D, 0.35D, 0.01D);
         }
     }
 
@@ -5138,10 +5217,27 @@ public final class SpellLingeringZoneManager {
         }
     }
 
+    public static double resolveLightningStaticShroudSpeedBonus(boolean sprinting) {
+        return sprinting ? 0.30D : 0.0D;
+    }
+
     private static void tickLightningStaticShroud(ServerLevel level, LivingEntity living, long now) {
-        // 1. Exact +30% sprint speed boost (and +15% brisk walk speed while shrouded)!
-        double speedBonus = living.isSprinting() ? 0.30D : 0.15D;
-        SpellCombatReactionEngine.applyTimedArmorAndToughnessBuff(living, level, 0.0D, 0.0D, 0.0D, speedBonus, 14L);
+        // 1. Exact +30% sprint-only movement speed boost (0.0D / cleared immediately when not sprinting)!
+        double speedBonus = resolveLightningStaticShroudSpeedBonus(living.isSprinting());
+        AttributeInstance moveAttr = living.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (moveAttr != null) {
+            CompoundTag data = EntityHelper.getPersistentData(living);
+            if (data.getLong(TAG_AIR_SLIPSTREAM_UNTIL).orElse(0L) <= now
+                    && data.getLong(TAG_STORM_SHROUD_UNTIL).orElse(0L) <= now
+                    && data.getLong(TAG_STATIC_SHROUD_UNTIL).orElse(0L) <= now) {
+                moveAttr.removeModifier(ResourceLocation.fromNamespaceAndPath("entropica", "spell_defense_speed_mult"));
+            }
+        }
+        if (speedBonus > 0.0D) {
+            SpellCombatReactionEngine.applyTimedMovementSpeedBoost(living, level, speedBonus, 3L);
+        } else {
+            SpellCombatReactionEngine.clearMovementSpeedBoost(living);
+        }
 
         if ((now & 3L) == 0L) {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
@@ -5163,8 +5259,6 @@ public final class SpellLingeringZoneManager {
                     bolt.setVisualOnly(true);
                     bolt.setPos(living.getX(), living.getY(), living.getZ());
                     living.clearFire();
-                    SpellCombatReactionEngine.notifyMagicalHeal(living, 6.0F);
-                    living.heal(6.0F);
                     if (living instanceof net.minecraft.world.entity.player.Player player) {
                         int filled = ddraig.net.entropica.spell.fuel.SpellFuelService
                                 .restoreAllPlayerOrbisCellsToFull(player, EssenceType.LIGHTNING);

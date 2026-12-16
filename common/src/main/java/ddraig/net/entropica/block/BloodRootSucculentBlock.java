@@ -15,24 +15,38 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BloodRootSucculentBlock extends EntropicaFlowerBlock {
+    protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 12.0D, 14.0D);
 
     public BloodRootSucculentBlock(Properties properties) {
         super(properties);
     }
 
     @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE.move(state.getOffset(pos));
+    }
+
+    @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return super.mayPlaceOn(state, level, pos) || 
-               state.is(Blocks.RED_SAND) || 
-               state.is(Blocks.TERRACOTTA) || 
-               state.is(Blocks.NETHERRACK) || 
-               state.is(Blocks.CRIMSON_NYLIUM) || 
-               state.is(Blocks.SAND);
+        if (super.mayPlaceOn(state, level, pos)
+                || state.is(Blocks.RED_SAND)
+                || state.is(Blocks.TERRACOTTA)
+                || state.is(Blocks.NETHERRACK)
+                || state.is(Blocks.CRIMSON_NYLIUM)
+                || state.is(Blocks.SAND)
+                || EntropicaFloraGroundHelper.isEntropicaMineralSandOrClay(state)) {
+            return true;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        return "sanguine_stone".equals(path);
     }
 
     @Override
@@ -40,6 +54,9 @@ public class BloodRootSucculentBlock extends EntropicaFlowerBlock {
         super.stepOn(level, pos, state, entity);
         
         if (entity instanceof LivingEntity livingEntity && !level.isClientSide()) {
+            if (ddraig.net.entropica.item.biome49.SanguineHeartRootTalismanItem.tryWardSanguineHazard(livingEntity)) {
+                return;
+            }
             if (!livingEntity.isInvertedHealAndHarm()) {
                 // Stepping on succulent inflicts 1 life-drain damage to living entities
                 livingEntity.hurt(level.damageSources().magic(), 1.0F);

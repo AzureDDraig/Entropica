@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MistVeilMarshmallowBlock extends EntropicaFlowerBlock {
-    protected static final VoxelShape SHAPE = box(2.0, 0.0, 2.0, 14.0, 10.0, 14.0);
+    protected static final VoxelShape SHAPE = box(2.0D, 0.0D, 2.0D, 14.0D, 14.5D, 14.0D);
 
     public MistVeilMarshmallowBlock(Properties properties) {
         super(properties);
@@ -30,7 +30,7 @@ public class MistVeilMarshmallowBlock extends EntropicaFlowerBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.move(state.getOffset(pos));
     }
 
     @Override

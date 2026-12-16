@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:radiant_fields_brook",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 12,
+    "separation": 4,
+    "salt": 43054305
+  }
+}

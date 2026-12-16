@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/gale_bloom_dandelion"
-  }
+  "parent": "entropica:block/gale_bloom_dandelion"
 }

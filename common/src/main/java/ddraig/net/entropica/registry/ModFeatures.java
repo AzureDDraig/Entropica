@@ -1420,6 +1420,720 @@ public final class ModFeatures {
             FEATURES.register("aura_alpine_zephyr_flora_mosaic",
                     () -> new ddraig.net.entropica.worldgen.feature.biome35.ZephyrFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
 
+    // ==========================================
+    // BIOME 36: 3.36 COLD ABYSSAL CHASM (12 PURE-CUBE SUBTERRANEAN FEATURES — 0 BRICKS/LANTERNS)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_PETRIFIED_STONE_PINE_STAND =
+            FEATURES.register("cold_abyssal_chasm_petrified_stone_pine_stand",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.PetrifiedStonePineStandFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_SUBTERRANEAN_BARROW_PINE_COPSE =
+            FEATURES.register("cold_abyssal_chasm_subterranean_barrow_pine_copse",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.SubterraneanBarrowPineCopseFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_SUBTERRANEAN_LANTERN_CAP_DOME =
+            FEATURES.register("cold_abyssal_chasm_subterranean_lantern_cap_dome",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.SubterraneanLanternCapDomeFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_BIOLUMINESCENT_HADAL_TRENCH =
+            FEATURES.register("cold_abyssal_chasm_bioluminescent_hadal_trench",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.BioluminescentHadalTrenchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_FROZEN_CHASM_RIM_POOL =
+            FEATURES.register("cold_abyssal_chasm_frozen_chasm_rim_pool",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.FrozenChasmRimPoolFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_DRIPPING_FROST_SLATE_STALACTITE =
+            FEATURES.register("cold_abyssal_chasm_dripping_frost_slate_stalactite",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.DrippingFrostSlateStalactiteFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_DEEP_SEA_SLATE_CHASM_ARCH =
+            FEATURES.register("cold_abyssal_chasm_deep_sea_slate_chasm_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.DeepSeaSlateChasmArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_COLD_SEEP_BUBBLE_CHIMNEY =
+            FEATURES.register("cold_abyssal_chasm_cold_seep_bubble_chimney",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.ColdSeepBubbleChimneyFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_FALLEN_PETRIFIED_NURSE_LOG =
+            FEATURES.register("cold_abyssal_chasm_fallen_petrified_nurse_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.FallenPetrifiedNurseLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_GLACIAL_ICE_BISMUTH_SEAM =
+            FEATURES.register("cold_abyssal_chasm_glacial_ice_bismuth_seam",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.GlacialIceBismuthSeamFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_SPELUNKER_SLATE_GILL_CAIRN =
+            FEATURES.register("cold_abyssal_chasm_spelunker_slate_gill_cairn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.SpelunkerSlateGillCairnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> COLD_ABYSSAL_CHASM_FLORA_MOSAIC =
+            FEATURES.register("cold_abyssal_chasm_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome36.AbyssalChasmFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 37: 4.37 MOSSY MEADOW (12 PURE-CUBE PASTORAL FEATURES — 0 BRICKS/LANTERNS/STAIRS/SLABS/FENCES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_MOSS_ROOTED_OAK_CLUMP =
+            FEATURES.register("mossy_meadow_moss_rooted_oak_clump",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.MossRootedMeadowOakClumpFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_VERDANT_CANOPY_PARASOL =
+            FEATURES.register("mossy_meadow_verdant_canopy_parasol",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.VerdantCanopyParasolStandFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_SUNLIT_VITAE_MOSS_HUMMOCK =
+            FEATURES.register("mossy_meadow_sunlit_vitae_moss_hummock",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.SunlitVitaeMossHummockFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_SPRING_FED_BUTTERCUP_BROOK =
+            FEATURES.register("mossy_meadow_spring_fed_buttercup_brook",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.SpringFedButtercupBrookFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_MOSS_DRAPED_STONE_ERRATIC =
+            FEATURES.register("mossy_meadow_moss_draped_stone_erratic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.MossDrapedStoneErraticFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_OVERGROWN_FAIRY_RING_GLADE =
+            FEATURES.register("mossy_meadow_overgrown_fairy_ring_glade",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.OvergrownFairyRingGladeFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_MOSS_HOLLOW_FALLEN_NURSE_LOG =
+            FEATURES.register("mossy_meadow_moss_hollow_fallen_nurse_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.MossHollowFallenNurseLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_POLLEN_BREEZE_BEE_TREE_KNOLL =
+            FEATURES.register("mossy_meadow_pollen_breeze_bee_tree_knoll",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.PollenBreezeBeeTreeKnollFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_SUNKEN_DEW_POND_LILY_HOLLOW =
+            FEATURES.register("mossy_meadow_sunken_dew_pond_lily_hollow",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.SunkenDewPondLilyHollowFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_VITAE_SPRING_STONE_SEEP =
+            FEATURES.register("mossy_meadow_vitae_spring_stone_seep",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.VitaeSpringStoneSeepFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_PASTORAL_DRY_STONE_CAIRN =
+            FEATURES.register("mossy_meadow_pastoral_dry_stone_cairn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.PastoralDryStoneFieldCairnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> MOSSY_MEADOW_FLORA_MOSAIC =
+            FEATURES.register("mossy_meadow_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome37.MossyMeadowFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 38: 4.38 WHISPERING GROVE (12 PURE-CUBE WOODLAND FEATURES — 0 BRICKS/LANTERNS/STAIRS/SLABS/FENCES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_BANYAN_CYPRESS_CANOPY =
+            FEATURES.register("whispering_grove_banyan_cypress_canopy",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.BanyanCypressCanopyFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_LANTERN_PARASOL_DUO =
+            FEATURES.register("whispering_grove_lantern_parasol_duo",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.LanternCapParasolDuoFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_MIRROR_SPRING_CENOTE =
+            FEATURES.register("whispering_grove_mirror_spring_cenote",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.MirrorSpringCenoteFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_WHISPERING_MOSS_HUMMOCK =
+            FEATURES.register("whispering_grove_whispering_moss_hummock",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.WhisperingMossHummockFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_MEANDERING_HUSH_RILL =
+            FEATURES.register("whispering_grove_meandering_hush_rill",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.MeanderingHushRillBrookFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_HOLLOW_CYPRESS_NURSE_LOG =
+            FEATURES.register("whispering_grove_hollow_cypress_nurse_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.HollowFallenCypressNurseLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_BUTTRESSED_BANYAN_ARCH =
+            FEATURES.register("whispering_grove_buttressed_banyan_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.ButtressedBanyanRootArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_MOSS_MANTLED_TUFF_ERRATIC =
+            FEATURES.register("whispering_grove_moss_mantled_tuff_erratic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.MossMantledTuffErraticFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_LANTERN_CAP_FAIRY_RING =
+            FEATURES.register("whispering_grove_lantern_cap_fairy_ring",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.LanternCapFairyRingGladeFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_BUBBLING_COLD_SPRING_SEEP =
+            FEATURES.register("whispering_grove_bubbling_cold_spring_seep",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.BubblingColdSpringSeepFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_WOODLAND_ROOT_CAIRN =
+            FEATURES.register("whispering_grove_woodland_root_cairn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.WoodlandRootStoneCairnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> WHISPERING_GROVE_FLORA_MOSAIC =
+            FEATURES.register("whispering_grove_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome38.WhisperingGroveFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 39: 4.39 STATIC STEPPE (11 PURE-CUBE STEPPE FEATURES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_SPLIT_FULGURITE_PINE_CLUMP =
+            FEATURES.register("static_steppe_split_fulgurite_pine_clump",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.SplitFulguritePineClumpFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_ZEPHYR_ASH_STAND =
+            FEATURES.register("static_steppe_zephyr_ash_stand",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.SteppeZephyrAshStandFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_VITRIFIED_FULGURITE_CRATER =
+            FEATURES.register("static_steppe_vitrified_fulgurite_crater",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.VitrifiedFulguriteCraterFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_MAGNETIC_IRON_SAND_BLOWOUT =
+            FEATURES.register("static_steppe_magnetic_iron_sand_blowout",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.MagneticIronSandBlowoutFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_LODESTONE_TOR =
+            FEATURES.register("static_steppe_lodestone_tor",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.LodestoneSteppeTorFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_FULGURITE_GLASS_SPINE =
+            FEATURES.register("static_steppe_fulgurite_glass_spine",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.FulguriteGlassSpineDikeFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_WATERING_HOLE =
+            FEATURES.register("static_steppe_watering_hole",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.SteppeWateringHoleFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_FALLEN_ASH_LOG =
+            FEATURES.register("static_steppe_fallen_ash_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.FallenSteppeAshLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_GALVANIC_HUMMOCK =
+            FEATURES.register("static_steppe_galvanic_hummock",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.GalvanicSteppeHummockFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_WAYFINDER_CAIRN =
+            FEATURES.register("static_steppe_wayfinder_cairn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.SteppeWayfinderCairnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STATIC_STEPPE_FLORA_MOSAIC =
+            FEATURES.register("static_steppe_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome39.StaticSteppeFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 40: 4.40 BLIGHTED ORCHARD (PURE-CUBE ORCHARD FEATURES — 0 NECROTIC SOIL, 0 MATERIA-ECHO WOOD)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_ECHO_HAWTHORN =
+            FEATURES.register("blighted_orchard_echo_hawthorn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.EchoBearingOrchardHawthornFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_ESPALIER_ROW =
+            FEATURES.register("blighted_orchard_espalier_row",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.OrchardEspalierTerraceRowFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_HOLLOW_STUMP =
+            FEATURES.register("blighted_orchard_hollow_stump",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.HollowBlightThornStumpFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_FALLEN_NURSE_LOG =
+            FEATURES.register("blighted_orchard_fallen_nurse_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.FallenBlightThornNurseLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_ROTTEN_PEAT_TARN =
+            FEATURES.register("blighted_orchard_rotten_peat_tarn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.SunkenRottenPeatTarnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_MULCH_HUMMOCK =
+            FEATURES.register("blighted_orchard_mulch_hummock",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.BlightedBarkMulchHummockFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_BOUNDARY_WALL =
+            FEATURES.register("blighted_orchard_boundary_wall",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.TumbledOrchardBoundaryWallFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_BRAMBLE_RING =
+            FEATURES.register("blighted_orchard_bramble_ring",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.ThornedBrambleHeatherRingFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BLIGHTED_ORCHARD_FLORA_MOSAIC =
+            FEATURES.register("blighted_orchard_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome40.BlightedOrchardFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 41: 4.41 BARROW HEATH (PURE-CUBE MOORLAND & MEGALITH FEATURES — 0 BRICKS, 0 CHECKERBOARDS)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_TUMULUS_HUMMOCK =
+            FEATURES.register("barrow_heath_tumulus_hummock",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.BarrowTumulusHummockFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_STANDING_MENHIR =
+            FEATURES.register("barrow_heath_standing_menhir",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.BarrowStandingMenhirFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_FALLEN_YEW_LOG =
+            FEATURES.register("barrow_heath_fallen_yew_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.FallenSepulcherYewLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_SUNKEN_DEW_TARN =
+            FEATURES.register("barrow_heath_sunken_dew_tarn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.SunkenBarrowDewTarnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_CAIRN_WAYMARKER =
+            FEATURES.register("barrow_heath_cairn_waymarker",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.MossyHeathCairnWaymarkerFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_KERB_WALL =
+            FEATURES.register("barrow_heath_kerb_wall",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.TumbledHeathKerbWallFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_YEW_ROOT_CRADLE =
+            FEATURES.register("barrow_heath_yew_root_cradle",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.HollowYewRootGraveCradleFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> BARROW_HEATH_FLORA_MOSAIC =
+            FEATURES.register("barrow_heath_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome41.BarrowHeathFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 42: 4.42 VOID-TOUCHED GRASSLANDS (PURE-CUBE PRAIRIE & FLOATING SOD FEATURES — 0 BRICKS, 0 CHECKERBOARDS)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_FLOATING_SOD_ISLET =
+            FEATURES.register("void_touched_grasslands_floating_sod_islet",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.LevitatingCloverSodIsletFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_TILTED_VOID_MENHIR =
+            FEATURES.register("void_touched_grasslands_tilted_void_menhir",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.TiltedVoidRootMenhirFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_HOVERING_BOULDER_CLUSTER =
+            FEATURES.register("void_touched_grasslands_hovering_boulder_cluster",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.HoveringErraticBoulderClusterFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_SUNKEN_NULL_DEW_TARN =
+            FEATURES.register("void_touched_grasslands_sunken_null_dew_tarn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.SunkenNullDewPrairieTarnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_FALLEN_EBONY_LOG =
+            FEATURES.register("void_touched_grasslands_fallen_ebony_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.FallenHollowEclipseEbonyLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_NATURAL_PHASE_ARCH =
+            FEATURES.register("void_touched_grasslands_natural_phase_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.NaturalVoidStoneRootArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_SHEPHERD_WAYMARKER =
+            FEATURES.register("void_touched_grasslands_shepherd_waymarker",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.PrairieWaymarkerCairnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_CRYSTAL_PRAIRIE_GEODE =
+            FEATURES.register("void_touched_grasslands_crystal_prairie_geode",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.SplitVoidCrystalPrairieOutcropFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> VOID_TOUCHED_GRASSLANDS_FLORA_MOSAIC =
+            FEATURES.register("void_touched_grasslands_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome42.VoidTouchedGrasslandsFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 43: 4.43 RADIANT FIELDS (PURE-CUBE MEADOW & SPRING FEATURES — 0 BRICKS, 0 CHECKERBOARDS, 0 UNIQUE FLUIDS)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_TERRACED_SPRING_POOL =
+            FEATURES.register("radiant_fields_terraced_spring_pool",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.TerracedSpringPoolFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_AUREATE_CALCITE_SPIRE =
+            FEATURES.register("radiant_fields_aureate_calcite_spire",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.AureateCalciteSpireFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_SUN_WARMED_BOULDER =
+            FEATURES.register("radiant_fields_sun_warmed_boulder",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.SunWarmedBoulderClusterFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_FALLEN_BLOSSOM_PEAR_LOG =
+            FEATURES.register("radiant_fields_fallen_blossom_pear_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.FallenBlossomPearLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_NATURAL_SPRING_ARCH =
+            FEATURES.register("radiant_fields_natural_spring_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.NaturalSpringStoneArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_SUN_DIAL_MENHIR =
+            FEATURES.register("radiant_fields_sun_dial_menhir",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.SunDialMenhirFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_BEE_KNOLL_MEADOW_MOUND =
+            FEATURES.register("radiant_fields_bee_knoll_meadow_mound",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.BeeKnollMeadowMoundFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_AUREATE_CRYSTAL_GEODE =
+            FEATURES.register("radiant_fields_aureate_crystal_geode",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.AureateCrystalGeodeOutcropFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> RADIANT_FIELDS_FLORA_MOSAIC =
+            FEATURES.register("radiant_fields_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome43.RadiantFieldsFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // GLOBAL OVERWORLD SUBTERRANEAN DEEP-MOSS & COLOR-MATCHED MUSHROOM TREE GROTTO
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SUBTERRANEAN_DEEP_MOSS_GROTTO =
+            FEATURES.register("subterranean_deep_moss_grotto",
+                    () -> new ddraig.net.entropica.worldgen.feature.SubterraneanDeepMossGrottoFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 44: 4.44 STORM-SWEPT PLAINS (12 PURE-CUBE PRAIRIE & SUPERCELL FEATURES — 0 BRICKS, 0 TILES, STRICT GROUND TREES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_WIND_BENT_OAK =
+            FEATURES.register("storm_swept_plains_wind_bent_oak",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsWindBentOakFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_ZEPHYR_ASH_COPSE =
+            FEATURES.register("storm_swept_plains_zephyr_ash_copse",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsZephyrAshCopseFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_LIGHTNING_CRATER =
+            FEATURES.register("storm_swept_plains_lightning_crater",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsLightningSplitPineCraterFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_RAIN_TARN =
+            FEATURES.register("storm_swept_plains_rain_tarn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsRainSwollenTarnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_BLUFF_OUTCROP =
+            FEATURES.register("storm_swept_plains_bluff_outcrop",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsOvergrownBluffOutcropFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_FALLEN_GALE_LOG =
+            FEATURES.register("storm_swept_plains_fallen_gale_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsFallenGaleLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_UPDRAFT_VENT =
+            FEATURES.register("storm_swept_plains_updraft_vent",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsUpdraftBluffVentFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_FULGURITE_SPINE =
+            FEATURES.register("storm_swept_plains_fulgurite_spine",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsFulguriteGlassSpineFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_BOULDER_KNOLL =
+            FEATURES.register("storm_swept_plains_boulder_knoll",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsOvergrownBoulderKnollFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_FULGURITE_GRAVEL_BAR =
+            FEATURES.register("storm_swept_plains_fulgurite_gravel_bar",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsFulguriteGravelVeinFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_WIND_CAIRN =
+            FEATURES.register("storm_swept_plains_wind_cairn",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsShepherdWindCairnFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> STORM_SWEPT_PLAINS_FLORA_MOSAIC =
+            FEATURES.register("storm_swept_plains_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome44.StormPlainsFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 45: 4.45 SPORE ORCHARD (12 NATURAL FEATURES + RESKINNED JIGSAW BROOK FEATURE — 0 BRICKS, STRICT GROUND TREES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_MYCELIAL_BROOK =
+            FEATURES.register("spore_orchard_mycelial_brook",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardJigsawBrookFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_GNARLED_SPORE_OAK =
+            FEATURES.register("spore_orchard_gnarled_spore_oak",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardGnarledSporeOakFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_VERDANT_PARASOL =
+            FEATURES.register("spore_orchard_verdant_parasol",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardVerdantParasolFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_TWIN_COPSE =
+            FEATURES.register("spore_orchard_twin_copse",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardTwinCopseFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_FALLEN_NURSE_LOG =
+            FEATURES.register("spore_orchard_fallen_nurse_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardFallenNurseLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_MUD_SOW_WALLOW =
+            FEATURES.register("spore_orchard_mud_sow_wallow",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardMudSowWallowFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_FAIRY_RING =
+            FEATURES.register("spore_orchard_fairy_ring",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardFairyRingFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_OVERGROWN_KNOLL =
+            FEATURES.register("spore_orchard_overgrown_knoll",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardOvergrownKnollFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_LOAM_HUMMOCK =
+            FEATURES.register("spore_orchard_loam_hummock",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardLoamHummockFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_MOSSY_BOULDER =
+            FEATURES.register("spore_orchard_mossy_boulder",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardMossyBoulderFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_ROOT_ARCH =
+            FEATURES.register("spore_orchard_root_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardRootArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SPORE_ORCHARD_FLORA_MOSAIC =
+            FEATURES.register("spore_orchard_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome45.SporeOrchardFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 46: 4.46 SHIMMERING GLADE (12 NATURAL FEATURES + RESKINNED JIGSAW BROOK FEATURE — 0 BRICKS, STRICT GROUND TREES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_FATA_MORGANA_BROOK =
+            FEATURES.register("shimmering_glade_fata_morgana_brook",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeJigsawBrookFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_GOLDEN_BIRCH =
+            FEATURES.register("shimmering_glade_golden_birch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeGoldenBirchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_AUREATE_COPSE =
+            FEATURES.register("shimmering_glade_aureate_copse",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeAureateBirchCopseFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_MIRROR_BASIN =
+            FEATURES.register("shimmering_glade_mirror_basin",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeMirrorBasinFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_FALLEN_BIRCH_LOG =
+            FEATURES.register("shimmering_glade_fallen_birch_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeFallenBirchLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_GLASS_SAND_BAR =
+            FEATURES.register("shimmering_glade_glass_sand_bar",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeGlassSandBarFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_VITREOUS_OUTCROP =
+            FEATURES.register("shimmering_glade_vitreous_outcrop",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeVitreousPrismOutcropFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_GLOWBERRY_ARCH =
+            FEATURES.register("shimmering_glade_glowberry_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeGlowberryArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_CALCITE_KNOLL =
+            FEATURES.register("shimmering_glade_calcite_knoll",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeOvergrownCalciteKnollFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_BLOSSOM_RING =
+            FEATURES.register("shimmering_glade_blossom_ring",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeFairyBlossomRingFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_MOSSY_BOULDER =
+            FEATURES.register("shimmering_glade_mossy_boulder",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeMossyBoulderFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> SHIMMERING_GLADE_FLORA_MOSAIC =
+            FEATURES.register("shimmering_glade_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome46.ShimmeringGladeFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 47: 4.47 AMBER GLADE (12 NATURAL FEATURES + RESKINNED JIGSAW BROOK FEATURE — 0 BRICKS, STRICT GROUND TREES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_WARM_AMBER_BROOK =
+            FEATURES.register("amber_glade_warm_amber_brook",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeJigsawBrookFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_WEEPING_AMBER_OAK =
+            FEATURES.register("amber_glade_weeping_amber_oak",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeWeepingAmberOakFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_AUREATE_OAK_COPSE =
+            FEATURES.register("amber_glade_aureate_oak_copse",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeAureateOakCopseFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_THERMAL_SPRING_POOL =
+            FEATURES.register("amber_glade_thermal_spring_pool",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeThermalSpringPoolFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_FALLEN_AMBER_NURSE_LOG =
+            FEATURES.register("amber_glade_fallen_amber_nurse_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeFallenAmberNurseLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_SPRING_TRAVERTINE_SHELF =
+            FEATURES.register("amber_glade_spring_travertine_shelf",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeSpringTravertineShelfFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_MOSSY_ROOT_ARCH =
+            FEATURES.register("amber_glade_mossy_root_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeMossyRootArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_RESIN_SEEP_STUMP =
+            FEATURES.register("amber_glade_resin_seep_stump",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeResinSeepStumpFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_OVERGROWN_BOULDER =
+            FEATURES.register("amber_glade_overgrown_boulder",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeOvergrownBoulderFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_NECTAR_FAIRY_RING =
+            FEATURES.register("amber_glade_nectar_fairy_ring",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeNectarFairyRingFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_VITAE_MOSS_CARPET =
+            FEATURES.register("amber_glade_vitae_moss_carpet",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeVitaeMossCarpetFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> AMBER_GLADE_FLORA_MOSAIC =
+            FEATURES.register("amber_glade_flora_mosaic",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome47.AmberGladeFloraMosaicFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 48: 4.48 DUST-SILT HEATH (12 BARREN-HEATH NATURAL FEATURES — 0 BRICKS, SOLID-BACKED SILT, STRICT GROUND TREES)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_SILT_BLOWOUT_HOLLOW =
+            FEATURES.register("dust_silt_heath_silt_blowout_hollow",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathSiltBlowoutHollowFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_STUNTED_SPRUCE_CLUMP =
+            FEATURES.register("dust_silt_heath_stunted_spruce_clump",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathStuntedSpruceClumpFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_SOLITARY_WIND_PINE =
+            FEATURES.register("dust_silt_heath_solitary_wind_pine",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathSolitaryWindPineFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_LOESS_YARDANG_RIDGE =
+            FEATURES.register("dust_silt_heath_loess_yardang_ridge",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathLoessYardangRidgeFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_GRIT_DRIFT_STREAK =
+            FEATURES.register("dust_silt_heath_grit_drift_streak",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathGritDriftStreakFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_SCOURED_ROCK_TOR =
+            FEATURES.register("dust_silt_heath_scoured_rock_tor",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathScouredRockTorFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_GRAVEL_SCREE_PAN =
+            FEATURES.register("dust_silt_heath_gravel_scree_pan",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathGravelScreePanFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_DEADFALL_SNAG =
+            FEATURES.register("dust_silt_heath_deadfall_snag",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathDeadfallSnagFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_ERRATIC_BOULDER =
+            FEATURES.register("dust_silt_heath_erratic_boulder",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathErraticBoulderFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_BADGER_SILT_BURROW =
+            FEATURES.register("dust_silt_heath_badger_silt_burrow",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathBadgerSiltBurrowFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_DUST_SCRUB_DRIFT =
+            FEATURES.register("dust_silt_heath_dust_scrub_drift",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathDustScrubDriftFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> DUST_SILT_HEATH_SEDGE_FLORA_SCATTER =
+            FEATURES.register("dust_silt_heath_sedge_flora_scatter",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome48.DustSiltHeathSedgeFloraScatterFeature(NoneFeatureConfiguration.CODEC));
+
+    // ==========================================
+    // BIOME 49: 4.49 CRIMSON ORCHARD (12 GROUND-ONLY NATURAL FEATURES + RESKINNED JIGSAW SANGUINE GORGE BROOK)
+    // ==========================================
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_SANGUINE_GORGE_BROOK =
+            FEATURES.register("crimson_orchard_sanguine_gorge_brook",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardSanguineGorgeBrookFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_GREAT_BLOOD_OAK =
+            FEATURES.register("crimson_orchard_great_blood_oak",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardGreatBloodOakFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_IRON_OAK_COPSE =
+            FEATURES.register("crimson_orchard_iron_oak_copse",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardIronOakCopseFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_SANGUINE_WELL_POOL =
+            FEATURES.register("crimson_orchard_sanguine_well_pool",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardSanguineWellPoolFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_RED_ALGAE_BOULDER =
+            FEATURES.register("crimson_orchard_red_algae_boulder",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardRedAlgaeBoulderFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_RED_CLAY_GORGE_SHELF =
+            FEATURES.register("crimson_orchard_red_clay_gorge_shelf",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardRedClayGorgeShelfFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_FALLEN_BLOOD_OAK_LOG =
+            FEATURES.register("crimson_orchard_fallen_blood_oak_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardFallenBloodOakLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_BONE_ROOT_ERUPTION =
+            FEATURES.register("crimson_orchard_bone_root_eruption",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardBoneRootEruptionFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_SANGUINE_ROOT_ARCH =
+            FEATURES.register("crimson_orchard_sanguine_root_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardSanguineRootArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_CRIMSON_MOSS_KNOLL =
+            FEATURES.register("crimson_orchard_crimson_moss_knoll",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardCrimsonMossKnollFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_SUCCULENT_CLAY_MAT =
+            FEATURES.register("crimson_orchard_succulent_clay_mat",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardSucculentClayMatFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> CRIMSON_ORCHARD_FLORA_SCATTER =
+            FEATURES.register("crimson_orchard_flora_scatter",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome49.CrimsonOrchardFloraScatterFeature(NoneFeatureConfiguration.CODEC));
+
+    // --- Biome #50: 4.50 Astral Grove (12 Ground-Only Features + Modular Jigsaw Rivers & Terraces, 0 Natural Astral Mirrors!) ---
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_STARLIGHT_JIGSAW_RIVER =
+            FEATURES.register("astral_grove_starlight_jigsaw_river",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveJigsawRiverFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_JIGSAW_STARLIGHT_TERRACE =
+            FEATURES.register("astral_grove_jigsaw_starlight_terrace",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveJigsawStarlightTerraceFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_NEBULA_DOME_WILLOW =
+            FEATURES.register("astral_grove_nebula_dome_willow",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveNebulaDomeWillowFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_HELIX_CONSTELLATION_TREE =
+            FEATURES.register("astral_grove_helix_constellation_tree",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveHelixConstellationTreeFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_METEORITE_CRASH_CANYON =
+            FEATURES.register("astral_grove_meteorite_crash_canyon",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveMeteoriteCrashCanyonFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_LARGE_MARBLE_BOULDER =
+            FEATURES.register("astral_grove_large_marble_boulder",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveLargeMarbleBoulderFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_GIANT_HOLLOW_NURSE_LOG =
+            FEATURES.register("astral_grove_giant_hollow_nurse_log",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveGiantHollowNurseLogFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_STARDUST_SPIKE_CLUSTER =
+            FEATURES.register("astral_grove_stardust_spike_cluster",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveStardustSpikeClusterFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_CELESTIAL_ROOT_ARCH =
+            FEATURES.register("astral_grove_celestial_root_arch",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveCelestialRootArchFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_CONSTELLATION_LEY_RING =
+            FEATURES.register("astral_grove_constellation_ley_ring",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveConstellationLeyRingFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_AURORAL_MOSS_MAT =
+            FEATURES.register("astral_grove_auroral_moss_mat",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveAuroralMossMatFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final RegistrySupplier<Feature<NoneFeatureConfiguration>> ASTRAL_GROVE_FLORA_SCATTER =
+            FEATURES.register("astral_grove_flora_scatter",
+                    () -> new ddraig.net.entropica.worldgen.feature.biome50.AstralGroveFloraScatterFeature(NoneFeatureConfiguration.CODEC));
+
     private ModFeatures() {}
 
     public static void register() {

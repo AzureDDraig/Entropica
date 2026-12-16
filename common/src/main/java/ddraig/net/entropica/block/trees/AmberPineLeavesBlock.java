@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Remains stable across wide twin-crown canopies without unexpected decay and gently sheds
  * dark pine needles and warm resin motes into the air below.
  */
-public class AmberPineLeavesBlock extends Block {
+public class AmberPineLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<AmberPineLeavesBlock> CODEC = simpleCodec(AmberPineLeavesBlock::new);
 
     public AmberPineLeavesBlock(Properties properties) {

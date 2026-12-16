@@ -72,6 +72,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -162,6 +163,7 @@ public class SpellEidolonEntity extends PathfinderMob {
     private boolean shortLivedIllusion = false;
     @Nullable
     private Vec3 illusionRunVelocity = null;
+    private final Map<UUID, Long> decoyContactShockCooldowns = new HashMap<>();
 
     // Client stride interpolation for EidolicShadowModel
     public float walkDistAnim = 0.0F;
@@ -976,18 +978,27 @@ public class SpellEidolonEntity extends PathfinderMob {
                             lvl.sendParticles(ParticleTypes.ELECTRIC_SPARK, z.center.x, z.center.y + 0.18D, z.center.z,
                                     5, 0.35D, 0.10D, 0.35D, 0.05D);
                             LivingEntity sum = z.resolveCaster(lvl);
-                            for (LivingEntity foe : lvl.getEntitiesOfClass(LivingEntity.class,
-                                    new AABB(z.center.x - 1.35D, z.center.y - 0.5D, z.center.z - 1.35D,
-                                            z.center.x + 1.35D, z.center.y + 1.6D, z.center.z + 1.35D))) {
-                                if (!foe.isAlive() || foe == sum || foe instanceof SpellEidolonEntity
-                                        || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, sum, true)) {
-                                    continue;
+                            if (SpellEidolonEntity.this.spell == null || !SpellEidolonEntity.this.spell.prefix().enforcesZeroEntityHarm()) {
+                                for (LivingEntity victim : lvl.getEntitiesOfClass(LivingEntity.class,
+                                        new AABB(z.center.x - 1.35D, z.center.y - 0.5D, z.center.z - 1.35D,
+                                                z.center.x + 1.35D, z.center.y + 1.6D, z.center.z + 1.35D))) {
+                                    if (!victim.isAlive()
+                                            || victim == SpellEidolonEntity.this
+                                            || victim == sum
+                                            || SpellEidolonEntity.this.isFriendlyTo(victim)
+                                            || (victim instanceof SpellEidolonEntity otherEid
+                                                    && (otherEid == SpellEidolonEntity.this
+                                                        || SpellEidolonEntity.this.isFriendlyTo(otherEid)
+                                                        || (sum != null && (otherEid.isOwnedBy(sum) || otherEid.isFriendlyTo(sum)))))
+                                            || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(victim, sum, true)) {
+                                        continue;
+                                    }
+                                    SpellCombatReactionEngine.hurtWithLightningMateriaAdvantage(
+                                            lvl, victim, sum, 1.8F + tier * 0.50F, false, false
+                                    );
+                                    victim.addEffect(new MobEffectInstance(
+                                            BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), 10, 0));
                                 }
-                                SpellCombatReactionEngine.hurtWithLightningMateriaAdvantage(
-                                        lvl, foe, sum, 1.8F + tier * 0.50F, false, false
-                                );
-                                foe.addEffect(new MobEffectInstance(
-                                        BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), 8, 0));
                             }
                         }
                         return el < z.maxDurationTicks;
@@ -1786,11 +1797,9 @@ public class SpellEidolonEntity extends PathfinderMob {
                     SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(
                             level, target, owner != null ? owner : this, 2.6F + tier * 0.80F, false, false, true
                     );
-                    SpellCombatReactionEngine.applyPercentageArmorShred(target, level, 0.0D, 0.30D, 60L);
                     int freezeGain = SpellLingeringZoneManager.isEntityWetOrSoaked(target) ? 120 : 45;
                     target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 80, target.getTicksFrozen() + freezeGain));
                     SpellCombatReactionEngine.applyTimedMovementSpeedSap(target, level, 0.45D, 50L);
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 2));
                 } else {
                     SpellCombatReactionEngine.hurtWithFrozenMateriaAdvantage(
                             level, target, owner != null ? owner : this, 2.4F + tier * 0.75F, false, true
@@ -1933,7 +1942,10 @@ public class SpellEidolonEntity extends PathfinderMob {
                 SpellCombatReactionEngine.hurtWithStormMateriaAdvantage(
                         level, target, owner != null ? owner : this, 2.5F + tier * 0.72F, false, true
                 );
-                target.clearFire();
+                if (level.getGameTime() > ddraig.net.entropica.util.EntityHelper.getPersistentData(target)
+                        .getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                    target.clearFire();
+                }
                 SpellLingeringZoneManager.applySoaked(target, 180);
                 if (!SpellCombatReactionEngine.isBossEntity(level, target)) {
                     SpellExecutionEngine.applySyncedMotion(target, new Vec3(dir.x * 1.15D, 0.42D, dir.z * 1.15D));
@@ -2832,10 +2844,12 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                 }
             } else if (mat == EssenceType.GLACIAL && this.ageTicks % 20 == 0) {
-                // Glacial Cryo-Sentry radiates a 4-block chilling field!
+                // Glacial Cryo-Pylon Sentry radiates a 4-block passive chilling frost-vapor aura (exact 30% slow, no potion stacking)!
                 for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0D))) {
                     if (foe == this || foe == owner || !foe.isAlive() || this.isFriendlyTo(foe) || !(foe instanceof Monster)) continue;
-                    foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, true, true));
+                    if (this.distanceToSqr(foe) > 16.0D) continue;
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, true)) continue;
+                    SpellCombatReactionEngine.applyTimedMovementSpeedSap(foe, level, 0.30D, 30L);
                     foe.setTicksFrozen(Math.min(foe.getTicksRequiredToFreeze() + 40, foe.getTicksFrozen() + 30));
                 }
                 level.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(0.8D), this.getZ(), 6, 1.8D, 0.4D, 1.8D, 0.01D);
@@ -2861,9 +2875,11 @@ public class SpellEidolonEntity extends PathfinderMob {
                 }
                 if (mat == EssenceType.OVERGROWTH) {
                     level.sendParticles(
-                            TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), 0x2CE668, 28, 1.0F, 0.06F),
+                            TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), 0x1A5923, 28, 1.0F, 0.06F),
                             this.getX(), this.getY(0.9D), this.getZ(), 10, 2.4D, 0.45D, 2.4D, 0.02D
                     );
+                    level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR,
+                            this.getX(), this.getY(0.95D), this.getZ(), 6, 2.2D, 0.45D, 2.2D, 0.02D);
                 } else {
                     ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastArcaneSeal(
                             level, this.position().add(0.0D, 0.05D, 0.0D), 5.5D, EssenceType.SPORE, EssenceType.AIR, 28, tier
@@ -4230,16 +4246,24 @@ public class SpellEidolonEntity extends PathfinderMob {
                     this.getX(), this.getY(1.05D), this.getZ(), 3, 0.36D, 0.45D, 0.36D, 0.015D);
         }
 
-        // Lightning Volt-Spark Decoy shocks any hostile entity that attempts to pass through / touch it!
+        // Lightning Volt-Spark Decoy shocks any entity that attempts to pass through or touch its body!
         if (mutated && mat == EssenceType.LIGHTNING) {
             if (this.ageTicks % 5 == 0) {
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.95D), this.getZ(),
                         4, 0.35D, 0.55D, 0.35D, 0.08D);
             }
-            if (this.ageTicks % 8 == 0) {
-                int sTier = this.spell.getEffectiveTier();
-                for (LivingEntity touching : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.95D))) {
+            if (this.spell == null || !this.spell.prefix().enforcesZeroEntityHarm()) {
+                long now = level.getGameTime();
+                if (this.ageTicks % 40 == 0 && !this.decoyContactShockCooldowns.isEmpty()) {
+                    this.decoyContactShockCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
+                }
+                int sTier = this.spell != null ? this.spell.getEffectiveTier() : 1;
+                boolean wardSafe = this.spell == null || this.spell.hasWardFriendlyFireSafeguard();
+                for (LivingEntity touching : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.20D))) {
                     if (touching == this || touching == owner || !touching.isAlive() || this.isFriendlyTo(touching)) continue;
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(touching, owner, wardSafe)) continue;
+                    if (now < this.decoyContactShockCooldowns.getOrDefault(touching.getUUID(), 0L)) continue;
+                    this.decoyContactShockCooldowns.put(touching.getUUID(), now + 12L);
                     SpellCombatReactionEngine.hurtWithLightningMateriaAdvantage(
                             level, touching, owner != null ? owner : this, 2.2F + sTier * 0.55F, false, true
                     );
@@ -4294,8 +4318,8 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                     return true;
                 }
-                case NETHER, MAGMA -> {
-                    // Section 6.7 Blazing Wicker Effigy & Section 6.14 Caldera Nova Effigy: burns attackers who strike it!
+                case NETHER -> {
+                    // Section 6.7 Blazing Wicker Effigy: burns attackers who strike it!
                     Entity atkEnt = directAttacker != null ? directAttacker : source.getEntity();
                     if (atkEnt instanceof LivingEntity attacker && attacker != this && !this.isFriendlyTo(attacker)) {
                         attacker.igniteForSeconds(5);
@@ -4303,21 +4327,15 @@ public class SpellEidolonEntity extends PathfinderMob {
                                 SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL, level.getGameTime() + 100L
                         );
                         if (!source.is(DamageTypeTags.IS_PROJECTILE)) {
-                            if (mat == EssenceType.MAGMA) {
-                                SpellCombatReactionEngine.hurtWithMagmaMateriaAdvantage(
-                                        level, attacker, owner != null ? owner : this, 2.2F + this.spell.getEffectiveTier() * 0.50F, false, true
-                                );
-                            } else {
-                                SpellCombatReactionEngine.hurtWithNetherMateriaAdvantage(
-                                        level, attacker, owner != null ? owner : this, 2.0F + this.spell.getEffectiveTier() * 0.45F, true
-                                );
-                            }
+                            SpellCombatReactionEngine.hurtWithNetherMateriaAdvantage(
+                                    level, attacker, owner != null ? owner : this, 2.0F + this.spell.getEffectiveTier() * 0.45F, true
+                            );
                         }
                         ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastProjectileImpact(
                                 level, this.position().add(0.0D, 0.9D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D),
                                 mat, null, 1.35F, this.spell.getEffectiveTier()
                         );
-                        level.sendParticles(mat == EssenceType.MAGMA ? ParticleTypes.LAVA : ParticleTypes.FLAME,
+                        level.sendParticles(ParticleTypes.FLAME,
                                 attacker.getX(), attacker.getY(0.7D), attacker.getZ(),
                                 14, 0.3D, 0.3D, 0.3D, 0.05D);
                     }
@@ -4336,12 +4354,12 @@ public class SpellEidolonEntity extends PathfinderMob {
                     if (directAttacker instanceof LivingEntity attacker) {
                         if (mat == EssenceType.FROZEN) {
                             SpellCombatReactionEngine.applyTimedMovementSpeedSap(attacker, level, 0.45D, 50L);
+                        } else if (mat == EssenceType.GLACIAL) {
+                            attacker.setTicksFrozen(attacker.getTicksFrozen() + 60);
+                            SpellCombatReactionEngine.applyTimedMovementSpeedSap(attacker, level, 0.40D, 50L);
                         } else {
                             attacker.setTicksFrozen(attacker.getTicksFrozen() + 60);
                             attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 2));
-                            if (mat == EssenceType.GLACIAL) {
-                                SpellCombatReactionEngine.applyTimedMovementSpeedSap(attacker, level, 0.40D, 50L);
-                            }
                         }
                     }
                 }
@@ -4373,10 +4391,24 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                 }
                 case LIGHTNING -> {
-                    if (directAttacker instanceof LivingEntity attacker && !source.is(DamageTypeTags.IS_PROJECTILE)) {
-                        attacker.hurtServer(level, level.damageSources().lightningBolt(), 2.5F);
-                        attacker.addEffect(new MobEffectInstance(
-                                BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), 15, 0));
+                    boolean wardSafe = this.spell == null || this.spell.hasWardFriendlyFireSafeguard();
+                    if (directAttacker instanceof LivingEntity attacker
+                            && attacker != this
+                            && attacker != owner
+                            && !this.isFriendlyTo(attacker)
+                            && !source.is(DamageTypeTags.IS_PROJECTILE)
+                            && (this.spell == null || !this.spell.prefix().enforcesZeroEntityHarm())
+                            && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(attacker, owner, wardSafe))) {
+                        long now = level.getGameTime();
+                        if (now >= this.decoyContactShockCooldowns.getOrDefault(attacker.getUUID(), 0L)) {
+                            this.decoyContactShockCooldowns.put(attacker.getUUID(), now + 12L);
+                            int sTier = this.spell != null ? this.spell.getEffectiveTier() : 1;
+                            SpellCombatReactionEngine.hurtWithLightningMateriaAdvantage(
+                                    level, attacker, owner != null ? owner : this, 2.5F + sTier * 0.45F, false, true
+                            );
+                            attacker.addEffect(new MobEffectInstance(
+                                    BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), 14, 0));
+                        }
                     }
                 }
                 case AMBER -> {
@@ -4609,6 +4641,9 @@ public class SpellEidolonEntity extends PathfinderMob {
     }
 
     public static double resolveCanonicalDeathBurstRadius(EssenceType mat) {
+        if (mat == EssenceType.LIGHTNING) {
+            return 4.5D;
+        }
         return ddraig.net.entropica.spell.engine.SpellEidolonSpecs.resolveCanonicalDeathBurstRadius(mat);
     }
 
@@ -4678,6 +4713,56 @@ public class SpellEidolonEntity extends PathfinderMob {
                 && archetype == TriadArchetype.DECOY
                 && destroyedInCombat
                 && !distractionOnlyMirage;
+    }
+
+    public static boolean shouldTriggerLightningDecoyEmpBurst(
+            EssenceType materia,
+            TriadArchetype archetype,
+            boolean peacefulExpiry
+    ) {
+        return materia == EssenceType.LIGHTNING
+                && archetype == TriadArchetype.DECOY
+                && !peacefulExpiry;
+    }
+
+    public static boolean shouldTriggerMagmaCalderaDeathNova(
+            EssenceType mat,
+            TriadArchetype arch,
+            boolean peacefulExpiry
+    ) {
+        return mat == EssenceType.MAGMA
+                && (arch == TriadArchetype.AGENT || arch == TriadArchetype.DECOY)
+                && !peacefulExpiry;
+    }
+
+    public static boolean shouldTriggerStormTempestDeathNova(
+            EssenceType mat,
+            TriadArchetype arch,
+            boolean peacefulExpiry
+    ) {
+        return mat == EssenceType.STORM
+                && (arch == TriadArchetype.AGENT || arch == TriadArchetype.DECOY)
+                && !peacefulExpiry;
+    }
+
+    public static boolean shouldTriggerGlacialDeathFreezeNova(
+            EssenceType mat,
+            TriadArchetype arch,
+            boolean peacefulExpiry
+    ) {
+        return mat == EssenceType.GLACIAL
+                && arch == TriadArchetype.DECOY
+                && !peacefulExpiry;
+    }
+
+    public static boolean shouldTriggerOvergrowthDeathRootSnare(
+            EssenceType mat,
+            TriadArchetype arch,
+            boolean peacefulExpiry
+    ) {
+        return mat == EssenceType.OVERGROWTH
+                && arch == TriadArchetype.DECOY
+                && !peacefulExpiry;
     }
 
     private void triggerElementalDeathBurst(ServerLevel level) {
@@ -4757,6 +4842,53 @@ public class SpellEidolonEntity extends PathfinderMob {
                     foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
                 }
             }
+            return;
+        }
+        // Section 6.13 Volt-Spark Suite: Agent & Sentry dissipate peacefully into electric sparks without any death EMP burst (Decoy combat-death only)!
+        if (mat == EssenceType.LIGHTNING && !shouldTriggerLightningDecoyEmpBurst(mat, getArchetype(), false)) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.8D), this.getZ(),
+                    16, 0.40D, 0.45D, 0.40D, 0.06D);
+            level.playSound(null, this.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.45F, 1.75F);
+            return;
+        }
+        // Section 6.14 Volcanic Magma Mortar Sentry: crumbles peacefully without any Caldera Nova detonation (Agent & Decoy combat-death only)!
+        if (mat == EssenceType.MAGMA && !shouldTriggerMagmaCalderaDeathNova(mat, getArchetype(), false)) {
+            level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY(0.75D), this.getZ(),
+                    10, 0.35D, 0.35D, 0.35D, 0.04D);
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getY(0.8D), this.getZ(),
+                    8, 0.35D, 0.35D, 0.35D, 0.02D);
+            level.playSound(null, this.blockPosition(), SoundEvents.BASALT_BREAK, SoundSource.PLAYERS, 0.65F, 0.80F);
+            return;
+        }
+        // Section 6.15 Tempest-Squall Spire Sentry: dissolves peacefully into rain and wind without any Tempest Nova detonation (Agent & Decoy combat-death only)!
+        if (mat == EssenceType.STORM && !shouldTriggerStormTempestDeathNova(mat, getArchetype(), false)) {
+            level.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY(0.75D), this.getZ(),
+                    14, 0.35D, 0.35D, 0.35D, 0.05D);
+            level.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY(0.8D), this.getZ(),
+                    6, 0.35D, 0.35D, 0.35D, 0.02D);
+            level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.55F, 1.25F);
+            return;
+        }
+        // Section 6.16 Glacial-Bruiser Agent & Cryo-Pylon Sentry: dissolve peacefully into frost mist without any 4-block Freeze-Nova (Decoy combat-death only)!
+        if (mat == EssenceType.GLACIAL && !shouldTriggerGlacialDeathFreezeNova(mat, getArchetype(), false)) {
+            level.sendParticles(
+                    TimedTintableParticleOption.linear(ModParticles.TINTABLE_MIST.get(), 0x98DCF2, 22, 0.90F, 0.06F),
+                    this.getX(), this.getY(0.8D), this.getZ(), 10, 0.38D, 0.40D, 0.38D, 0.02D
+            );
+            level.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(0.75D), this.getZ(),
+                    18, 0.45D, 0.40D, 0.45D, 0.03D);
+            level.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.65F, 1.35F);
+            return;
+        }
+        // Section 6.17 Sylvan-Goliath Agent & Living Root Totem Sentry: dissolve peacefully into verdant leaves & spore-blossoms without any 4-block Root Snare (Decoy combat-death only)!
+        if (mat == EssenceType.OVERGROWTH && !shouldTriggerOvergrowthDeathRootSnare(mat, getArchetype(), false)) {
+            level.sendParticles(
+                    TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), 0x1A5923, 24, 0.92F, 0.06F),
+                    this.getX(), this.getY(0.8D), this.getZ(), 12, 0.38D, 0.40D, 0.38D, 0.02D
+            );
+            level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, this.getX(), this.getY(0.85D), this.getZ(),
+                    10, 0.40D, 0.42D, 0.40D, 0.02D);
+            level.playSound(null, this.blockPosition(), SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.PLAYERS, 0.65F, 1.15F);
             return;
         }
         LivingEntity owner = resolveSummoner(level);
@@ -5047,37 +5179,49 @@ public class SpellEidolonEntity extends PathfinderMob {
         }
 
         // Environmental death-burst effects (Magma Caldera Nova crust, Storm fire extinguish + projectile deflect, Dust torch snuff, Soulfire soul sand, Astral EMP, Blood crimson mist)
-        if (mat == EssenceType.MAGMA && getArchetype() != TriadArchetype.SENTRY) {
-            // Section 6.14 Caldera Nova Effigy: detonates into an explosive 6m Caldera Shockwave Nova turning random floor cells molten!
+        if (shouldTriggerMagmaCalderaDeathNova(mat, getArchetype(), false)) {
+            // Section 6.14 Magma-Brute Agent & Caldera Nova Effigy: detonates into an explosive 6m Caldera Shockwave Nova turning random floor cells molten!
+            double calderaRad = Math.max(6.0D, burstRad);
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastRadialNova(
-                    level, this.position().add(0.0D, 0.08D, 0.0D), Math.max(6.0D, burstRad), EssenceType.MAGMA, EssenceType.EARTH, tier
+                    level, this.position().add(0.0D, 0.08D, 0.0D), calderaRad, EssenceType.MAGMA, EssenceType.EARTH, tier
             );
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastGeyserPlume(
                     level, this.position(), 1.8D, 4.2D, EssenceType.MAGMA, EssenceType.NETHER, 44, tier
             );
-            ddraig.net.entropica.spell.mutation.element.NetherSpellMutationHandler.autoSmeltDroppedItems(level, box);
             BlockPos c = this.blockPosition();
-            Map<BlockPos, BlockState> savedCrust = new java.util.HashMap<>();
-            for (BlockPos p : BlockPos.betweenClosed(c.offset(-4, -1, -4), c.offset(4, 0, 4))) {
-                if (p.distSqr(c) > 18.0D) continue;
-                BlockState bs = level.getBlockState(p);
-                if (bs.isSolidRender() && level.getBlockState(p.above()).isAir()
-                        && !bs.is(Blocks.MAGMA_BLOCK) && !bs.is(Blocks.LAVA)
-                        && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, bs)
-                        && level.random.nextFloat() < 0.35F) {
-                    BlockPos imm = p.immutable();
-                    savedCrust.put(imm, bs);
-                    boolean contained = level.getBlockState(imm.below()).isSolidRender()
-                            && level.getBlockState(imm.north()).isSolidRender()
-                            && level.getBlockState(imm.south()).isSolidRender()
-                            && level.getBlockState(imm.east()).isSolidRender()
-                            && level.getBlockState(imm.west()).isSolidRender();
-                    level.setBlockAndUpdate(imm, (contained ? Blocks.LAVA : Blocks.MAGMA_BLOCK).defaultBlockState());
+            int scanR = (int) Math.ceil(calderaRad);
+            double maxDistSq = (calderaRad + 0.0208D) * (calderaRad + 0.0208D); // 36.25D for 6.0m radius
+            Map<BlockPos, BlockState> savedCrust = new java.util.LinkedHashMap<>();
+            for (int dx = -scanR; dx <= scanR; dx++) {
+                for (int dz = -scanR; dz <= scanR; dz++) {
+                    if ((dx * dx + dz * dz) > maxDistSq) continue;
+                    if (level.random.nextFloat() >= 0.35F) continue;
+                    for (int dy = 1; dy >= -2; dy--) {
+                        BlockPos p = c.offset(dx, dy, dz);
+                        BlockState bs = level.getBlockState(p);
+                        if (bs.isSolidRender()
+                                && level.getBlockState(p.above()).isAir()
+                                && !bs.is(Blocks.MAGMA_BLOCK)
+                                && !bs.is(Blocks.LAVA)
+                                && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, bs)) {
+                            savedCrust.put(p.immutable(), bs);
+                            break;
+                        }
+                    }
                 }
             }
             if (!savedCrust.isEmpty()) {
+                java.util.Set<BlockPos> cellSet = savedCrust.keySet();
+                for (BlockPos imm : cellSet) {
+                    boolean contained = level.getBlockState(imm.below()).isSolidRender()
+                            && (cellSet.contains(imm.north()) || level.getBlockState(imm.north()).isSolidRender())
+                            && (cellSet.contains(imm.south()) || level.getBlockState(imm.south()).isSolidRender())
+                            && (cellSet.contains(imm.east()) || level.getBlockState(imm.east()).isSolidRender())
+                            && (cellSet.contains(imm.west()) || level.getBlockState(imm.west()).isSolidRender());
+                    level.setBlockAndUpdate(imm, (contained ? Blocks.LAVA : Blocks.MAGMA_BLOCK).defaultBlockState());
+                }
                 SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                        owner, this.position(), 6.0D, 100, level.getGameTime(), null, null, EssenceType.MAGMA, 1.0F,
+                        owner, this.position(), calderaRad, 100, level.getGameTime(), null, null, EssenceType.MAGMA, 1.0F,
                         (lvl, z, el) -> {
                             if (el >= z.maxDurationTicks) {
                                 for (Map.Entry<BlockPos, BlockState> e : savedCrust.entrySet()) {
@@ -5094,13 +5238,15 @@ public class SpellEidolonEntity extends PathfinderMob {
                 ));
             }
             level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.95F, 0.76F);
-        } else if (mat == EssenceType.STORM && getArchetype() != TriadArchetype.SENTRY) {
-            // Section 6.15 Tempest Nova Effigy: detonates into a 6m Tempest Nova Burst extinguishing fires & deflecting projectiles!
+        } else if (shouldTriggerStormTempestDeathNova(mat, getArchetype(), false)) {
+            // Section 6.15 Tempest-Zephyr Agent & Tempest Nova Effigy: detonates into a 6m Tempest Nova Burst extinguishing fires & deflecting incoming hostile projectiles!
+            double tempestRad = Math.max(6.0D, burstRad);
+            box = this.getBoundingBox().inflate(tempestRad);
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastRadialNova(
-                    level, this.position().add(0.0D, 0.08D, 0.0D), Math.max(6.0D, burstRad), EssenceType.STORM, EssenceType.AIR, tier
+                    level, this.position().add(0.0D, 0.08D, 0.0D), tempestRad, EssenceType.STORM, EssenceType.AIR, tier
             );
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVacuumSphere(
-                    level, this.position().add(0.0D, 0.8D, 0.0D), Math.max(6.0D, burstRad), false, EssenceType.STORM, EssenceType.WATER, 24, tier
+                    level, this.position().add(0.0D, 0.8D, 0.0D), tempestRad, false, EssenceType.STORM, EssenceType.WATER, 24, tier
             );
             BlockPos c = this.blockPosition();
             for (BlockPos p : BlockPos.betweenClosed(c.offset(-6, -1, -6), c.offset(6, 2, 6))) {
@@ -5112,7 +5258,10 @@ public class SpellEidolonEntity extends PathfinderMob {
                 }
             }
             for (Projectile proj : level.getEntitiesOfClass(Projectile.class, box)) {
-                if (proj.getOwner() == owner || proj.getOwner() == this) continue;
+                if (!ddraig.net.entropica.spell.mutation.element.StormSpellMutationHandler
+                        .isDeflectableIncomingHostileProjectile(proj, owner != null ? owner : this, this.position())) {
+                    continue;
+                }
                 Vec3 away = proj.position().subtract(this.position());
                 Vec3 defl = away.lengthSqr() > 1.0E-4D ? away.normalize().scale(1.55D) : proj.getDeltaMovement().scale(-1.2D);
                 proj.setDeltaMovement(defl);
@@ -5121,9 +5270,9 @@ public class SpellEidolonEntity extends PathfinderMob {
             level.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY(0.85D), this.getZ(), 48, 1.8D, 0.65D, 1.8D, 0.16D);
             level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, this.getX(), this.getY(0.6D), this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
             level.playSound(null, this.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.0F, 0.88F);
-        } else if (mat == EssenceType.OVERGROWTH) {
-            // Section 6.17 Overgrowth Floral Effigy: detonates into a 4-block 3D Root Snare upon destruction!
-            double snareRad = Math.max(4.0D, burstRad);
+        } else if (mat == EssenceType.OVERGROWTH && shouldTriggerOvergrowthDeathRootSnare(mat, getArchetype(), false)) {
+            // Section 6.17 Overgrowth Floral Effigy: detonates into an exact 4-block 3D Root Snare strictly upon combat destruction!
+            double snareRad = 4.0D;
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastWardShell(
                     level, this.position(), snareRad, EssenceType.OVERGROWTH, EssenceType.EARTH, 82, tier
             );
@@ -5320,10 +5469,15 @@ public class SpellEidolonEntity extends PathfinderMob {
             level.sendParticles(TimedTintableParticleOption.linear(ModParticles.TINTABLE_CRYSTAL.get(), 0xFFC278, 42, 1.15F, 0.14F),
                     this.getX(), this.getY(0.85D), this.getZ(), 22, 1.4D, 0.6D, 1.4D, 0.07D);
             level.playSound(null, this.blockPosition(), SoundEvents.DRIPSTONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.68F);
-        } else if ((mat == EssenceType.FROZEN && getArchetype() == TriadArchetype.DECOY) || mat == EssenceType.GLACIAL) {
-            // Section 6.6 Glacial Ice Effigy (Decoy-only combat destruction) & Section 6.16 Crystalline Freeze-Nova Effigy:
+        } else if ((mat == EssenceType.FROZEN && getArchetype() == TriadArchetype.DECOY)
+                || (mat == EssenceType.GLACIAL && shouldTriggerGlacialDeathFreezeNova(mat, getArchetype(), false))) {
+            // Section 6.6 Glacial Ice Effigy (Decoy-only combat destruction) & Section 6.16 Crystalline Freeze-Nova Effigy / Ice Statue Blink:
             // shatters into an exact 4.0-block spherical Freeze-Nova!
-            double novaVisualRad = mat == EssenceType.FROZEN ? 4.0D : Math.max(4.0D, burstRad);
+            boolean zeroHarmBlinkStatue = mat == EssenceType.GLACIAL
+                    && (ddraig.net.entropica.util.EntityHelper.getPersistentData(this)
+                            .getBoolean("SpellBlinkZeroHarm").orElse(false)
+                        || (this.spell != null && this.spell.prefix().enforcesZeroEntityHarm()));
+            double novaVisualRad = 4.0D;
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcast(
                     level, ddraig.net.entropica.network.SpellVfxEventPayload.VFX_RADIAL_NOVA,
                     this.position().add(0.0D, 0.08D, 0.0D), new Vec3(0.0D, 1.0D, 0.0D),
@@ -5334,12 +5488,12 @@ public class SpellEidolonEntity extends PathfinderMob {
             for (BlockPos p : BlockPos.betweenClosed(c.offset(-4, -2, -4), c.offset(4, 1, 4))) {
                 if (p.distToCenterSqr(burstCenter) > 16.0D) continue;
                 BlockState bs = level.getBlockState(p);
-                if (bs.is(Blocks.WATER)) {
-                    level.setBlockAndUpdate(p, Blocks.PACKED_ICE.defaultBlockState());
-                } else if (mat == EssenceType.GLACIAL && bs.is(Blocks.LAVA)) {
-                    level.setBlockAndUpdate(p, Blocks.OBSIDIAN.defaultBlockState());
-                } else if (bs.getBlock() instanceof BaseFireBlock) {
+                if (bs.getBlock() instanceof BaseFireBlock) {
                     level.removeBlock(p, false);
+                } else if (!zeroHarmBlinkStatue && bs.is(Blocks.WATER)) {
+                    level.setBlockAndUpdate(p, Blocks.PACKED_ICE.defaultBlockState());
+                } else if (!zeroHarmBlinkStatue && mat == EssenceType.GLACIAL && bs.is(Blocks.LAVA)) {
+                    level.setBlockAndUpdate(p, Blocks.OBSIDIAN.defaultBlockState());
                 }
             }
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()),
@@ -5443,7 +5597,14 @@ public class SpellEidolonEntity extends PathfinderMob {
                 }
                 case FROZEN, GLACIAL -> {
                     if (mat == EssenceType.FROZEN && getArchetype() != TriadArchetype.DECOY) break;
-                    if (mat == EssenceType.FROZEN && this.distanceToSqr(foe) > 16.0D) break;
+                    if (mat == EssenceType.GLACIAL && !shouldTriggerGlacialDeathFreezeNova(mat, getArchetype(), false)) break;
+                    if (this.distanceToSqr(foe) > 16.0D) break;
+                    if (mat == EssenceType.GLACIAL
+                            && (ddraig.net.entropica.util.EntityHelper.getPersistentData(this)
+                                    .getBoolean("SpellBlinkZeroHarm").orElse(false)
+                                || (this.spell != null && this.spell.prefix().enforcesZeroEntityHarm()))) {
+                        break;
+                    }
                     boolean wardSafe = this.spell != null && this.spell.hasWardFriendlyFireSafeguard();
                     if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, wardSafe)) break;
                     float frostNovaDmg = Math.max(4.0F + tier * 1.15F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.50F);
@@ -5452,7 +5613,7 @@ public class SpellEidolonEntity extends PathfinderMob {
                                 level, foe, owner != null ? owner : this, frostNovaDmg, false, false, false
                         );
                         ddraig.net.entropica.spell.mutation.element.FrozenSpellMutationHandler.applyIceStasis(
-                                level, owner != null ? owner : this, foe, 50, this.spell, null
+                                level, owner != null ? owner : this, foe, 50, 0, this.spell, null
                         );
                     } else {
                         SpellCombatReactionEngine.hurtWithFrozenMateriaAdvantage(
@@ -5527,6 +5688,11 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                 }
                 case LIGHTNING -> {
+                    if (!shouldTriggerLightningDecoyEmpBurst(mat, getArchetype(), false)) break;
+                    if (this.spell != null && this.spell.prefix().enforcesZeroEntityHarm()) break;
+                    boolean wardSafe = this.spell != null && this.spell.hasWardFriendlyFireSafeguard();
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, wardSafe)) break;
+                    if (this.distanceToSqr(foe) > 20.25D) break; // Strict 4.5m spherical EMP burst (4.5^2 = 20.25)
                     float empDmg = Math.max(4.2F + tier * 1.15F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.52F);
                     SpellCombatReactionEngine.hurtWithLightningMateriaAdvantage(
                             level, foe, owner != null ? owner : this, empDmg, false, true
@@ -5534,13 +5700,18 @@ public class SpellEidolonEntity extends PathfinderMob {
                     foe.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), 30, 0));
                 }
                 case MAGMA -> {
-                    if (getArchetype() == TriadArchetype.SENTRY) break;
-                    // Section 6.14 Caldera Nova Effigy: 6m volcanic eruption knocking mobs back, setting ablaze & dealing Magma Materia damage!
+                    if (!shouldTriggerMagmaCalderaDeathNova(mat, getArchetype(), false)) break;
+                    boolean wardSafe = this.spell != null && this.spell.hasWardFriendlyFireSafeguard();
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, wardSafe)) break;
+                    if (this.distanceToSqr(foe) > 36.25D) break; // Strict 6.0m Caldera Shockwave Nova radius
+                    // Section 6.14 Magma-Brute Agent & Caldera Nova Effigy: 6m volcanic eruption knocking mobs back, setting ablaze & dealing Magma Materia damage!
                     foe.igniteForSeconds(6);
-                    float calderaDmg = Math.max(5.0F + tier * 1.35F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.60F);
-                    SpellCombatReactionEngine.hurtWithMagmaMateriaAdvantage(
-                            level, foe, owner != null ? owner : this, calderaDmg, false, true
-                    );
+                    if (this.spell == null || !this.spell.prefix().enforcesZeroEntityHarm()) {
+                        float calderaDmg = Math.max(5.0F + tier * 1.35F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.60F);
+                        SpellCombatReactionEngine.hurtWithMagmaMateriaAdvantage(
+                                level, foe, owner != null ? owner : this, calderaDmg, false, true
+                        );
+                    }
                     if (!SpellCombatReactionEngine.isBossEntity(level, foe)) {
                         Vec3 away = foe.position().subtract(this.position());
                         Vec3 horiz = new Vec3(away.x, 0.0D, away.z);
@@ -5549,14 +5720,22 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                 }
                 case STORM -> {
-                    if (getArchetype() == TriadArchetype.SENTRY) break;
-                    // Section 6.15 Tempest Nova Effigy: blasts mobs 8 blocks backward, soaks all entities & deals Storm Materia damage!
-                    foe.clearFire();
+                    if (!shouldTriggerStormTempestDeathNova(mat, getArchetype(), false)) break;
+                    boolean wardSafe = this.spell != null && this.spell.hasWardFriendlyFireSafeguard();
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, wardSafe)) break;
+                    if (this.distanceToSqr(foe) > 36.25D) break; // Strict 6.0m Tempest Nova radius
+                    // Section 6.15 Tempest-Zephyr Agent & Tempest Nova Effigy: blasts mobs 8 blocks backward, soaks all entities & deals Storm Materia damage!
+                    if (level.getGameTime() > ddraig.net.entropica.util.EntityHelper.getPersistentData(foe)
+                            .getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                        foe.clearFire();
+                    }
                     SpellLingeringZoneManager.applySoaked(foe, 200);
-                    float tempestDmg = Math.max(4.6F + tier * 1.25F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.56F);
-                    SpellCombatReactionEngine.hurtWithStormMateriaAdvantage(
-                            level, foe, owner != null ? owner : this, tempestDmg, false, true
-                    );
+                    if (this.spell == null || !this.spell.prefix().enforcesZeroEntityHarm()) {
+                        float tempestDmg = Math.max(4.6F + tier * 1.25F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.56F);
+                        SpellCombatReactionEngine.hurtWithStormMateriaAdvantage(
+                                level, foe, owner != null ? owner : this, tempestDmg, false, true
+                        );
+                    }
                     if (!SpellCombatReactionEngine.isBossEntity(level, foe)) {
                         Vec3 away = foe.position().subtract(this.position());
                         Vec3 horiz = new Vec3(away.x, 0.0D, away.z);
@@ -5565,10 +5744,16 @@ public class SpellEidolonEntity extends PathfinderMob {
                     }
                 }
                 case OVERGROWTH -> {
-                    float rootSnareDmg = Math.max(4.0F + tier * 1.15F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.50F);
-                    SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(
-                            level, foe, owner != null ? owner : this, rootSnareDmg, false, true
-                    );
+                    if (!shouldTriggerOvergrowthDeathRootSnare(mat, getArchetype(), false)) break;
+                    if (this.distanceToSqr(foe) > 16.0D) break;
+                    boolean wardSafe = this.spell != null && this.spell.hasWardFriendlyFireSafeguard();
+                    if (owner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, owner, wardSafe)) break;
+                    if (this.spell == null || !this.spell.prefix().enforcesZeroEntityHarm()) {
+                        float rootSnareDmg = Math.max(4.0F + tier * 1.15F, MateriaStageTable.getBaseCombatDamageHp(tier) * 0.50F);
+                        SpellCombatReactionEngine.hurtWithOvergrowthMateriaAdvantage(
+                                level, foe, owner != null ? owner : this, rootSnareDmg, false, true
+                        );
+                    }
                     long rootUntil = level.getGameTime() + 80L;
                     CompoundTag fData = ddraig.net.entropica.util.EntityHelper.getPersistentData(foe);
                     fData.putLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BRIAR_ROOT_UNTIL, rootUntil);
@@ -5744,7 +5929,7 @@ public class SpellEidolonEntity extends PathfinderMob {
                     BlockPos fp = foe.blockPosition();
                     if (level.getBlockState(fp).isAir()
                             && level.getBlockState(fp.below()).isSolidRender()
-                            && !SpellExecutionEngine.isProtectedBlockOrContainer(level, fp, level.getBlockState(fp))) {
+                            && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, fp, level.getBlockState(fp))) {
                         level.setBlockAndUpdate(fp, Blocks.WITHER_ROSE.defaultBlockState());
                     }
                 }
@@ -6190,7 +6375,7 @@ public class SpellEidolonEntity extends PathfinderMob {
             BlockPos dp = this.blockPosition();
             if (level.getBlockState(dp).isAir()
                     && level.getBlockState(dp.below()).isSolidRender()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, dp, level.getBlockState(dp))) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, dp, level.getBlockState(dp))) {
                 level.setBlockAndUpdate(dp, Blocks.WITHER_ROSE.defaultBlockState());
             }
             level.playSound(null, dp, SoundEvents.SWEET_BERRY_BUSH_PLACE, SoundSource.PLAYERS, 1.0F, 0.68F);
@@ -6206,6 +6391,13 @@ public class SpellEidolonEntity extends PathfinderMob {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY(0.9D), this.getZ(),
                     40, 0.9D, 0.6D, 0.9D, 0.14D);
             level.playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.62F);
+        } else if (shouldTriggerLightningDecoyEmpBurst(mat, getArchetype(), false)) {
+            ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastRadialNova(
+                    level, this.position().add(0.0D, 0.08D, 0.0D), 4.5D, EssenceType.LIGHTNING, null, tier
+            );
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.85D), this.getZ(),
+                    42, 1.25D, 0.65D, 1.25D, 0.14D);
+            level.playSound(null, this.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.85F, 1.45F);
         } else {
             level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY(0.8D), this.getZ(), 24, 0.7D, 0.5D, 0.7D, 0.08D);
         }
@@ -6337,6 +6529,70 @@ public class SpellEidolonEntity extends PathfinderMob {
                 serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
                         this.getX(), this.getY(0.8D), this.getZ(), 16, 0.40D, 0.45D, 0.40D, 0.04D);
                 serverLevel.playSound(null, this.blockPosition(), SoundEvents.SAND_PLACE, SoundSource.PLAYERS, 0.55F, 1.15F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.13 Volt-Spark Suite & Arc-Discharge Decoy: NEVER detonate any Lightning EMP burst upon peaceful natural lifetime expiry!
+        if (mat == EssenceType.LIGHTNING && !shouldTriggerLightningDecoyEmpBurst(mat, getArchetype(), true)) {
+            if (isMutated()) {
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.8D), this.getZ(),
+                        16, 0.40D, 0.45D, 0.40D, 0.05D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.45F, 1.75F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.14 Magma-Brute Suite & Caldera Nova Effigy: NEVER detonate any Caldera Nova upon peaceful natural lifetime expiry!
+        if (mat == EssenceType.MAGMA && !shouldTriggerMagmaCalderaDeathNova(mat, getArchetype(), true)) {
+            if (isMutated()) {
+                serverLevel.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY(0.8D), this.getZ(),
+                        12, 0.40D, 0.45D, 0.40D, 0.04D);
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getY(0.85D), this.getZ(),
+                        10, 0.35D, 0.40D, 0.35D, 0.025D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.45F, 1.10F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.15 Tempest-Zephyr Suite & Tempest Nova Effigy: NEVER detonate any Tempest Nova upon peaceful natural lifetime expiry!
+        if (mat == EssenceType.STORM && !shouldTriggerStormTempestDeathNova(mat, getArchetype(), true)) {
+            if (isMutated()) {
+                serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY(0.8D), this.getZ(),
+                        16, 0.40D, 0.45D, 0.40D, 0.06D);
+                serverLevel.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY(0.85D), this.getZ(),
+                        8, 0.35D, 0.40D, 0.35D, 0.025D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.45F, 1.25F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.16 Glacial-Bruiser Suite, Crystalline Freeze-Nova Effigy & Ice Statue Blink:
+        // NEVER detonate any 4-block Freeze-Nova upon peaceful natural lifetime expiry!
+        if (mat == EssenceType.GLACIAL && !shouldTriggerGlacialDeathFreezeNova(mat, getArchetype(), true)) {
+            if (isMutated()) {
+                serverLevel.sendParticles(
+                        TimedTintableParticleOption.linear(ModParticles.TINTABLE_MIST.get(), 0x98DCF2, 22, 0.90F, 0.06F),
+                        this.getX(), this.getY(0.8D), this.getZ(), 12, 0.40D, 0.45D, 0.40D, 0.025D
+                );
+                serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(0.8D), this.getZ(),
+                        18, 0.45D, 0.45D, 0.45D, 0.03D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.60F, 1.38F);
+            }
+            this.discard();
+            return;
+        }
+        // Section 6.17 Sylvan-Goliath Suite & Overgrowth Floral Effigy:
+        // NEVER detonate any 4-block Root Snare upon peaceful natural lifetime expiry!
+        if (mat == EssenceType.OVERGROWTH && !shouldTriggerOvergrowthDeathRootSnare(mat, getArchetype(), true)) {
+            if (isMutated()) {
+                serverLevel.sendParticles(
+                        TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), 0x1A5923, 24, 0.92F, 0.06F),
+                        this.getX(), this.getY(0.8D), this.getZ(), 14, 0.40D, 0.45D, 0.40D, 0.025D
+                );
+                serverLevel.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, this.getX(), this.getY(0.85D), this.getZ(),
+                        12, 0.42D, 0.45D, 0.42D, 0.02D);
+                serverLevel.playSound(null, this.blockPosition(), SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.PLAYERS, 0.60F, 1.15F);
             }
             this.discard();
             return;

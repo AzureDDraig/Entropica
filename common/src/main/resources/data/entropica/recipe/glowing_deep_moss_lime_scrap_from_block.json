@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:glowing_deep_moss_lime_block"
+  ],
+  "result": {
+    "id": "entropica:glowing_deep_moss_lime_scrap",
+    "count": 4
+  }
+}

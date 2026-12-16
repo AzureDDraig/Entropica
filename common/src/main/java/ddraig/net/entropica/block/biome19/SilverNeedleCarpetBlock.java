@@ -1,11 +1,14 @@
 package ddraig.net.entropica.block.biome19;
 
 import com.mojang.serialization.MapCodec;
+import ddraig.net.entropica.block.EntropicaFloraGroundHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +28,20 @@ public class SilverNeedleCarpetBlock extends CarpetBlock {
     @Override
     public MapCodec<? extends CarpetBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        BlockState below = level.getBlockState(belowPos);
+        if (below.isAir()
+                || !below.getFluidState().isEmpty()
+                || EntropicaFloraGroundHelper.isLeavesBlock(below)
+                || EntropicaFloraGroundHelper.isIceOrSnowLayer(below)) {
+            return false;
+        }
+        return below.isFaceSturdy(level, belowPos, Direction.UP)
+                || EntropicaFloraGroundHelper.isSolidSnowBlock(below);
     }
 
     @Override

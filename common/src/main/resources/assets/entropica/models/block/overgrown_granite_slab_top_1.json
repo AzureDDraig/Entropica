@@ -1,0 +1,8 @@
+{
+  "parent": "entropica:block/turf_slab_top_template",
+  "textures": {
+    "top": "entropica:block/overgrown_granite_top_1",
+    "bottom": "minecraft:block/granite",
+    "side": "entropica:block/overgrown_granite_side_1"
+  }
+}

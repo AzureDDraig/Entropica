@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "entropica:blight_fungal_cap"
+  },
+  "result": {
+    "id": "entropica:blight_fungal_cap_block",
+    "count": 1
+  }
+}

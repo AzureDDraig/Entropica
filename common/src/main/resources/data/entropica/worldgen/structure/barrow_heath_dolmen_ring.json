@@ -1,0 +1,7 @@
+{
+  "type": "entropica:barrow_heath_dolmen_ring",
+  "biomes": "#entropica:has_structure/barrow_heath_dolmen_ring",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

@@ -1,0 +1,68 @@
+{
+  "fallback": "entropica:whispering_grove_hush_rill/terminators",
+  "elements": [
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/straight_01",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/straight_02",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/straight_s_bend",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/curve_left",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/curve_right",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/moss_boulder_bend",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/fork_y",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Fulgurite Pine Leaves — frost-rimmed electric conifer needles of 2.7 Static Ice-Plains.
  * Softly illuminates canopies (Light Level 1) and sheds occasional static sparks.
  */
-public class FulguritePineLeavesBlock extends Block {
+public class FulguritePineLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<FulguritePineLeavesBlock> CODEC = simpleCodec(FulguritePineLeavesBlock::new);
 
     public FulguritePineLeavesBlock(Properties properties) {

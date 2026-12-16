@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "entropica:overgrown_diorite"
+  },
+  "result": {
+    "id": "entropica:overgrown_diorite_slab",
+    "count": 6
+  }
+}

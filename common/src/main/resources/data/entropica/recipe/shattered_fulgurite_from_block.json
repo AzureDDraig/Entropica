@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:fulgurite_block",
+    "entropica:fulgurite_shard"
+  ],
+  "result": {
+    "id": "entropica:shattered_fulgurite",
+    "count": 1
+  }
+}

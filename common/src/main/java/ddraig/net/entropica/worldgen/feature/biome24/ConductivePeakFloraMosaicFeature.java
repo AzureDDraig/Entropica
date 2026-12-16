@@ -55,7 +55,7 @@ public class ConductivePeakFloraMosaicFeature extends Feature<NoneFeatureConfigu
         BlockState deadBush = Blocks.DEAD_BUSH.defaultBlockState();
 
         int placed = 0;
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < 4; i++) {
             int px = cx + random.nextInt(5) - 2;
             int pz = cz + random.nextInt(5) - 2;
             int gy = Biome24FeatureHelper.findGroundYNear(level, centerChunk, cursor, px, centerGy, pz, 2, 2);
@@ -83,7 +83,7 @@ public class ConductivePeakFloraMosaicFeature extends Feature<NoneFeatureConfigu
                 case 3 -> spearGrass;
                 default -> deadBush;
             };
-            if (Biome24FeatureHelper.tryPlacePeakFlora(level, centerChunk, cursor, px, gy + 1, pz, flora)) {
+            if (Biome24FeatureHelper.tryPlacePeakFloraDirect(level, centerChunk, cursor, px, gy + 1, pz, flora)) {
                 placed++;
             }
         }

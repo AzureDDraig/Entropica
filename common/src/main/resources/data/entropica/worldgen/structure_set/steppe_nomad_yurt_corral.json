@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:steppe_nomad_yurt_corral",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 9,
+    "salt": 39023902
+  }
+}

@@ -7,6 +7,7 @@ import ddraig.net.entropica.spell.SpellCoreEffect;
 import ddraig.net.entropica.spell.SpellDeliveryForm;
 import ddraig.net.entropica.spell.SpellFlowModifier;
 import ddraig.net.entropica.spell.SpellPrefix;
+import ddraig.net.entropica.spell.SpellTriggerType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -171,7 +172,9 @@ public record SpellAssembly(
      * billing Materia per second rather than a flat one-shot cast cost (Guide Section 4.2).
      */
     public boolean isChanneledHoldBeam() {
-        return hasChanneledBeamForm() && !this.flowPart.trigger().isSelfCentered();
+        return this.flowPart.trigger() != SpellTriggerType.DELAYED_LAUNCH
+                && hasChanneledBeamForm()
+                && !this.flowPart.trigger().isSelfCentered();
     }
 
     /**
@@ -216,7 +219,9 @@ public record SpellAssembly(
     }
 
     public boolean isChanneledHoldCone() {
-        return hasHeldStreamConeForm() && !this.flowPart.trigger().isSelfCentered();
+        return this.flowPart.trigger() != SpellTriggerType.DELAYED_LAUNCH
+                && hasHeldStreamConeForm()
+                && !this.flowPart.trigger().isSelfCentered();
     }
 
     /**
@@ -225,6 +230,9 @@ public record SpellAssembly(
      * or {@code 2.5s} ({@code 50-tick}) Continuous Held {@link SpellCoreEffect#TRANSMUTE}.
      */
     public boolean requiresContinuousHoldUse() {
+        if (this.flowPart.trigger() == SpellTriggerType.DELAYED_LAUNCH) {
+            return false;
+        }
         return isChanneledHoldBeam() || isChanneledHoldCone() || hasTransmuteVerb();
     }
 

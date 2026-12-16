@@ -20,6 +20,7 @@ import ddraig.net.entropica.registry.ModEntityTypes;
 import ddraig.net.entropica.registry.ModItems;
 import ddraig.net.entropica.registry.ModMenuTypes;
 import ddraig.net.entropica.registry.ModParticles;
+import ddraig.net.entropica.registry.fabric.LiquidStarlightFluidFabric;
 import ddraig.net.entropica.registry.fabric.ModFluidsFabric;
 
 import ddraig.net.entropica.client.particle.TimedTintableParticle;
@@ -122,6 +123,7 @@ public class EntropicaClientFabric implements ClientModInitializer {
         BlockEntityRenderers.register(ModBlockEntities.ARCANE_SCRIBING_TABLE_BE.get(), ddraig.net.entropica.client.renderer.SpellWorkstationBlockRenderer::createScribingTable);
         BlockEntityRenderers.register(ModBlockEntities.RUNIC_ANVIL_BE.get(), ddraig.net.entropica.client.renderer.SpellWorkstationBlockRenderer::createRunicAnvil);
         BlockEntityRenderers.register(ModBlockEntities.AUTOCAST_PEDESTAL_BE.get(), ddraig.net.entropica.client.renderer.SpellWorkstationBlockRenderer::createAutocastPedestal);
+        BlockEntityRenderers.register(ModBlockEntities.HORIZON_PHASE_WAYSTONE_BE.get(), ddraig.net.entropica.client.renderer.HorizonPhaseWaystoneRenderer::new);
 
         // --- 2. Entity Renderers ---
         EntityRendererRegistry.register(ModEntityTypes.FORCEFIELD_BARRIER.get(), ddraig.net.entropica.client.renderer.forcefield.ForcefieldBarrierRenderer::new);
@@ -138,6 +140,8 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntityTypes.SPORE_CLOUD.get(), SporeCloudRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.RIME_BACK_OVIS.get(), RimeBackOvisRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.OVERGROWTH_OVIS.get(), OvergrowthOvisRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.ROTTING_OVIS.get(), ddraig.net.entropica.client.renderer.RottingOvisRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.BLIGHTED_GROUNDSKEEPER.get(), ddraig.net.entropica.client.renderer.blighted_groundskeeper.BlightedGroundskeeperRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.PATINA_OVIS.get(), PatinaOvisRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.RIME_SHEPHERD.get(), RimeShepherdRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.BLOOM_CRAWLER.get(), BloomCrawlerRenderer::new);
@@ -159,6 +163,7 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntityTypes.BARROW_HOUND.get(), ddraig.net.entropica.client.renderer.BarrowHoundRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.BARROW_CRYPT_GLOW_OWL.get(), ddraig.net.entropica.client.renderer.BarrowCryptGlowOwlRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.VOID_RIFT_SHADE.get(), ddraig.net.entropica.client.renderer.VoidRiftShadeRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.RED_VOID_SHADE.get(), ddraig.net.entropica.client.renderer.RedVoidShadeRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.CRYSTALLINE_QILIN.get(), ddraig.net.entropica.client.renderer.CrystallineQilinRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SANDSTONE_GOLEM.get(), ddraig.net.entropica.client.renderer.SandstoneGolemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.PEAT_MUD_KELPIE.get(), ddraig.net.entropica.client.renderer.PeatMudKelpieRenderer::new);
@@ -175,6 +180,8 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntityTypes.SOUL_SAND_HYDRA.get(), ddraig.net.entropica.client.renderer.SoulSandHydraRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.VOID_SHADOW_GARGOYLE.get(), ddraig.net.entropica.client.renderer.VoidShadowGargoyleRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.BARROW_WIGHT_GOLEM.get(), ddraig.net.entropica.client.renderer.BarrowWightGolemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.HELIO_PRISM_SENTINEL.get(), ddraig.net.entropica.client.renderer.HelioPrismSentinelRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.SUN_ROOT_WARDEN.get(), ddraig.net.entropica.client.renderer.SunRootWardenRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.OBSIDIAN_SCORPIOID.get(), ddraig.net.entropica.client.renderer.ObsidianScorpioidRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.BRIMSTONE_WYVERN.get(), ddraig.net.entropica.client.renderer.BrimstoneWyvernRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.OBSIDIAN_GOLEM.get(), ddraig.net.entropica.client.renderer.ObsidianGolemRenderer::new);
@@ -198,6 +205,8 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntityTypes.HEMATITE_RIDGE_SPIKE.get(), ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.STARDUST_FLARE_DART.get(), ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.ZEPHYR_GALE_DISC.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.HADAL_DEPTH_CHARGE.get(), ThrownItemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.POCKET_GLADE_POD.get(), ThrownItemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.MUD_LURKER_SALAMANDER.get(), ddraig.net.entropica.client.renderer.mud_lurker_salamander.MudLurkerSalamanderRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.DUST_CORE_GOLEM.get(), ddraig.net.entropica.client.renderer.dust_core_golem.DustCoreGolemRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.SANGUINE_SEA_ANGEL.get(), ddraig.net.entropica.client.renderer.sanguine_sea_angel.SanguineSeaAngelRenderer::new);
@@ -210,6 +219,19 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntityTypes.VAPOR_MIST_WOLF.get(), ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.BOREAL_MIRE_BADGER.get(), ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerRenderer::new);
         EntityRendererRegistry.register(ModEntityTypes.VOID_ROOT_MAW_LIZARD.get(), ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.STORM_CHARGED_DRAGONFLY.get(), ddraig.net.entropica.client.renderer.StormChargedDragonflyRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.AURORA_WINGED_ZEPHYR.get(), ddraig.net.entropica.client.renderer.AuroraWingedZephyrRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.FUNGAL_MUD_SOW.get(), ddraig.net.entropica.client.renderer.FungalMudSowRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.PEAT_COMPOST_BEAST.get(), ddraig.net.entropica.client.renderer.PeatCompostBeastRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.MOSSY_LOG_OWL.get(), ddraig.net.entropica.client.renderer.MossyLogOwlRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.MOSSY_BARK_CHAMELEON.get(), ddraig.net.entropica.client.renderer.MossyBarkChameleonRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.SYLVAN_BARK_BOAR.get(), ddraig.net.entropica.client.renderer.SylvanBarkBoarRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.SYLVAN_BRAMBLE_FOX.get(), ddraig.net.entropica.client.renderer.SylvanBrambleFoxRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.LICHEN_BACK_BADGER.get(), ddraig.net.entropica.client.renderer.LichenBackBadgerRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.SILICA_SCARAB.get(), ddraig.net.entropica.client.renderer.SilicaScarabRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.NIGHTHAUNT_FELINE.get(), ddraig.net.entropica.client.renderer.NighthauntFelineRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.MOSS_CORE_IRONROOT_GOLEM.get(), ddraig.net.entropica.client.renderer.MossCoreIronrootGolemRenderer::new);
+        EntityRendererRegistry.register(ModEntityTypes.ASTRAL_MIRAGE_STALKER.get(), ddraig.net.entropica.client.renderer.AstralMirageStalkerRenderer::new);
 
         dev.architectury.registry.client.particle.ParticleProviderRegistry.register(
             ModParticles.SPECTRUM_SPARKLE.get(),
@@ -307,12 +329,28 @@ public class EntropicaClientFabric implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.vapor_mist_wolf.VaporMistWolfModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.boreal_mire_badger.BorealMireBadgerModel::createBodyLayer);
         EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.void_root_maw_lizard.VoidRootMawLizardModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.renderer.blighted_groundskeeper.BlightedGroundskeeperModel.LAYER_LOCATION, ddraig.net.entropica.client.renderer.blighted_groundskeeper.BlightedGroundskeeperModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.StormChargedDragonflyModel.LAYER_LOCATION, ddraig.net.entropica.client.model.StormChargedDragonflyModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.AuroraWingedZephyrModel.LAYER_LOCATION, ddraig.net.entropica.client.model.AuroraWingedZephyrModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.FungalMudSowModel.LAYER_LOCATION, ddraig.net.entropica.client.model.FungalMudSowModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.PeatCompostBeastModel.LAYER_LOCATION, ddraig.net.entropica.client.model.PeatCompostBeastModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.MossyLogOwlModel.LAYER_LOCATION, ddraig.net.entropica.client.model.MossyLogOwlModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.MossyBarkChameleonModel.LAYER_LOCATION, ddraig.net.entropica.client.model.MossyBarkChameleonModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.SylvanBarkBoarModel.LAYER_LOCATION, ddraig.net.entropica.client.model.SylvanBarkBoarModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.SylvanBrambleFoxModel.LAYER_LOCATION, ddraig.net.entropica.client.model.SylvanBrambleFoxModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.LichenBackBadgerModel.LAYER_LOCATION, ddraig.net.entropica.client.model.LichenBackBadgerModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.SilicaScarabModel.LAYER_LOCATION, ddraig.net.entropica.client.model.SilicaScarabModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.NighthauntFelineModel.LAYER_LOCATION, ddraig.net.entropica.client.model.NighthauntFelineModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.MossCoreIronrootGolemModel.LAYER_LOCATION, ddraig.net.entropica.client.model.MossCoreIronrootGolemModel::createBodyLayer);
+        EntityModelLayerRegistry.registerModelLayer(ddraig.net.entropica.client.model.AstralMirageStalkerModel.LAYER_LOCATION, ddraig.net.entropica.client.model.AstralMirageStalkerModel::createBodyLayer);
+        ddraig.net.entropica.client.model.armor.EntropicaArmorModels.registerAll((loc, sup) -> EntityModelLayerRegistry.registerModelLayer(loc, sup::get));
 
         // --- 4. Menu Screens ---
         MenuScreens.register(ModMenuTypes.SYNTHESIZER_USER_INTERFACE_MENU.get(), SynthesizerUserInterfaceScreen::new);
         MenuScreens.register(ModMenuTypes.BARRIER_CONFIG_MENU.get(), BarrierConfigScreen::new);
         MenuScreens.register(ModMenuTypes.ARCANE_SCRIBING_TABLE_MENU.get(), ddraig.net.entropica.client.gui.ArcaneScribingTableScreen::new);
         MenuScreens.register(ModMenuTypes.AUTOCAST_PEDESTAL_MENU.get(), ddraig.net.entropica.client.gui.AutocastPedestalScreen::new);
+        MenuScreens.register(ModMenuTypes.SPACE_RING_MENU.get(), ddraig.net.entropica.client.gui.SpaceRingScreen::new);
 
         // --- 5. Block Colors ---
         ColorProviderRegistry.BLOCK.register((state, level, pos, tintIndex) -> {
@@ -333,7 +371,7 @@ public class EntropicaClientFabric implements ClientModInitializer {
                 return ddraig.net.entropica.client.AmbientEssenceTintRegistry.getAmbientEssenceColor(level, pos);
             }
             return 0xFFFFFF;
-        }, ModBlocks.SHIMMERPETAL.get());
+        }, ModBlocks.SHIMMERPETAL.get(), ModBlocks.POTTED_SHIMMERPETAL.get());
 
         ColorProviderRegistry.BLOCK.register((state, level, pos, tintIndex) -> {
             if (level != null && pos != null && tintIndex == 0) {
@@ -395,7 +433,32 @@ public class EntropicaClientFabric implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putFluids(
             net.minecraft.client.renderer.Sheets.translucentItemSheet(),
             ModFluidsFabric.STILL,
-            ModFluidsFabric.FLOWING
+            ModFluidsFabric.FLOWING,
+            LiquidStarlightFluidFabric.STILL,
+            LiquidStarlightFluidFabric.FLOWING
+        );
+
+        FluidRenderHandlerRegistry.INSTANCE.register(
+            LiquidStarlightFluidFabric.STILL,
+            LiquidStarlightFluidFabric.FLOWING,
+            new FluidRenderHandler() {
+                private final TextureAtlasSprite[] sprites = new TextureAtlasSprite[2];
+
+                @Override
+                public TextureAtlasSprite[] getFluidSprites(@Nullable BlockAndTintGetter view, @Nullable BlockPos pos, FluidState state) {
+                    if (sprites[0] == null) {
+                        var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS);
+                        sprites[0] = atlas.getSprite(ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "block/liquid_starlight_still"));
+                        sprites[1] = atlas.getSprite(ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "block/liquid_starlight_flow"));
+                    }
+                    return sprites;
+                }
+
+                @Override
+                public int getFluidColor(@Nullable BlockAndTintGetter view, @Nullable BlockPos pos, FluidState state) {
+                    return 0xFFFFFFFF;
+                }
+            }
         );
 
         BlockRenderLayerMap.INSTANCE.putBlocks(
@@ -413,7 +476,17 @@ public class EntropicaClientFabric implements ClientModInitializer {
             ModBlocks.STEAMING_ICE.get(),
             ModBlocks.FULGURITE_ICE.get(),
             ModBlocks.RADIANT_GLAZE_ICE.get(),
-            ModBlocks.ZEPHYR_ICE.get()
+            ModBlocks.ZEPHYR_ICE.get(),
+            ModBlocks.ASTRAL_WOOD_LOG.get(),
+            ModBlocks.STRIPPED_ASTRAL_WOOD_LOG.get(),
+            ModBlocks.ASTRAL_WOOD_WOOD.get(),
+            ModBlocks.STRIPPED_ASTRAL_WOOD_WOOD.get(),
+            ModBlocks.ASTRAL_WOOD_LEAVES.get(),
+            ModBlocks.CONSTELLATION_WOOD_LOG.get(),
+            ModBlocks.STRIPPED_CONSTELLATION_WOOD_LOG.get(),
+            ModBlocks.CONSTELLATION_WOOD_WOOD.get(),
+            ModBlocks.STRIPPED_CONSTELLATION_WOOD_WOOD.get(),
+            ModBlocks.CONSTELLATION_WOOD_LEAVES.get()
         );
 
         BlockRenderLayerMap.INSTANCE.putBlocks(
@@ -772,6 +845,63 @@ public class EntropicaClientFabric implements ClientModInitializer {
                 ModBlocks.POTTED_AURA_WIND_BELL.get(),
                 ModBlocks.ZEPHYR_RIBBON_VINE.get(),
                 ModBlocks.ZEPHYR_RIBBON_VINE_PLANT.get(),
+                ModBlocks.ABYSSAL_LICHEN.get(),
+                ModBlocks.HADAL_BELL_ANEMONE.get(),
+                ModBlocks.POTTED_HADAL_BELL_ANEMONE.get(),
+                ModBlocks.ABYSS_RIME_TENDRIL.get(),
+                ModBlocks.ABYSS_RIME_TENDRIL_PLANT.get(),
+                ModBlocks.SUN_DEW_CLOVER.get(),
+                ModBlocks.MEADOW_BUTTER_BELL.get(),
+                ModBlocks.POTTED_MEADOW_BUTTER_BELL.get(),
+                ModBlocks.MOSS_CURTAIN_VINE.get(),
+                ModBlocks.MOSS_CURTAIN_VINE_PLANT.get(),
+                ModBlocks.WHISPER_REED.get(),
+                ModBlocks.HUSH_BELL_LILY.get(),
+                ModBlocks.POTTED_HUSH_BELL_LILY.get(),
+                ModBlocks.CANOPY_WHISPER_TENDRIL.get(),
+                ModBlocks.CANOPY_WHISPER_TENDRIL_PLANT.get(),
+                ModBlocks.ECHOING_HUSH_CHIME.get(),
+                ModBlocks.GALVANIC_FEATHER_GRASS.get(),
+                ModBlocks.SPARK_THISTLE.get(),
+                ModBlocks.POTTED_SPARK_THISTLE.get(),
+                ModBlocks.LODESTONE_LICHEN_MAT.get(),
+                ModBlocks.BLIGHT_BLOSSOM_BELL.get(),
+                ModBlocks.POTTED_BLIGHT_BLOSSOM_BELL.get(),
+                ModBlocks.CAIRN_BELL_HEATHER.get(),
+                ModBlocks.POTTED_CAIRN_BELL_HEATHER.get(),
+                ModBlocks.SEPULCHER_LYCH_BELL.get(),
+                ModBlocks.RIFT_PLUME_GRASS.get(),
+                ModBlocks.PHASE_SNAP_BELLFLOWER.get(),
+                ModBlocks.POTTED_PHASE_SNAP_BELLFLOWER.get(),
+                ModBlocks.HORIZON_PHASE_WAYSTONE.get(),
+                ModBlocks.GOLDEN_POLLEN_GRASS.get(),
+                ModBlocks.SUN_CHALICE_LILY.get(),
+                ModBlocks.POTTED_SUN_CHALICE_LILY.get(),
+                ModBlocks.VITAE_CORE.get(),
+                ModBlocks.SUN_DEW_PRISM_LILY.get(),
+                ModBlocks.POTTED_SUN_DEW_PRISM_LILY.get(),
+                ModBlocks.MIRAGE_SUN_CATCHER.get(),
+                ModBlocks.AMBER_TEAR_ORCHID.get(),
+                ModBlocks.POTTED_AMBER_TEAR_ORCHID.get(),
+                ModBlocks.AMBER_SAP_CONDENSER.get(),
+                ModBlocks.SANGUINE_SAP_PRESS.get(),
+                ModBlocks.STAR_DEW_CONDENSER.get(),
+                ModBlocks.ASTRAL_WOOD_SAPLING.get(),
+                ModBlocks.POTTED_ASTRAL_WOOD_SAPLING.get(),
+                ModBlocks.ASTRAL_WOOD_DOOR.get(),
+                ModBlocks.ASTRAL_WOOD_TRAPDOOR.get(),
+                ModBlocks.CONSTELLATION_WOOD_SAPLING.get(),
+                ModBlocks.POTTED_CONSTELLATION_WOOD_SAPLING.get(),
+                ModBlocks.CONSTELLATION_WOOD_DOOR.get(),
+                ModBlocks.CONSTELLATION_WOOD_TRAPDOOR.get(),
+                ModBlocks.POTTED_SHIMMERPETAL.get(),
+                ModBlocks.POTTED_AEGIS_ROSE.get(),
+                ModBlocks.POTTED_SOUL_FLAME_ORCHID.get(),
+                ModBlocks.POTTED_AURORAL_BUTTERCUP.get(),
+                ModBlocks.POTTED_GALE_BLOOM_DANDELION.get(),
+                ModBlocks.POTTED_GALE_THISTLE.get(),
+                ModBlocks.POTTED_MIST_VEIL_MARSHMALLOW.get(),
+                ModBlocks.POTTED_PYRE_SPROUT.get(),
                 ModBlocks.AMBER_PINE_LEAVES.get(),
                 ModBlocks.AMBER_PINE_SAPLING.get(),
                 ModBlocks.POTTED_AMBER_PINE_SAPLING.get(),
@@ -801,6 +931,8 @@ public class EntropicaClientFabric implements ClientModInitializer {
                 ModBlocks.POTTED_VERDANT_PARASOL_MUSHROOM.get(),
                 ModBlocks.ABYSSAL_LANTERN_CAP_MUSHROOM.get(),
                 ModBlocks.POTTED_ABYSSAL_LANTERN_CAP_MUSHROOM.get(),
+                ModBlocks.DEEP_MOSS_MUSHROOM.get(),
+                ModBlocks.POTTED_DEEP_MOSS_MUSHROOM.get(),
                 ModBlocks.OCHRE_BOLETE_MUSHROOM.get(),
                 ModBlocks.POTTED_OCHRE_BOLETE_MUSHROOM.get(),
                 ModBlocks.AUREATE_PEAR_LEAVES.get(),
@@ -911,8 +1043,22 @@ public class EntropicaClientFabric implements ClientModInitializer {
         registerLoomSpecialModelRenderer(ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "astral_crystal"), ddraig.net.entropica.client.renderer.item.AstralCrystalSpecialRenderer.Unbaked.MAP_CODEC);
         registerLoomSpecialModelRenderer(ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "spell_custom_model"), ddraig.net.entropica.client.renderer.item.SpellCustomItemRenderer.Unbaked.MAP_CODEC);
 
-        // --- 9. Custom Client Haze Shader Tick ---
+        // --- 9. Custom Client Haze Shader Tick & Keybindings ---
+        net.minecraft.client.KeyMapping openSpaceRingKey = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(
+                new net.minecraft.client.KeyMapping(
+                        "key.entropica.open_space_ring",
+                        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
+                        org.lwjgl.glfw.GLFW.GLFW_KEY_R,
+                        net.minecraft.client.KeyMapping.Category.MISC
+                )
+        );
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openSpaceRingKey.consumeClick()) {
+                if (client.player != null && client.screen == null) {
+                    dev.architectury.networking.NetworkManager.sendToServer(
+                            new ddraig.net.entropica.network.OpenSpaceRingPayload(java.util.Optional.empty()));
+                }
+            }
             ddraig.net.entropica.client.HazeShaderManager.clientTick(client);
             ddraig.net.entropica.client.ParalyzedParticleHandler.clientTick(client);
             ddraig.net.entropica.client.camera.GravityCameraHandler.clientTick(client);
@@ -924,15 +1070,16 @@ public class EntropicaClientFabric implements ClientModInitializer {
 
         // Register GUI Overlay HUD Renderer
         net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((guiGraphics, tickCounter) -> {
-            ddraig.net.entropica.client.HazeOverlayRenderer.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.ParalyzedOverlayRenderer.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.LensOverlayRenderer.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.LookingGlassOverlayRenderer.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.gui.OpticalInspectionHudOverlay.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.gui.BarrierTelemetryHudOverlay.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.renderer.GravityScreenShimmerRenderer.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.renderer.GravitationalLensingScreenOverlay.render(guiGraphics, tickCounter.getGameTimeDeltaTicks());
-            ddraig.net.entropica.client.renderer.DoubleVisionClientRenderer.renderHudDoubleVision(guiGraphics, tickCounter.getGameTimeDeltaTicks());
+            float partialTick = tickCounter.getGameTimeDeltaPartialTick(false);
+            ddraig.net.entropica.client.HazeOverlayRenderer.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.ParalyzedOverlayRenderer.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.LensOverlayRenderer.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.LookingGlassOverlayRenderer.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.gui.OpticalInspectionHudOverlay.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.gui.BarrierTelemetryHudOverlay.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.renderer.GravityScreenShimmerRenderer.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.renderer.GravitationalLensingScreenOverlay.render(guiGraphics, partialTick);
+            ddraig.net.entropica.client.renderer.DoubleVisionClientRenderer.renderHudDoubleVision(guiGraphics, partialTick);
         });
 
         // Register Celestial Sky Renderer
@@ -941,76 +1088,77 @@ public class EntropicaClientFabric implements ClientModInitializer {
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                context.tickCounter().getGameTimeDeltaPartialTick(false)
             );
         });
 
         // Register Astrolabe In-World Ghost Blueprint Renderer, Wand Guide Ray, and Firmament Hologram Preview
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
+            float partialTick = context.tickCounter().getGameTimeDeltaPartialTick(false);
             ddraig.net.entropica.client.renderer.AstrolabeGhostRenderer.renderGhost(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.AstralLinkingWandGuideRenderer.renderGuide(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.SpellWorldVfxRenderer.renderWorldVfx(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.BiomeSkyPhenomenaRenderer.renderSkyPhenomena(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.BiomeWaterSurfaceRenderer.renderWaterOptics(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.BiomeVolumetricFogRenderer.renderVolumetricFog(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.VoidFissureOutpourRenderer.renderFissureOutpour(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.GeyserVolumetricPlumeRenderer.renderGeyserPlumes(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.worldgen.LightningPeakThundercloudRenderer.renderThunderclouds(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.forcefield.FirmamentHologramPreviewRenderer.renderPreview(
                 context.matrixStack(),
                 context.projectionMatrix(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
             ddraig.net.entropica.client.renderer.DoubleVisionClientRenderer.renderWorldDoubleVision(
                 context.matrixStack(),
                 context.camera(),
-                context.tickCounter().getGameTimeDeltaTicks()
+                partialTick
             );
         });
 

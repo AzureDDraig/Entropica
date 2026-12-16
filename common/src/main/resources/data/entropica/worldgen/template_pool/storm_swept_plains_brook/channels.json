@@ -1,0 +1,68 @@
+{
+  "fallback": "entropica:storm_swept_plains_brook/termini",
+  "elements": [
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/straight_01",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/straight_02",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/straight_s_bend",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/curve_left",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/curve_right",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/stepping_stone_ford",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/fork_y",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

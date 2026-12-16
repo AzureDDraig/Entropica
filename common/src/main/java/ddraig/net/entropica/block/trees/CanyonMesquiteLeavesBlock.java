@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * native to Red-Sand Arches, Thundering Dunes, Dust-Swept Canyons, and Aura Dunes.
  * Stays stable across wide flat-topped desert shade pads without unexpected decay and drifts warm honey-pollen motes.
  */
-public class CanyonMesquiteLeavesBlock extends Block {
+public class CanyonMesquiteLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<CanyonMesquiteLeavesBlock> CODEC = simpleCodec(CanyonMesquiteLeavesBlock::new);
 
     public CanyonMesquiteLeavesBlock(Properties properties) {

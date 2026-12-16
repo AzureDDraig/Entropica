@@ -1,0 +1,7 @@
+{
+  "type": "entropica:spore_orchard_giant_stump_cellar",
+  "biomes": "#entropica:has_structure/spore_orchard_giant_stump_cellar",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

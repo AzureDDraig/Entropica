@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:nighthaunt_fur",
+    "entropica:nighthaunt_fur",
+    "entropica:sanguine_petal"
+  ],
+  "result": {
+    "id": "minecraft:phantom_membrane",
+    "count": 2
+  }
+}

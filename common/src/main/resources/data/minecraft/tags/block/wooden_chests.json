@@ -25,6 +25,8 @@
     "entropica:lagoon_banyan_chest",
     "entropica:oasis_palm_chest",
     "entropica:canyon_mesquite_chest",
-    "entropica:soulfire_ash_chest"
+    "entropica:soulfire_ash_chest",
+    "entropica:astral_wood_chest",
+    "entropica:constellation_wood_chest"
   ]
 }

@@ -99,7 +99,7 @@ public class SunlitNectarSundewGladeFeature extends Feature<NoneFeatureConfigura
 
         // Pass 2: Bloom Amber Nectar Blossom, Amber Sundew, and ripe Sweet Berry Bushes (AGE = 2..3)
         Collections.shuffle(gladeCells, new java.util.Random(random.nextLong()));
-        int targetBlooms = Math.min(gladeCells.size() / 2, 14 + random.nextInt(9));
+        int targetBlooms = Math.min(gladeCells.size() / 4, 3 + random.nextInt(3));
         int placed = 0;
 
         for (BlockPos spot : gladeCells) {
@@ -121,12 +121,12 @@ public class SunlitNectarSundewGladeFeature extends Feature<NoneFeatureConfigura
                 flora = TaigaMarginPineBerryMosaicFeature.sweetBerryBush(random);
             }
 
-            if (TaigaMarginPineBerryMosaicFeature.tryPlaceValeFlora(
+            if (TaigaMarginPineBerryMosaicFeature.tryPlaceValeFloraDirect(
                     level, centerChunk, cursor, random, spot.getX(), spot.getY(), spot.getZ(), flora, true)) {
                 placed++;
             }
         }
 
-        return placed >= 4;
+        return placed >= 1;
     }
 }

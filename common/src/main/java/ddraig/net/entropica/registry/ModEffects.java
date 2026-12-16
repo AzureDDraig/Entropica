@@ -131,4 +131,28 @@ public class ModEffects {
     // Biome 31 (3.31 Amber Pine-Vale): Resin Stride — Seeping Pine-Pitch, Honey, Berry Bush & Powder Snow stride immunity + Slowness purge
     public static final RegistrySupplier<MobEffect> RESIN_STRIDE = EFFECTS.register("resin_stride",
             ddraig.net.entropica.effect.ResinStrideEffect::new);
+
+    // Biome 36 (3.36 Cold Abyssal Chasm): Hadal Buoyancy — Water Breathing, Heavy-Water pressure immunity & cold-water freeze/fatigue purge
+    public static final RegistrySupplier<MobEffect> HADAL_BUOYANCY = EFFECTS.register("hadal_buoyancy",
+            ddraig.net.entropica.effect.HadalBuoyancyEffect::new);
+
+    // Biome 37 (4.37 Mossy Meadow): Meadow Vitality — Poison & Wither purge/immunity + sunlit regenerative nourishment
+    public static final RegistrySupplier<MobEffect> MEADOW_VITALITY = EFFECTS.register("meadow_vitality",
+            ddraig.net.entropica.effect.MeadowVitalityEffect::new);
+
+    // Biome 38 (4.38 Whispering Grove): Whispering Hush — Grove pool Undertow chill immunity, air restore & muffled stride
+    public static final RegistrySupplier<MobEffect> WHISPERING_HUSH = EFFECTS.register("whispering_hush",
+            ddraig.net.entropica.effect.WhisperingHushEffect::new);
+
+    // Biome 41 (4.41 Barrow Heath): Sepulcher-Ward — +4 Toughness, +50% KB Res, Hunger/Darkness purge & Shroud-Proof Tomb-Sight
+    public static final RegistrySupplier<MobEffect> SEPULCHER_WARD = EFFECTS.register("sepulcher_ward",
+            ddraig.net.entropica.effect.SepulcherWardMobEffect::new);
+
+    // Biome 42 (4.42 Void-Touched Grasslands): Void-Verge Grace — +0.5 step height, cushioned falls, Levitation purge & chasm blink-save
+    public static final RegistrySupplier<MobEffect> VOID_VERGE_GRACE = EFFECTS.register("void_verge_grace",
+            ddraig.net.entropica.effect.VoidVergeGraceMobEffect::new);
+
+    // Biome 43 (4.43 Radiant Fields): Sun-Grace — Poison/Wither/Nausea/Weakness purge, sunlit Vitae regeneration & daylight gear mending
+    public static final RegistrySupplier<MobEffect> SUN_GRACE = EFFECTS.register("sun_grace",
+            ddraig.net.entropica.effect.SunGraceMobEffect::new);
 }

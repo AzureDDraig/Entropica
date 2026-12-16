@@ -102,6 +102,14 @@
     "entropica:materia_echo_log",
     "entropica:stripped_materia_echo_log",
     "entropica:materia_echo_wood",
-    "entropica:stripped_materia_echo_wood"
+    "entropica:stripped_materia_echo_wood",
+    "entropica:astral_wood_log",
+    "entropica:constellation_wood_log",
+    "entropica:stripped_astral_wood_log",
+    "entropica:stripped_constellation_wood_log",
+    "entropica:astral_wood_wood",
+    "entropica:constellation_wood_wood",
+    "entropica:stripped_astral_wood_wood",
+    "entropica:stripped_constellation_wood_wood"
   ]
 }

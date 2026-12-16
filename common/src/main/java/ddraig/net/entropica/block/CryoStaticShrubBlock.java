@@ -46,7 +46,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class CryoStaticShrubBlock extends EntropicaFlowerBlock {
-    protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
+    protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 12.5D, 14.0D);
 
     private static final long SHEAR_NEEDLE_COOLDOWN_TICKS = 1200L;
     private static final Map<GlobalPos, Long> SHEAR_COOLDOWNS = new ConcurrentHashMap<>();
@@ -58,7 +58,7 @@ public class CryoStaticShrubBlock extends EntropicaFlowerBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.move(state.getOffset(pos));
     }
 
     @Override

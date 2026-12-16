@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:crimson_orchard_sap_press_lodge",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 7,
+    "salt": 49049049
+  }
+}

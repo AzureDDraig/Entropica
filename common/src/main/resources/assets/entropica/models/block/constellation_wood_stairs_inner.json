@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "entropica:block/constellation_wood_planks",
+    "top": "entropica:block/constellation_wood_planks",
+    "side": "entropica:block/constellation_wood_planks"
+  }
+}

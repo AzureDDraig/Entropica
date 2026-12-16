@@ -34,7 +34,7 @@ public class ZephyrGlassGrassBlock extends BushBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.move(state.getOffset(pos));
     }
 
     @Override

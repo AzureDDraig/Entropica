@@ -1,0 +1,7 @@
+{
+  "type": "entropica:radiant_pear_pavilion",
+  "biomes": "#entropica:has_structure/radiant_pear_pavilion",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

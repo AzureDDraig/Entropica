@@ -1,0 +1,8 @@
+{
+  "parent": "entropica:block/turf_slab_top_template",
+  "textures": {
+    "top": "entropica:block/overgrown_deepslate_glowing_blue_top",
+    "bottom": "minecraft:block/deepslate_top",
+    "side": "entropica:block/overgrown_deepslate_glowing_blue_side"
+  }
+}

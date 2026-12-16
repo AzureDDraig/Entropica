@@ -50,15 +50,22 @@ public class AuroralFeatherMossBlock extends Block {
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
         if (belowState.isAir()
+                || !belowState.getFluidState().isEmpty()
                 || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isIceOrSnowLayer(belowState)
-                || belowState.is(BlockTags.LEAVES)) {
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isLeavesBlock(belowState)) {
             return false;
         }
-        return belowState.isFaceSturdy(level, belowPos, Direction.UP)
+        if (belowState.isFaceSturdy(level, belowPos, Direction.UP)
                 || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isSolidSnowBlock(belowState)
-                || belowState.is(BlockTags.DIRT)
                 || belowState.is(Blocks.GRAVEL)
-                || (ModBlocks.COARSE_GRAVEL.isBound() && belowState.is(ModBlocks.COARSE_GRAVEL.get()));
+                || (ModBlocks.COARSE_GRAVEL.isBound() && belowState.is(ModBlocks.COARSE_GRAVEL.get()))) {
+            return true;
+        }
+        try {
+            return belowState.is(BlockTags.DIRT);
+        } catch (IllegalStateException ignored) {
+            return false;
+        }
     }
 
     @Override

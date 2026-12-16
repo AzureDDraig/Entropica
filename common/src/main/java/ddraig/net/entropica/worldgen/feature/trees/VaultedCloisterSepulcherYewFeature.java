@@ -1,13 +1,16 @@
 package ddraig.net.entropica.worldgen.feature.trees;
 
 import com.mojang.serialization.Codec;
-import ddraig.net.entropica.registry.ModBlocks;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -28,9 +31,10 @@ public class VaultedCloisterSepulcherYewFeature extends Feature<NoneFeatureConfi
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        if (!ModBlocks.SEPULCHER_YEW_LOG.isBound()
-                || !ModBlocks.SEPULCHER_YEW_WOOD.isBound()
-                || !ModBlocks.SEPULCHER_YEW_LEAVES.isBound()) {
+        var logOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "sepulcher_yew_log"));
+        var woodOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "sepulcher_yew_wood"));
+        var leavesOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "sepulcher_yew_leaves"));
+        if (logOpt.isEmpty() || woodOpt.isEmpty() || leavesOpt.isEmpty()) {
             return false;
         }
 
@@ -52,14 +56,12 @@ public class VaultedCloisterSepulcherYewFeature extends Feature<NoneFeatureConfi
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int groundY;
-        if (isSaplingGrowth) {
-            groundY = origin.getY() - 1;
-        } else {
-            groundY = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-            if (groundY == Integer.MIN_VALUE) {
-                return false;
-            }
+        int groundY = isSaplingGrowth
+                ? origin.getY() - 1
+                : PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz);
+        if (groundY == Integer.MIN_VALUE
+                || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, 1, true)) {
+            return false;
         }
 
         int height = 10 + random.nextInt(4); // 10..13
@@ -78,41 +80,43 @@ public class VaultedCloisterSepulcherYewFeature extends Feature<NoneFeatureConfi
         int ax = alongX ? 1 : 0;
         int az = alongX ? 0 : 1;
 
-        BlockState logY = ModBlocks.SEPULCHER_YEW_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState woodY = ModBlocks.SEPULCHER_YEW_WOOD.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState leaves = ModBlocks.SEPULCHER_YEW_LEAVES.get().defaultBlockState();
+        Block logBlock = logOpt.get();
+        Block woodBlock = woodOpt.get();
+        BlockState logY = logBlock.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? logBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
+                : logBlock.defaultBlockState();
+        BlockState woodY = woodBlock.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? woodBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
+                : woodBlock.defaultBlockState();
+        BlockState leaves = leavesOpt.get().defaultBlockState();
 
-        // 1. Shared Cloister Root Base bridging (-1 .. +1) along the arch axis (exact Option D silhouette!)
+        // 1. Shared Cloister Root Base bridging (-2 .. +2) along the arch axis
         for (int s = -2; s <= 2; s++) {
             setBlockSafe(level, center, cursor, tx + ax * s, groundY + 1, tz + az * s, woodY);
             setBlockSafe(level, center, cursor, tx + ax * s, groundY, tz + az * s, woodY);
             setBlockSafe(level, center, cursor, tx + ax * s, groundY - 1, tz + az * s, woodY);
         }
 
-        // 2. Twin Outward-Curving Full-Cube Pillar Trunks framing a hollow vaulted archway!
+        // 2. Twin Outward-Curving Full-Cube Pillar Trunks framing a hollow vaulted archway
         int canopyBaseY = groundY + height - 2;
         for (int side : new int[]{-1, 1}) {
-            // Lower straight stem at offset 1*side (y+1 .. y+4)
             for (int y = groundY + 1; y <= groundY + 4; y++) {
                 setBlockSafe(level, center, cursor, tx + ax * side, y, tz + az * side, logY);
             }
-            // Full-cube step out to offset 2*side (y+4 .. y+6)
             setBlockSafe(level, center, cursor, tx + ax * (2 * side), groundY + 4, tz + az * (2 * side), woodY);
             for (int y = groundY + 5; y <= canopyBaseY - 2; y++) {
                 setBlockSafe(level, center, cursor, tx + ax * (2 * side), y, tz + az * (2 * side), woodY);
             }
-            // Full-cube step out to offset 3*side rising into the outer vault shoulders
             setBlockSafe(level, center, cursor, tx + ax * (3 * side), canopyBaseY - 2, tz + az * (3 * side), woodY);
             for (int y = canopyBaseY - 1; y <= canopyBaseY + 1; y++) {
                 setBlockSafe(level, center, cursor, tx + ax * (3 * side), y, tz + az * (3 * side), logY);
             }
-            // Upper vault arch ribs curving back inward under the canopy roof
             setBlockSafe(level, center, cursor, tx + ax * (2 * side), canopyBaseY + 1, tz + az * (2 * side), woodY);
             setBlockSafe(level, center, cursor, tx + ax * side, canopyBaseY + 1, tz + az * side, woodY);
         }
         setBlockSafe(level, center, cursor, tx, canopyBaseY + 1, tz, woodY);
 
-        // 3. Unified Oval Vaulted Canopy + Long Hanging Weeping-Yew Leaf Curtains!
+        // 3. Unified Oval Vaulted Canopy + Long Hanging Weeping-Yew Leaf Curtains
         int radMajor = 5;
         int radMinor = 3;
         for (int da = -radMajor; da <= radMajor; da++) {
@@ -128,11 +132,10 @@ public class VaultedCloisterSepulcherYewFeature extends Feature<NoneFeatureConfi
                     if (norm <= 0.45D) {
                         setLeafSafe(level, center, cursor, wx, canopyBaseY + 2, wz, leaves);
                     }
-                    // Perimeter weeping curtains + central vault pendant!
                     boolean outerCurtain = norm >= 0.68D && ((Math.abs(da) + Math.abs(db)) % 2 == 0 || Math.abs(da) >= radMajor - 1);
                     boolean centerPendant = Math.abs(da) <= 1 && Math.abs(db) <= 1 && (da == 0 || db == 0);
                     if (outerCurtain) {
-                        int drop = 2 + random.nextInt(4); // 2..5 blocks hanging down!
+                        int drop = 2 + random.nextInt(4);
                         for (int d = 1; d <= drop; d++) {
                             setLeafSafe(level, center, cursor, wx, canopyBaseY - d, wz, leaves);
                         }
@@ -146,12 +149,12 @@ public class VaultedCloisterSepulcherYewFeature extends Feature<NoneFeatureConfi
             }
         }
 
+        EchoFruitingLeavesHelper.tryPlaceRareWorldgenEchoFruit(level, new BlockPos(tx, canopyBaseY, tz), random, 36);
         return true;
     }
 
     static boolean isReplaceable(BlockState state) {
-        return PonderosaSpireAmberPineFeature.isReplaceableForTree(state)
-                || (ModBlocks.SEPULCHER_YEW_SAPLING.isBound() && state.is(ModBlocks.SEPULCHER_YEW_SAPLING.get()));
+        return PonderosaSpireAmberPineFeature.isReplaceableForTree(state);
     }
 
     static void setBlockSafe(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,

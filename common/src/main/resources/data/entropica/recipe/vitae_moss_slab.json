@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "entropica:vitae_moss"
+  },
+  "result": {
+    "id": "entropica:vitae_moss_slab",
+    "count": 6
+  }
+}

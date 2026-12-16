@@ -95,14 +95,14 @@ public class FairyRingPuffballClearingFeature extends Feature<NoneFeatureConfigu
                             level, centerChunk, cursor, x, gy, z, stone, sporeMoss, 4);
 
                     float ringRoll = random.nextFloat();
-                    if (ringRoll < 0.58F) {
-                        if (SporePodTaigaFloraMosaicFeature.tryPlaceSingleTaigaFlora(
+                    if (ringRoll < 0.24F) {
+                        if (SporePodTaigaFloraMosaicFeature.tryPlaceSingleTaigaFloraDirect(
                                 level, centerChunk, cursor, random, x, gy + 1, z,
                                 SporePodTaigaFloraMosaicFeature.yellowSporePod(random), false)) {
                             ringFloraPlaced++;
                         }
-                    } else if (ringRoll < 0.74F) {
-                        if (SporePodTaigaFloraMosaicFeature.tryPlaceSingleTaigaFlora(
+                    } else if (ringRoll < 0.34F) {
+                        if (SporePodTaigaFloraMosaicFeature.tryPlaceSingleTaigaFloraDirect(
                                 level, centerChunk, cursor, random, x, gy + 1, z, puffball, false)) {
                             ringFloraPlaced++;
                         }
@@ -157,7 +157,7 @@ public class FairyRingPuffballClearingFeature extends Feature<NoneFeatureConfigu
             }
         }
 
-        return ringFloraPlaced >= 3;
+        return ringFloraPlaced >= 1 || boulderHeight >= 2;
     }
 
     private BlockState pickErraticStone(

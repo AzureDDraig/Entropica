@@ -20,13 +20,24 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.Map;
 
 public class SootVeilBlightCapBlock extends BushBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+    private static final Map<Direction, VoxelShape> SHAPES = DirectionalFloraShapes.byFacing(2.5D, 12.5D);
 
     public SootVeilBlightCapBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.UP;
+        return SHAPES.getOrDefault(facing, SHAPES.get(Direction.UP));
     }
 
     @Override
@@ -41,12 +52,8 @@ public class SootVeilBlightCapBlock extends BushBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
-        BlockPos supportPos = context.getClickedPos().relative(face.getOpposite());
-        BlockState supportState = context.getLevel().getBlockState(supportPos);
-        if (isNetherGround(supportState) || supportState.isFaceSturdy(context.getLevel(), supportPos, face)) {
-            return this.defaultBlockState().setValue(FACING, face);
-        }
-        return null;
+        BlockState candidate = this.defaultBlockState().setValue(FACING, face);
+        return candidate.canSurvive(context.getLevel(), context.getClickedPos()) ? candidate : null;
     }
 
     @Override
@@ -54,7 +61,24 @@ public class SootVeilBlightCapBlock extends BushBlock {
         Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.UP;
         BlockPos supportPos = pos.relative(facing.getOpposite());
         BlockState supportState = level.getBlockState(supportPos);
+        if (supportState.isAir()
+                || !supportState.getFluidState().isEmpty()
+                || EntropicaFloraGroundHelper.isLeavesBlock(supportState)
+                || supportState.is(Blocks.SNOW)) {
+            return false;
+        }
         return isNetherGround(supportState) || supportState.isFaceSturdy(level, supportPos, facing);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess,
+                                     BlockPos pos, Direction direction, BlockPos neighborPos,
+                                     BlockState neighborState, net.minecraft.util.RandomSource random) {
+        Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.UP;
+        if (direction == facing.getOpposite() && !this.canSurvive(state, level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override

@@ -1,0 +1,7 @@
+{
+  "type": "entropica:fulgurite_kurgan_ring",
+  "biomes": "#entropica:has_structure/fulgurite_kurgan_ring",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

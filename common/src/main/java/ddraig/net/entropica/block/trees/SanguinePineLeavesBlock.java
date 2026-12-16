@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * blood-stone ridges, crimson orchards, and sanguine highlands. Stays stable on wide
  * craggy bough pads without unexpected decay and gently drifts garnet needle motes below.
  */
-public class SanguinePineLeavesBlock extends Block {
+public class SanguinePineLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<SanguinePineLeavesBlock> CODEC = simpleCodec(SanguinePineLeavesBlock::new);
 
     public SanguinePineLeavesBlock(Properties properties) {

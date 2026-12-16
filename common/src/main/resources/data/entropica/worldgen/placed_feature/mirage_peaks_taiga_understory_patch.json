@@ -2,8 +2,8 @@
   "feature": "entropica:mirage_peaks_taiga_understory_patch",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 1
+      "type": "minecraft:rarity_filter",
+      "chance": 3
     },
     {
       "type": "minecraft:in_square"

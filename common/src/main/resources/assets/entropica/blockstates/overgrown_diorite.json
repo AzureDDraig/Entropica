@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/overgrown_diorite"
+      },
+      {
+        "model": "entropica:block/overgrown_diorite",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_diorite",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_diorite",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_1"
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_2"
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_3"
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_diorite_3",
+        "y": 270
+      }
+    ]
+  }
+}

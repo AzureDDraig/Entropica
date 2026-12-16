@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " SZ",
+    "CF "
+  ],
+  "key": {
+    "S": "entropica:simurgh_feather",
+    "Z": "entropica:zephyr_feather",
+    "C": "entropica:charged_copper_scute",
+    "F": "entropica:fulgurite_shard"
+  },
+  "result": {
+    "id": "entropica:wind_runner_feather",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "StoredMateria": 100
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -12,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Frost-Willow Leaves — frost-dusted golden-sage willow foliage of 2.14 Oasis Floes.
  * Never decays unexpectedly when placed in worldgen features and gently sheds snowflakes and warm amber motes.
  */
-public class FrostWillowLeavesBlock extends Block {
+public class FrostWillowLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<FrostWillowLeavesBlock> CODEC = simpleCodec(FrostWillowLeavesBlock::new);
 
     public FrostWillowLeavesBlock(Properties properties) {

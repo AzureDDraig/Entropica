@@ -64,7 +64,10 @@ public class NecroticSlimePatchBlock extends Block {
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
-        if (belowState.isAir()) {
+        if (belowState.isAir()
+                || !belowState.getFluidState().isEmpty()
+                || belowState.is(Blocks.SNOW)
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isLeavesBlock(belowState)) {
             return false;
         }
         String belowPath = BuiltInRegistries.BLOCK.getKey(belowState.getBlock()).getPath();

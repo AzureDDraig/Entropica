@@ -707,7 +707,7 @@ public final class AuroraSpellMutationHandler implements MateriaPartMutationHand
         BlockPos cPos = BlockPos.containing(mid);
         for (BlockPos p : BlockPos.betweenClosed(cPos.offset(-3, -2, -3), cPos.offset(3, 1, 3))) {
             BlockState bs = level.getBlockState(p);
-            if (SpellExecutionEngine.isProtectedBlockOrContainer(level, p, bs)) continue;
+            if (SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, bs)) continue;
             if (bs.is(Blocks.WATER) && level.getBlockState(p.above()).isAir()) {
                 level.setBlockAndUpdate(p, Blocks.FROSTED_ICE.defaultBlockState());
             } else if (bs.isAir() && level.getBlockState(p.below()).isSolidRender()
@@ -832,7 +832,7 @@ public final class AuroraSpellMutationHandler implements MateriaPartMutationHand
                             for (BlockPos p : BlockPos.betweenClosed(strikePos.offset(-2, -1, -2), strikePos.offset(2, 0, 2))) {
                                 if (p.distSqr(strikePos) > 5.0D || p.equals(strikePos)) continue;
                                 BlockState cur = srv.getBlockState(p);
-                                if (SpellExecutionEngine.isProtectedBlockOrContainer(srv, p, cur)) continue;
+                                if (SpellExecutionEngine.isUnbreakableOrBlockEntity(srv, p, cur)) continue;
                                 if (cur.is(Blocks.WATER)) {
                                     srv.setBlockAndUpdate(p, Blocks.BLUE_ICE.defaultBlockState());
                                 } else if (p.getY() == strikePos.getY() && cur.isAir()

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "entropica:aureate_calcite"
+  },
+  "result": {
+    "id": "entropica:aureate_calcite_slab",
+    "count": 6
+  }
+}

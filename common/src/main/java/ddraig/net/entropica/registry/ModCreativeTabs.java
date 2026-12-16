@@ -322,6 +322,182 @@ public class ModCreativeTabs {
                 output.accept(ModItems.AURA_WIND_BELL_ITEM.get());
                 output.accept(ModItems.ZEPHYR_RIBBON_VINE_ITEM.get());
                 output.accept(ModItems.ZEPHYR_GALE_DISC.get());
+
+                // Biome 36: Cold Abyssal Chasm Terrain, Shared Abyss/Taiga Flora & Diving Gear (Pure Abyss + Taiga)
+                output.accept(ModItems.ABYSSAL_CHASM_MOSS_ITEM.get());
+                output.accept(ModItems.DEEP_SEA_SLATE_ITEM.get());
+                output.accept(ModItems.ABYSSAL_LICHEN_ITEM.get());
+                output.accept(ModItems.HADAL_BELL_ANEMONE_ITEM.get());
+                output.accept(ModItems.ABYSS_RIME_TENDRIL_ITEM.get());
+                output.accept(ModItems.ABYSSAL_BALLAST_BOOTS.get());
+                output.accept(ModItems.HADAL_DEPTH_CHARGE.get());
+                output.accept(ModItems.ABYSSAL_DRAUGHT_AMPOULE.get());
+
+                // Biome 37: Mossy Meadow Blocks, Shared Temperate Flora & Meadow Vitality Ampoule (Pure Overgrowth + Vitae)
+                output.accept(ModItems.VITAE_MOSS_ITEM.get());
+                output.accept(ModItems.VITAE_MOSS_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_STONE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_STONE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_CALCITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_CALCITE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DIORITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DIORITE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_GRANITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_GRANITE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DEEPSLATE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DEEPSLATE_SLAB_ITEM.get());
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.specialVariants()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.OVERGROWN_DEEPSLATE_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                output.accept(ModItems.SCRAPER.get());
+                output.accept(ModItems.DEEP_MOSS_TEAL_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_YELLOW_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_RED_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_BLUE_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_PURPLE_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ORANGE_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_LIME_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_BLUE_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_NEON_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ARGON_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_TEAL_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_YELLOW_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_RED_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_BLUE_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_PURPLE_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ORANGE_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_LIME_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_BLUE_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_NEON_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ARGON_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_MUSHROOM_STEM_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_MUSHROOM_HYPHAE_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_MUSHROOM_PORE_BLOCK_ITEM.get());
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.values()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.DEEP_MOSS_MUSHROOM_CAP_BLOCK_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.values()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.DEEP_MOSS_MUSHROOM_GILL_BLOCK_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.values()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.DEEP_MOSS_MUSHROOM_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                output.accept(ModItems.SUN_DEW_CLOVER_ITEM.get());
+                output.accept(ModItems.MEADOW_BUTTER_BELL_ITEM.get());
+                output.accept(ModItems.MOSS_CURTAIN_VINE_ITEM.get());
+                output.accept(ModItems.MEADOW_VITALITY_AMPOULE.get());
+
+                // Biome 38: Whispering Grove Blocks, Future-Reuse Lagoon Blocks, 2-Tall Reeds, 3D Hush-Chime & Ampoule (Pure Abyss + Overgrowth)
+                output.accept(ModItems.WHISPERING_MOSS_ITEM.get());
+                output.accept(ModItems.ABYSSAL_ROOT_STONE_ITEM.get());
+                output.accept(ModItems.LAGOON_TURF_MOSS_ITEM.get());
+                output.accept(ModItems.LAGOON_OVERGROWN_STONE_ITEM.get());
+                output.accept(ModItems.LAGOON_OVERGROWN_STONE_SLAB_ITEM.get());
+                output.accept(ModItems.WHISPER_REED_ITEM.get());
+                output.accept(ModItems.HUSH_BELL_LILY_ITEM.get());
+                output.accept(ModItems.CANOPY_WHISPER_TENDRIL_ITEM.get());
+                output.accept(ModItems.ECHOING_HUSH_CHIME_ITEM.get());
+                output.accept(ModItems.WHISPERING_HUSH_AMPOULE.get());
+
+                // Biome 39: Static Steppe Blocks & Flora (Pure Lightning + Overgrowth, 0 Ampoule, 0 Tuning-Rod)
+                output.accept(ModItems.STEPPE_TURF_STONE_ITEM.get());
+                output.accept(ModItems.MAGNETIC_IRON_SAND_ITEM.get());
+                output.accept(ModItems.SHATTERED_FULGURITE_ITEM.get());
+                output.accept(ModItems.FULGURITE_GRAVEL_GLASS_ITEM.get());
+                output.accept(ModItems.GALVANIC_FEATHER_GRASS_ITEM.get());
+                output.accept(ModItems.SPARK_THISTLE_ITEM.get());
+                output.accept(ModItems.LODESTONE_LICHEN_MAT_ITEM.get());
+                output.accept(ModItems.BLIGHTED_BARK_MULCH_ITEM.get());
+                output.accept(ModItems.BLIGHT_FUNGAL_CAP_BLOCK_ITEM.get());
+                output.accept(ModItems.BLIGHT_BLOSSOM_BELL_ITEM.get());
+                output.accept(ModItems.BLIGHTED_GROUNDSKEEPER_SPAWN_EGG.get());
+                output.accept(ModItems.ROTTING_OVIS_SPAWN_EGG.get());
+                output.accept(ModItems.BARROW_HEATH_TURF_ITEM.get());
+                output.accept(ModItems.CAIRN_BELL_HEATHER_ITEM.get());
+                output.accept(ModItems.SEPULCHER_LYCH_BELL_ITEM.get());
+                output.accept(ModItems.BARROW_TREAD_BOOTS.get());
+                output.accept(ModItems.SEPULCHER_WARD_AMPOULE.get());
+                output.accept(ModItems.NULL_CLOVER_TURF_ITEM.get());
+                output.accept(ModItems.RIFT_PLUME_GRASS_ITEM.get());
+                output.accept(ModItems.PHASE_SNAP_BELLFLOWER_ITEM.get());
+                output.accept(ModItems.HORIZON_PHASE_WAYSTONE_ITEM.get());
+                output.accept(ModItems.RIFT_SHEPHERDS_CROOK.get());
+                output.accept(ModItems.POCKET_GLADE_POD.get());
+                output.accept(ModItems.VOID_VERGE_AMPOULE.get());
+                output.accept(ModItems.RED_VOID_SHADE_SPAWN_EGG.get());
+
+                // Biome 43: 4.43 Radiant Fields Gilded Turf, 3D Flora, Pollen Ampoules, Thurible, 3D Vitae Core & Guardians
+                output.accept(ModItems.GILDED_VITAE_TURF_ITEM.get());
+                output.accept(ModItems.OVERGROWN_AUREATE_CALCITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_AUREATE_CALCITE_SLAB_ITEM.get());
+                output.accept(ModItems.GOLDEN_POLLEN_GRASS_ITEM.get());
+                output.accept(ModItems.SUN_CHALICE_LILY_ITEM.get());
+                output.accept(ModItems.VITAE_CORE_ITEM.get());
+                output.accept(ModItems.GOLDEN_POLLEN_AMPOULE.get());
+                output.accept(ModItems.SUN_FONT_THURIBLE.get());
+                output.accept(ModItems.SOLAR_POLLEN_AMPOULE.get());
+                output.accept(ModItems.HELIO_PRISM_SENTINEL_SPAWN_EGG.get());
+                output.accept(ModItems.SUN_ROOT_WARDEN_SPAWN_EGG.get());
+
+                // Biome 44: 4.44 Storm-Swept Plains Storm Capacitor, Wind-Runner Feather, Scute, Feather & Spawn Eggs
+                output.accept(ModItems.STORM_CAPACITOR_ITEM.get());
+                output.accept(ModItems.WIND_RUNNER_FEATHER.get());
+                output.accept(ModItems.CHARGED_COPPER_SCUTE.get());
+                output.accept(ModItems.ZEPHYR_FEATHER.get());
+                output.accept(ModItems.STORM_CHARGED_DRAGONFLY_SPAWN_EGG.get());
+                output.accept(ModItems.AURORA_WINGED_ZEPHYR_SPAWN_EGG.get());
+                output.accept(ModItems.FUNGAL_MUD_PEAT.get());
+                output.accept(ModItems.DENSE_PEAT_FIBER.get());
+                output.accept(ModItems.FUNGAL_MUD_SOW_SPAWN_EGG.get());
+                output.accept(ModItems.PEAT_COMPOST_BEAST_SPAWN_EGG.get());
+
+                // Biome 46: 4.46 Shimmering Glade Flora, Mirage Sun-Catcher, Moss-Grown Prism Relic, Fauna Drops & Spawn Eggs
+                output.accept(ModItems.SUN_DEW_PRISM_LILY_ITEM.get());
+                output.accept(ModItems.MIRAGE_SUN_CATCHER_ITEM.get());
+                output.accept(ModItems.MOSS_GROWN_RELIC.get());
+                output.accept(ModItems.SOFT_MOSS_FEATHER.get());
+                output.accept(ModItems.BARK_CHAMELEON_SCALE.get());
+                output.accept(ModItems.SYLVAN_BOAR_HIDE.get());
+                output.accept(ModItems.MOSSY_LOG_OWL_SPAWN_EGG.get());
+                output.accept(ModItems.MOSSY_BARK_CHAMELEON_SPAWN_EGG.get());
+                output.accept(ModItems.SYLVAN_BARK_BOAR_SPAWN_EGG.get());
+
+                // Biome 47: 4.47 Amber Glade Flora, Amber Sap-Condenser, Moss-Wrapped Amber-Tear Charm, Fauna Drops & Spawn Eggs
+                output.accept(ModItems.AMBER_TEAR_ORCHID_ITEM.get());
+                output.accept(ModItems.AMBER_SAP_CONDENSER_ITEM.get());
+                output.accept(ModItems.AMBER_TEAR_CHARM.get());
+                output.accept(ModItems.SYLVAN_THORN_FUR.get());
+                output.accept(ModItems.LICHEN_COATED_CLAW.get());
+                output.accept(ModItems.SYLVAN_BRAMBLE_FOX_SPAWN_EGG.get());
+                output.accept(ModItems.LICHEN_BACK_BADGER_SPAWN_EGG.get());
+
+                // Biome 48: 4.48 Dust-Silt Heath — Dust-Woven Heath Talisman, Fused Silica Plate & Silica Scarab Spawn Egg
+                output.accept(ModItems.DUST_WOVEN_TALISMAN.get());
+                output.accept(ModItems.FUSED_SILICA_PLATE.get());
+                output.accept(ModItems.SILICA_SCARAB_SPAWN_EGG.get());
+
+                // Biome 49: 4.49 Crimson Orchard — Sinew-Blade Turf (+ Slab), Sanguine Sap-Press, Sanguine Heart-Root Talisman, Fauna Drops & Spawn Eggs
+                output.accept(ModItems.SINEW_BLADE_TURF_ITEM.get());
+                output.accept(ModItems.SINEW_BLADE_TURF_SLAB_ITEM.get());
+                output.accept(ModItems.SANGUINE_SAP_PRESS_ITEM.get());
+                output.accept(ModItems.SANGUINE_HEART_ROOT_TALISMAN.get());
+                output.accept(ModItems.NIGHTHAUNT_FUR.get());
+                output.accept(ModItems.IRONWOOD_HEART_CORE.get());
+                output.accept(ModItems.NIGHTHAUNT_FELINE_SPAWN_EGG.get());
+                output.accept(ModItems.MOSS_CORE_IRONROOT_GOLEM_SPAWN_EGG.get());
+
+                // Biome 50: 4.50 Astral Grove — Liquid Starlight Bucket, Star-Moss Astrolabe Charm, Star-Dew Condenser, Drops & Spawn Egg
+                output.accept(ModItems.LIQUID_STARLIGHT_BUCKET.get());
+                output.accept(ModItems.STAR_MOSS_ASTROLABE_CHARM.get());
+                output.accept(ModItems.STAR_DEW_CONDENSER_ITEM.get());
+                output.accept(ModItems.MIRAGE_DUST.get());
+                output.accept(ModItems.STARDUST_WHISKERS.get());
+                output.accept(ModItems.ASTRAL_MIRAGE_STALKER_SPAWN_EGG.get());
+
                 output.accept(ModItems.HEART_ROOT_DRAUGHT_AMPOULE.get());
                 output.accept(ModItems.DRAINED_CRYSTAL_SWORD.get());
                 output.accept(ModItems.DRAINED_CRYSTAL_PICKAXE.get());
@@ -334,6 +510,14 @@ public class ModCreativeTabs {
                 output.accept(ModItems.GRAVITON_WAND.get());
                 output.accept(ModItems.GRAVITON_SOLES.get());
                 output.accept(ModItems.INERTIAL_ANCHOR_AMULET.get());
+                output.accept(ModItems.ARCANITE_RING_BAND.get());
+                output.accept(ModItems.SPACE_RING.get());
+                net.minecraft.world.item.ItemStack apexSpaceRing = new net.minecraft.world.item.ItemStack(ModItems.SPACE_RING.get());
+                ddraig.net.entropica.util.SpaceRingHelper.setState(
+                        apexSpaceRing,
+                        ddraig.net.entropica.component.SpaceRingState.fromInvestedMfum(
+                                ddraig.net.entropica.component.SpaceRingState.MAX_MFUM_REF, true, true));
+                output.accept(apexSpaceRing);
                 output.accept(ModItems.SINGULARITY_GRENADE.get());
                 output.accept(ModItems.FIRMAMENT_WEAVER.get());
                 output.accept(ModBlocks.GRAVITON_BOUNCEPAD.get());
@@ -664,6 +848,43 @@ public class ModCreativeTabs {
                 output.accept(ModItems.SANGUINE_PINE_BARREL_ITEM.get());
                 output.accept(ModItems.SANGUINE_PINE_LEAVES_ITEM.get());
                 output.accept(ModItems.SANGUINE_PINE_SAPLING_ITEM.get());
+                // Biome 50 Wood Suites: L1 Astral Wood & L2 Constellation Wood
+                output.accept(ModItems.ASTRAL_WOOD_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_ASTRAL_WOOD_LOG_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_ASTRAL_WOOD_WOOD_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_PLANKS_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_STAIRS_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_SLAB_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_FENCE_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_DOOR_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_BUTTON_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_CHEST_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_BARREL_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_LEAVES_ITEM.get());
+                output.accept(ModItems.ASTRAL_WOOD_SAPLING_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_LOG_ITEM.get());
+                output.accept(ModItems.STRIPPED_CONSTELLATION_WOOD_LOG_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_WOOD_ITEM.get());
+                output.accept(ModItems.STRIPPED_CONSTELLATION_WOOD_WOOD_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_PLANKS_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_STAIRS_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_SLAB_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_VERTICAL_SLAB_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_FENCE_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_FENCE_GATE_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_DOOR_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_TRAPDOOR_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_BUTTON_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_PRESSURE_PLATE_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_CHEST_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_BARREL_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_LEAVES_ITEM.get());
+                output.accept(ModItems.CONSTELLATION_WOOD_SAPLING_ITEM.get());
                 // Mushroom #1: Verdant Canopy-Parasol Giant Mushroom Suite
                 output.accept(ModItems.VERDANT_PARASOL_STEM_ITEM.get());
                 output.accept(ModItems.VERDANT_PARASOL_HYPHAE_ITEM.get());
@@ -1138,6 +1359,8 @@ public class ModCreativeTabs {
                 output.accept(ModItems.SPORE_DRIFTER_SPAWN_EGG.get());
                 output.accept(ModItems.RIME_BACK_OVIS_SPAWN_EGG.get());
                 output.accept(ModItems.OVERGROWTH_OVIS_SPAWN_EGG.get());
+                output.accept(ModItems.ROTTING_OVIS_SPAWN_EGG.get());
+                output.accept(ModItems.BLIGHTED_GROUNDSKEEPER_SPAWN_EGG.get());
                 output.accept(ModItems.RIME_SHEPHERD_SPAWN_EGG.get());
                 output.accept(ModItems.BLOOM_CRAWLER_SPAWN_EGG.get());
                 output.accept(ModItems.GLACIAL_FROST_CORE_SPAWN_EGG.get());
@@ -1508,6 +1731,7 @@ public class ModCreativeTabs {
 
                 // Biome 27: Luminous Crags Calcite, Gold-Veined Aegis Crystals, Kintsugi Sapphire Gear & Sanctuary Relics
                 output.accept(ModItems.AUREATE_CALCITE_ITEM.get());
+                output.accept(ModItems.AUREATE_CALCITE_SLAB_ITEM.get());
                 output.accept(ModItems.GOLD_VEINED_AEGIS_CRYSTAL_ITEM.get());
                 output.accept(ModItems.GOLD_VEINED_AEGIS_CLUSTER_ITEM.get());
                 output.accept(ModItems.KINTSUGI_SAPPHIRE_ORE_ITEM.get());
@@ -1597,6 +1821,185 @@ public class ModCreativeTabs {
                 output.accept(ModItems.AURA_WIND_BELL_ITEM.get());
                 output.accept(ModItems.ZEPHYR_RIBBON_VINE_ITEM.get());
                 output.accept(ModItems.ZEPHYR_GALE_DISC.get());
+
+                // Biome 36: Cold Abyssal Chasm Terrain, Shared Abyss/Taiga Flora & Diving Gear (Pure Abyss + Taiga)
+                output.accept(ModItems.ABYSSAL_CHASM_MOSS_ITEM.get());
+                output.accept(ModItems.DEEP_SEA_SLATE_ITEM.get());
+                output.accept(ModItems.ABYSSAL_LICHEN_ITEM.get());
+                output.accept(ModItems.HADAL_BELL_ANEMONE_ITEM.get());
+                output.accept(ModItems.ABYSS_RIME_TENDRIL_ITEM.get());
+                output.accept(ModItems.ABYSSAL_BALLAST_BOOTS.get());
+                output.accept(ModItems.HADAL_DEPTH_CHARGE.get());
+                output.accept(ModItems.ABYSSAL_DRAUGHT_AMPOULE.get());
+
+                // Biome 37: Mossy Meadow Blocks, Shared Temperate Flora & Meadow Vitality Ampoule (Pure Overgrowth + Vitae)
+                output.accept(ModItems.VITAE_MOSS_ITEM.get());
+                output.accept(ModItems.VITAE_MOSS_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_STONE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_STONE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_CALCITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_CALCITE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DIORITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DIORITE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_GRANITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_GRANITE_SLAB_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DEEPSLATE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_DEEPSLATE_SLAB_ITEM.get());
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.specialVariants()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.OVERGROWN_DEEPSLATE_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                output.accept(ModItems.SCRAPER.get());
+                output.accept(ModItems.DEEP_MOSS_TEAL_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_YELLOW_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_RED_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_BLUE_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_PURPLE_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ORANGE_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_LIME_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_BLUE_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_NEON_SCRAP.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ARGON_SCRAP.get());
+                output.accept(ModItems.DEEP_MOSS_TEAL_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_YELLOW_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_RED_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_BLUE_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_PURPLE_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ORANGE_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_LIME_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_BLUE_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_NEON_BLOCK_ITEM.get());
+                output.accept(ModItems.GLOWING_DEEP_MOSS_ARGON_BLOCK_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_MUSHROOM_STEM_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_MUSHROOM_HYPHAE_ITEM.get());
+                output.accept(ModItems.DEEP_MOSS_MUSHROOM_PORE_BLOCK_ITEM.get());
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.values()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.DEEP_MOSS_MUSHROOM_CAP_BLOCK_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.values()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.DEEP_MOSS_MUSHROOM_GILL_BLOCK_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                for (ddraig.net.entropica.block.biome37.DeepMossType mossType : ddraig.net.entropica.block.biome37.DeepMossType.values()) {
+                    output.accept(mossType.applyToStack(new ItemStack(ModItems.DEEP_MOSS_MUSHROOM_ITEM.get()),
+                            ddraig.net.entropica.block.biome37.OvergrownDeepslateBlock.MOSS_TYPE));
+                }
+                output.accept(ModItems.SUN_DEW_CLOVER_ITEM.get());
+                output.accept(ModItems.MEADOW_BUTTER_BELL_ITEM.get());
+                output.accept(ModItems.MOSS_CURTAIN_VINE_ITEM.get());
+                output.accept(ModItems.MEADOW_VITALITY_AMPOULE.get());
+
+                // Biome 38: Whispering Grove Blocks, Future-Reuse Lagoon Blocks, 2-Tall Reeds, 3D Hush-Chime & Ampoule (Pure Abyss + Overgrowth)
+                output.accept(ModItems.WHISPERING_MOSS_ITEM.get());
+                output.accept(ModItems.ABYSSAL_ROOT_STONE_ITEM.get());
+                output.accept(ModItems.LAGOON_TURF_MOSS_ITEM.get());
+                output.accept(ModItems.LAGOON_OVERGROWN_STONE_ITEM.get());
+                output.accept(ModItems.LAGOON_OVERGROWN_STONE_SLAB_ITEM.get());
+                output.accept(ModItems.WHISPER_REED_ITEM.get());
+                output.accept(ModItems.HUSH_BELL_LILY_ITEM.get());
+                output.accept(ModItems.CANOPY_WHISPER_TENDRIL_ITEM.get());
+                output.accept(ModItems.ECHOING_HUSH_CHIME_ITEM.get());
+                output.accept(ModItems.WHISPERING_HUSH_AMPOULE.get());
+
+                // Biome 39: Static Steppe Blocks & Flora (Pure Lightning + Overgrowth, 0 Ampoule, 0 Tuning-Rod)
+                output.accept(ModItems.STEPPE_TURF_STONE_ITEM.get());
+                output.accept(ModItems.MAGNETIC_IRON_SAND_ITEM.get());
+                output.accept(ModItems.SHATTERED_FULGURITE_ITEM.get());
+                output.accept(ModItems.FULGURITE_GRAVEL_GLASS_ITEM.get());
+                output.accept(ModItems.GALVANIC_FEATHER_GRASS_ITEM.get());
+                output.accept(ModItems.SPARK_THISTLE_ITEM.get());
+                output.accept(ModItems.LODESTONE_LICHEN_MAT_ITEM.get());
+
+                // Biome 40: 4.40 Blighted Orchard Blocks & Flora
+                output.accept(ModItems.BLIGHTED_BARK_MULCH_ITEM.get());
+                output.accept(ModItems.BLIGHT_FUNGAL_CAP_BLOCK_ITEM.get());
+                output.accept(ModItems.BLIGHT_BLOSSOM_BELL_ITEM.get());
+
+                // Biome 41: 4.41 Barrow Heath Blocks, Flora, Boots, Ampoule & 3D Lych-Bell
+                output.accept(ModItems.BARROW_HEATH_TURF_ITEM.get());
+                output.accept(ModItems.CAIRN_BELL_HEATHER_ITEM.get());
+                output.accept(ModItems.SEPULCHER_LYCH_BELL_ITEM.get());
+                output.accept(ModItems.BARROW_TREAD_BOOTS.get());
+                output.accept(ModItems.SEPULCHER_WARD_AMPOULE.get());
+
+                // Biome 42: 4.42 Void-Touched Grasslands Clover-Turf, Flora, Crook, Pod, Ampoule & 3D Waystone
+                output.accept(ModItems.NULL_CLOVER_TURF_ITEM.get());
+                output.accept(ModItems.RIFT_PLUME_GRASS_ITEM.get());
+                output.accept(ModItems.PHASE_SNAP_BELLFLOWER_ITEM.get());
+                output.accept(ModItems.HORIZON_PHASE_WAYSTONE_ITEM.get());
+                output.accept(ModItems.RIFT_SHEPHERDS_CROOK.get());
+                output.accept(ModItems.POCKET_GLADE_POD.get());
+                output.accept(ModItems.VOID_VERGE_AMPOULE.get());
+                output.accept(ModItems.RED_VOID_SHADE_SPAWN_EGG.get());
+
+                // Biome 43: 4.43 Radiant Fields Gilded Turf, 3D Flora, Pollen Ampoules, Thurible, 3D Vitae Core & Guardians
+                output.accept(ModItems.GILDED_VITAE_TURF_ITEM.get());
+                output.accept(ModItems.OVERGROWN_AUREATE_CALCITE_ITEM.get());
+                output.accept(ModItems.OVERGROWN_AUREATE_CALCITE_SLAB_ITEM.get());
+                output.accept(ModItems.GOLDEN_POLLEN_GRASS_ITEM.get());
+                output.accept(ModItems.SUN_CHALICE_LILY_ITEM.get());
+                output.accept(ModItems.VITAE_CORE_ITEM.get());
+                output.accept(ModItems.GOLDEN_POLLEN_AMPOULE.get());
+                output.accept(ModItems.SUN_FONT_THURIBLE.get());
+                output.accept(ModItems.SOLAR_POLLEN_AMPOULE.get());
+                output.accept(ModItems.HELIO_PRISM_SENTINEL_SPAWN_EGG.get());
+                output.accept(ModItems.SUN_ROOT_WARDEN_SPAWN_EGG.get());
+
+                // Biome 44: 4.44 Storm-Swept Plains Storm Capacitor, Wind-Runner Feather, Scute, Feather & Spawn Eggs
+                output.accept(ModItems.STORM_CAPACITOR_ITEM.get());
+                output.accept(ModItems.WIND_RUNNER_FEATHER.get());
+                output.accept(ModItems.CHARGED_COPPER_SCUTE.get());
+                output.accept(ModItems.ZEPHYR_FEATHER.get());
+                output.accept(ModItems.STORM_CHARGED_DRAGONFLY_SPAWN_EGG.get());
+                output.accept(ModItems.AURORA_WINGED_ZEPHYR_SPAWN_EGG.get());
+                output.accept(ModItems.FUNGAL_MUD_PEAT.get());
+                output.accept(ModItems.DENSE_PEAT_FIBER.get());
+                output.accept(ModItems.FUNGAL_MUD_SOW_SPAWN_EGG.get());
+                output.accept(ModItems.PEAT_COMPOST_BEAST_SPAWN_EGG.get());
+
+                // Biome 46: 4.46 Shimmering Glade Flora, Mirage Sun-Catcher, Moss-Grown Prism Relic, Fauna Drops & Spawn Eggs
+                output.accept(ModItems.SUN_DEW_PRISM_LILY_ITEM.get());
+                output.accept(ModItems.MIRAGE_SUN_CATCHER_ITEM.get());
+                output.accept(ModItems.MOSS_GROWN_RELIC.get());
+                output.accept(ModItems.SOFT_MOSS_FEATHER.get());
+                output.accept(ModItems.BARK_CHAMELEON_SCALE.get());
+                output.accept(ModItems.SYLVAN_BOAR_HIDE.get());
+                output.accept(ModItems.MOSSY_LOG_OWL_SPAWN_EGG.get());
+                output.accept(ModItems.MOSSY_BARK_CHAMELEON_SPAWN_EGG.get());
+                output.accept(ModItems.SYLVAN_BARK_BOAR_SPAWN_EGG.get());
+
+                // Biome 47: 4.47 Amber Glade Flora, Amber Sap-Condenser, Moss-Wrapped Amber-Tear Charm, Fauna Drops & Spawn Eggs
+                output.accept(ModItems.AMBER_TEAR_ORCHID_ITEM.get());
+                output.accept(ModItems.AMBER_SAP_CONDENSER_ITEM.get());
+                output.accept(ModItems.AMBER_TEAR_CHARM.get());
+                output.accept(ModItems.SYLVAN_THORN_FUR.get());
+                output.accept(ModItems.LICHEN_COATED_CLAW.get());
+                output.accept(ModItems.SYLVAN_BRAMBLE_FOX_SPAWN_EGG.get());
+                output.accept(ModItems.LICHEN_BACK_BADGER_SPAWN_EGG.get());
+
+                // Biome 48: 4.48 Dust-Silt Heath — Dust-Woven Heath Talisman, Fused Silica Plate & Silica Scarab Spawn Egg
+                output.accept(ModItems.DUST_WOVEN_TALISMAN.get());
+                output.accept(ModItems.FUSED_SILICA_PLATE.get());
+                output.accept(ModItems.SILICA_SCARAB_SPAWN_EGG.get());
+
+                // Biome 49: 4.49 Crimson Orchard — Sinew-Blade Turf (+ Slab), Sanguine Sap-Press, Sanguine Heart-Root Talisman, Fauna Drops & Spawn Eggs
+                output.accept(ModItems.SINEW_BLADE_TURF_ITEM.get());
+                output.accept(ModItems.SINEW_BLADE_TURF_SLAB_ITEM.get());
+                output.accept(ModItems.SANGUINE_SAP_PRESS_ITEM.get());
+                output.accept(ModItems.SANGUINE_HEART_ROOT_TALISMAN.get());
+                output.accept(ModItems.NIGHTHAUNT_FUR.get());
+                output.accept(ModItems.IRONWOOD_HEART_CORE.get());
+                output.accept(ModItems.NIGHTHAUNT_FELINE_SPAWN_EGG.get());
+                output.accept(ModItems.MOSS_CORE_IRONROOT_GOLEM_SPAWN_EGG.get());
+
+                // Biome 50: 4.50 Astral Grove — Liquid Starlight Bucket, Star-Moss Astrolabe Charm, Star-Dew Condenser, Drops & Spawn Egg
+                output.accept(ModItems.LIQUID_STARLIGHT_BUCKET.get());
+                output.accept(ModItems.STAR_MOSS_ASTROLABE_CHARM.get());
+                output.accept(ModItems.STAR_DEW_CONDENSER_ITEM.get());
+                output.accept(ModItems.MIRAGE_DUST.get());
+                output.accept(ModItems.STARDUST_WHISKERS.get());
+                output.accept(ModItems.ASTRAL_MIRAGE_STALKER_SPAWN_EGG.get());
 
                 // Arid Spellcraft: Petrified Wood Blocks
                 output.accept(ModItems.PETRIFIED_LOG_ITEM.get());
@@ -1800,6 +2203,61 @@ public class ModCreativeTabs {
                path.equals("amber_sundew") ||
                path.equals("wind_scoured_loess") ||
                path.equals("abrasive_grit_drift") ||
+               path.equals("deep_sea_slate") ||
+               path.equals("abyssal_lichen") ||
+               path.equals("hadal_bell_anemone") ||
+               path.equals("abyss_rime_tendril") ||
+               path.equals("overgrown_stone") ||
+               path.equals("sun_dew_clover") ||
+               path.equals("moss_curtain_vine") ||
+               path.equals("abyssal_root_stone") ||
+               path.equals("lagoon_overgrown_stone") ||
+               path.equals("canopy_whisper_tendril") ||
+               path.equals("echoing_hush_chime") ||
+               path.equals("blighted_bark_mulch") ||
+               path.equals("blight_fungal_cap_block") ||
+               path.equals("blight_blossom_bell") ||
+               path.equals("barrow_heath_turf") ||
+               path.equals("cairn_bell_heather") ||
+               path.equals("sepulcher_lych_bell") ||
+               path.equals("null_clover_turf") ||
+               path.equals("rift_plume_grass") ||
+               path.equals("phase_snap_bellflower") ||
+               path.equals("horizon_phase_waystone") ||
+               path.equals("gilded_vitae_turf") ||
+               path.equals("golden_pollen_grass") ||
+               path.equals("sun_chalice_lily") ||
+               path.equals("vitae_core") ||
+               path.equals("storm_capacitor") ||
+               path.equals("wind_runner_feather") ||
+               path.equals("charged_copper_scute") ||
+               path.equals("zephyr_feather") ||
+               path.equals("sun_dew_prism_lily") ||
+               path.equals("mirage_sun_catcher") ||
+               path.equals("moss_grown_relic") ||
+               path.equals("soft_moss_feather") ||
+               path.equals("bark_chameleon_scale") ||
+               path.equals("sylvan_boar_hide") ||
+               path.equals("amber_tear_orchid") ||
+               path.equals("amber_sap_condenser") ||
+               path.equals("amber_tear_charm") ||
+               path.equals("sylvan_thorn_fur") ||
+               path.equals("lichen_coated_claw") ||
+               path.equals("dust_woven_talisman") ||
+               path.equals("fused_silica_plate") ||
+               path.equals("sinew_blade_turf") ||
+               path.equals("sinew_blade_turf_slab") ||
+               path.equals("sanguine_sap_press") ||
+               path.equals("sanguine_heart_root_talisman") ||
+               path.equals("nighthaunt_fur") ||
+               path.equals("ironwood_heart_core") ||
+               path.equals("liquid_starlight_bucket") ||
+               path.equals("star_moss_astrolabe_charm") ||
+               path.equals("star_dew_condenser") ||
+               path.equals("mirage_dust") ||
+               path.equals("stardust_whiskers") ||
+               path.contains("astral_wood") ||
+               path.contains("constellation_wood") ||
                path.contains("rubber") ||
                path.contains("silver_pine") ||
                path.contains("amber") ||

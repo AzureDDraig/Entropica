@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:overgrown_calcite_slab",
+    "entropica:overgrown_calcite_slab"
+  ],
+  "result": {
+    "id": "entropica:overgrown_calcite",
+    "count": 1
+  }
+}

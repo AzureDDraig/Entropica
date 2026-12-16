@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "entropica:amber_tear_charm",
+    "entropica:weeping_amber_tear",
+    "entropica:vitae_moss"
+  ],
+  "result": {
+    "id": "entropica:amber_tear_charm",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "StoredMateria": 100
+      }
+    }
+  }
+}

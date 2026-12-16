@@ -1,9 +1,11 @@
 package ddraig.net.entropica.block.biome10;
 
 import com.mojang.serialization.MapCodec;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -25,6 +27,17 @@ public class GlazedAmberLeavesBlock extends TintedParticleLeavesBlock {
     @Override
     public MapCodec<? extends TintedParticleLeavesBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        super.randomTick(state, level, pos, random);
+        EchoFruitingLeavesHelper.tryRareRandomTickEchoFruit(level, pos, random);
     }
 
     @Override

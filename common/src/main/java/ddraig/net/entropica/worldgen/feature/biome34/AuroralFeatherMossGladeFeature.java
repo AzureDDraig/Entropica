@@ -47,13 +47,13 @@ public class AuroralFeatherMossGladeFeature extends Feature<NoneFeatureConfigura
                         BlockState top = (random.nextFloat() < 0.65F) ? moss : grass;
                         AstralValleysFeatureHelper.fillFoundationDown(level, center, cursor, origin.getX() + dx, sy, origin.getZ() + dz, loam, top, 2);
                         placed++;
-                        if (random.nextInt(3) == 0) {
+                        if (random.nextInt(10) == 0) {
                             String fl = switch (random.nextInt(3)) {
                                 case 0 -> "astral_lupine";
                                 case 1 -> "silver_star_fern";
                                 default -> "stardust_aloe";
                             };
-                            AstralValleysFeatureHelper.tryPlaceFlora(level, center, cursor, origin.getX() + dx, sy + 1, origin.getZ() + dz, fl);
+                            AstralValleysFeatureHelper.tryPlaceFloraDirect(level, center, cursor, origin.getX() + dx, sy + 1, origin.getZ() + dz, fl);
                         }
                     }
                 }

@@ -104,19 +104,18 @@
       }
     ],
     "axolotls": [],
-    "creature": [
-      {
-        "type": "entropica:grot",
-        "weight": 16,
-        "minCount": 2,
-        "maxCount": 4
-      }
-    ],
+    "creature": [],
     "misc": [],
     "monster": [
       {
         "type": "entropica:void_rift_shade",
-        "weight": 28,
+        "weight": 26,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "entropica:red_void_shade",
+        "weight": 2,
         "minCount": 1,
         "maxCount": 2
       },
@@ -131,6 +130,12 @@
         "weight": 18,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "entropica:grot",
+        "weight": 16,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "underground_water_creature": [
@@ -149,13 +154,6 @@
         "maxCount": 4
       }
     ],
-    "water_creature": [
-      {
-        "type": "minecraft:glow_squid",
-        "weight": 12,
-        "minCount": 2,
-        "maxCount": 4
-      }
-    ]
+    "water_creature": []
   }
 }

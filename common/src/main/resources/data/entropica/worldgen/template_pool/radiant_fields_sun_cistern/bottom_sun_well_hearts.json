@@ -1,0 +1,23 @@
+{
+  "fallback": "entropica:radiant_fields_sun_cistern/dead_end_pools_and_alcoves",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c17a_heart_of_the_sun_well",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c17b_sunken_colonnade_reservoir_heart",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

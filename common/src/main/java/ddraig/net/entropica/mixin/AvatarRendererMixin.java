@@ -1,6 +1,7 @@
 package ddraig.net.entropica.mixin;
 
 import ddraig.net.entropica.client.renderer.ArcaneWingsRenderLayer;
+import ddraig.net.entropica.client.renderer.EntropicaArmorRenderLayer;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -27,5 +28,6 @@ public abstract class AvatarRendererMixin<T extends Avatar & ClientAvatarEntity>
     @Inject(method = "<init>", at = @At("RETURN"))
     private void entropica$attachArcaneWingsLayer(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
         this.addLayer(new ArcaneWingsRenderLayer(this));
+        this.addLayer(new EntropicaArmorRenderLayer<>(this, context.getModelSet()));
     }
 }

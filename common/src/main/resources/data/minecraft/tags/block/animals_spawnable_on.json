@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "entropica:null_clover_turf",
+    "entropica:gilded_vitae_turf",
+    "entropica:overgrown_aureate_calcite",
+    "entropica:overgrown_stone",
+    "entropica:lagoon_overgrown_stone",
+    "entropica:vitae_moss",
+    "entropica:barrow_heath_turf",
+    "entropica:barrow_moss",
+    "entropica:blighted_bark_mulch",
+    "entropica:overgrown_calcite",
+    "entropica:overgrown_diorite",
+    "entropica:overgrown_granite",
+    "entropica:overgrown_deepslate",
+    "entropica:deep_moss_teal_block",
+    "entropica:deep_moss_yellow_block",
+    "entropica:deep_moss_red_block",
+    "entropica:deep_moss_blue_block",
+    "entropica:deep_moss_purple_block",
+    "entropica:glowing_deep_moss_orange_block",
+    "entropica:glowing_deep_moss_lime_block",
+    "entropica:glowing_deep_moss_blue_block",
+    "entropica:glowing_deep_moss_neon_block",
+    "entropica:glowing_deep_moss_argon_block",
+    "entropica:sinew_blade_turf"
+  ]
+}

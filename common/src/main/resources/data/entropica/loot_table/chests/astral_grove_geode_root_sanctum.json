@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2.0,
+        "max": 4.0
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "entropica:stardust_fragment",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "entropica:starlight_draught_ampoule",
+          "weight": 14
+        },
+        {
+          "type": "minecraft:item",
+          "name": "entropica:mirage_dust",
+          "weight": 14
+        },
+        {
+          "type": "minecraft:item",
+          "name": "entropica:astral_wood_sapling",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "entropica:constellation_wood_sapling",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "entropica:star_moss_astrolabe_charm",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "entropica:liquid_starlight_bucket",
+          "weight": 5
+        }
+      ]
+    }
+  ]
+}

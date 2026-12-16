@@ -114,7 +114,7 @@ public class SporePodTaigaFloraMosaicFeature extends Feature<NoneFeatureConfigur
         BlockState sporeMossCarpet = frozenSporeMossCarpet();
         BlockState silverNeedleCarpet = silverNeedleCarpet();
 
-        int attempts = 20 + random.nextInt(9);
+        int attempts = 6 + random.nextInt(3);
         int placed = 0;
 
         for (int i = 0; i < attempts; i++) {
@@ -140,19 +140,19 @@ public class SporePodTaigaFloraMosaicFeature extends Feature<NoneFeatureConfigur
             float roll = random.nextFloat();
             boolean ok;
             if (roll < 0.22F) {
-                ok = tryPlaceSingleTaigaFlora(level, centerChunk, cursor, random, x, plantY, z, yellowSporePod(random), true);
+                ok = tryPlaceSingleTaigaFloraDirect(level, centerChunk, cursor, random, x, plantY, z, yellowSporePod(random), true);
             } else if (roll < 0.34F) {
-                ok = tryPlaceSingleTaigaFlora(level, centerChunk, cursor, random, x, plantY, z, sporeBurstPuffball, true);
+                ok = tryPlaceSingleTaigaFloraDirect(level, centerChunk, cursor, random, x, plantY, z, sporeBurstPuffball, true);
             } else if (roll < 0.49F) {
-                ok = tryPlaceSingleTaigaFlora(level, centerChunk, cursor, random, x, plantY, z, silverWintergreen, true);
+                ok = tryPlaceSingleTaigaFloraDirect(level, centerChunk, cursor, random, x, plantY, z, silverWintergreen, true);
             } else if (roll < 0.62F) {
-                ok = tryPlaceSingleTaigaFlora(level, centerChunk, cursor, random, x, plantY, z, fern, true);
+                ok = tryPlaceSingleTaigaFloraDirect(level, centerChunk, cursor, random, x, plantY, z, fern, true);
             } else if (roll < 0.72F) {
-                ok = tryPlaceSingleTaigaFlora(level, centerChunk, cursor, random, x, plantY, z, brownMushroom, true);
+                ok = tryPlaceSingleTaigaFloraDirect(level, centerChunk, cursor, random, x, plantY, z, brownMushroom, true);
             } else if (roll < 0.86F) {
-                ok = tryPlaceCarpetNoIce(level, centerChunk, cursor, x, plantY, z, sporeMossCarpet);
+                ok = tryPlaceCarpetNoIceDirect(level, centerChunk, cursor, x, plantY, z, sporeMossCarpet);
             } else {
-                ok = tryPlaceCarpetNoIce(level, centerChunk, cursor, x, plantY, z, silverNeedleCarpet);
+                ok = tryPlaceCarpetNoIceDirect(level, centerChunk, cursor, x, plantY, z, silverNeedleCarpet);
             }
 
             if (ok) {
@@ -160,7 +160,7 @@ public class SporePodTaigaFloraMosaicFeature extends Feature<NoneFeatureConfigur
             }
         }
 
-        return placed >= 2;
+        return placed >= 1;
     }
 
     static Block resolveBlock(ResourceLocation id, Block fallback) {
@@ -525,7 +525,23 @@ public class SporePodTaigaFloraMosaicFeature extends Feature<NoneFeatureConfigur
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     static boolean tryPlaceCarpetNoIce(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, BlockState carpetState
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceCarpetNoIceDirect(level, centerChunk, cursor, x, y, z, carpetState);
+    }
+
+    static boolean tryPlaceCarpetNoIceDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, BlockState carpetState
     ) {
@@ -551,6 +567,16 @@ public class SporePodTaigaFloraMosaicFeature extends Feature<NoneFeatureConfigur
     }
 
     static boolean tryPlaceSingleTaigaFlora(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
+            int x, int y, int z, BlockState flora, boolean allowSoilPocket
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceSingleTaigaFloraDirect(level, centerChunk, cursor, random, x, y, z, flora, allowSoilPocket);
+    }
+
+    static boolean tryPlaceSingleTaigaFloraDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
             int x, int y, int z, BlockState flora, boolean allowSoilPocket
     ) {
@@ -596,6 +622,9 @@ public class SporePodTaigaFloraMosaicFeature extends Feature<NoneFeatureConfigur
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int startY, int z, int requestedLen
     ) {
+        if (!sparseGarnishPass(x, startY, z)) {
+            return 0;
+        }
         if (!isWithinWriteWindow(centerChunk, x, z) || requestedLen <= 0) {
             return 0;
         }

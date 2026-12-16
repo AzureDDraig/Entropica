@@ -845,7 +845,7 @@ public final class OasisSpellMutationHandler implements MateriaPartMutationHandl
         Block decoyFlower = OASIS_DESERT_FLOWERS[level.random.nextInt(OASIS_DESERT_FLOWERS.length)];
         boolean placedFlower = false;
         if (level.getBlockState(flowerPos).isAir()
-                && !SpellExecutionEngine.isProtectedBlockOrContainer(level, flowerPos, level.getBlockState(flowerPos))
+                && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, flowerPos, level.getBlockState(flowerPos))
                 && decoyFlower.defaultBlockState().canSurvive(level, flowerPos)) {
             level.setBlockAndUpdate(flowerPos, decoyFlower.defaultBlockState());
             placedFlower = true;

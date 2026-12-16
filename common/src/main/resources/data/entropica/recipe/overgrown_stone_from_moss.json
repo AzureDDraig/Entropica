@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MS",
+    "SM"
+  ],
+  "key": {
+    "M": "entropica:vitae_moss",
+    "S": "minecraft:stone"
+  },
+  "result": {
+    "id": "entropica:overgrown_stone",
+    "count": 4
+  }
+}

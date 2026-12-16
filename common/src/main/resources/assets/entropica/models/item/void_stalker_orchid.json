@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/void_stalker_orchid"
-  }
+  "parent": "entropica:block/void_stalker_orchid"
 }

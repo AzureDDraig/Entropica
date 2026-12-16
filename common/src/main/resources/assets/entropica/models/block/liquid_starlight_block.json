@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "particle": "entropica:block/liquid_starlight_still",
+    "still": "entropica:block/liquid_starlight_still",
+    "flow": "entropica:block/liquid_starlight_flow"
+  }
+}

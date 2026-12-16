@@ -4,6 +4,7 @@ import ddraig.net.entropica.api.EssenceType;
 import ddraig.net.entropica.registry.ModBlocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -13,7 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,11 +25,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class MateriaEchoFruitBlock extends Block implements BonemealableBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_2;
-    protected static final VoxelShape SHAPE = Block.box(4.0, 6.0, 4.0, 12.0, 16.0, 12.0);
+    protected static final VoxelShape SHAPE_STAGE_0 = Block.box(5.0D, 10.0D, 5.0D, 11.0D, 16.0D, 11.0D);
+    protected static final VoxelShape SHAPE_STAGE_1 = Block.box(4.5D, 7.0D, 4.5D, 11.5D, 16.0D, 11.5D);
+    protected static final VoxelShape SHAPE_STAGE_2 = Block.box(3.5D, 4.0D, 3.5D, 12.5D, 16.0D, 12.5D);
 
     public MateriaEchoFruitBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -40,13 +46,32 @@ public class MateriaEchoFruitBlock extends Block implements BonemealableBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return switch (state.getValue(AGE)) {
+            case 0 -> SHAPE_STAGE_0;
+            case 1 -> SHAPE_STAGE_1;
+            default -> SHAPE_STAGE_2;
+        };
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
     }
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState aboveState = level.getBlockState(pos.above());
-        return aboveState.is(ModBlocks.MATERIA_ECHO_LEAVES.get());
+        return ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper.isImplementedEntropicaHostLeaves(aboveState);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess tickAccess,
+                                     BlockPos pos, Direction direction, BlockPos neighborPos,
+                                     BlockState neighborState, RandomSource random) {
+        if (direction == Direction.UP && !this.canSurvive(state, level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
@@ -72,6 +97,9 @@ public class MateriaEchoFruitBlock extends Block implements BonemealableBlock {
                 popResource(level, pos, dropStack);
                 level.setBlock(pos, state.setValue(AGE, 0), 2);
                 level.playSound(null, pos, net.minecraft.sounds.SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+                if (level instanceof ServerLevel serverLevel) {
+                    ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity.notifyOrchardDisturbance(serverLevel, pos, player);
+                }
             }
             return InteractionResult.SUCCESS;
         }

@@ -78,12 +78,13 @@ public class StreamsideAstralVeilWillowFeature extends Feature<NoneFeatureConfig
                     int vz = cz + dz;
                     if (willowVine != null && random.nextBoolean()) {
                         int vLen = 1 + random.nextInt(2);
+                        BlockState vineState = willowVine.defaultBlockState();
                         for (int vy = 0; vy < vLen; vy++) {
                             int y = cy - 2 - vy;
                             if (AstralValleysFeatureHelper.isWithinWriteWindow(center, vx, vz) && y > level.getMinY() + 2) {
                                 cursor.set(vx, y, vz);
-                                if (level.getBlockState(cursor).isAir()) {
-                                    level.setBlock(cursor, willowVine.defaultBlockState(), 2);
+                                if (level.getBlockState(cursor).isAir() && vineState.canSurvive(level, cursor)) {
+                                    level.setBlock(cursor, vineState, 2);
                                 } else {
                                     break;
                                 }

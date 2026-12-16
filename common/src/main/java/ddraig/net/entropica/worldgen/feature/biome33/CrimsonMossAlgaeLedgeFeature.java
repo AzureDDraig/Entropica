@@ -60,13 +60,13 @@ public class CrimsonMossAlgaeLedgeFeature extends Feature<NoneFeatureConfigurati
                 BloodStoneFeatureHelper.fillFoundationDown(level, center, cursor, x, topY, z, sStone, cap, 4);
                 placed++;
 
-                if (cap == moss && random.nextFloat() < 0.36F) {
+                if (cap == moss && random.nextFloat() < 0.08F) {
                     String f = switch (random.nextInt(3)) {
                         case 0 -> "red_algae";
                         case 1 -> "crimson_vein_fern";
                         default -> "sanguine_chalice_bloom";
                     };
-                    BloodStoneFeatureHelper.tryPlaceFlora(level, center, cursor, x, topY + 1, z, f);
+                    BloodStoneFeatureHelper.tryPlaceFloraDirect(level, center, cursor, x, topY + 1, z, f);
                 }
             }
         }

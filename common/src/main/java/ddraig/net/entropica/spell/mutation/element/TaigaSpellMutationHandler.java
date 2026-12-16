@@ -481,7 +481,7 @@ public final class TaigaSpellMutationHandler implements MateriaPartMutationHandl
             double dx = (p.getX() + 0.5D) - center.x;
             double dz = (p.getZ() + 0.5D) - center.z;
             if (dx * dx + dz * dz > rSq) continue;
-            if (!level.getBlockState(p).isAir() || SpellExecutionEngine.isProtectedBlockOrContainer(level, p, level.getBlockState(p))) continue;
+            if (!level.getBlockState(p).isAir() || SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, level.getBlockState(p))) continue;
 
             if (level.random.nextFloat() < 0.14F && matureBerryBush.canSurvive(level, p)) {
                 level.setBlockAndUpdate(p, matureBerryBush);
@@ -718,7 +718,7 @@ public final class TaigaSpellMutationHandler implements MateriaPartMutationHandl
                     for (BlockPos p : BlockPos.betweenClosed(basePos.offset(-2, -1, -2), basePos.offset(2, 1, 2))) {
                         if (p.distSqr(basePos) > 5.0D) continue;
                         if (!srv.getBlockState(p).isAir() || !srv.getBlockState(p.below()).isSolidRender()) continue;
-                        if (SpellExecutionEngine.isProtectedBlockOrContainer(srv, p, srv.getBlockState(p))) continue;
+                        if (SpellExecutionEngine.isUnbreakableOrBlockEntity(srv, p, srv.getBlockState(p))) continue;
 
                         BlockState toPlace = (srv.random.nextBoolean() && rimedBush.canSurvive(srv, p))
                                 ? rimedBush
@@ -929,8 +929,8 @@ public final class TaigaSpellMutationHandler implements MateriaPartMutationHandl
                         );
                     }
 
-                    // Every 20 ticks (0, 20, 40, 60, 80, 100): launch a new wave of falling 3D Pseudoblock Spruce Logs & Heavy Icicles!
-                    if (elapsed % 20 == 0 && elapsed <= totalTicks - fallTicks) {
+                    // Every 20 ticks (0, 20, 40, 60, 80, 100 — or tick 1 if Glyph-triggered): launch a new wave of falling 3D Pseudoblock Spruce Logs & Heavy Icicles!
+                    if ((elapsed % 20 == 0 || (elapsed == 1 && plannedColumns.isEmpty())) && elapsed <= totalTicks - fallTicks) {
                         for (int i = 0; i < columnsPerWave; i++) {
                             double ang = srv.random.nextDouble() * Math.PI * 2.0D;
                             double minRing = Math.min(1.5D, zone.radius * 0.22D);
@@ -1336,14 +1336,8 @@ public final class TaigaSpellMutationHandler implements MateriaPartMutationHandl
 
     private static boolean canPlaceTimberBarricadeAt(ServerLevel level, BlockPos pos) {
         BlockState cur = level.getBlockState(pos);
-        if (SpellExecutionEngine.isProtectedBlockOrContainer(level, pos, cur)) {
-            return false;
-        }
-        return cur.isAir()
-                || cur.canBeReplaced()
-                || cur.is(Blocks.SNOW)
-                || cur.is(Blocks.POWDER_SNOW)
-                || cur.is(Blocks.SWEET_BERRY_BUSH);
+        return !SpellWorldVfxManager.isUnbreakableOrBlockEntity(level, pos, cur)
+                && SpellWorldVfxManager.canReplaceForSkyfallMaterialization(level, pos, cur, false);
     }
 
     private static void freezeWaterAndSnuffFires(ServerLevel level, BlockPos center, int r) {

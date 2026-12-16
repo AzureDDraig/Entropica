@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "yellow_dye",
+  "ingredients": [
+    "entropica:sun_chalice_lily"
+  ],
+  "result": {
+    "id": "minecraft:yellow_dye",
+    "count": 2
+  }
+}

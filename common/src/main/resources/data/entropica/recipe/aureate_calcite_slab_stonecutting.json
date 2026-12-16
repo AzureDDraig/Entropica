@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "entropica:aureate_calcite",
+  "result": {
+    "id": "entropica:aureate_calcite_slab",
+    "count": 2
+  }
+}

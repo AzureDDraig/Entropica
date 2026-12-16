@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MCM",
+    "WGW",
+    "ABA"
+  ],
+  "key": {
+    "M": "entropica:auroral_feather_moss",
+    "C": "entropica:stardust_crystal_cluster",
+    "W": "entropica:astral_wood_log",
+    "G": "minecraft:glass",
+    "A": "entropica:astral_marble_bricks",
+    "B": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "entropica:star_dew_condenser",
+    "count": 1
+  }
+}

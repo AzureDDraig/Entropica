@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "berries": "false"
+      },
+      "apply": {
+        "model": "entropica:block/moss_curtain_vine_plant"
+      }
+    },
+    {
+      "when": {
+        "berries": "true"
+      },
+      "apply": {
+        "model": "entropica:block/moss_curtain_vine_plant_lit"
+      }
+    }
+  ]
+}

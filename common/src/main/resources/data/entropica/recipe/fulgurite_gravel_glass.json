@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GF",
+    "FG"
+  ],
+  "key": {
+    "G": "minecraft:gravel",
+    "F": "entropica:fulgurite_shard"
+  },
+  "result": {
+    "id": "entropica:fulgurite_gravel_glass",
+    "count": 2
+  }
+}

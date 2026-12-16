@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "entropica:radiant_glaze_plains"
+    "entropica:radiant_glaze_plains",
+    "entropica:radiant_fields"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "type": "entropica:mossy_meadow_shepherd_cote",
+  "biomes": "#entropica:has_structure/mossy_meadow_shepherd_cote",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

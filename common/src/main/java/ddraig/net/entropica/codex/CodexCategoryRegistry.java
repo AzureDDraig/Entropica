@@ -1510,7 +1510,7 @@ public class CodexCategoryRegistry {
                 "Bone & Meat Taming, Companion Bond & Pelt Shedding:\n" +
                 "▪ Bone & Meat Taming: Wild Vapor-Mist Wolves can be tamed with Bones or any raw or cooked Meat (crouching quietly nearby builds trust and speeds up taming). Once tamed, right-click to toggle sitting or following, sneak-right-click with an empty hand to pet them or retrieve carried items, or hand a deeply bonded wolf an item stack while sneaking to hold safely in its mist pouch.\n" +
                 "▪ Hot-Spring Courser & Mist-Camouflage: Completely immune to hot floors, freezing, and fall damage. While calm in rain, water, geyser plumes, rolling ground mist, or playing Hide-and-Seek, its coat fades nearly invisible; if provoked or defending its owner, it unleashes a non-destructive Warm Geyser Vapor Puff (4.0 damage, knockback, and Blindness).\n" +
-                "▪ Pack Games, Mist Chorus & Peaceful Pelt Care: Packs play Mist-Tag, Hide-and-Seek, Leapfrog, Crag King-of-the-Hill, Mirror Poses, and Bone Toss, nap beside sleeping owners, fetch thrown Sticks and Bones, bring alpine gifts, cleanse freeze and poison with warm steam shakes, and sing synchronized nocturnal howling choruses—learning nine mystical melodies plus six rare secret easter-egg songs after hearing a playing Jukebox (or when given certain famous Name Tags). Brushing or feeding an adult Wolf an Alpine Mist-Bell or meat (60s cooldown) peacefully sheds 1x Vapor-Mist Pelt and grants 10s of Vapor Veil.",
+                "▪ Pack Games, Mist Chorus & Peaceful Pelt Care: Packs play Mist-Tag, Hide-and-Seek, Leapfrog, Crag King-of-the-Hill, Mirror Poses, and Bone Toss, nap beside sleeping owners, fetch thrown Sticks and Bones, bring alpine gifts, cleanse freeze and poison with warm steam shakes, and sing synchronized nocturnal howling choruses—learning nine mystical melodies plus seven rare secret easter-egg songs after hearing a playing Jukebox (or when given certain famous Name Tags). Brushing or feeding an adult Wolf an Alpine Mist-Bell or meat (60s cooldown) peacefully sheds 1x Vapor-Mist Pelt and grants 10s of Vapor Veil.",
                 "env_biome_vaporous_alpine", 1, new ItemStack(ModItems.VAPOR_MIST_PELT.get()),
                 655f, 0.0f, a_env - 4.49f, false
         ));
@@ -1674,7 +1674,7 @@ public class CodexCategoryRegistry {
                 "Overview & Description:\n" +
                 "Warm Vitae and protective Aegis Materia fuse within the high crags to form glowing mineral veins and trail beacons:\n\n" +
                 "Minerals & Sanctuary Beacons:\n" +
-                "▪ Aureate Calcite: Sun-infused golden alpine calcite (Light 5) forming natural crag strata, glowing terrace curbs, and abbey retaining walls.\n" +
+                "▪ Aureate Calcite & Slab: Sun-infused golden alpine calcite (Light 5) and matching Aureate Calcite Slabs (recraftable 2 -> 1 back into full Aureate Calcite) forming natural crag strata, glowing terrace curbs, and abbey retaining walls.\n" +
                 "▪ Gold-Veined Aegis Crystal & Cluster: Chiming cobalt-and-gold crystal blocks and directional clusters (Light 11) jutting from sheer cliff faces and split alpine geodes.\n" +
                 "▪ Gilded Aegis Ovis & Gilded Aegis Plate: Sun-gilded mountain Ovis grazing Luminous Crags peacefully shed Gilded Aegis Plates when sheared or after ramming crag stone.\n" +
                 "▪ Luminous Crag Lantern: Standing or hanging pagoda lantern (Light 15) that periodically clears Wither and freezing chill while granting Luminous Bastion and Regeneration I within 7 blocks.",
@@ -2002,7 +2002,7 @@ public class CodexCategoryRegistry {
                 "Cradled between smooth subalpine valley walls beneath a deep starlight-blue sky and soft violet mist, Astral Valleys is a Rare peaceful sanctuary infused strictly with Astral (60%) and Taiga (40%) Materia. Winding meltwater creeks mirror the stars beneath towering Astral Star-Pines, Silver-Pines, and weeping Astral-Veil Willows while crystalline Stardust Spikes rise out of Astral Impactite pockets with zero passive environmental hazards.\n\n" +
                 "Valley Flora & Native Wildlife:\n" +
                 "▪ Starlit Valley Cover: Floor meadows shimmer at night with Star-Sparkle Grass over Starlit Taiga-Loam and Auroral Feather-Moss, dotted with Astral Lupines, Silver-Star Ferns, Stardust Bells, Stardust Aloe, and hanging Star-Dew Beard-Moss.\n" +
-                "▪ Native Astral & Taiga Wildlife: Home to chorus-singing Veil Foxes, Arctic Lynxes, Barrow Crypt-Glow Owls, Aurorafowl, rare night-drifting Starlight Nautiluses, and Grots attuned strictly to Astral (60%) and Taiga (40%) Materia.",
+                "▪ Native Astral & Taiga Wildlife: Home to prowling Astral Mirage Stalkers, floating Aurora Jellies, Mossy-Log Owls, chorus-singing Veil Foxes, Arctic Lynxes, Barrow Crypt-Glow Owls, Aurorafowl, and Grots attuned strictly to Astral (60%) and Taiga (40%) Materia.",
                 "env_biomes", 1, new ItemStack(ModBlocks.STAR_SPARKLE_GRASS_BLOCK.get()),
                 745f, 0.0f, a_env - 2.65f, false
         ));
@@ -2069,12 +2069,672 @@ public class CodexCategoryRegistry {
         ));
 
         ALL_NODES.add(new CodexNode(
+                "env_biome_cold_abyssal_chasm", "Cold Abyssal Chasm", "ENVIRONMENT & NATURE",
+                "Rare subterranean Abyss and Taiga Materia cave halls of Deep-Sea Slate, Stone-Pines, and glowing trenches.",
+                "Overview & Description:\n" +
+                "Hidden deep beneath frozen seas and cold boreal mountains, Cold Abyssal Chasm opens into vast vaulted caverns of Midnight-Indigo Deep-Sea Slate, dark Abyssal Chasm-Moss terraces, and flooded bioluminescent trenches beneath a pitch-black ceiling dripping with water and frost. Attuned strictly to Abyss (60%) and Taiga (40%) Materia, its ledges support calcified Petrified Stone-Pines, dark Barrow Black-Pines, and towering Abyssal Lantern-Cap mushrooms whose sea-green gills illuminate the depths.\n\n" +
+                "Bioluminescent Trenches, Heavy Water & Cave Wildlife:\n" +
+                "▪ Heavy-Water Chasm Pressure: Swimming in deep chasm water slows unprotected swimmers and pulls gently downward unless wearing Abyssal Ballast-Greaves, swimming with Depth Strider or Conduit Power, or protected by an Abyssal Draught Ampoule.\n" +
+                "▪ Native Cave Wildlife: Prowled by Cryo-Stalkers, Mud-Lurker Salamanders, Barrow Crypt-Glow Owls, Mycelial Spore-Weavers, Glow Squids, rare deep-trench Void Sea Serpents, and Grots attuned strictly to Abyss (60%) and Taiga (40%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.DEEP_SEA_SLATE.get()),
+                745f, 0.0f, a_env - 2.99f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_cold_abyssal_chasm_gear", "Deep-Sea Slate, Ballast-Greaves & Depth-Charges", "ENVIRONMENT & NATURE",
+                "Abyssal Chasm-Moss, Deep-Sea Slate, Abyssal Ballast-Greaves, Hadal Depth-Charges, and Abyssal Draughts.",
+                "Overview & Description:\n" +
+                "Delvers exploring Cold Abyssal Chasm harvest dense Deep-Sea Slate and glowing chasm flora to forge pressure-proof diving equipment and tonics:\n\n" +
+                "Terrain Blocks, Diving Gear & Ampoules:\n" +
+                "▪ Abyssal Chasm-Moss & Deep-Sea Slate: Deep-Teal Chasm-Moss cushions 35% of cavern fall damage and eases cold-pool chill over seamless Midnight-Indigo Deep-Sea Slate.\n" +
+                "▪ Abyssal Ballast-Greaves: Brass-riveted Deep-Sea Slate and Barrow-Pine diving boots that negate Heavy-Water pressure, boost cold-water swim stride by 50%, grip cavern ice shelves, and cut fall damage by 40%.\n" +
+                "▪ Hadal Depth-Charge & Abyssal Draught Ampoule: Thrown Hadal Depth-Charges deal 2 damage and unleash a non-destructive water-shockwave pulse inflicting 5 seconds of Slowness II, while Abyssal Draught Ampoules grant 3 minutes of Hadal Buoyancy and Night Vision (with a brief 10-second Slowness I decompression heaviness if drunk in dry air).",
+                "env_biome_cold_abyssal_chasm", 1, new ItemStack(ModItems.ABYSSAL_BALLAST_BOOTS.get()),
+                855f, 0.0f, a_env - 2.97f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_cold_abyssal_chasm_dungeon", "Chasm Landmarks & Hadal Bathysphere Citadel", "ENVIRONMENT & NATURE",
+                "Diving Bell-Lodges, Chasm Watch-Bridges, Monolith Vaults, and the multi-story Hadal Bathysphere Citadel.",
+                "Overview & Description:\n" +
+                "Four subterranean structures anchor the Cold Abyssal Chasm with straight timber-and-slate framing, connected wooden railings, and indoor or Abyss Glass lighting:\n\n" +
+                "Landmarks & Multi-Story Citadel:\n" +
+                "▪ Diving Bell-Lodge, Watch-Bridge & Monolith Vault: Poolside Barrow-Pine Diving Bell-Lodges with indoor moon-pool hatches, Chasm-Spanning Watch-Bridges over glowing trenches, and Sunken Petrified Monolith Vaults beneath Abyss Glass skylights.\n" +
+                "▪ Hadal Bathysphere & Root-Panopticon Citadel: An eighteen-room multi-story subterranean citadel built around and down the walls of a glowing chasm, fusing Blue Ice sluices, bubble-column airlocks, a live Abyss-Essence Cistern, and an Abyss Glass Bathysphere Dome directly into Petrified Stone-Pine root-vaulted spore halls and a covered chasm viaduct stacked atop multi-tier Abyss Glass Panopticon galleries, a vertical bubble-column diving-bell shaft, stone stairwells, a Leviathan Moon-Pool Arena, and the domed Grand Diving-Bell Sanctum.",
+                "env_biome_cold_abyssal_chasm", 1, new ItemStack(ModItems.HADAL_DEPTH_CHARGE.get()),
+                855f, 0.0f, a_env - 3.01f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_mossy_meadow", "Mossy Meadow", "ENVIRONMENT & NATURE",
+                "Sunlit Overgrowth and Vitae Materia meadows carpeted in Viridian Clover Vitae Moss, Overgrown Stone, and clear spring brooks.",
+                "Overview & Description:\n" +
+                "Mossy Meadow opens Entropica's temperate plains and forest regions with gentle sunlit hills draped in woven Viridian Clover Vitae Moss, moss-mantled Overgrown Stone benches, ancient moss-rooted oaks, towering Verdant Canopy-Parasol mushrooms, and clear spring-fed brooks drifting with warm golden pollen motes. Attuned strictly to Overgrowth (60%) and Vitae (40%) Materia, the entire meadow is a peaceful sanctuary free of natural hazards.\n\n" +
+                "Sunlit Vitae Sanctuary & Native Wildlife:\n" +
+                "▪ Sunlit Vitae Sanctuary: Standing on sunlit Vitae Moss or Overgrown Stone helps travelers shake off lingering Poison and Wither faster while cushioning falls across the soft mossy hills.\n" +
+                "▪ Native Meadow Wildlife: Grazed peacefully by Overgrowth Ovis, Bloom Crawlers, Amber-Weeping Stags, Cloud-Plume Jackalopes, buzzing Bees, Sheep, Rabbits, and Grots attuned strictly to Overgrowth (60%) and Vitae (40%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.VITAE_MOSS.get()),
+                970f, 0.0f, a_env - 0.30f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_mossy_meadow_blocks_ampoule", "Vitae Moss, Overgrown Stones & Vitality Ampoule", "ENVIRONMENT & NATURE",
+                "Cushioning Viridian Clover Vitae Moss, Grass-style spreading Overgrown Stone/Calcite/Diorite/Granite/Deepslate (+ recraftable Slabs), and Meadow Vitality Ampoules.",
+                "Overview & Description:\n" +
+                "Herbalists and builders prize Mossy Meadow's lush mossy stonework and sun-warmed nectar tonics:\n\n" +
+                "Blocks & Restorative Tonic:\n" +
+                "▪ Vitae Moss & Overgrown Stones (+ Recraftable Slabs): Vitae Moss glows softly (Light 3), cushions 35% of fall damage, spreads with Bone Meal onto nearby bare stones, crafts Vitae Moss Slabs, and combines with Bone Meal into Vitae Fertilizer or drapes onto Stone, Calcite, Diorite, Granite, Deepslate, and Aureate Calcite to craft Overgrown Stone, Overgrown Calcite, Overgrown Diorite, Overgrown Granite, Overgrown Deepslate, and Overgrown Aureate Calcite. All Overgrown rocks cushion 20% of fall damage, spread naturally like Grass on Dirt (reverting to their own base stone only if smothered), and craft turf-fringed Half-Slabs that recraft (2 Slabs -> 1 Full Block) right back into full stone and overgrown blocks.\n" +
+                "▪ Meadow Vitality Ampoule: Brewed from a Medium Ampoule, Vitae Nectar, Amber Nectar, Vitae Moss, and a Honeycomb. Drinking it purges Poison, Wither, and Hunger, grants 3 minutes of Meadow Vitality (continuous Poison and Wither protection plus gentle sunlit health and food recovery) and 15 seconds of Regeneration I, accompanied by a mild 8-second Slowness I honey drowsiness.",
+                "env_biome_mossy_meadow", 1, new ItemStack(ModItems.MEADOW_VITALITY_AMPOULE.get()),
+                1085f, 0.0f, a_env - 0.27f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_deep_moss_and_scraper", "Deep Moss Strains, Blocks & Scraper", "ENVIRONMENT & NATURE",
+                "Ten subterranean Deep Moss colors and noble-gas glowing variants growing across Overgrown Deepslate, harvested with a Scraper into Deep Moss Scrap and Deep Moss Blocks.",
+                "Overview & Description:\n" +
+                "Inside rare subterranean Deep-Moss Grottos—or when cultivated across cave Deepslate—ten distinct cave-adapted Deep Moss strains flourish alongside Normal Overgrowth, all unified under Overgrown Deepslate with the active moss strain noted in its item lore. Each moss colony spreads strictly true to its own exact color across neighboring bare Deepslate:\n\n" +
+                "Strains, Scraping & Cultivation:\n" +
+                "▪ Five Matte Deep Moss Colors: Deep Moss Teal, Deep Moss Yellow, Deep Moss Red, Deep Moss Blue, and Deep Moss Purple form plush, velvety mineral-tinted moss carpets across cave ledges.\n" +
+                "▪ Five Glowing Deep Moss Variants: Glowing Deep Moss Orange, Glowing Deep Moss Lime, Glowing Deep Moss Blue, Glowing Deep Moss Neon (crimson-scarlet noble-gas glow), and Glowing Deep Moss Argon (royal violet-purple noble-gas glow) emit a balanced Light 7 cave glow on Deepslate (Light 8 as full Deep Moss Blocks), drift colored spore motes, and continue spreading their own color across dim cavern Deepslate by their own glow.\n" +
+                "▪ Scraper, Axe Scraping, Deep Moss Scrap & Deep Moss Blocks: Forged from an Iron Ingot, Flint, and a Stick, the dedicated Scraper peels two Deep Moss Scraps cleanly off Overgrown Deepslate while leaving bare Deepslate intact so neighboring colonies can regrow over it—and any standard Axe can also scrape one to two Deep Moss Scraps off Overgrown Deepslate in a pinch! Four Deep Moss Scraps weave into a plush Deep Moss Block (which cushions 35% of fall damage and uncrafts back into four Scraps), and right-clicking bare Deepslate with any Deep Moss Scrap directly plants that strain for selective cave farming and alchemical preparation.",
+                "env_mossy_meadow_blocks_ampoule", 1, new ItemStack(ModItems.SCRAPER.get()),
+                1200f, 0.0f, a_env - 0.27f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_deep_moss_mushroom_grottos", "Underground Deep-Moss Grottos & Mushroom Trees", "ENVIRONMENT & NATURE",
+                "Rare subterranean Overgrown Deepslate cave pockets crowned by curved, bell-capped, and tiered Deep-Moss Mushroom Trees matching the exact color and glow of the moss.",
+                "Overview & Description:\n" +
+                "Deep beneath the Overworld in enclosed Deepslate and lower Stone caverns, rare subterranean oases bloom where Overgrown Deepslate and plush Deep Moss cushions carpet the cave floor alongside towering Deep-Moss Mushroom Trees whose caps, pleated under-gills, and floor sprouts match the exact color and bioluminescence of the moss colony below:\n\n" +
+                "Cave Grottos, Fungal Architecture & Cultivation:\n" +
+                "▪ Cohesive Underground Grottos: Each hidden grotto adopts a single moss colony—any of the five matte Deep Moss colors (Teal, Yellow, Red, Blue, Purple), any of the five Glowing Deep Moss variants (Orange, Lime, Blue, Neon, Argon), or classic verdant Overgrowth in upper Stone caverns—painting the surrounding Deepslate while growing one to three color-matched Mushroom Trees.\n" +
+                "▪ Fluted Stems, Cushioned Caps & Glowing Gills: Every Deep-Moss Mushroom Tree rises on pale fluted Deep-Moss Mushroom Stems and all-bark Hyphae buttresses into curved cave parasols, deep bell-caps, or multi-tiered shelf canopies. Their velvety Mushroom Caps cushion 45% of fall damage (emitting Light 8 on glowing variants), while sheltered Mushroom Gills underneath glow softly at Light 10 on glowing variants and drift colored spore motes.\n" +
+                "▪ Plantable Deep-Moss Mushrooms: Small matching Deep-Moss Mushrooms (Light 6 on glowing variants) sprout naturally across each grotto (and when Bone Meal is sprinkled over Overgrown Deepslate or Deep Moss Blocks), growing into full color-matched Deep-Moss Mushroom Trees when fertilized with Bone Meal.",
+                "env_deep_moss_and_scraper", 1, new ItemStack(ModItems.DEEP_MOSS_MUSHROOM_ITEM.get()),
+                1315f, 0.0f, a_env - 0.27f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_mossy_meadow_landmarks", "Meadow Shrines, Shepherd Cotes & Jigsaw Brooks", "ENVIRONMENT & NATURE",
+                "Moss-Weave Shrines, Shepherd Cotes, Vitae Spring-Wells, Standing-Stone Rings, and winding Jigsaw Buttercup Brooks.",
+                "Overview & Description:\n" +
+                "Four pastoral landmarks and multi-segment winding Jigsaw brooks shape the rolling hills of Mossy Meadow:\n\n" +
+                "Pastoral Landmarks & Winding Brooks:\n" +
+                "▪ Spring-Fed Buttercup Brook (Jigsaw Network): Multi-piece spring brooks that bubble up from Vitae Spring Stone headwater basins and wind, curve, branch at Y-forks, and cross stepping-stone fords across several chunks before pooling into lily dew-ponds and mossy seeps.\n" +
+                "▪ Moss-Weave Canopy Shrine & Standing-Stone Ring: Square-arched Overgrown Stone colonnades cradling a live Vitae-Essence altar basin above a root-vaulted crypt, alongside eight-stone Overgrown Stone and Calcite waymarker rings centered around a Vitae Glass skylight over a sunken herbalist cellar.\n" +
+                "▪ Shepherd's Moss-Roofed Cote & Sunlit Vitae Spring-Well: Living Vitae Moss cottages with fenced sheep paddocks and roofed two-beehive porches, paired with hipped moss-roofed spring gazebos sheltering crystal spring wells and under-well supply vaults.",
+                "env_biome_mossy_meadow", 1, new ItemStack(ModBlocks.OVERGROWN_STONE.get()),
+                1085f, 0.0f, a_env - 0.33f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_whispering_grove", "Whispering Grove", "ENVIRONMENT & NATURE",
+                "Misty Abyss and Overgrowth Materia old-growth woodland of Spore-Cypress, Lagoon Banyans, and mirror springs.",
+                "Overview & Description:\n" +
+                "Whispering Grove unfolds as a hushed, misty temperate woodland where buttressed Abyssal Spore-Cypress and arching Lagoon Banyan trees form a tall walkable canopy over deep crystal-indigo mirror springs, mossy root arches, and glowing Abyssal Lantern-Cap and Verdant Canopy-Parasol mushrooms. Attuned strictly to Abyss (60%) and Overgrowth (40%) Materia, its mossy hills are completely safe on dry land while deep nighttime spring pools carry a gentle Undertow chill.\n\n" +
+                "Pool Undertow & Native Wildlife:\n" +
+                "▪ Nighttime Pool Undertow: Diving into deep shaded grove pools at night slows unprotected swimmers slightly unless protected by a Whispering Hush-Ampoule, Abyssal Ballast-Greaves, Depth Strider, Water Breathing, or Conduit Power.\n" +
+                "▪ Native Grove Wildlife: Inhabited by Mud-Lurker Salamanders, chorus-singing Veil Foxes, Barrow Crypt-Glow Owls, Overgrowth Ovis, Bloom Crawlers, rare poolside Peat-Mud Kelpies, Frogs, Glow Squids, and Grots attuned strictly to Abyss (60%) and Overgrowth (40%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.WHISPERING_MOSS.get()),
+                970f, 0.0f, a_env - 0.50f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_whispering_grove_blocks_chime", "Whispering Moss, 3D Hush-Chimes & Ampoule", "ENVIRONMENT & NATURE",
+                "Whispering Moss, Abyssal Root-Stone, Lagoon Moss & Stone, 3D Echoing Hush-Chimes, and Whispering Hush-Ampoules.",
+                "Overview & Description:\n" +
+                "Woodland hermits gather sea-jade moss, hollow Whisper-Reeds, and Spore-Cypress timber to craft quiet stonework, musical wind-chimes, and pool-striding tonics:\n\n" +
+                "Blocks, 3D Wind-Chimes & Tonic:\n" +
+                "▪ Whispering Moss, Abyssal Root-Stone & Lagoon Stones: Sea-jade Whispering Moss (Light 3, 35% fall cushion) and Midnight-Lagoon Turf-Moss pair with stone-backed Abyssal Root-Stone, Lagoon Overgrown Stone, and Lagoon Overgrown Stone Slabs (20% fall cushion, spreading slowly onto bare Stone).\n" +
+                "▪ Echoing Hush-Chime: A hanging three-dimensional Spore-Cypress and Whisper-Reed wind-chime (Light 6) that rings soft musical notes in the breeze and plays a clear chime chord whenever you walk through it, calming nearby angry wildlife and granting brief Whispering Hush.\n" +
+                "▪ Whispering Hush-Ampoule: Brewed from a Medium Ampoule, Abyssal Tendril, Vitae Nectar, and Whispering Moss; grants 3 minutes of Whispering Hush and Water Breathing plus 90 seconds of Night Vision, with a brief 8-second Weakness I calm trance.",
+                "env_biome_whispering_grove", 1, new ItemStack(ModItems.ECHOING_HUSH_CHIME_ITEM.get()),
+                1085f, 0.0f, a_env - 0.47f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_whispering_grove_landmarks", "Pool-Houses, Acoustic Bridges & Jigsaw Hush-Rills", "ENVIRONMENT & NATURE",
+                "Stilted Cypress Pool-Houses, Moss-Vaulted Acoustic Bridges, and multi-piece Jigsaw Hush-Rill Brooks.",
+                "Overview & Description:\n" +
+                "Two hushed woodland landmarks and winding multi-segment Jigsaw brooks thread beneath the old-growth banyan and cypress glades:\n\n" +
+                "Woodland Landmarks & Winding Rills:\n" +
+                "▪ Meandering Hush-Rill Brook (Jigsaw Network): Multi-piece woodland rills rising from cold Abyssal Root-Stone spring basins to meander, fork, braid around mossy mid-stream boulders, and pool among two-block Whisper-Reeds, Hush-Bell Lilies, and Auroral Lily-Pads across multiple chunks.\n" +
+                "▪ Stilted Cypress Pool-House: A cozy Abyssal Spore-Cypress and mossy-stone hermit cottage raised on wooden pilings above a glowing spring pool, featuring a living Whispering Moss roof, connected wooden deck railings, hanging Echoing Hush-Chimes, an indoor moon-pool fishing hatch, and two supply chests.\n" +
+                "▪ Moss-Vaulted Acoustic Bridge: A covered timber and mossy-stone footbridge spanning a clear woodland stream beneath a hipped Whispering Moss roof, with connected bridge railings, hanging wind-chimes, and a dry bankside root-vault holding two chests.",
+                "env_biome_whispering_grove", 1, new ItemStack(ModBlocks.ABYSSAL_ROOT_STONE.get()),
+                1085f, 0.0f, a_env - 0.53f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_static_steppe", "Static Steppe", "ENVIRONMENT & NATURE",
+                "Electrified Lightning and Overgrowth Materia prairie plains with frequent skybolts, Fulgurite craters, and tall relay spires.",
+                "Overview & Description:\n" +
+                "Static Steppe stretches across wide, wind-swept continental grasslands carpeted in golden-chartreuse Steppe Turf-Stone and dark Magnetic Iron-Sand beneath crackling storm clouds. Attuned strictly to Lightning (60%) and Overgrowth (40%) Materia, its open skies discharge lightning bolts far more actively than mountain storm peaks—fusing struck sand, gravel, and stone into glowing Fulgurite Gravel-Glass and Shattered Fulgurite.\n\n" +
+                "Storm Skybolts, Grounding & Native Wildlife:\n" +
+                "▪ Hyper-Active Steppe Skybolts & Metal Static: Frequent skybolts strike tall conductors, Lodestone tors, and open sand blowouts across the plains. Walking in metal armor builds static charge over time unless grounded by carrying a Grounding Coil, standing on a Static Conductive Mat, or wearing insulated boots.\n" +
+                "▪ Native Steppe Wildlife: Roamed by Patina Ovis, Overgrowth Ovis, soaring Storm-Kites, Cryo-Static Hedgehogs, Cloud-Plume Jackalopes, Bloom Crawlers, wild Horses, Donkeys, Rabbits, and Grots attuned strictly to Lightning (60%) and Overgrowth (40%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.STEPPE_TURF_STONE.get()),
+                970f, 0.0f, a_env - 0.67f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_static_steppe_blocks", "Steppe Turf, Magnetic Sand & Fulgurite Glass", "ENVIRONMENT & NATURE",
+                "Steppe Turf-Stone, Magnetic Iron-Sand, Shattered Fulgurite, and Fulgurite Gravel-Glass.",
+                "Overview & Description:\n" +
+                "Relentless prairie skybolts and iron-rich winds shape four signature ground and glass blocks across the Static Steppe while reusing existing Fulgurite Block, Charged Fulgurite, Wind-Sheared Fulgurite, Grounding Coils, and Static Conductive Mats:\n\n" +
+                "Steppe Terrain & Fulgurite Suite:\n" +
+                "▪ Steppe Turf-Stone: Golden-chartreuse prairie turf layered directly onto solid Stone (15% fall cushion, spreading slowly onto sunlit Stone and sprouting steppe grasses with Bone Meal).\n" +
+                "▪ Magnetic Iron-Sand: Heavy dark magnetite sand that obeys gravity, smelts into Iron Nuggets, and gently pulls nearby loose metal drops toward its center.\n" +
+                "▪ Shattered Fulgurite & Fulgurite Gravel-Glass: Lightning-cracked dark Shattered Fulgurite (Light 6, Redstone signal 6) and fused Fulgurite Gravel-Glass (Light 5, Redstone signal 4), formed naturally when skybolts strike steppe gravel, sand, and stone.",
+                "env_biome_static_steppe", 1, new ItemStack(ModBlocks.SHATTERED_FULGURITE.get()),
+                1085f, 0.0f, a_env - 0.64f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_static_steppe_landmarks", "86-Block Relay Spires, Basements & Galvanic Brooks", "ENVIRONMENT & NATURE",
+                "12-story Jigsaw Relay Spires, Nomad Yurts, Faraday Spring Cisterns, Fulgurite Kurgans, and Jigsaw Galvanic Brooks.",
+                "Overview & Description:\n" +
+                "Towering pure-cube Jigsaw relay spires, three underground-cellared steppe landmarks, and winding multi-piece Jigsaw brooks cross the electrified plains:\n\n" +
+                "Steppe Landmarks & Winding Brooks:\n" +
+                "▪ Galvanic Steppe Relay Spire (86-Block 12-Story Jigsaw Tower): A towering pure-cube Basalt, Copper, Zephyr-Ash, and Lightning Glass spire rising from an underground Faraday vault through nine modular floors and two observation balcony rings up to a vaulted Astral Marble summit observatory and copper lightning-rod crown.\n" +
+                "▪ Steppe Nomad Yurt, Faraday Spring Cistern & Fulgurite Kurgan Ring: Pure-cube surface landmarks paired with full underground basements—including a wool-and-turf yurt with a grounded corral and root cellar, a copper-roofed Lightning Diluted Essence Fluid spring viewed through an underground Lightning Glass tank wall, and an eight-monolith Fulgurite Kurgan skylight vault.\n" +
+                "▪ Galvanic Steppe Brook (Jigsaw Network): Multi-piece watertight prairie streams winding across chunks between Steppe Turf-Stone, Magnetic Iron-Sand, Shattered Fulgurite, Fulgurite Gravel-Glass, and Spark-Thistles.",
+                "env_biome_static_steppe", 1, new ItemStack(ModBlocks.FULGURITE_GRAVEL_GLASS.get()),
+                1085f, 0.0f, a_env - 0.70f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_blighted_orchard", "Blighted Orchard", "ENVIRONMENT & NATURE",
+                "Inland Blight and Overgrowth Materia hill orchards of gnarled Blight-Thorn trees, mulch rows, and caretaker cottages.",
+                "Overview & Description:\n" +
+                "Blighted Orchard spreads across quiet inland hills carpeted in olive-russet meadow grass, dark Blighted Bark Mulch beds, and damp Rotten Peat hollows beneath crooked Blight-Thorn trees. Attuned strictly to Blight (60%) and Overgrowth (40%) Materia, its misty rows glow softly with Blight Fungal Cap toadstools and golden Blight-Blossom Bells.\n\n" +
+                "Orchard Caretakers & Wildlife:\n" +
+                "▪ Blighted Groundskeepers: Hunched orchard caretakers in straw-bark sunhats who peacefully prune Blight-Thorn boughs unless attacked or provoked by unmasked travelers chopping orchard timber or plucking ripe Materia-Echo Fruit nearby.\n" +
+                "▪ Native Orchard Fauna: Roamed by Rotting Back Ovis, Rotting Weeping Stags, Boreal Mire-Badgers, Bloom Crawlers, Veil Foxes, Spore Drifters, Mycelial Spore-Weavers, and Grots attuned strictly to Blight (60%) and Overgrowth (40%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.BLIGHTED_BARK_MULCH.get()),
+                1010f, 0.0f, a_env - 0.74f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_blighted_orchard_blocks", "Blighted Bark Mulch & Fungal Cap Blocks", "ENVIRONMENT & NATURE",
+                "Composted Blighted Bark Mulch beds and softly glowing Blight Fungal Cap toadstool blocks.",
+                "Overview & Description:\n" +
+                "Two signature orchard blocks reuse existing Blighted Bark Flakes and Blight Fungal Caps across the terraced fruit rows:\n\n" +
+                "Orchard Mulch & Fungal Caps:\n" +
+                "▪ Blighted Bark Mulch: Dark fibrous bark-flake mulch crafted from four Blighted Bark Flakes (also stripped with an Axe from Blight-Thorn Logs and Wood). Cushions falls by 20% and sprouts Blight-Blossom Bells and Soot-Veil Blight-Caps when fed Bone Meal.\n" +
+                "▪ Blight Fungal Cap Block: Spore-crusted sage-emerald mushroom cap block crafted from four Blight Fungal Caps, shedding gentle orchard light across mulch hummocks, nurse-logs, and cottage roofs.",
+                "env_biome_blighted_orchard", 1, new ItemStack(ModBlocks.BLIGHT_FUNGAL_CAP_BLOCK.get()),
+                1125f, 0.0f, a_env - 0.72f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_blighted_orchard_landmarks", "Orchard Cottages, Glasshouses & Spring-Wells", "ENVIRONMENT & NATURE",
+                "Modest Keeper's Cottages, Blighted Orchard Glasshouses, Mossy Spring-Wells, and winding Orchard Rills.",
+                "Overview & Description:\n" +
+                "Three modest rural orchard landmarks and winding spring-fed rills dot the Blighted Orchard hills:\n\n" +
+                "Orchard Landmarks & Rills:\n" +
+                "▪ Orchard Keeper's Cottage: A one-story Packed Mud, Mud Brick, and Blight-Thorn cottage with an adjacent fruiting espalier garden wall, Blight-Thorn storage chests, and a resident Blighted Groundskeeper.\n" +
+                "▪ Blighted Orchard Glasshouse: A Tuff Brick and Blight-Thorn conservatory vaulted with Overgrowth Glass and Blight Glass over raised mulch grafting beds and a grafting composter.\n" +
+                "▪ Mossy Orchard Spring-Well & Orchard Rill: Compact Mossy Stone Brick wellheads framing shallow Blight Diluted Essence springs alongside multi-piece watertight orchard rills.",
+                "env_biome_blighted_orchard", 1, new ItemStack(ModBlocks.BLIGHT_THORN_LOG.get()),
+                1125f, 0.0f, a_env - 0.77f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_barrow_heath", "Barrow Heath", "ENVIRONMENT & NATURE",
+                "Misty Barrow and Overgrowth Materia moorlands of Heather-Flecked Barrow Turf, Sepulcher Weeping-Yews, standing stones, and twisting Long-Barrow tombs.",
+                "Overview & Description:\n" +
+                "Barrow Heath rolls across temperate inland moorlands blanketed in Heather-Flecked Barrow Turf, Barrow Moss drifts, and damp Rotten Peat hollows beneath ancient Sepulcher Weeping-Yews and sentinel Barrow Black-Pines. Attuned strictly to Barrow (60%) and Overgrowth (40%) Materia, its misty hills are dotted with Cairn Bell-Heather, round barrow mounds, standing menhirs, and clear moorland rills.\n\n" +
+                "The Sepulcher Shroud & Native Wildlife:\n" +
+                "▪ Sepulcher Shroud: Stepping inside the enclosed subterranean chambers of a Long-Barrow snuffs out ordinary Night Vision potions unless the explorer is protected by a Sepulcher Ward-Ampoule.\n" +
+                "▪ Native Moorland Fauna: Roamed by Overgrowth Ovis, Barrow Crypt-Glow Owls, Boreal Mire-Badgers, Veil Foxes, prowling Barrow Hounds, ancient Barrow Wight Golems, and Grots attuned strictly to Barrow (60%) and Overgrowth (40%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.BARROW_HEATH_TURF.get()),
+                1045f, 0.0f, a_env - 0.82f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_barrow_heath_landmarks", "Chambered Long-Barrow Labyrinth & Dolmen Rings", "ENVIRONMENT & NATURE",
+                "Sprawling twisting subterranean Long-Barrow dungeons, Megalithic Cromlech Dolmen Rings, and moorland rills.",
+                "Overview & Description:\n" +
+                "Ancient megalithic monuments and winding spring-fed rills cross the Barrow Heath moorlands:\n\n" +
+                "Tombs & Standing-Stone Circles:\n" +
+                "▪ Chambered Long-Barrow Labyrinth: Beneath an earthen turf-and-megalith entrance mound, a descending passage opens into a sprawling, twisting underground labyrinth of dogleg turns, winding passages, multi-way ossuary junctions, sloping descent tunnels, a subterranean Barrow Diluted Essence chasm bridge, a domed Sepulcher Lych-Bell rotunda, scribe vaults, and a deep Wight-King's Sanctum.\n" +
+                "▪ Megalithic Cromlech & Dolmen Ring: A surface circle of towering Deepslate and Tuff monoliths bridged by Barrow Stone Brick lintels around a Barrow Glass dolmen altar, Sepulcher Lych-Bell, sealed Barrow Burial Urn, and Sepulcher-Yew storage chests.\n" +
+                "▪ Barrow Heath Moorland Rill: Multi-piece watertight moorland brooks meandering between mossy turf banks and Tuff stepping-stones.",
+                "env_biome_barrow_heath", 1, new ItemStack(ModBlocks.SEPULCHER_YEW_LOG.get()),
+                1160f, 0.0f, a_env - 0.80f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_barrow_heath_gear", "Barrow-Tread Boots & Sepulcher Lych-Bell", "ENVIRONMENT & NATURE",
+                "Moss-cushioned Barrow-Tread Boots for quiet heath striding and resonant Sepulcher Lych-Bells that reveal and challenge nearby Undead.",
+                "Overview & Description:\n" +
+                "Crafted from Barrow Stone Bricks, Copper, Sepulcher-Yew timber, and Barrow Moss Fibers, two relics aid explorers delving into Barrow Heath's tombs:\n\n" +
+                "Relics & Tomb Gear:\n" +
+                "▪ Barrow-Tread Boots: Slate, bronze, and Barrow-Moss-cushioned boots designed to pair with Barrow-Slate Greaves. Grant +15% stride speed across heath turf, grass, moss, peat, and barrow masonry, reduce passive Undead and Barrow sentry detection range by 40%, and cushion falls by 35% (+3 safe fall blocks).\n" +
+                "▪ Sepulcher Lych-Bell: A standing Sepulcher-Yew and bronze burial bell that sheds gentle spectral light. Right-clicking, brushing against, or powering the bell tolls a deep bronze chord that outlines all Undead, Barrow Hounds, and Barrow Wight Golems within 24 blocks in spectral light for 10 seconds while drawing them directly toward the bell-ringer!",
+                "env_biome_barrow_heath", 1, new ItemStack(ModItems.BARROW_TREAD_BOOTS.get()),
+                1160f, 0.0f, a_env - 0.85f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_void_touched_grasslands", "Void-Touched Grasslands", "ENVIRONMENT & NATURE",
+                "Luminous Null-U and Overgrowth Materia prairies of Singularity Clover-Turf, circular Void sinkholes beneath floating terrain spires, and Waystone-linked dual dungeons.",
+                "Overview & Description:\n" +
+                "Void-Touched Grasslands roll across temperate highland prairies carpeted in starry Singularity Clover-Turf, two-block Rift-Plume Prairie Grass, and blinking Phase-Snap Bellflowers beneath Umbrella Eclipse-Ebony canopies, Astral-Veil Willows, and giant Verdant Canopy-Parasols. Attuned strictly to Null-U (60%) and Overgrowth (40%) Materia, the prairie enjoys gentle buoyancy and floating violet rift motes.\n\n" +
+                "Round Void Pit Chasms, Towering Floating Crag Megaspires & Wildlife:\n" +
+                "▪ Round Void Chasms & Floating Crag Megaspires: Circular 12–21 block Void-Stone-sheathed pit chasms plunge deep into the grasslands while towering 70–98 block multi-ribbed Stone, Andesite, and Tuff cliff megaspires float 11–16 blocks overhead in open air—complete with split crag pinnacles, regular Grass Block and Dirt cliff shelves, perched Eclipse-Ebony and Astral-Veil Willow trees, and jagged Void-Stone root fangs hanging over the chasm below.\n" +
+                "▪ Native Prairie Fauna: Roamed by Overgrowth Ovis, Veil Foxes, Cloud-Plume Jackalopes, Bloom Crawlers, Void-Rift Shades (with 1 in 14 manifesting as cannibalistic Corrupted Red Void-Shades), Void-Root Maw-Lizards, and Grots attuned strictly to Null-U (60%) and Overgrowth (40%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.NULL_CLOVER_TURF.get()),
+                1080f, 0.0f, a_env - 0.92f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_void_grasslands_dungeons_landmarks", "Multi-Floor Null-Vault, Deep Red-Void Wing & Homesteads", "ENVIRONMENT & NATURE",
+                "Floating Sky Observatories over multi-story Sub-Pool Null-Vaults with a deep Waystone-only Red-Void wing, plus hovering shepherd homesteads.",
+                "Overview & Description:\n" +
+                "Spatial anomalies across Void-Touched Grasslands suspend pastoral ruins in mid-air while concealing a sprawling multi-floor Jigsaw dungeon beneath glowing Materia pools:\n\n" +
+                "Multi-Floor Void-Dungeon & Prairie Landmarks:\n" +
+                "▪ Rift-Root Observatory & Sub-Pool Null-Vault (Upper Multi-Floor Wing): Every observatory guarantees its surface pool entrance, active sky Waystone, two-story spiral stairwell, two-story Void-Rift Shade spawner balcony atrium, and standing Singularity Root-Heart Sanctum (housing a Void-Rift Shade guardian spawner and gated Waystone), surrounded by branching multi-floor corridors, L-turns, S-curves, stepped ramps, terraced Clover-Willow glades, a hovering sod chasm, a Null-Grafting study, and crystal geodes.\n" +
+                "▪ Deep Red-Void Wing (Same Dungeon, Waystone-Only Multi-Floor Wing): Buried deep underground in solid Deepslate as a sealed lower wing of the same dungeon with zero tunnels to the surface—accessible only by reaching and activating the Root-Heart Sanctum's end Waystone to unseal the guaranteed deep arrival Waystone! Every dungeon guarantees its two-story obsidian spiral stairwell, two-story Red Void-Shade gallery arena, broken sky-bridge chasm, corrupted monolith spawner hall, and standing Crimson-Singularity Altar Sanctum.\n" +
+                "▪ Levitating Sod-Island Homestead & Twin Phase-Arch Waystation: Hovering shepherd cottages and twin Void-Stone phase arches linked by Horizon Phase-Waystones.",
+                "env_biome_void_touched_grasslands", 1, new ItemStack(ModBlocks.HORIZON_PHASE_WAYSTONE.get()),
+                1205f, 0.0f, a_env - 0.89f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_corrupted_red_void_shade", "Corrupted Red Void-Shade", "ENVIRONMENT & NATURE",
+                "Aggressive, cannibalistic crimson Rift-Lurkers with 1.5x health and damage that spawn 1-in-14 in the wild and rule the deep Red-Void floors.",
+                "Overview & Description:\n" +
+                "Forged from charred blood-obsidian and glowing ruby Materia, Corrupted Red Void-Shades boast 1.5x the vitality and striking power of standard Void-Rift Shades (337.5 HP and 12 melee damage). In addition to guarding the sealed deep Red-Void floors beneath Void-Touched Grasslands, 1 in every 14 wild Rift-Shades across Null-Fringe Bay, Void-Cracked Alpine, and Void-Touched Grasslands manifests as a Corrupted Red Void-Shade.\n\n" +
+                "Cannibalistic Fury, Hostile Combat & Counterplay:\n" +
+                "▪ Cannibalizes Normal Void-Rift Shades: Red Void-Shades actively hunt and devour normal Void-Rift Shades (never attacking fellow Red Void-Shades), siphoning vitality with every crimson claw strike and devouring slain Shades' rift cores for a large heal plus a burst of Strength and Speed.\n" +
+                "▪ Aggressive on Sight: Immediately locks onto survival players within 28 blocks—ignoring Null-Weave Mantle truces—and ambushes targets with Dimensional Rift-Blinks and upward crimson claw-slashes.\n" +
+                "▪ Spatial Anchor Counterplay & Drops: Fighting within 24 blocks of a Spatial Phase Anchor suppresses their rift-blinking; slain shades yield Ender Pearls, Void Crystal Shards, and 5–8x Strong Void Essence.",
+                "env_void_grasslands_dungeons_landmarks", 1, new ItemStack(ModItems.RED_VOID_SHADE_SPAWN_EGG.get()),
+                1325f, 0.0f, a_env - 0.89f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_void_grasslands_waystone_gear", "Horizon Phase-Waystone, Shepherd's Crook & Glade Pods", "ENVIRONMENT & NATURE",
+                "Craftable and pick-up-able 4-node Horizon Phase-Waystones, 90s-blink Rift-Shepherd's Crooks, and mid-air Pocket-Glade Seed-Pods.",
+                "Overview & Description:\n" +
+                "Prairie shepherds harness gentle spatial folds to cross sinkholes, herd livestock across floating islands, and link bases or dungeon floors:\n\n" +
+                "Spatial Tools & Waystone Networks:\n" +
+                "▪ Horizon Phase-Waystone: An open-crown Void-Stone and moss pedestal cradling a counter-spinning Singularity cube and armillary rings. Can be crafted or mined and picked up freely; up to 4 activated Waystones within 144 blocks auto-link top-to-bottom (Sneak + Right-Click cycles stops; Right-Click blinks you and leashed animals, while deeper dungeon Waystones stay gated until physically reached and activated).\n" +
+                "▪ Rift-Shepherd's Crook: Right-click a friendly animal or loose item drop within 18m to blink it safely beside you; Sneak + Right-Click blinks yourself 12m forward with 3s of Slow Falling (90-second cooldown).\n" +
+                "▪ Pocket-Glade Seed-Pod: Thrown seed-pod that blooms a temporary 12-second 3x3 hovering moss pad in mid-air or over chasms before dissolving cleanly.",
+                "env_biome_void_touched_grasslands", 1, new ItemStack(ModItems.RIFT_SHEPHERDS_CROOK.get()),
+                1205f, 0.0f, a_env - 0.95f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_radiant_fields", "Radiant Fields", "ENVIRONMENT & NATURE",
+                "Sun-drenched Vitae and Overgrowth Materia meadows of Gilded Spring-Turf, blossoming Aureate Pear orchards, spring brooks, and golden fauna.",
+                "Overview & Description:\n" +
+                "Radiant Fields unfold across warm, sunlit temperate meadows carpeted in Gilded Spring-Turf, Overgrown Aureate Calcite, Vitae Moss drifts, and terraced Aureate Calcite springs beneath arching Aureate Blossom-Pear trees. Saturated with Vitae (60%) and Overgrowth (40%) Materia, golden pollen motes drift gently across the pastures while spring-fed brooks wind between wildflower knolls.\n\n" +
+                "Native Radiant & Meadow Wildlife:\n" +
+                "▪ Solar Crystalline Qilin & Solar Amber-Weeping Stag: Crystalline Qilins born in Radiant Fields manifest a luminous pearl-quartz and burnished gold Solar coat alongside honey-gold Solar Amber-Weeping Stags drinking along the brooks.\n" +
+                "▪ Pastoral Meadow Herds & Grots: Shared peacefully by Overgrowth Ovis, Cloud-Plume Jackalopes, Bloom Crawlers, busy Honeybees, and Grots attuned to Vitae (50%), Overgrowth (35%), and golden Radiant (15%) Materia.",
+                "env_biomes", 1, new ItemStack(ModBlocks.GILDED_VITAE_TURF.get()),
+                1120f, 0.0f, a_env - 0.99f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_radiant_fields_sun_cistern", "Resonant Vitae Font, Sun-Cistern & Meadow Shrines", "ENVIRONMENT & NATURE",
+                "Randomized dry multi-floor Sun-Cistern vaults with clear bottom water sanctums, plus Pear-Keeper Apiaries, Sun-Geode Fanes, and Wayside Sun-Wells.",
+                "Overview & Description:\n" +
+                "Beneath open-air Resonant Vitae Font pavilions and Aureate Pear pergolas, spiral golden light-shafts descend into ancient subterranean Sun-Cisterns built from Vitae Spring-Stone, Smooth Quartz, and Aureate Pear timber.\n\n" +
+                "Shifting Vault Architecture & Surface Landmarks:\n" +
+                "▪ Resonant Vitae Font & Sun-Cistern: Every cistern rearranges its dry pillared galleries, elbow turns, rotundas, grand or helical staircases, guardian arenas, underground Pear conservatories, and scribe studies into a fresh layout—reserving clear spring water pools strictly for dead-end cistern alcoves and the monumental Heart of the Sun-Well reservoir at the bottom!\n" +
+                "▪ Aureate Pear-Keeper's Apiary, Sun-Geode Fane & Wayside Sun-Well: Surface orchards and meadows host open-air beekeeping pavilions, half-dome Aureate Calcite shrines cradling charged Vitae Cores, and shaded traveler spring wells.",
+                "env_biome_radiant_fields", 1, new ItemStack(ModBlocks.VITAE_CORE.get()),
+                1245f, 0.0f, a_env - 0.97f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_radiant_fields_cistern_guardians", "Helio-Prism Sentinel & Sun-Scorched Root-Warden", "ENVIRONMENT & NATURE",
+                "Hovering parabolic-mirror sentinels that focus three-second lock-on solar beams alongside slumbering mossy heartwood wardens.",
+                "Overview & Description:\n" +
+                "Two complementary guardians defend the dry colonnades and bottom water sanctums of the Sun-Cistern:\n\n" +
+                "Guardian Behavior & Counterplay:\n" +
+                "▪ Helio-Prism Sentinel: A hovering chiseled-quartz and bronze-gold astrolabe construct ringed by four beveled mirror shields. When it spots an intruder, it pitches all four mirrors upright into a parabolic solar dish—deflecting incoming arrows while charging a three-second lock-on beam that shifts from amber to blazing gold to white-hot! Ducking behind a cistern pillar breaks its sightline and cancels the shot.\n" +
+                "▪ Sun-Scorched Root-Warden: A towering Aureate Pear heartwood and Vitae Spring-Stone sentinel cradling a glowing golden sun-heart inside its open ribcage. It slumbers hunched as an overgrown mossy idol until approached, then delivers heavy forearm slams that flush intruders out from behind pillar cover—and slowly drinks through its roots to heal whenever standing in a dead-end or bottom water pool!",
+                "env_radiant_fields_sun_cistern", 1, new ItemStack(ModItems.HELIO_PRISM_SENTINEL_SPAWN_EGG.get()),
+                1365f, 0.0f, a_env - 0.97f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_radiant_fields_materia_relics", "Vitae Core, Sun-Font Thurible & Pollen Ampoules", "ENVIRONMENT & NATURE",
+                "Materia-powered Vitae Core sanctuaries, Vitae-fueled Sun-Font Thuribles, Small Golden Pollen Ampoules, and Solar Pollen-Draughts.",
+                "Overview & Description:\n" +
+                "Apothecaries and shrine-keepers of Radiant Fields bottle sunlit pollen and channel Vitae Materia into restorative sanctuary vessels:\n\n" +
+                "Materia Vessels & Restorative Relics:\n" +
+                "▪ Vitae Core: A pillared Aureate Calcite and bronze-gold sanctuary core strictly powered by Vitae or Overgrowth Materia—fed via Vapor Pneumatic Pipes, Hydraulic Liquid Materia Pipes, or hand-fueled with Vitae and Overgrowth Ampoules or Essences! While charged, it glows brightly and projects a six-block healing, toxin-cleansing, and sunlit armor-mending sanctuary aura, dimming when its reservoir empties.\n" +
+                "▪ Sun-Font Thurible: A gilded censer storing up to 100 Vitae Materia (recharged from Vitae Ampoules, Vitae Essences, Pollen Ampoules, or a charged Vitae Core). Spending 10 Vitae Materia unleashes a six-block golden wave that purges toxins, grants Sun-Ward Absorption, outlines nearby foes, and mends worn gear in sunlight.\n" +
+                "▪ Golden Pollen Ampoule & Solar Pollen-Draught Ampoule: Right-click Golden Pollen-Plume Grass or Aureate Pear Leaves with a Small Ampoule to bottle a Golden Pollen Ampoule (uncorked for a healing, crop-nourishing, bee-calming pollen cloud), or brew it with Sun-Chalice Lilies and Honey into a Solar Pollen-Draught Ampoule granting 60 seconds of Sun-Grace.",
+                "env_biome_radiant_fields", 1, new ItemStack(ModItems.SUN_FONT_THURIBLE.get()),
+                1245f, 0.0f, a_env - 1.02f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_storm_swept_plains", "Storm-Swept Plains", "ENVIRONMENT & NATURE",
+                "Wind-battered temperate squall prairies beneath relentless supercell thunderclouds, charged with 60% Storm and 40% Overgrowth Materia.",
+                "Overview & Description:\n" +
+                "Storm-Swept Plains stretch across open, wind-worn green grasslands, Overgrown Stone bluffs, rain-swollen squall brooks, and vitrified Fulgurite Gravel-Glass scars beneath a low-hanging, 32-block-thick supercell thundercloud canopy. Saturated with Storm (60%) and Overgrowth (40%) Materia, overhead storm decks ripple continuously with cyan-white sheet lightning and frequent ground skybolts that fuse struck gravel into Fulgurite Gravel-Glass and Charged Fulgurite.\n\n" +
+                "Natural Features & Prairie Flora:\n" +
+                "▪ Wind-Bent Trees, Tarns & Updraft Vents: Wind-bent Oak and Zephyr-Ash copses, sideways wind-thrown logs, rain-filled squall tarns, and natural Zephyr Updraft Grate vents dot the open grasslands alongside FulguriteReed, Static Spear-Grass, Gale-Thistle, Gale-Bloom Dandelion, and Zephyr-Glass Grass.",
+                "env_biomes", 1, new ItemStack(ModItems.STORM_CAPACITOR_ITEM.get()),
+                1145f, 0.0f, a_env - 1.06f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_storm_swept_plains_obelisk", "Zephyr Gale Obelisk, Weather-Watch Mill & Storm-Cellar", "ENVIRONMENT & NATURE",
+                "Eighteen-block Zephyr Gale Obelisks with central updraft shafts and Hurricane Blowout Traps, plus Weather-Watch Mills and Drover Storm-Cellars.",
+                "Overview & Description:\n" +
+                "Three storm-hardened landmarks rise across Storm-Swept Plains alongside winding Rain-Swollen Squall Brooks:\n\n" +
+                "Landmark Mechanics & Exploration:\n" +
+                "▪ Zephyr Gale Obelisk (Structure 11): A tapering 18-block Andesite, Overgrown Stone, and Charged Fulgurite monolith built around a hollow 3x3 Zephyr Updraft Grate lift shaft leading to a copper-rod Summit Sky-Chest Platform. Beware the Gold Pressure Plates guarding its four ground-level doorways—stepping onto one triggers a sudden horizontal Hurricane Blowout Trap that hurls intruders back out onto the plains!\n" +
+                "▪ Storm-Vane Weather-Watch & Turbine Mill: A stone-and-Zephyr-Ash prairie watchtower crowned by a Simurgh Wind Turbine, copper Lightning Rod, four windmill sails, and an indoor Storm Capacitor bench.\n" +
+                "▪ Leeward Drover's Storm-Cellar & Windbreak: An L-shaped stone windbreak and sod lean-to sheltering a dry underground storm cellar.",
+                "env_biome_storm_swept_plains", 1, new ItemStack(ModBlocks.ZEPHYR_UPDRAFT_GRATE.get()),
+                1270f, 0.0f, a_env - 1.04f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_storm_swept_plains_gear", "Storm Capacitor & Wind-Runner Feather", "ENVIRONMENT & NATURE",
+                "Three-way Storm-Materia accumulator blocks that absorb player lightning strikes when carried, paired with Storm-fueled Wind-Runner Feathers.",
+                "Overview & Description:\n" +
+                "Wayfarers of Storm-Swept Plains harness supercell squalls directly into portable capacitors and tailwind plumes:\n\n" +
+                "Three-Way Charging & Tailwind Mobility:\n" +
+                "▪ Storm Capacitor: Stores up to 200 Storm Materia (emitting 0–15 Redstone power, dynamic cyan light, and connecting to Vapor and Liquid Materia Pipes while preserving its exact stored charge between item and placed block). Charges automatically in three ways: (1) passively while spending time in Storm-Swept Plains and Storm biomes, (2) faster outdoors during rain and thunderstorms, and (3) surging +100 Storm Materia whenever lightning strikes the block, an overhead Lightning Rod, or a player carrying the capacitor in their inventory—cutting incoming player lightning damage by 50%!\n" +
+                "▪ Wind-Runner Feather: Recovered from Zephyr Gale Obelisk Sky-Chests or crafted from Zephyr Feathers and Charged Copper Scutes. Spends 10 Storm Materia (auto-siphoning from a carried Storm Capacitor when needed) to launch you forward on a tailwind burst (1.5x stronger in rain or thunderstorms) with Slow Falling, Speed II, and soft landing cushioning.",
+                "env_biome_storm_swept_plains", 1, new ItemStack(ModItems.WIND_RUNNER_FEATHER.get()),
+                1270f, 0.0f, a_env - 1.09f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_storm_swept_plains_fauna", "Storm-Charged Dragonfly & Aurora-Winged Zephyr", "ENVIRONMENT & NATURE",
+                "Lightning-supercharged four-winged copper dragonflies and updraft-gliding aurora wind-lords native to Storm-Swept Plains.",
+                "Overview & Description:\n" +
+                "Two elemental flyers patrol the tarns, brooks, and thermal updrafts of Storm-Swept Plains alongside Zephyr-Simurghs, Storm-Kites, Patina & Overgrowth Ovis, Cloud-Plume Jackalopes, Horses, Bloom Crawlers, and Storm/Overgrowth Grots:\n\n" +
+                "Behavior & Harvests:\n" +
+                "▪ Storm-Charged Dragonfly: Hovers and darts over rain pools, Fulgurite Reeds, and Storm Capacitors with four translucent blue-quartz wing planes. Nearby lightning strikes supercharge its copper scutes for 60 seconds; drops Charged Copper Scutes.\n" +
+                "▪ Aurora-Winged Zephyr: Soars effortlessly along Zephyr Updraft Grate wind columns on four multi-panel seafoam-cyan aurora wings. Peaceful unless provoked (defending itself with a strong wing-gust knockback), and can be gently sheared with Shears for a Zephyr Feather.",
+                "env_storm_swept_plains_obelisk", 1, new ItemStack(ModItems.ZEPHYR_FEATHER.get()),
+                1390f, 0.0f, a_env - 1.06f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_spore_orchard", "Spore Orchard", "ENVIRONMENT & NATURE",
+                "Humid temperate orchard valleys of gnarled Spore-Wood oaks and towering Verdant Canopy-Parasol mushrooms, steeped in 60% Spore and 40% Overgrowth Materia.",
+                "Overview & Description:\n" +
+                "Spore Orchards form sheltered, humid valleys blanketed in golden-green grass, rich Mycelial Loam, Vitae Moss cushions, and Overgrown Stone outcrops beneath a pale yellow-green sky and drifting golden spore motes. Infused with Spore (60%) and Overgrowth (40%) Materia, gnarled Spore-Wood oaks and glowing Verdant Canopy-Parasol giant mushrooms tower over winding mycelial orchard brooks and muddy wallows.\n\n" +
+                "Natural Features & Orchard Flora:\n" +
+                "▪ Gnarled Spore-Wood Oaks, Canopy-Parasols & Brooks: Ground-rooted Spore-Wood oaks draped in Moss-Curtain Vines and climbable Spore Fungal Shelf-Caps grow alongside glowing Verdant Canopy-Parasol mushrooms, sideways nurse logs, mushroom fairy rings, muddy sow wallows, and meandering mycelial brooks lined with Spore-Burst Puffballs and Yellow Spore Pods.",
+                "env_biomes", 1, new ItemStack(ModBlocks.VERDANT_PARASOL_MUSHROOM.get()),
+                1165f, 0.0f, a_env - 1.13f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_spore_orchard_landmarks", "Parasol Still-House & Giant-Stump Cellar", "ENVIRONMENT & NATURE",
+                "Living mushroom-roofed orchard cottages and hollowed ancient Spore-Wood mushroom-curing cellars.",
+                "Overview & Description:\n" +
+                "Two rustic orchardist landmarks nestle among the clearings and brooks of the Spore Orchard:\n\n" +
+                "Landmark Mechanics & Exploration:\n" +
+                "▪ Orchardist's Parasol Still-House & Spore-Loft: A mossy stone and Spore-Wood cottage sheltered beneath the glowing gills of a living Verdant Canopy-Parasol mushroom cap, complete with a ground-floor brewing room, outdoor mushroom-drying racks, and a ladder up to a warm upper Spore-Loft.\n" +
+                "▪ Hollow Giant-Stump Mushroom Cellar: The massive hollowed trunk of an ancient Spore-Wood tree ringed with outer shelf fungi, hiding a ladder down into a cool underground mushroom-curing cellar stocked with barrels, mycelial growing beds, and orchard supplies.",
+                "env_biome_spore_orchard", 1, new ItemStack(ModBlocks.SPORE_WOOD_LOG.get()),
+                1280f, 0.0f, a_env - 1.13f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_spore_orchard_fauna", "Fungal Mud-Sows & Peat Compost-Beasts", "ENVIRONMENT & NATURE",
+                "Mushroom-backed wild orchard pigs and gentle soil-enriching peat apes native to the Spore Orchard.",
+                "Overview & Description:\n" +
+                "Two peaceful fungal creatures forage across the Spore Orchard alongside Mycelial Spore-Weavers, floating Spore Drifters, Sylvan Amber-Weeping Stags, Boreal Mire-Badgers, Overgrowth Ovis, Mooshrooms, Bees, Bloom Crawlers, and Spore/Overgrowth Grots:\n\n" +
+                "Behavior & Harvests:\n" +
+                "▪ Fungal Mud-Sow: A stocky peat-soil wild pig wearing a mossy back cape crowned with three red-spotted mushrooms. Use Shears to harvest its back mushrooms and Fungal Mud-Peat harmlessly—it wallows in mud, loam, and mossy creek banks to regrow them, and defends itself with a poisonous headbutt if attacked.\n" +
+                "▪ Peat Compost-Beast: A gentle peat-and-moss ape with glowing golden shelf mushrooms along its spine. It pats rich compost into bare dirt to enrich nearby soil and help surrounding plants grow, loves being fed mushrooms, and drops Dense Peat Fiber.",
+                "env_spore_orchard_landmarks", 1, resolveBiome11Icon("fungal_mud_peat", Items.RED_MUSHROOM),
+                1395f, 0.0f, a_env - 1.13f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_shimmering_glade", "Shimmering Glade", "ENVIRONMENT & NATURE",
+                "Sun-dappled golden birch and Aureate Blossom-Pear clearings lined with sparkling Glass Sand brooks, steeped in 60% Mirage and 40% Overgrowth Materia.",
+                "Overview & Description:\n" +
+                "Shimmering Glades are warm, sunlit woodland clearings carpeted in golden-green grass, Vitae Moss cushions, Overgrown Aureate Calcite, Overgrown Stone, and sparkling Glass Sand lenses beneath warm golden haze and gentle mirage light shimmers. Infused with Mirage (60%) and Overgrowth (40%) Materia, fine golden-cyan sparkles rise off the grass while warm amber motes drift down from birch and Aureate Pear canopies.\n\n" +
+                "Natural Features & Glade Flora:\n" +
+                "▪ Golden Birches, Glowberry Arches & Mirror Brooks: Ground-rooted Birch and Aureate Blossom-Pear trees hung with glowing Glowberry Vines stand beside winding Glass Sand brooks, calm clear-water mirror basins, Vitreous Stone prism outcrops, fallen mossy birch logs, fairy blossom rings, and clusters of Sun-Dew Prism-Lilies, Shimmering Mirage Blossoms, Amber Nectar Blossoms, and Shimmerpetals.",
+                "env_biomes", 1, new ItemStack(ModBlocks.SUN_DEW_PRISM_LILY.get()),
+                1180f, 0.0f, a_env - 1.20f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_shimmering_glade_landmarks", "Glassblower's Pavilion & Mirror-Spring Well", "ENVIRONMENT & NATURE",
+                "Sunlit glassblower cottages with subterranean Birch-Root Prism Cellars, paired with Wayside Mirror-Spring Wells.",
+                "Overview & Description:\n" +
+                "Two peaceful artisan landmarks rise among the brooks and clearings of the Shimmering Glade:\n\n" +
+                "Landmark Mechanics & Exploration:\n" +
+                "▪ Glade Glassblower's Pavilion & Birch-Root Prism Cellar: A sunlit Birch and Aureate Pear cottage topped with a vaulted Mirage Glass skylight roof, a glassblowing hearth, an Amber Nectar bottling counter, and a Mirage Sun-Catcher display. A flush 2x2 Mirage Glass floor window beams daylight straight down into a dry 6-block-deep underground Birch-Root & Prism Cellar hung with roots and Glowberry Vines.\n" +
+                "▪ Fata-Morgana Mirror-Spring Well & Sun-Dial Arch: A mossy stone, calcite, and Aureate Pear archway spanning a calm 5x5 clear-water well lit from beneath a Mirage Glass floor, crowned at its top by an open Mirage Glass sun-dial ring.",
+                "env_biome_shimmering_glade", 1, new ItemStack(ModBlocks.MIRAGE_SUN_CATCHER.get()),
+                1295f, 0.0f, a_env - 1.18f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_shimmering_glade_gear", "Sun-Dew Prism-Lily, Mirage Sun-Catcher & Prism Relic", "ENVIRONMENT & NATURE",
+                "Nectar-filling Sun-Dew Prism-Lilies, daylight Mirage-Materia condensers, and Mirage-powered Moss-Grown Prism Relics.",
+                "Overview & Description:\n" +
+                "Artisans of the Shimmering Glade gather condensed sunlight and Mirage Materia through prism lilies, open crystal condensers, and ancient mossy relics:\n\n" +
+                "Flora, Condenser & Relic Mechanics:\n" +
+                "▪ Sun-Dew Prism-Lily (Light 6): A sculpted golden-cream chalice lily cradling a suspended sun-dew prism droplet (also placeable in Flower Pots). Right-click a dew-filled lily with a Glass Bottle to bottle Amber Nectar while the flower naturally regrows its dew over time; breaking without Shears drops Mirage Pollen.\n" +
+                "▪ Mirage Sun-Catcher: Stores up to 200 Mirage Materia across 5 glowing crystal stages (Light 2–12, 0–15 Redstone signal, full Vapor and Liquid Materia Pipe support, and full charge preservation when mined or carried). Condenses Mirage Materia automatically under open daytime sky—faster inside Shimmering Glade and near Mirage Lilies or Blossoms—and clears Double Vision on players within 12 blocks while charged.\n" +
+                "▪ Moss-Grown Prism Relic: Found in Pavilion Prism Cellars and Mirror-Spring Wells. Spends 10 Mirage or Overgrowth Materia (auto-drawing from a carried Mirage Sun-Catcher or Essence) to clear Double Vision, Poison, Slowness, and Blindness, grant 8s of Mirage Phasing, Polarized Sight, and Regeneration I plus 5s of Invisibility, and leave behind a harmless shimmering leaf-and-light decoy.",
+                "env_biome_shimmering_glade", 1, new ItemStack(ModItems.MOSS_GROWN_RELIC.get()),
+                1295f, 0.0f, a_env - 1.23f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_shimmering_glade_fauna", "Mossy-Log Owl, Bark-Chameleon & Sylvan Bark-Boar", "ENVIRONMENT & NATURE",
+                "Birch-camouflaged owls, translucent Earth-and-Mirage bark-chameleons, and sapling-backed woodland boars.",
+                "Overview & Description:\n" +
+                "Three camouflaged woodland creatures inhabit the Shimmering Glade alongside Mirage Fata-Sprites, Veil Foxes, Sylvan Amber-Weeping Stags, Cloud-Plume Jackalopes, Overgrowth Ovis, Luminoths, Bees, Bloom Crawlers, and Mirage/Overgrowth Grots:\n\n" +
+                "Behavior & Harvests:\n" +
+                "▪ Mossy-Log Owl: A peaceful tree-roosting owl disguised in Birch-Bark & Moss (or Oak-Bark & Moss in darker woods). Pushes attackers back harmlessly with a leafy wing-gust if startled, and can be gently sheared with Shears for Soft Moss-Feathers.\n" +
+                "▪ Mossy Bark-Chameleon: A curious mossy-bark lizard with independently swiveling turret eyes, a quick-snapping red spiral tongue, and natural color shifting that blends with the ground underfoot. Turns glassy and translucent when perched still or startled, can be sheared for Bark-Chameleon Scales, and yields both Earth Materia and Mirage Materia.\n" +
+                "▪ Sylvan Bark-Boar: A sturdy bark-armored wild boar carrying three small living saplings on its mossy back (which can be sheared off and regrown as it roots in grass and moss), dropping Sylvan Boar Hide.",
+                "env_shimmering_glade_landmarks", 1, new ItemStack(ModItems.BARK_CHAMELEON_SCALE.get()),
+                1410f, 0.0f, a_env - 1.20f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_amber_glade", "Amber Glade", "ENVIRONMENT & NATURE",
+                "Sheltered ancient Amber-Wood oak hollows with warm healing clear-water springs, steeped in 60% Oasis and 40% Overgrowth Materia.",
+                "Overview & Description:\n" +
+                "Amber Glades are warm, sunken woodland hollows carpeted in deep woodland-emerald grass, Vitae Moss cushions, Vitae Spring Stone, Overgrown Stone, and Overgrown Aureate Calcite beneath golden root-level mist. Infused with Oasis (60%) and Overgrowth (40%) Materia, warm spring water gently thaws chill and grants Regeneration I to travelers who rest in its clear pools while golden resin motes drift down from ancient Amber-Wood and Aureate Pear trees.\n\n" +
+                "Natural Features & Glade Flora:\n" +
+                "▪ Weeping Amber Oaks, Warm Amber Brooks & Spring Pools: Ground-rooted ancient Amber-Wood oaks weeping Block of Amber Resin seams stand beside winding Vitae Spring Stone brooks, steaming thermal spring pools, travertine ledges, mossy root arches, nurse logs, resin-seep stumps, and blooms of Amber-Tear Orchids, Amber Nectar Blossoms, Mist-Veil Marshmallows, Meadow Butter-Bells, and Amber Sundews.",
+                "env_biomes", 1, new ItemStack(ModBlocks.AMBER_TEAR_ORCHID.get()),
+                1195f, 0.0f, a_env - 1.27f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_amber_glade_landmarks", "Resin-Tapper's Pavilion & Wayside Footbridge", "ENVIRONMENT & NATURE",
+                "Warm skylight Resin-Tapper cottages with eave beehives, paired with covered Amber-Wood spring footbridges.",
+                "Overview & Description:\n" +
+                "Two peaceful woodland landmarks shelter beside the warm brooks and tapped oaks of the Amber Glade:\n\n" +
+                "Landmark Mechanics & Exploration:\n" +
+                "▪ Glade Resin-Tapper's & Apiary Pavilion: A cozy Overgrown Stone, Vitae Spring Stone, and Amber-Wood cottage built beside a tapped Amber-Wood trunk with sap barrels and sheltered beehives. Topped by a vaulted Oasis Glass skylight roof and furnished indoors with a resin-boiling hearth, a potted Amber-Tear Orchid, an Amber Sap-Condenser, and warm indoor lantern light.\n" +
+                "▪ Wayside Amber-Spring Footbridge: A covered Amber-Wood and Overgrown Stone timber arch-footbridge with a 2x2 Oasis Glass roof window spanning a clear-water Vitae Spring Stone brook lined with Mist-Veil Marshmallows and Amber-Tear Orchids.",
+                "env_biome_amber_glade", 1, new ItemStack(ModBlocks.AMBER_SAP_CONDENSER.get()),
+                1310f, 0.0f, a_env - 1.25f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_amber_glade_gear", "Amber-Tear Orchid, Sap-Condenser & Amber-Tear Charm", "ENVIRONMENT & NATURE",
+                "Resin-weeping Amber-Tear Orchids, Overgrowth-biome Amber Sap-Condensers, and Moss-Wrapped Amber-Tear Charms.",
+                "Overview & Description:\n" +
+                "Resin-tappers of the Amber Glade gather golden sap and Overgrowth-filtered Oasis Materia using slipper-orchids, bio-filter condensers, and moss-bound amber charms:\n\n" +
+                "Flora, Condenser & Charm Mechanics:\n" +
+                "▪ Amber-Tear Orchid (Light 6): A deep-emerald woodland orchid cradling a glowing golden resin teardrop (also placeable in Flower Pots). Right-click with a Glass Bottle for Bottled Amber Nectar or bare-handed for a Weeping Amber Tear while the flower naturally refills over time.\n" +
+                "▪ Amber Sap-Condenser (Overgrowth-Biome Locked): A dark-slate, copper, Amber-Wood, and living Vitae Moss condenser drum storing up to 200 Oasis Materia across 5 glowing sight-glass levels (Light 0–12, 0–15 Redstone signal, Vapor & Liquid Materia Pipe support, and charge retention when mined). Its living Vitae Moss filter pads ONLY condense sap in biomes that have Overgrowth Materia in their biome list—going dormant in non-Overgrowth biomes—and grant gentle Regeneration I within 12 blocks while active.\n" +
+                "▪ Moss-Wrapped Amber-Tear Charm: Stores up to 100 Oasis or Overgrowth Materia. Right-clicking spends 10 Materia to clear Poison, Wither, Slowness, and Freezing, grant 10s of Regeneration II and Absorption I, and pulse a 4.5-block golden-sap ring that slows nearby hostile monsters for 6s.",
+                "env_biome_amber_glade", 1, new ItemStack(ModItems.AMBER_TEAR_CHARM.get()),
+                1310f, 0.0f, a_env - 1.30f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_amber_glade_fauna", "Sylvan Bramble-Fox & Lichen-Back Badger", "ENVIRONMENT & NATURE",
+                "Nimble thorn-whipping birch-and-moss bramble-foxes and sturdy turf-foraging lichen-backed badgers.",
+                "Overview & Description:\n" +
+                "Two camouflaged woodland creatures roam the Amber Glade alongside Sylvan Amber-Weeping Stags, Cloud-Plume Jackalopes, Overgrowth Ovis, Bees, Foxes, sparse Bloom Crawlers, and Oasis/Overgrowth Grots:\n\n" +
+                "Behavior & Harvests:\n" +
+                "▪ Sylvan Bramble-Fox: A fast, neutral woodland fox disguised in Leafy-Moss or Birch-Thorn fur (28 HP). Has a 30% chance to dodge melee strikes with a quick back-leap, whips wooden tail-thorns when provoked, and can be peacefully sheared with Shears for Sylvan Thorn-Fur (also dropping Overgrowth Materia on death).\n" +
+                "▪ Lichen-Back Badger: A sturdy, neutral stone-and-lichen forest digger (36 HP, 4 Armor) that roots through mossy glade turf for insects. Swipes with heavy front claws when provoked while kicking up moss and dirt that briefly slows attackers, dropping Lichen-Coated Claws and Overgrowth Materia.",
+                "env_amber_glade_landmarks", 1, new ItemStack(ModItems.SYLVAN_THORN_FUR.get()),
+                1425f, 0.0f, a_env - 1.27f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_dust_silt_heath", "Dust-Silt Heath", "ENVIRONMENT & NATURE",
+                "Barren wind-scoured olive-grass plateaus and grey-silt blowouts shrouded in 20-block dry dust haze, steeped in 60% Dust and 40% Overgrowth Materia.",
+                "Overview & Description:\n" +
+                "Dust-Silt Heaths are bleak, wind-swept temperate uplands carpeted in pale olive-green grass, Coarse Dirt, Wind-Scoured Loess, and pockets of Grey Sand and Coarse Gravel beneath a dusty brown-yellow sky. Infused with Dust (60%) and Overgrowth (40%) Materia, fine sand and grey silt blow sideways across the barren mounds while thick dry dust haze cuts long-range sight down to roughly 20 blocks.\n\n" +
+                "Barren Terrain & Hardy Heath Flora:\n" +
+                "▪ Silt Blowouts, Stunted Spruce Clumps & Heath Scrub: Wide-open scoured plateaus feature Grey Sand blowout hollows, wind-carved loess yardangs, gravel pans, rock tors, rare wind-bent Silver-Pine and Spruce clumps, rattling Wind-Blown Dust Scrub, and wind-arched Aura-Drift Sedge.",
+                "env_biomes", 1, new ItemStack(ModItems.DUST_WOVEN_TALISMAN.get()),
+                1210f, 0.0f, a_env - 1.34f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_dust_silt_heath_shelter_and_talisman", "Wayside Wind-Shelter & Dust-Woven Talisman", "ENVIRONMENT & NATURE",
+                "Rare leeward stone-and-pine wind-shelters and Dust-Materia talismans that part dry heath fog.",
+                "Overview & Description:\n" +
+                "Across the barren reaches of the Dust-Silt Heath, rare wayside stone shelters and copper-bound Dust-Core talismans protect travelers from blinding grit:\n\n" +
+                "Landmark & Talisman Mechanics:\n" +
+                "▪ Wayside Wind-Baffle Shelter & Milepost Cairn: A rare 3-walled leeward Overgrown Stone, Wind-Scoured Loess, and Silver-Pine traveler's wind-shelter opening away from the west sand-wind beside a Tough-Fiber-lashed stone milepost cairn.\n" +
+                "▪ Dust-Woven Heath Talisman: Stores up to 100 Dust or Overgrowth Materia. Carrying it on your hotbar or offhand (>= 5 Materia) parts the 20-block dry heath dust fog for clear distance sight and clears Wind-Blown Dust Scrub blindness; right-clicking spends 10 Materia to unleash a 5-block Silt-Squall Gust that grants 8s of Speed I and Slow Falling while knocking back and blinding nearby hostile monsters.",
+                "env_biome_dust_silt_heath", 1, new ItemStack(ModItems.DUST_WOVEN_TALISMAN.get()),
+                1325f, 0.0f, a_env - 1.32f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_dust_silt_heath_fauna", "Silica Scarab & Barren Heath Wildlife", "ENVIRONMENT & NATURE",
+                "Sun-basking fused-silica beetles alongside Dust-Core Golems, Lichen-Back Badgers, and Sylvan Bark-Boars.",
+                "Overview & Description:\n" +
+                "Hardy silt-adapted creatures roam the sparse plateaus of the Dust-Silt Heath alongside Cloud-Plume Jackalopes, Overgrowth Ovis, Rabbits, and Dust/Overgrowth Grots:\n\n" +
+                "Behavior & Harvests:\n" +
+                "▪ Silica Scarab: A peaceful 6-legged beetle in Golden Dune-Silt or Solar Amber & Dark Slate coats (20 HP) that scuttles across Grey Sand and loess pockets. Under sunny skies it pauses to hinge open its frosted fused-silica wing-cases like solar reflector mirrors, and drops Fused Silica Plates (craftable into Mirage Glass) along with Mirage and Dust Materia.\n" +
+                "▪ Canonical Heath Foragers: Hovering Dust-Core Golems patrol silt blowouts, Lichen-Back Badgers burrow into dry sandy turf, and Sylvan Bark-Boars forage beneath rare stunted spruce clumps.",
+                "env_dust_silt_heath_shelter_and_talisman", 1, new ItemStack(ModItems.FUSED_SILICA_PLATE.get()),
+                1440f, 0.0f, a_env - 1.34f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_crimson_orchard", "Crimson Orchard", "ENVIRONMENT & NATURE",
+                "Flesh-red Sinew-Blade Turf gorges, Dark Oxblood Sanguine Stone tendrils, and weeping Blood-Root Iron-Oak groves steeped in 60% Blood and 40% Overgrowth Materia.",
+                "Overview & Description:\n" +
+                "Crimson Orchards are eerie, mist-filled valley gorges carpeted in all-red fibrous Sinew-Blade Turf (plus recraftable Sinew-Blade Turf Slabs), Crimson Ridge Moss, Red Clay-Sand, and reworked Dark Oxblood Sanguine Stone beneath a crimson mist and red-tinted sky. Infused with Blood (60%) and Overgrowth (40%) Materia, harmless red-tinted clear-water brooks wind past weeping Blood-Root Iron-Oaks while crimson dust motes drift slowly upward from the floor.\n\n" +
+                "Sanguine & Bone Tendril Carver & Orchard Flora:\n" +
+                "▪ Curving Ground Tendrils & Crimson Flora: Sinuous 3D tendrils erupt directly from the gorge floor (~90% Dark Oxblood Sanguine Stone, ~5% directional Bone Blocks, and ~5% Crimson Nylium / Netherrack scars) alongside Great Weeping Blood-Root Iron-Oaks, Red Algae stone banks, Sanguine Lilies, Blood-Root Succulents, Sanguine Chalice-Blooms, Crimson Vein-Ferns, Blood-Tendril Brambles, and Sanguine Fungal Shelf-Caps.",
+                "env_biomes", 1, new ItemStack(ModBlocks.SINEW_BLADE_TURF.get()),
+                1225f, 0.0f, a_env - 1.41f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_crimson_orchard_landmarks", "Crimson Cider & Sap-Press Lodge", "ENVIRONMENT & NATURE",
+                "Open-veranda Blood-Root Iron-Oak and Sanguine Clay Brick press-houses built beside red-water orchard tubs.",
+                "Overview & Description:\n" +
+                "Tucked along sheltered terraces of the Crimson Orchard stands the orchardists' timber-and-brick press lodge:\n\n" +
+                "Landmark Mechanics & Exploration:\n" +
+                "▪ Crimson Cider & Sap-Press Lodge: An open-veranda press-house crafted from Blood-Root Iron-Oak timber and Sanguine Clay Bricks atop a Dark Oxblood Sanguine Stone foundation ringed by Sinew-Blade Turf and Red Algae stone. Inside sits a pre-charged Sanguine Sap-Press, stacked Blood-Root Iron-Oak Barrels, a potted Sanguine Lily, warm indoor Crimson Tide Lantern light, and two supply chests beside an outdoor red-water sap tub.",
+                "env_biome_crimson_orchard", 1, new ItemStack(ModBlocks.SANGUINE_SAP_PRESS.get()),
+                1340f, 0.0f, a_env - 1.39f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_crimson_orchard_gear", "Sinew-Blade Turf, Sanguine Sap-Press & Heart-Root Talisman", "ENVIRONMENT & NATURE",
+                "All-red flesh-like Sinew-Blade Turf, Blood-biome Sanguine Sap-Presses, and Sanguine Heart-Root Talismans.",
+                "Overview & Description:\n" +
+                "Orchardists of the Crimson Orchard cultivate fibrous crimson turf and press Blood Materia using living bio-strainer drums and root-bound hematite talismans:\n\n" +
+                "Turf, Sap-Press & Talisman Mechanics:\n" +
+                "▪ Sinew-Blade Turf & Slab: Fibrous oxblood-to-scarlet sinew turf over Dirt that spreads naturally to adjacent Dirt and supports recrafting 2 Sinew-Blade Turf Slabs back into 1 full Sinew-Blade Turf block.\n" +
+                "▪ Sanguine Sap-Press (Blood-Biome Locked): A dark-slate, copper, Blood-Root Iron-Oak, and living Vitae Moss strainer press storing up to 200 Blood Materia across 5 glowing sight-glass levels (Light 0–12, 0–15 Redstone signal, Vapor & Liquid Materia Pipe support, Glass Bottle Sanguine Nectar tapping, and charge retention when mined). It ONLY presses crimson sap and radiates its 12-block Regeneration I aura in biomes with Blood Materia in their biome list—going dormant outside Blood biomes.\n" +
+                "▪ Sanguine Heart-Root Talisman: Stores up to 100 Blood or Overgrowth Materia. Carrying it on your hotbar or offhand (>= 5 Materia) wards off sting and bleed damage from Blood-Root Succulents and Blood-Tendril Brambles; right-clicking spends 12 Materia to clear Blindness, Wither, Weakness, and Bleeding, grant 8s of Regeneration II and Strength I, and slow nearby hostile monsters for 4s.",
+                "env_biome_crimson_orchard", 1, new ItemStack(ModItems.SANGUINE_HEART_ROOT_TALISMAN.get()),
+                1340f, 0.0f, a_env - 1.44f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_crimson_orchard_fauna", "Nighthaunt Feline & Moss-Core Ironroot Golem", "ENVIRONMENT & NATURE",
+                "Shadow-blinking neon-spotted gorge panthers and towering Crimson-Sap Ironroot Golem sentinels.",
+                "Overview & Description:\n" +
+                "Two formidable native creatures prowl and guard the Crimson Orchard alongside Sylvan Bramble-Foxes, crimson-camouflaged Mossy Bark-Chameleons, sparse Bloom Crawlers, and Blood/Overgrowth Grots:\n\n" +
+                "Behavior & Harvests:\n" +
+                "▪ Nighthaunt Feline: A hostile shadow-indigo panther dappled with glowing neon-purple spots and magenta eyes (48 HP, 8 Attack). Blinds prey for 2s on pounce strikes, shadow-blinks behind attackers in purple smoke when struck, and drops Nighthaunt Fur along with Blood and Abyss Materia.\n" +
+                "▪ Moss-Core Ironroot Golem: A towering neutral orchard guardian woven from Blood-Root Iron-Oak roots and mossy stone around a pulsing crimson heart-core (150 HP, 12 Attack, 8 Armor), wearing its Crimson-Sap Iron-Oak coat in Blood biomes (or Emerald Moss-Core coat in green woods). Regenerates slowly on living turf or moss, slams the ground with a root-stomp when provoked, and drops an Ironwood Heart-Core plus Strong Overgrowth and Blood Materia.",
+                "env_crimson_orchard_landmarks", 1, new ItemStack(ModItems.IRONWOOD_HEART_CORE.get()),
+                1455f, 0.0f, a_env - 1.41f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_biome_astral_grove", "Astral Grove & Liquid Starlight", "ENVIRONMENT & NATURE",
+                "Starlit Star-Sparkle Grass forests, translucent Astral & Constellation Wood canopies, Liquid Starlight terraces, and 3D Starlight Parallax rivers steeped in 60% Astral and 40% Overgrowth Materia.",
+                "Overview & Description:\n" +
+                "Astral Groves are enchanted starlit forests carpeted in Star-Sparkle Grass Block over Starlit Taiga-Loam, interwoven with Auroral Feather-Moss, Vitae Moss, Overgrown Stone, and sunken Astral Marble boulders beneath glowing blue-indigo mist and purple stardust motes. Infused with Astral (60%) and Overgrowth (40%) Materia, meandering Jigsaw rivers flow through the grove with a living 3-plane 3D Starlight-Sky Parallax cosmos visible beneath the water surface.\n\n" +
+                "Liquid Starlight, Jigsaw Fountain-Mounds & Crash Canyons:\n" +
+                "▪ Liquid Starlight & Terraced Springs: Modular Jigsaw travertine fountain-mounds rise tallest at their center crown basin and cascade dense, glowing Liquid Starlight (Light 10, bucketable, cushions 100% of fall damage, grants Starlight Grace & Night Vision, reveals cloaked stalkers, recharges the Star-Moss Astrolabe Charm, and crystallizes Lava into Astral Impactite or Astral Marble) down into lower surrounding catch-pools.\n" +
+                "▪ Meteorite Crash Canyons & 5x5 Hollow Nurse Logs: Long 32-38m crash canyons gouge 11-14 blocks deep through white Astral Marble strata to a 5x5-7x7 Astral Impactite meteorite geode sphere cradling Astral Crystals and a chest of Stardust Fragments, while 5x5 fallen Constellation Wood nurse logs offer a full 3x3 walkable glowing seafoam heartwood tunnel.",
+                "env_biomes", 1, new ItemStack(ModItems.LIQUID_STARLIGHT_BUCKET.get()),
+                1225f, 0.0f, a_env - 1.48f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_astral_grove_landmarks", "Astrolabe Rotunda & Geode Root-Sanctum", "ENVIRONMENT & NATURE",
+                "Open-oculus stargazing rotundas with a 3x3 Astral Mirror, Completed Star Charts, Celestial Journals, and sunken geode cellars.",
+                "Overview & Description:\n" +
+                "Ancient stargazers erected two tranquil observatories across the Astral Grove without disturbing its natural woodland:\n\n" +
+                "Landmark Mechanics & Exploration:\n" +
+                "▪ Star-Gazer's Astrolabe Rotunda: An octagonal Astral Marble and Astral Wood observatory housing an exact 3x3 connected Astral Mirror directly beneath an open sky oculus, a Stationary Brass Telescope, a charged Star-Dew Condenser, two Attuned Display Vitrines displaying Completed Star Charts with randomly chosen Constellations (which pin that constellation to the night sky when right-clicked!), and chests holding additional Completed Star Charts and random Scholar's Celestial Journals (Volumes I-XIII).\n" +
+                "▪ Sunken Geode Root-Sanctum: A living Constellation Wood root arch above a 4-block ladder descending into an Astral Impactite and Stardust Crystal geode cellar equipped with a Liquid Starlight font, a Star-Dew Condenser, a vitrine-mounted Completed Star Chart, and supply chests.",
+                "env_biome_astral_grove", 1, new ItemStack(ModBlocks.STAR_DEW_CONDENSER.get()),
+                1340f, 0.0f, a_env - 1.46f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_astral_grove_gear", "Star-Dew Condenser & Astrolabe Charm", "ENVIRONMENT & NATURE",
+                "Astral-biome-locked 0-200 Astral Materia condensers and stalker-revealing Star-Moss Astrolabe Charms.",
+                "Overview & Description:\n" +
+                "Artisans of the Astral Grove harness starlight and living Auroral Feather-Moss through two specialized devices:\n\n" +
+                "Device & Charm Mechanics:\n" +
+                "▪ Star-Dew Condenser: A carved Astral Marble, Astral Wood, and sunken Auroral Feather-Moss alembic strictly locked to condense dew ONLY in biomes with Astral Materia in their biome list. Stores 0-200 Astral Materia (Light 0 -> 14, 0-15 Redstone/comparator output, Vapor & Liquid Materia pipe ports), projects a 12-block Night-Sight Sanctuary Aura, bottles Stardust Nectar or Astral Essence Ampoules, and recharges the Star-Moss Astrolabe Charm.\n" +
+                "▪ Star-Moss Astrolabe Charm: Stores 0-100 Astral/Overgrowth Materia. Passively outlines invisible or mist-cloaked stalkers within 14 blocks in glowing cyan and wards off Darkness while in the hotbar or offhand; Right-Click (-10 Materia) triggers a Starfall Canopy Pulse granting Night Vision, Slow Falling, and Jump Boost II while revealing nearby hostiles.",
+                "env_biome_astral_grove", 1, new ItemStack(ModItems.STAR_MOSS_ASTROLABE_CHARM.get()),
+                1340f, 0.0f, a_env - 1.50f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_astral_grove_fauna", "Astral Mirage Stalker & Starlit Grove Fauna", "ENVIRONMENT & NATURE",
+                "80%-translucent twin-tailed stardust panthers alongside Astral Starlight Qilins and Astral Star-Moss Owls.",
+                "Overview & Description:\n" +
+                "Beneath the glowing silver-blue and seafoam canopies prowl and perch three signature starlit creatures alongside Veil Foxes, Aurorafowl, drifting Luminoth star-moths, sparse Bloom Crawlers, and 60% Astral / 40% Overgrowth Grots:\n\n" +
+                "Behavior & Harvests:\n" +
+                "▪ Astral Mirage Stalker: A sleek twin-tailed stardust panther apex predator (96 HP; 115 HP & Light 8 on rare 5% Nova Gold coats, alongside 75% Midnight Indigo and 20% Eclipse Black). Fades to 80% translucent in twilight mist and forest shade unless outlined by Liquid Starlight or a Star-Moss Astrolabe Charm, leaps 8 blocks in a silent star-pounce, whips its twin star-tipped tails in a stagger spin, and drops Mirage Dust, rare Stardust Whiskers, and Astral/Mirage Materia.\n" +
+                "▪ Astral Starlight Qilin & Astral Star-Moss Owl: Native Astral Grove coat variants of the Crystalline Qilin (deep indigo-obsidian scales with cyan-violet constellation antlers) and Mossy-Log Owl (star-sap indigo bark plumage dusted with glowing Auroral Feather-Moss).",
+                "env_astral_grove_landmarks", 1, new ItemStack(ModItems.STARDUST_WHISKERS.get()),
+                1455f, 0.0f, a_env - 1.48f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
                 "env_flora", "Elemental Flora & Trees", "ENVIRONMENT & NATURE",
                 "Materia-attuned wildflowers, hanging roots, defensive brambles, fungal shelf-caps, and elemental timber.",
                 "Overview & Description:\n" +
                 "Across Entropica's six climatic zones, plant life adapts directly to regional Materia streams—producing luminous petals, reactive defensive thorns, alchemical nectars, and specialized timber.\n\n" +
                 "Origin & Obtaining:\n" +
-                "Harvested carefully with Shears or Glass Bottles across Overworld, Cave, and Nether biomes for Crucible Materia extraction, brewing, dyes, and protective linings.",
+                "Harvested carefully with Shears or Glass Bottles across Overworld, Cave, and Nether biomes for Crucible Materia extraction, brewing, dyes, protective linings, and decorative Flower Pot displays.",
                 "hub_environment", 0, new ItemStack(ModBlocks.RIMEBLOOM.get()),
                 280f, 0.0f, a_env, false
         ));
@@ -2230,7 +2890,7 @@ public class CodexCategoryRegistry {
                 "Crafting Uses:\n" +
                 "Extracted in Crucibles to produce Weak Viscanite Essence, or used in dye transmutations.\n\n" +
                 "Special Properties:\n" +
-                "Emits Light Level 10 and dynamically tints its blossom head according to the ambient Materia / essence stream of the surrounding biome (Nether, Void, Frozen, Water, Arid, Undead, Air, or dynamic spectrum shimmer).",
+                "Emits Light Level 10 and dynamically tints its crystalline blossom head according to the ambient Materia stream of the surrounding biome (both in the wild and when placed inside a Flower Pot).",
                 "env_flora", 0, new ItemStack(ModBlocks.SHIMMERPETAL.get()),
                 370f, 0.0f, a_env + 0.05f, false
         ));
@@ -2804,6 +3464,28 @@ public class CodexCategoryRegistry {
         ));
 
         ALL_NODES.add(new CodexNode(
+                "env_astral_wood", "Astral Wood Set (Nebula Dome-Willow)", "ENVIRONMENT & NATURE",
+                "Star-sap indigo bark, frosted periwinkle translucent heartwood (Light 4), and silver-blue weeping dome canopies.",
+                "Overview & Description:\n" +
+                "Native to the Astral Grove, Nebula Weeping Dome-Willows grow dark twilight-indigo bark laced with glowing semi-translucent star-sap fissures around a frosted periwinkle heartwood core and wide weeping domes of translucent silver-blue leaves (Light 4).\n\n" +
+                "Full 18-Block Wood Set & Stripping:\n" +
+                "▪ Stripping Logs or Wood with an Axe reveals glowing frosted Stripped Astral Wood (Light 4) and sheds Astral Willow Fibre, with seamless internal face culling across stacked translucent logs.\n" +
+                "▪ Crafts Astral Wood Planks, Stairs, recraftable Slabs, Vertical Slabs, Fences, Fence Gates, Doors, Trapdoors, Buttons, Pressure Plates, Chests, and Barrels.",
+                "env_flora", 0, new ItemStack(ModBlocks.ASTRAL_WOOD_LOG.get()), 1415f, 0.0f, a_env + 1.65f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_constellation_wood", "Constellation Wood Set (Helix-Core Tree)", "ENVIRONMENT & NATURE",
+                "Moss-cradled helix bark spiraled around a glowing translucent seafoam heartwood core (Light 6) and cloud-tier canopies.",
+                "Overview & Description:\n" +
+                "Helix-Core Constellation Trees twine mossy dark walnut-slate bark in a double helix around an exposed central column of translucent seafoam-cyan Stripped Constellation Wood (Light 6), crowned by three floating cloud-tier discs of translucent seafoam leaves (Light 4) and fallen 5x5 hollow nurse logs.\n\n" +
+                "Full 18-Block Wood Set & Stripping:\n" +
+                "▪ Stripping Logs or Wood with an Axe reveals luminous seafoam Stripped Constellation Wood (Light 6) and sheds Astral Willow Fibre.\n" +
+                "▪ Crafts Constellation Wood Planks, Stairs, recraftable Slabs, Vertical Slabs, Fences, Fence Gates, Doors, Trapdoors, Buttons, Pressure Plates, Chests, and Barrels.",
+                "env_flora", 0, new ItemStack(ModBlocks.CONSTELLATION_WOOD_LOG.get()), 1415f, 0.0f, a_env + 1.69f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
                 "env_verdant_parasol", "Verdant Canopy-Parasol Mushroom", "ENVIRONMENT & NATURE",
                 "Towering woodland giant mushrooms with pale sage-chitin stalks, spotted viridian caps, and glowing seafoam-mint gills.",
                 "Overview & Description:\n" +
@@ -2981,9 +3663,9 @@ public class CodexCategoryRegistry {
                 "Overview & Description:\n" +
                 "The Materia-Echo Tree is an ethereal pale ash-wood species that bears hanging Echo Fruits beneath its leaves.\n\n" +
                 "Origin & Obtaining:\n" +
-                "Grown from Materia-Echo Saplings or harvested in essence-rich biomes.\n\n" +
+                "Grown from Materia-Echo Saplings—crafted by combining any Echo Fruit with any tree Sapling—or discovered when a wild Materia-Echo Fruit very rarely sprouts beneath the leaves of any Entropica tree species across the world.\n\n" +
                 "Special Properties:\n" +
-                "Hanging Echo Fruits attune to local biome Materia currents. Consuming 2+ Echo Fruits within 60s causes Materia Toxicity.",
+                "Hanging Echo Fruits ripen through 3 stages beneath a sage-green leaf cap, visibly tinting their berry flesh to match the local biome's primary Materia current. Crafting an Echo Fruit with any Sapling imbues it into a Materia-Echo Sapling. Consuming 2+ Echo Fruits within 60s causes Materia Toxicity.",
                 "hub_environment", 2, new ItemStack(ModBlocks.MATERIA_ECHO_LOG.get()),
                 300f, 0.0f, a_env - 0.55f, false
         ));
@@ -3126,6 +3808,107 @@ public class CodexCategoryRegistry {
         ));
 
         ALL_NODES.add(new CodexNode(
+                "env_cold_abyssal_chasm_flora", "Abyssal Lichen, Bell-Anemone & Kelp Tendril", "ENVIRONMENT & NATURE",
+                "Bioluminescent Abyssal Lichen, Hadal Bell-Anemones, and Frosted Abyss-Kelp Tendrils lighting deep cave pools.",
+                "Overview & Description:\n" +
+                "Three bioluminescent Abyss and Taiga Materia plants thrive both on damp subterranean rock and completely submerged inside cold chasm pools without introducing redundant harvest clutter:\n\n" +
+                "Botanical Family:\n" +
+                "▪ Abyssal Lichen (Light 8): Cyan-teal cave and trench lichen clinging to wet Deep-Sea Slate walls and submerged fissures; Shears harvest the lichen intact, while breaking by hand yields an Abyssal Tendril.\n" +
+                "▪ Hadal Bell-Anemone (Light 7): Glowing cyan-and-frost anemone flower growing in cold cavern pools and along mossy rims; Shears collect the intact flower (or breaking drops Auroral Petals), and a Glass Bottle gathers Acidic Spore Nectar.\n" +
+                "▪ Frosted Abyss-Kelp Tendril (Light 3 / 7): Two-block hanging cavern and underwater vine draping beneath slate arches and inside flooded trenches; right-clicking a glowing phosphor bladder picks an Abyssal Tendril.",
+                "env_flora", 0, new ItemStack(ModBlocks.HADAL_BELL_ANEMONE.get()),
+                1620f, 0.0f, a_env + 2.76f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_mossy_meadow_flora", "Sun-Dew Clover, Butter-Bell & Moss-Curtain Vine", "ENVIRONMENT & NATURE",
+                "Dew-sparkling Sun-Dew Clover mats, golden Meadow Butter-Bells, and hanging Moss-Curtain Vines.",
+                "Overview & Description:\n" +
+                "Three sunlit Overgrowth and Vitae Materia plants brighten temperate meadows, spring brooks, and mossy oak canopies while yielding familiar nectars and petals without extra item clutter:\n\n" +
+                "Botanical Family:\n" +
+                "▪ Sun-Dew Clover (Light 4): Low four-way clover carpet dotted with golden morning dew; Shears harvest the mat intact, while right-clicking with a Glass Bottle collects Vitae Nectar.\n" +
+                "▪ Meadow Butter-Bell (Light 6): Nodding golden-cream bellflower blooming beside clear brooks and fairy rings; Shears collect the intact flower (or breaking by hand drops Vitae Petals), and a Glass Bottle gathers Amber Nectar.\n" +
+                "▪ Moss-Curtain Vine (Light 2 / 6): Two-block hanging moss curtain draping beneath ancient oak boughs and giant parasol caps in mixed bare and golden-droplet segments; right-clicking a glowing droplet picks Vitae Nectar.",
+                "env_flora", 0, new ItemStack(ModBlocks.MEADOW_BUTTER_BELL.get()),
+                1620f, 0.0f, a_env + 2.90f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_whispering_grove_flora", "Whisper-Reed, Hush-Bell Lily & Whisper-Tendril", "ENVIRONMENT & NATURE",
+                "Two-block waterloggable Whisper-Reeds, nodding Hush-Bell Lilies, and hanging Canopy Whisper-Tendrils.",
+                "Overview & Description:\n" +
+                "Three bioluminescent Abyss and Overgrowth Materia plants line misty woodland pools and high banyan canopies while yielding existing tendrils, petals, and nectars without extra item clutter:\n\n" +
+                "Botanical Family:\n" +
+                "▪ Whisper-Reed (Light 5): Segmented sea-jade stream and shallow-pool reed crowned with glowing cyan plumes that grows up to two blocks tall naturally or with Bone Meal; Shears collect the reed intact (or breaking drops an Abyssal Tendril), while a Glass Bottle gathers Acidic Spore Nectar.\n" +
+                "▪ Hush-Bell Lily (Light 7): Nodding seafoam-cyan woodland bellflower; Shears collect the intact flower (or breaking drops an Auroral Petal), and a Glass Bottle gathers Vitae Nectar.\n" +
+                "▪ Canopy Whisper-Tendril (Light 3 / 8): Two-block hanging banyan and cypress vine in mixed bare and glowing cyan hush-pearl segments; right-clicking a glowing pearl picks an Abyssal Tendril.",
+                "env_flora", 0, new ItemStack(ModBlocks.WHISPER_REED.get()),
+                1620f, 0.0f, a_env + 3.04f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_static_steppe_flora", "Galvanic Feather-Grass, Spark-Thistle & Lodestone Lichen", "ENVIRONMENT & NATURE",
+                "Two-block Galvanic Feather-Grass, electric Spark-Thistles, and crustose Lodestone Lichen-Mats.",
+                "Overview & Description:\n" +
+                "Three resilient Lightning and Overgrowth Materia prairie plants thrive across wind-scoured Steppe Turf-Stone and Fulgurite outcrops while yielding existing Fulgurite Petals and Fulgurite Nectar without extra item clutter:\n\n" +
+                "Botanical Family:\n" +
+                "▪ Galvanic Feather-Grass (Light 4): Copper-bronze to electric-cyan prairie grass styled after tall grass in Static Spear-Grass colors that grows one or two blocks tall naturally and with Bone Meal; Shears collect intact (or breaking drops a Fulgurite Petal), while a Glass Bottle gathers Fulgurite Nectar.\n" +
+                "▪ Spark-Thistle (Light 5): Prickly cyan-and-gold steppe thistle compatible with Flower Pots; Shears collect intact (or breaking drops a Fulgurite Petal), and a Glass Bottle gathers Fulgurite Nectar.\n" +
+                "▪ Lodestone Lichen-Mat (Light 3): Low four-way golden-teal lichen rosette clinging to boulders, Fulgurite glass, and Steppe Turf-Stone; harvested intact with Shears and spread with Bone Meal.",
+                "env_flora", 0, new ItemStack(ModBlocks.SPARK_THISTLE.get()),
+                1620f, 0.0f, a_env + 3.18f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_blighted_orchard_flora", "Blight-Blossom Bell", "ENVIRONMENT & NATURE",
+                "Nodding golden-ochre and emerald orchard wildflower compatible with Flower Pots and yellow dye crafting.",
+                "Overview & Description:\n" +
+                "Blight-Blossom Bell is a nodding bell-shaped orchard wildflower native to the Blighted Orchard, thriving across olive-tinted grass, Blighted Bark Mulch beds, and Rotten Peat banks.\n\n" +
+                "Harvest & Uses:\n" +
+                "▪ Drops itself cleanly when broken or sheared, can be displayed in Flower Pots, and crafts into Yellow Dye or distills into Blight and Overgrowth Materia.",
+                "env_flora", 0, new ItemStack(ModBlocks.BLIGHT_BLOSSOM_BELL.get()),
+                1660f, 0.0f, a_env + 3.26f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_barrow_heath_flora", "Cairn Bell-Heather & Heather-Flecked Barrow Turf", "ENVIRONMENT & NATURE",
+                "Dusty-plum moorland Cairn Bell-Heather shrubs and living Heather-Flecked Barrow Turf sod.",
+                "Overview & Description:\n" +
+                "Heather-Flecked Barrow Turf and Cairn Bell-Heather carpet the windy burial moors and barrow mounds of Barrow Heath.\n\n" +
+                "Moorland Turf & Flora:\n" +
+                "▪ Heather-Flecked Barrow Turf: Living moorland sod flecked with purple heather sprigs that spreads naturally onto adjacent sunlit Dirt and sprouts Cairn Bell-Heather, Boreal Heather, and ferns when fed Bone Meal.\n" +
+                "▪ Cairn Bell-Heather: A dusty-plum bell-heather shrub that drops itself cleanly, fits in Flower Pots, crafts Magenta Dye, and brews Sepulcher Ward-Ampoules.",
+                "env_flora", 0, new ItemStack(ModBlocks.CAIRN_BELL_HEATHER.get()),
+                1700f, 0.0f, a_env + 3.34f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_void_touched_grasslands_flora", "Singularity Clover-Turf, Rift-Plume Grass & Phase-Snap Bellflower", "ENVIRONMENT & NATURE",
+                "Star-flecked Singularity Clover-Turf, two-block Rift-Plume Prairie Grass, and blinking Phase-Snap Bellflowers.",
+                "Overview & Description:\n" +
+                "Living prairie sod and phase-touched wildflowers thrive across the floating spires and rolling pastures of Void-Touched Grasslands.\n\n" +
+                "Prairie Turf & Flora:\n" +
+                "▪ Singularity Clover-Turf: Deep emerald clover sod rooted into dark Void Stone with faint magenta star glints; cushions 25% of fall damage, spreads onto adjacent sunlit Void Stone or Dirt, and sprouts Rift-Plume Prairie Grass and Phase-Snap Bellflowers when fed Bone Meal.\n" +
+                "▪ Rift-Plume Prairie Grass: Two-block luminous emerald-to-violet feather grass harvested intact with Shears or broken for Void Fiber.\n" +
+                "▪ Phase-Snap Bellflower: Nodding violet bellflower that shyly blinks 1–2 blocks onto nearby turf if sprinted through, fits in Flower Pots, crafts Purple Dye, and brews Void-Verge Draught Ampoules.",
+                "env_flora", 0, new ItemStack(ModBlocks.PHASE_SNAP_BELLFLOWER.get()),
+                1740f, 0.0f, a_env + 3.40f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_radiant_fields_flora", "Gilded Spring-Turf, Overgrown Aureate Calcite & Sun-Chalice Lily", "ENVIRONMENT & NATURE",
+                "Luminous Gilded Spring-Turf, Overgrown Aureate Calcite, pollen-bottling Golden Pollen-Plume Grass, and sculpted Sun-Chalice Lilies.",
+                "Overview & Description:\n" +
+                "Warm mineral springs and blossoming Aureate Pear groves nourish golden meadow sod, overgrown travertine ledges, and nectar-rich wildflowers across Radiant Fields.\n\n" +
+                "Radiant Turf & Meadow Flora:\n" +
+                "▪ Gilded Spring-Turf & Overgrown Aureate Calcite (+ Recraftable Slabs): Sunlit meadow sod and grass-draped Aureate Calcite blocks (plus turf-fringed Overgrown Aureate Calcite Slabs and Aureate Calcite Slabs, both recraftable 2 -> 1 back into their full blocks) that cushion 20% of fall impact, spread naturally across exposed Aureate Calcite, Stone, Calcite, Diorite, Granite, and Deepslate like Grass on Dirt, and sprout Sun-Chalice Lilies, Golden Pollen-Plume Grass, and Sun-Dew Clovers when fed Bone Meal.\n" +
+                "▪ Golden Pollen-Plume Grass: Tall swaying chartreuse-to-gold meadow plumes that drift golden pollen motes in daylight; right-click with an empty Small Ampoule to bottle a Golden Pollen Ampoule, or harvest intact with Shears.\n" +
+                "▪ Sun-Chalice Lily: Flared cream-and-gold chalice lily with an open golden rosette cup that fits in Flower Pots, crafts Yellow Dye, and brews Solar Pollen-Draught Ampoules.",
+                "env_flora", 0, new ItemStack(ModBlocks.SUN_CHALICE_LILY.get()),
+                1780f, 0.0f, a_env + 3.46f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
                 "env_fauna", "Fauna & Mobs", "ENVIRONMENT & NATURE",
                 "Grots, Veil Foxes, Aurorafowl, Cryo-Stalkers, and Ovis species.",
                 "Overview & Description:\n" +
@@ -3246,17 +4029,30 @@ public class CodexCategoryRegistry {
 
         ALL_NODES.add(new CodexNode(
                 "env_amber_weeping_stag", "Amber Weeping Stag", "ENVIRONMENT & NATURE",
-                "Majestic cervid with weeping crystalline antlers, existing in 3 regional variants (Amber, Frost, Solar).",
+                "Majestic cervid with weeping antlers, existing in 4 regional variants (Amber, Frost, Solar, and Rotting).",
                 "Overview & Description:\n" +
-                "An ancient horned stag with elaborate multi-tined crystal antlers that weep elemental essence dew.\n\n" +
+                "An ancient horned stag with elaborate multi-tined antlers that weep regional Materia dew or blighted sap.\n\n" +
                 "Variants & Behavior:\n" +
-                "▪ Amber: Native to temperate groves, weeps Vitae nectar.\n" +
-                "▪ Frost: Native to sub-zero tundras, immune to freezing, weeps Cryo snow crystals.\n" +
-                "▪ Solar: Native to hot savannas and sunlit peaks, weeps Radiant sparks.\n\n" +
+                "▪ Amber: Native to temperate groves, weeps Liquid Vitae Resin.\n" +
+                "▪ Frost: Native to sub-zero tundras, immune to freezing, weeps snow crystals.\n" +
+                "▪ Solar: Native to hot savannas and sunlit peaks, weeps warm sparks.\n" +
+                "▪ Rotting: Native to the Blighted Orchard and Blighted Sludge, sporting moss-cankered antlers and exposed ribs; siphoning with a Glass Bottle or Bucket yields Necrotic Slime, and provoked stags retaliate with venomous antler strikes.\n\n" +
                 "Harvest & Drops:\n" +
-                "Yields Weeping Amber Tears alongside 2x Strong Vitae Essence and 1-2x Strong Overgrowth Essence.",
+                "Yields Weeping Amber Tears alongside Strong Vitae and Overgrowth Essence (or Necrotic Slime in Rotting orchard herds).",
                 "env_fauna", 1, new ItemStack(ModItems.WEEPING_AMBER_TEAR.get()),
                 500f, 0.0f, a_env + 0.54f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "env_blighted_groundskeeper", "Blighted Groundskeeper & Rotting Ovis", "ENVIRONMENT & NATURE",
+                "Hunched orchard caretaker armed with a Pruning Billhook alongside spore-crusted Rotting Back Ovis.",
+                "Overview & Description:\n" +
+                "Two signature creatures tend and graze the terraced rows of the Blighted Orchard:\n\n" +
+                "Orchard Caretakers & Rotting Herd:\n" +
+                "▪ Blighted Groundskeeper: A 44 HP hunched undead caretaker wearing a mossy bark cloak, straw-bark sunhat with a glowing Blight Fungal Shelf-Cap, back harvest basket, and rusted Pruning Billhook. Peacefully prunes Blight-Thorn trees unless attacked or provoked by unmasked, non-sneaking travelers chopping Blight-Thorn wood or plucking Materia-Echo Fruit within 10 blocks. Offering Bone Meal or Blighted Bark Flakes calms an angry Groundskeeper.\n" +
+                "▪ Rotting Back Ovis: A 56 HP Blight-cankered cousin of the Overgrowth Ovis bearing a shelf-fungus and bark saddle plate over exposed ribs; shearing yields Blight Fungal Caps and Blighted Bark Flakes.",
+                "env_fauna", 1, new ItemStack(ModItems.BLIGHT_FUNGAL_CAP.get()),
+                580f, 0.0f, a_env + 0.78f, false
         ));
 
         ALL_NODES.add(new CodexNode(
@@ -3647,7 +4443,7 @@ public class CodexCategoryRegistry {
                 "Veil Foxes (28 HP) are curious, intelligent Void- and Umbral-attuned foxes native to shadowy fjords, ridges, and Mirage pine glades. When startled, they dart across short distances in a shimmer of portal motes and leave fleeting illusory afterimages behind.\n\n" +
                 "Patient Taming, Void Pocket & Pack Chorus:\n" +
                 "▪ Progressive Crouch-Taming & Mirage Pollen: Feeding Mirage Pollen calms wild Veil Foxes, while crouching motionless nearby builds trust across five stages until they accept a Veil Shard or Essence to tame. Deeply bonded Veil Foxes can ride on their owner's shoulder (granting Resistance I), store an item stack inside their personal Void Pocket, fetch thrown toys and monster loot, alert against unseen monsters, and bring small gifts.\n" +
-                "▪ Playful Pack Games & Harmonic Singing: Wild and friendly Veil Foxes play Blink-Tag, Hide-and-Seek, Essence Hot-Potato, Leapfrog, King-of-the-Hill, and Mirror Poses, curl up beside sleeping owners, cleanse debuffs from packmates, and gather at night to sing synchronized harmonic choruses—learning nine mystical melodies plus six rare secret easter-egg songs once they hear a playing Jukebox (or when given certain famous Name Tags).",
+                "▪ Playful Pack Games & Harmonic Singing: Wild and friendly Veil Foxes play Blink-Tag, Hide-and-Seek, Essence Hot-Potato, Leapfrog, King-of-the-Hill, and Mirror Poses, curl up beside sleeping owners, cleanse debuffs from packmates, and gather at night to sing synchronized harmonic choruses—learning nine mystical melodies plus seven rare secret easter-egg songs once they hear a playing Jukebox (or when given certain famous Name Tags).",
                 "env_fauna", 1, new ItemStack(ModItems.VEIL_SHARD.get()),
                 640f, 0.0f, a_env + 2.04f, false
         ));
@@ -3761,12 +4557,12 @@ public class CodexCategoryRegistry {
 
         ALL_NODES.add(new CodexNode(
                 "spell_modular_architecture", "Modular Spell Assembly", "MAGIC",
-                "5-Ring Concentric Spell Circle, 8 Trigger Conditions, 9 Pure Flow Modifiers, Point-of-Contact Multi-Cast, Forms, and Dual-Verb Effects.",
+                "5-Ring Concentric Spell Circle, 9 Trigger Conditions, 9 Pure Flow Modifiers, Point-of-Contact Multi-Cast, Forms, and Dual-Verb Effects.",
                 "Overview & Description:\n" +
-                "Every custom incantation in Entropica combines an Intent Prefix (Combat, Utility, or Misc), an independent Cast Count from Single Cast (1x) up to Octuple Cast (8x), an Outer Rim Travel Distance stop (0m, 8m, 16m, 24m, 32m, 48m, 64m, 96m, or 128m), a Trigger Condition (8 triggers: On-Entity-Hit, On-Block-Collision, Timed Fuse, On-Proximity, On-Release, Corpse Bloom, Self, or Self-Timed), one of the 9 pure Flow Modifiers (Normal, Bifurcation, Trifurcation, Omnication Dome, Leaping Chain, Satellite Orbit, Accelerated Fast, Deliberate Slow, or Void-Warp Relay), and 1 to 8 Sub-Spell Slots each containing a Delivery Form (40% of slot fuel), a Primary Core Effect (40% of slot fuel), and an optional Dual-Verb Secondary Core Effect (+100% slot fuel).\n\n" +
+                "Every custom incantation in Entropica combines an Intent Prefix (Combat, Utility, or Misc), an independent Cast Count from Single Cast (1x) up to Octuple Cast (8x), an Outer Rim Travel Distance stop (0m, 8m, 16m, 24m, 32m, 48m, 64m, 96m, or 128m), a Trigger Condition (9 triggers: On-Entity-Hit, On-Block-Collision, Timed Fuse, Delayed Launch, On-Proximity, On-Release, Corpse Bloom, Self, or Self-Timed), one of the 9 pure Flow Modifiers (Normal, Bifurcation, Trifurcation, Omnication Dome, Leaping Chain, Satellite Orbit, Accelerated Fast, Deliberate Slow, or Void-Warp Relay), and 1 to 8 Sub-Spell Slots each containing a Delivery Form (40% of slot fuel), a Primary Core Effect (40% of slot fuel), and an optional Dual-Verb Secondary Core Effect (+100% slot fuel).\n\n" +
                 "Travel Distance, Trigger Logic, Travel Mutations & Point-of-Contact Multi-Cast:\n" +
                 "▪ Outer Rim Travel Distance Circle (0m to 128m): Spins along the outermost astrolabe rim of the Arcane Scribing Table across 9 stops—0m (0.75x Materia cost, instant point-blank discharge), 8m (0.85x), 16m Standard (1.00x default), 24m (1.15x), 32m (1.30x), 48m (1.60x), 64m (1.95x), 96m (2.60x), and 128m Horizon Reach (3.40x). Governs projectile/carrier flight range, Beam reach, Blink/Position Swap distance, Void-Warp reach, and ranged Glyph/Skyfall/Summon placement without inflating AoE blast size (Shift + Right-Click resets to 16m).\n" +
-                "▪ Trigger Logic Ring: Pairs freely with any Flow Modifier—including On-Entity-Hit (with a 75% potency splash fallback if a shot hits terrain), On-Block-Collision (100% power on floors/walls), Timed Fuse (0.5s-3.0s mid-air split or surface detonation), On-Proximity (3m sensor), On-Release (hold-and-release compression up to +15% power), Corpse Bloom (3s death-mark), Self, and Self-Timed (30s/60s/120s).\n" +
+                "▪ Trigger Logic Ring: Pairs freely with any Flow Modifier—including On-Entity-Hit (with a 75% potency splash fallback if a shot hits terrain), On-Block-Collision (100% power on floors/walls), Timed Fuse (0.5s-15.0s mid-air split or surface detonation), Delayed Launch (anchors a glowing launch seal right where you stand and aim, then fires your spell along that saved direction after a 0.5s-15.0s countdown even after you walk away), On-Proximity (3m sensor), On-Release (hold-and-release compression up to +15% power), Corpse Bloom (3s death-mark), Self, and Self-Timed (30s/60s/120s).\n" +
                 "▪ Void-Warp Travel Mutation Gate: Selecting Void-Warp Relay on the Flow Ring requires Void Materia or a Materia created with Void (Astral, Null-R, Null-U, Wraith, Penumbra, Abyss, Oblivion, Entropic, Cataclysm, Eschaton, Entropica, or Singularity) infused into the Flow Ring with Mutation: ACTIVE.\n" +
                 "▪ Point-of-Contact Multi-Cast (I-VIII) & 25%/75% Billing: Every payload launched by your Flow Modifier casts all 1 to 8 slotted spells right at that payload's hit spot. Dynamic triggers and relays pay 25% upfront and 75% on trigger, refunding the 25% deposit back into your Orbis Cell after 5 seconds if a shot misses completely.\n" +
                 "▪ Held + Quick-Tap Beams, Held Stream Cones & Next-Hit Touch Priming: Beam spells channel continuously from your hand toward your crosshair while holding Right-Click (billing in Materia/second, ticking 5x/sec with clean multi-ray timers and a 3.0s Burst Finisher on Tier 1-2 beams or a 5.0s-only Cataclysmic Finisher on Tier 3-6 & Catalyst beams) OR fire a clean single ray if quick-tapped and released early; Cone spells support both Instant 60° Fan blasts and continuous Held Stream flamethrower/deluge channeling. Touch/Strike spells prime your weapon or hand for 30 seconds (sheathable for free via Sneak + Cast, reserving the +15% Spellblade potency bonus strictly for Engraved Weapons/Tools, and discharging cleanly on both mob and block hits with 50% sweeping cleave splash); Mobile and Sneak-Anchored Auras pulse 2x/sec across all 63 Materia suites (up to 4 concurrent Auras with +25% escalating fuel drain); and omni-surface Floor/Wall/Ceiling Glyphs support Single-Use or Repeating Sentry (3 pulses, 2s re-arm, 60% potency), Tier 5+ permanent duration, and 50% multi-Materia disarm refunds.",
@@ -3797,7 +4593,7 @@ public class CodexCategoryRegistry {
                 "▪ Air, Water, Nature & Earth: Corkscrew-weaving 3D Turbulence Spirals (+1 vs Earth, -1 vs Void, deflecting incoming hostile projectiles), +35% Aerodynamic Slipstream Flows (excluding Deliberate Slow), +35% Zephyr Gale Orbits (2.5m wind-shear pulses) & 1.5s lingering Sonic Leap Chain vacuum bridges, 8-pierce Jetstream Propulsion wind tunnels & surface-grounded vertical jetpacks, spherical Gust Shields (+30% speed, 50% projectile DR & Air affinity), primary-target 8m Concussive Uppercuts, +20%-speed Slipstream Shields (0.8s sprint bowling for 28% Materia damage, mobile or Sneak-anchored), 1.5s/step-off circular 3m Geyser Mine Air Trampolines (launching all entity types 14m up while cushioning friendly landings), exact 60° Howling Gales (extinguishing fires/campfires/candles across the full cone & deflecting incoming physical projectiles), 9s-45s scaling 6m-11m Tornado Vortices, golden-buff wind-blade / 6m updraft-gust / 12m-taunt non-damaging-gust Zephyr Eidolons, departure Vacuum Implosion blinks (sucking foes, items & projectiles inward with 1.2s Slowness II), zero-drop cobweb/leaf-clearing & root/mud-drying Aeration & Dehydration, and immediate milk-proof -40% stamina/attack-speed Hypoxia Suffocation Hexes; arcing 3D Hydro-Cannon Slugs (+1 vs Nether & mutual +1 clash vs Arid, -1 vs Frozen & Nature, impact-only circular 3m splash with 30% Harm splash, knockback, fire douse & farmland hydration), +0.6 Slow Viscous Fluid Mass (vs burning or true Nether/Fire/Magma foes) & soaking Riptide Undertow Chains, cobweb/fire/weed-slicing 8-pierce High-Pressure Hydro-Cutters (2x horizontal & vertical knockback on pre-soaked/swimming foes), uncapped circular Tidal Novas (cooling source Lava -> Obsidian & flowing Lava/Magma -> Cobblestone + clearing surface flora), primary-target 1.0s-stunning Crashing Breakers (+50% combat bonus vs burning or true Nether/Fire foes), 100% fire/lava-immune & 40% all-explosion-dampening Oceanic Shrouds (mobile or Sneak-anchored), circular 3s Whirlpool Geysers, exact 60° 12m+ Deluge Torrents (deflecting incoming physical projectiles & hydrating/dousing the full cone), 8s-36s scaling 8m-16m Monsoon Cloudbursts (healing friendly aquatic creatures & drowning true Nether/Fire mobs), deep-azure tendril / soaking-orb + passive fire-soil-care / first-hit 3.5s-blinding-pop Aqueous Eidolons, 2m/3m-splashing open-water Fluid Dissolution steps, copper oxidation & wax cleaning & dirt/grass->clay / sponge / concrete / magma->cobble Aqueous Elutriation, and immediate fire-quenching milk-proof 2x-Lightning/3x-Frozen Waterlogged Drowning Hexes; spiked 3D Thorned Briar Seeds (+1 vs Water & Earth, -1 vs Nether, Frozen & Umbral, Nature-advantage puncture & non-boss 2.0s vine root), hard-5m Leaping-Chain-only Entangling Briar Chains, ally-safe 8-pierce crop-growing & ally-mending Verdant Growth Rays (zero friendly-fire harm/hex on injured allies & peaceful wildlife), circular 6m+ Bramble Bloom Explosions (flinging foes back first, rooting non-bosses for 1.5s after 0.4s & carpeting the full blast in briars), primary-target 8s-Poison-II Toughness-shredding & Undead-corroding Poison Ivy Slashes (light 2.5s Poison I cleave splash), walking-blooming +30% true-foliage-speed Sylvan Mantles (tall grass/flowers while walking, clear-sky sunlight regen, unprovoked wildlife calm & Nature affinity, mobile or Sneak-anchored), circular 4m+ 3D wooden root-cage Overgrowth Snares, exact 60° Toxic Pollen Cones (with active 4.5s Poison II + Nausea lingering clouds), 6s-30s scaling 6m-14m Spore Tempests, lush-green lunging-briar / 1.0s-root+Poison-I Thorn-Dart / 35%-thorns spore-bursting Sylvan Eidolons, Tier 1-10 canopy/log-phasing Tree-Stepping (boosted range near living foliage & 30s Flowering Azalea departure bush), living-Oak-Wood & 6-sapling Botanical Synthesis, and immediate 0-damage milk-proof 20%/35%/50%-Toughness-shredding Silencing Spore Hexes; terrain-hugging 3D Quake Spires (+1 vs Void, -1 vs Air, temporary 4s Pointed Dripstone spike & 2-2.5 armor shred), Slow-Flow-only +0.4 Dense Tectonic Mass (3.0+0.35*tier armor shred for 8s, with 1.0x unpenalized non-Slow Earth flows), metal-only Magnetite Tractor Beams (pulling metallic items, raw/metallic ores & metal-armored foes + Tier 2+ exposed ore mining), 12-pillar Stone Ring Rampart bunkers (around caster or downrange impact center pushing nearby mobs safely clear), pure Earth-converting primary-target Seismic Impacts (armor shred & knockdown), exact 0.50x-Void / 1.50x-Air +2-Toughness / 50%-KB-resist Earth Defensive Attunements (mobile or Sneak-anchored), circular underfoot-erupting 4-armor-shredding Tectonic Impalement Spikes, exact 60° 6m-push 1.5s-Blindness loose-dirt/sand/gravel-only Sand & Gravel Flurries, 6.0s-13.2s scaling circular Meteorite Shrapnel Barrages, fortified (+25% HP, +8 Armor, +2 Toughness) armor-shredding Tectonic Eidolons (melee-only taunt & death shrapnel exclusive to Decoy), Tier 1-10 wall-phasing Burrow Steps (+25% range boost through/onto stone & soil), 4-sand/gravel->1-sandstone & Mossy-Cobble/Cobbled-Deepslate/Red-Sand Lithic Compaction, and immediate 0-damage milk-proof 5/7.5/10-armor-shredding exact 2.0x-Earth Sundering Hexes.\n" +
                 "▪ Frozen, Nether, Radiant & Umbral: Aerodynamic zero-drop 3D Glacial Ice-Shards (+1 vs Water, -1 vs Nether & Undead, 60% slow for 3s & Water->Packed Ice / Lava->Obsidian freeze), Slow-Flow-only +0.4 Permafrost Creep (vs Water & permanent Blue Ice water freezing), progressive-slow Absolute-Zero Cryo-Rays (3.0s dry / 1.0s-1.5s wet freeze-stasis, 1.0s boss stasis cap & walkable Ice/Obsidian bridges), circular 6m Frost Nova Bursts (exact 2.0s real temporary Ice block world encasement on grounded foes, exact 60% airborne slow & surface water/lava freeze), 1.5s real temporary Ice block world-encasing Flash-Freeze Stasis strikes, exact -30% attack-speed Glacial Spikes Retaliation wards (mobile or Sneak-anchored), temporary non-destructive 3x3x3 collapsing Glacial Pitfalls (exact 50% slow + frost chill, cleanly restoring original terrain blocks afterward), 10m Hoarfrost Flash-Freeze cones (freezing source & flowing Water/Lava into Packed/Blue Ice & Obsidian bridges + permanent natural-melting Snow layers & exact 50% slow), full-radius tier-scaled falling 3D Colossal Glacial Monolith spires (leaving permanent Blue/Packed/Regular Ice monuments), cyan-frost 3-hit-freezing Agent / exact-60%-slow icicle Sentry / destruction-only spherical-4m-shatter Decoy Glacial Eidolons, 3x3 water-freezing Frostwalker Stasis blinks (destruction-only shatter statue decoy), universal breakable-block Silk Touch & Permafrost Transmutes (1 Snow Block / 8 Snow layers / 4 Snowballs -> Packed Ice & Lava Bucket -> Obsidian + empty Bucket), and immediate 0-damage milk-proof exact-60%-slow sprint-locking +50%/+75%/+100%-blunt-shatter Permafrost Stasis Hexes; molten 3D Netherfire Comets (+1 vs Frozen, -1 vs Water, all-furnace-recipe item smelting, water/ice melting & ground/low-air temporary fire), Leaping-Chain-only 6s crossing-hostile Arcing Fire-Whip Chains, Orbis-Cell-only Nether Tendril Tethers (recharging Nether Materia fuel proportional strictly to actual damage dealt, zero player HP heal, lighting campfires/candles & melting water/ice), hostile-targeted circular 6m Hellfire Ring Shockwaves, weapon-synergy Cauterizing Cleave & Auto-Smelt strikes (6.0s unquenchable Netherfire on primary & cleave targets, cooking meat & pre-smelting held raw ores across full mob/player inventories strictly on kill), exact 0.50x-Frozen / 1.50x-Water lava-swimming Immolation Shrouds (100% fire/lava/magma immunity, 5s melee ignition & ice/snow melting, mobile or Sneak-anchored), contained non-spilling 4s 3x3 real-Lava Magma Puddle Traps (exact 65% slow, permanently solidifying into leg-trapping Obsidian), hostile-targeted recoiling Combustion Backdraft cones, 6.0s-13.2s tier-scaled circular Brimstone Meteor Rains (water vaporization & item auto-smelting), dashing-claw / ballistic magma-mortar / wicker-effigy Infernal Eidolons, 5s 3x3 departure-fire-pool & circular 3.5m arrival-blast Thermal Pop blinks, virtual Fortune I-IV ore-smelting & plank/log-charring Thermal Pyrolysis (sand->glass, clay->bricks, water steam & TNT priming), and immediate milk-proof underwater-burning regen-locking 30%/45%/60%-armor-melting Hellfire Sear Hexes (cleansed strictly via Water/Restoration magic or caster defeat); zero-pierce spherical-16m Homing Dawn Stars (+1 vs Undead, -1 vs Umbral, banking onto the lowest-HP Undead within a 16m sphere & detonating on first impact), Leaping-Chain-only 5s anti-stealth Prismatic Starlight Chains (stripping Invisibility & Umbral shrouds), Tier 1+ Blue-Ice-melting bloom-rendered Solar Thermal Lances (melting all Ice/Packed/Blue/Frosted Ice & Snow, igniting Phantoms, smiting Undead, dealing 65% Radiant heat to living hostiles & stripping Invisibility cleanly), circular 6m+ monster-blinding Supernova Flashbangs (full Undead smite, 55% living-hostile damage & 4s Blindness + Weakness on all hostile monsters), weapon-synergy +50%-Undead Holy Smite & Daylight Ignition strikes (7s radiant fire on primary & cleave Undead, disintegrating drops into Starlight Flakes strictly on killing blows), exact 0.50x-Undead / 1.50x-Umbral Enderman-calming Pacification Shrouds (pacifying neutral mobs & refreshing allies in Sneak-Anchored fields), circular 3.0s 12-beam Single/Repeating Sunburst Confinement Sigils (exact 3.0s Blindness, full Undead smite & 45% living-hostile damage), exact 60° Cleansing Mist Cones (ally heal, front friendly debuff cleanse, 55% caster self-heal/cleanse wash & Undead sear), tier-scaled 3D Celestial Quartz Daylight Megalith Pillars (2s drop with touchdown Blindness/Slowness, 3 circular Holy Shockwaves & permanent Celestial Quartz monuments), solar-gold Solar Seraph Eidolons (zero summon self-heal; flying light-arrow Agent, 7.5m-sphere projectile-reflecting Sentry & 45%-damage-absorbing circular-8m heal/cleanse-pulsing Decoy with zero death smite nova), foe-blinding 1-debuff Luminous Cleanse blinks, 2.5s channeled Holy Purification (Rotten Flesh -> Leather, Zombie Villager cure, curse removal, Soul Sand -> Sand, Netherrack -> Quartz Block, Mycelium/Podzol/Nylium -> Grass Block, Sculk -> Moss Block, Tinted -> Glass, Crying -> Obsidian, Poisonous Potato -> Potato, Spider Eye -> Glow Berries & Wither Rose -> Starlight Flakes), and immediate milk-proof 4/6/8-armor-melting Glowing regen-locking Sun-Scorched Smite Hexes (searing Undead & living hostiles, cleansed via Restoration/Shadow magic or caster defeat); silent zero-drop piercing 3D Shadow Snare Missiles (+1 vs Radiant, -1 vs Void, pinning non-bosses to the floor for 2.0s while slowing/anchoring bosses), Leaping-Chain-only silent invisible-thread Silent Shadow Chains (exact 25% damage echo across chained foes), -30%-all-attack-draining blinding/darkening/silencing Abyssal Shadow Lances (rigid or 45° tether), silent circular 6m+ Smoke Veil Shockwaves (4s Blindness & Darkness, wider 10m+ mob aggro wipe & 4s particle-free caster Invisibility), pure weapon-synergy Umbral Shroud Cloaking strikes (2.25s target Blindness, 2.0s caster Invisibility & active mob aggro drop), exact 0.50x-Radiant / 1.50x-Void completely silent Sculk/Warden-immune -60%-detection Shrouds of Silence & Stealth (3m enemy Blindness, mobile or Sneak-Anchored ally refresh, zero instant cast aggro wipe), circular 8m aggro-wiping Single/Repeating Void-Blind Mines (5.0s Blindness & Darkness, friendly summons excluded & Repeating Sentry 3-pulse re-arming), exact 60° -50%-speed Shadow Dart Fans, cave-adaptive tier-scaled 6.0s/16m -> 13.2s/23.2m Black Rains of Obfuscation (blinding/darkening foes, wiping storm aggro & stripping Glowing/reveal from allies inside), shadow-black Shadow Stalker Eidolons (silent ceiling-stalking Agent with zero spawn aggro-wipe or death blast, 16m-sphere hostile-monster spawn-suppressing Sentry sparing farm animals, and live-gear-copying aggro-holding Decoy), all-light zero-particle Shadow-Steps (+35%-50% dim-shadow <=9 range boost, 2.5s-4.75s Invisibility & 9m departure aggro drop), Transmute-only 2.5s channeled Nocturnal Darkening (stone/bricks->Blackstone, sand->Soul Soil, quartz->Smooth Basalt, glass->Tinted Glass, torches/lanterns/campfires->Soul variants, wood->Dark Oak, Dark Oak logs->1:1 Charcoal, wool/terracotta/candles->Black & glowstone/shroomlight/sea lantern->Crying Obsidian), and immediate 0-tick-damage milk-proof Sensory Void Hexes (Blindness, Darkness, Silence, Slowness II/III/IV & 16m Vulnerable Darkness Speed I + +25%/+35%/+50% monster attack damage across Levels I-III, cleansed via Restoration/Radiant magic or caster defeat).\n" +
                 "▪ Undead & Void: Tombstone green-grey 3D Necrotic Bone-Shards & Skull Missiles (+1 vs Frozen, -1 vs Radiant, forcing Undead Materia conversion & shattering into 3m bone shrapnel + 4s Wither I on mobs, blocks, or max-range airbursts), Slow-Flow-only +0.4 Creeping Tomb-Dust grave fog (exact -50% movement speed across projectile wakes, non-projectile Slow casts & 3.0s 2.8m impact dust clouds), rigid or 45°-leash Siphon Life shadow tethers (3s Wither I, draining 25% of real damage dealt as HP + proportional Orbis Cell Undead Materia fuel), pure weapon-synergy 30%-lifesteal Vampiric Touch bone-claw strikes (3s Wither I & +1 hunger / +1.5 saturation full-HP overflow), tier-scaled circular 6.0m-17.0m Corpse Explosion / Bone Nova ribcage eruptions (4s Wither II & knockback), exact 0.50x-Frozen / 1.50x-Radiant undead-befriending Necrotic Shrouds (1 HP/s living-hostile drain across mobile halos & Sneak-Anchored ally sanctuaries with zero stray cast burst), genuinely silent/invisible Single/Repeating Corpse Bloom Mines (Wither II skull blast replacing slain non-boss mobs' standard organic drops with 3-5 Bone Meal strictly on direct mine kills while sparing rare gear), exact 60° 2.0s mob- & PvP-player-panicking Screaming Skull Swarms, cave-adaptive tier-scaled 6.0s-13.2s (12m+ area) shield-bypassing Spectral Soul Swarms (swooping 3D flying spectral skulls & bones sapping an exact 40% movement speed), tombstone green-grey Cryptguard Eidolons (health-siphoning Agent with zero death blast, living-seeking skull Ossuary Sentry & combat-destruction-only Bone-Nova Skeletal Decoy), 3s departure ribcage-rooting Grave-Phasing blinks (2.5s Wither I), Transmute-only 2.5s channeled Necrotic Fossilization (wood->Stone, foliage->Dead Bush, coral/giant mushrooms/mangrove roots->Bone Block, grass/podzol/mycelium/moss->Coarse Dirt, and 9 Bone Meal/seeds or 3 meat/flesh/crops->1 Bone Block), baseline-replacing hunger/saturation-to-HP Metabolic Transfusion (above 4 hunger), and immediate milk-proof regen-locking 30%/45%/60%-Toughness-shredding Cadaverous Wither-Blight Hexes (30s cap on all bosses, 5m death spread to non-allied living creatures & 32m dark-light Necrotic Resonance undead spawns); deep-cosmic-violet thin-obstacle-phasing 3D Singularity Rift Orbs (+1 vs Air, -1 vs Earth, forcing Void Materia conversion & collapsing into a 4m inward pull + 4s 20% armor shred on entities, thick walls, or max-range including wall-phasing carriers), wall-bypassing Void-Warp Phasing Flows (aim-cone micro-wormhole jumps across Void-Warp, Chain, Bifurcate, Trifurcate & Multi-Cast with 3.0s shield disable), single-ray or 45°-tractor-locking Gravitational Tractor Beams (reeling foes inward or holding them weightlessly suspended with full Void damage + 20% armor shred), tier-scaled circular 6.0m-17.0m Singularity Implosions (4s 25% gravity-crush armor shred), weapon-synergy 50%-armor-bypassing Spatial Destabilization Strikes (35% armor shred & 10s random spacetime teleports with zero damage-over-time), exact 0.50x-Air / 1.50x-Earth Zero-G Levitation Auras (full Weightlessness across mobile halos & Sneak-Anchored ally fields with zero stray cast burst), Single/Repeating 6m full-5.0s Null-Zone Silencing Mines (0 standalone damage unless Harm is slotted, friendly summons excluded), exact 60° positive-potion-buff-stripping Null-Matter Dispel Sprays (sparing non-potion golden Absorption shields, per-target bonus damage & 20% armor shred), cave-adaptive tier-scaled 6.0s-13.2s (12m+ area) Singularity Vortex Rifts (lifting foes skyward across all full Void pulses before dropping them for vertical fall damage), deep-cosmic-violet Void-Stalker Eidolons (zero spawn blast; phasing-claw Agent with zero death blast, 10m gravity-pulsing void-dart Rift Pylon Sentry & combat-destruction-only 5m micro-singularity Silhouette Decoy), persistent 5.0s two-way 3D Wormhole Transit portals, Transmute-only 2.5s channeled Abyssal Disintegration (dense organics->Crying Obsidian, planks->Obsidian, stone/cobble/deepslate->Void Stone, delicate flora->1 Void Crystal Shard, and 9 tiny flora/seeds or 4 logs/meat->1 Crying Obsidian, plus Void-lineage Direct-to-Inventory mining & Omni-Sponge bucket filling), Kinetic-only single centered non-destructive 3D black-hole Gravity Wells (zero pre-yank), and immediate 0-tick-damage milk-proof 10-20s rubber-banding Spacetime Anchoring Curses (+50%/+75%/+100% Void damage taken across Levels I-III, velocity-aware anti-teleport lock sparing Elytra/knockback, 30s boss cap, cleansed strictly via Restoration/Dispel magic or caster defeat—not Earth—& 32m Void-Stalker/Enderman Spacetime Rift Beacon pulls on players).\n" +
-                "▪ Arid & Lightning: Bleached dune-sandstone 3D Dust Devil Missiles (symmetric +1 / 1.50x mutual volatile clash both ways with Water, launching struck mobs 3 blocks backward with a swirling sand trail, 0 standalone damage unless Harm is slotted & 0 fire dousing), Leaping-Chain-only 1.5s-blinding item-sweeping Sirocco Leaping Chains (collecting loose items along all jump paths including caster-to-first-target), single-ray channel-tight-blinding & full-reach fire-dousing Sirocco Sandstreams, tier-scaled circular 6.0m-17.0m Haboob Sandstorm Novas (3s hostile-only Blindness, fire dousing & full-radius drying of shallow water into Sandstone or Packed Mud), weapon-synergy Desiccating Mummification Strikes (4.0s Slowness II + Hunger on both direct & primed melee swings, cooking meat & dropping 1-2 Sand strictly once on direct strike kills), -50%-mob-detection every-tick arrow-deflecting Sandstorm Veils (1.50x incoming Water clash, forming temporary walkable Sandstone crusts over water across mobile halos & ally-protecting Sneak-Anchored fields with zero stray cast burst), Single/Repeating circular 4m living-only Desiccation Siphon Sigils (skipping Undead, 0 standalone damage unless Harm is slotted, draining player hunger & inflicting Weakness I + severe Slowness on living monsters), exact 60° grass-scouring Sandblast Blunderbuss Waves (2s Blindness, pushback, stripping barked logs once while leaving already-stripped logs untouched & mineralizing unstrippable logs into real Petrified Log / Petrified Wood), cave-adaptive tier-scaled 6.0s-13.2s (12m+ area) Haboob Sandstorm Downpours (exact 30% Slowness, Blindness & full-radius water drying + leaf-to-stick breaking), bleached-sandstone Dune-Dervish Eidolons (zero spawn Blindness; 3s-Hunger-I sandblade Agent with zero death blast, 2.25s-blinding knockback slug Obelisk Sentry & dust-whirling combat-destruction-only Heat Mirage Decoy), 4.0s distraction-only Mirage Steps (vanishing harmlessly on expiry & puffing non-damaging Blindness if broken), Transmute-only 2.5s channeled Petrofaction & Desiccation (mud->clay/packed mud, wet sponge->sponge, sand->sandstone, farmland/grass->dirt, clay/packed mud->terracotta, water evaporation, rotten flesh->leather, meat curing & unstrippable logs->Petrified Log / Petrified Wood), baseline-replacing strict-16-hunger +2-Toughness Mineral Cauterization (failing cleanly with 0 heal below 16 hunger in Survival), and immediate 0-tick-damage milk-proof 2.0x-fire regen-locking Desiccation Mummification Hexes (Hunger III, Slowness II/III/IV, 30s boss cap, cleansed strictly via Water/Restoration magic or caster defeat—never pure Frozen—& monster-only 25%/35%/50% armor-bypassing +30%/+45%/+60%-knockback Desiccated Fragility across Levels I-III); near-instant zero-drop 3D Ball-Lightning Plasma Bolts (+1 vs Earth & Water, -1 vs Void & Water, +100% Conductive Overcharge & 8-target double-range arcs on wet foes, 1.0s stun & 3m wet/metal-armor spark discharge), 1->2->4 exponential Supercharged Forked Chains (+50% 18m jump across wet mobs or water surfaces), blinding stagger & water-pool-conducting Continuous Tesla Arcs, 6m 1.5s movement-locking Static EMP Novas (momentary level-15 redstone & battery pulse), weapon-stacking 1.0s-stunning +45% 15s attack-speed Overcharge Discharge Strikes, +30%-sprint 0.5s-retaliation Static Shrouds (Living Lightning Rod absorbing natural lightning strikes into 100% full Orbis Cell Materia fuel, mobile or anchored), Single/Repeating 4-victim 2.0s-paralyzing Tesla Arc Mines (powering redstone wire for 4.0s), +50% rain/water-extended 60° Forked Arc Fans, cave-adaptive 15s 12m Thunderstorm Skyfall Bolt Barrages, spark-trailing / rapid-homing Ball-Lightning Tesla-coil / contact-shocking Volt-Spark Eidolons, line-shocking Thundersteps, batch-discounted Galvanic Electrolysis & Smelting (copper oxidation/wax control, sand->glass & remote Machine Re-Charging), Magnetic Railguns, and milk-immune -40% move/attack-speed shield-disabling Galvanic Overcharge Hexes.",
+                "▪ Arid & Lightning: Bleached dune-sandstone 3D Dust Devil Missiles (symmetric +1 / 1.50x mutual volatile clash both ways with Water, launching struck mobs 3 blocks backward with a swirling sand trail, 0 standalone damage unless Harm is slotted & 0 fire dousing), Leaping-Chain-only 1.5s-blinding item-sweeping Sirocco Leaping Chains (collecting loose items along all jump paths including caster-to-first-target), single-ray channel-tight-blinding & full-reach fire-dousing Sirocco Sandstreams, tier-scaled circular 6.0m-17.0m Haboob Sandstorm Novas (3s hostile-only Blindness, fire dousing & full-radius drying of shallow water into Sandstone or Packed Mud), weapon-synergy Desiccating Mummification Strikes (4.0s Slowness II + Hunger on both direct & primed melee swings, cooking meat & dropping 1-2 Sand strictly once on direct strike kills), -50%-mob-detection every-tick arrow-deflecting Sandstorm Veils (1.50x incoming Water clash, forming temporary walkable Sandstone crusts over water across mobile halos & ally-protecting Sneak-Anchored fields with zero stray cast burst), Single/Repeating circular 4m living-only Desiccation Siphon Sigils (skipping Undead, 0 standalone damage unless Harm is slotted, draining player hunger & inflicting Weakness I + severe Slowness on living monsters), exact 60° grass-scouring Sandblast Blunderbuss Waves (2s Blindness, pushback, stripping barked logs once while leaving already-stripped logs untouched & mineralizing unstrippable logs into real Petrified Log / Petrified Wood), cave-adaptive tier-scaled 6.0s-13.2s (12m+ area) Haboob Sandstorm Downpours (exact 30% Slowness, Blindness & full-radius water drying + leaf-to-stick breaking), bleached-sandstone Dune-Dervish Eidolons (zero spawn Blindness; 3s-Hunger-I sandblade Agent with zero death blast, 2.25s-blinding knockback slug Obelisk Sentry & dust-whirling combat-destruction-only Heat Mirage Decoy), 4.0s distraction-only Mirage Steps (vanishing harmlessly on expiry & puffing non-damaging Blindness if broken), Transmute-only 2.5s channeled Petrofaction & Desiccation (mud->clay/packed mud, wet sponge->sponge, sand->sandstone, farmland/grass->dirt, clay/packed mud->terracotta, water evaporation, rotten flesh->leather, meat curing & unstrippable logs->Petrified Log / Petrified Wood), baseline-replacing strict-16-hunger +2-Toughness Mineral Cauterization (failing cleanly with 0 heal below 16 hunger in Survival), and immediate 0-tick-damage milk-proof 2.0x-fire regen-locking Desiccation Mummification Hexes (Hunger III, Slowness II/III/IV, 30s boss cap, cleansed strictly via Water/Restoration magic or caster defeat—never pure Frozen—& monster-only 25%/35%/50% armor-bypassing +30%/+45%/+60%-knockback Desiccated Fragility across Levels I-III); near-instant zero-drop electric-gold 3D Ball-Lightning Plasma Bolts (+1 vs Earth & symmetric +1 / 1.50x mutual volatile clash both ways with Water, -1 vs Void, +100% Conductive Overcharge on wet foes, exact 1.0s paralysis stun on direct hit, damage-only 3m sparks onto wet or truly metal-armored foes & 48-block water-pool electrification with zero battery charging), Leaping-Chain-only tier-scaled exponential Supercharged Forked Chains (1->2->4 and doubling further at higher tiers, +50% 18m jump reach whenever the source, destination, or arc path touches water, zero hop stun), single-ray channel-tight-staggering & full-reach multi-pool-conducting Continuous Tesla Arcs, tier-scaled circular 6.0m-17.0m Static EMP Novas (exact 1.5s movement lock & 1.0s level-15 redstone/component pulse that cleanly restores natural redstone signals afterward), weapon-synergy Overcharge Discharge Strikes (exact 1.0s stun + damage-only 3m sparks & hit-gated +45% 15s attack speed across both direct & primed swings with zero Haste stacking), sprint-only +30%-speed Static Shrouds (exact 0.50x Earth / 1.50x Void & Water defense, 0.5s stun-only melee retaliation & Living Lightning Rod 100% Orbis Cell Materia fuel absorption with zero extra healing across mobile halos & ally-buffing Sneak-Anchored sanctuaries), Single/Repeating 4-victim Harm-gated Tesla Arc Mines (always paralyzing the stepping foe first + up to 3 nearby foes within 4m for an exact 2.0s & powering redstone for 4.0s), full-volume rain/water-extended (+50% reach at full 100% potency) exact 60° Forked Arc Fans (exact 1.0s stun), cave-adaptive tier-scaled 10.0s-19.0s (12m-30m diameter) Thunderstorm Skyfall Bolt Barrages, electric-gold Volt-Spark Eidolons (0.5s-stunning spark-trail Agent with zero death EMP, stun-free rapid-homing Ball-Lightning Pylon Sentry with zero death EMP & every-tick tight-contact-shocking combat-destruction-only 4.5m-EMP Effigy Decoy), every-tick ally-safe damage-only line-shocking Thundersteps, Transmute-only 2.5s channeled Galvanic Electrolysis & Smelting (auto-smelting strictly metallic ores, raw metals & Ancient Debris, managing Copper oxidation/wax & fusing Sand/Red Sand into Fulgurite Blocks), Self-cast caster-launching & true-worn-metal-armor-flinging Magnetic Railguns, and immediate 0s-delay milk-proof exact -40% move/attack-speed shield-disabling Galvanic Overcharge Hexes (30s cap across all bosses, periodic enemy-ally shock sparks & cleansed strictly via Earth/Grounding magic, Restoration, or caster defeat—never pure Nature).",
                 "spell_multi_materia_mutations", 3, new ItemStack(ModItems.SPELL_GRIMOIRE.get()),
                 640f, 0.0f, a_magic - 0.04f, false
         ));
@@ -3808,10 +4604,10 @@ public class CodexCategoryRegistry {
                 "Overview & Description:\n" +
                 "Tier 1 Elemental Fusion Materia types blend two primordial streams into compound spell mutations when a part's Mutation switch is toggled ON.\n\n" +
                 "Elemental Fusion Lineup:\n" +
-                "▪ Magma (Earth + Nether): Arcing 3D Molten Magma Boulders (+1 vs Frozen & Nature, -1 vs Air & Water, 10% armor bypass, 6s burn & temporary 1-block magma crust), volcanic-pop Pyroclastic Split Flows, 1x1 stone/dirt-boring & ore-smelting Pyroclastic Lavastreams (unquenchable fire & ice/snow melting), 6m contained-lava Caldera Shockwave Novas, weapon-stacking -30%-toughness auto-smelting Volcanic Slag Cleaves, +4-Armor +50%-knockback-resist fire/lava-immune Igneous Armor Mantles (-10% speed, 4m snow/ice melt & water steam, mobile or anchored), 3s 8m-launching 3x3-lava Volcanic Vent Geyser Traps, 60° obsidian/cobblestone-quenching Pyroclastic Surges, cave-ready 6s 12m Volcanic Meteorite Bombardments, ground-shaking / ballistic-mortar / caldera-nova Magma-Brute Eidolons, lava-pool & shockwave Caldera Steps, batch-discounted Igneous Forging, underwater-burning -40%-toughness -30%-speed Molten Slag Encasement Hexes, and 12m-airborne Volcanic Eruption Blasts.\n" +
-                "▪ Storm (Air + Water): 3D Squall Tempest Slugs (+1 vs Earth & Glacial, -1 vs Nature, 10% armor bypass, 5m squall knockback, soaking & fire snuffing), rain-boosted (+50% reach) vacuum-pulling Squall-Leap Chains, ground-recoiling Gale-Cutter Torrent Beams, 6m 8m-knockback projectile-deflecting Tempest Nova Bursts, weapon-stacking arrow-deflecting Squall Cleaves (6m back & 4m airborne), every-tick smooth glider Squall-Rider Shrouds (2.0x flight speed in rain/thunder, fall immunity, mobile or anchored), 3s 4m ground-pinning Atmospheric Downburst Traps, 60° 8m-push cobweb-washing & farmland-hydrating Deluge Squall Cones, cave-ready 8s 16m Tempest Monsoon Downpours (pushing foes to the rim & grounding flyers), dashing / slug-spire / tempest-nova Tempest-Zephyr Eidolons, vacuum-splash +40%-speed Squall-Steps, batch-discounted Aero-Hydraulic Erosion (Dirt -> Mud -> Clay -> Gravel -> Sand & Lava -> Obsidian), land-drowning -40%-attack-speed 2x-Lightning Waterlogged Hypoxia Hexes, and 14m (2x vs wet) Hurricane Force Pushes.\n" +
-                "▪ Glacial (Water + Frozen): Heavy 2-pierce 3D Glacial Ice-Lances (Strong vs Arid, Weak vs Nature & Undead, 10% armor bypass, 60% Slowness for 3s & Packed Ice water flash-freezing), +0.4-advantage Blue-Ice-waking Permafrost Creep flows, 3s-channeling 2s-solid-freezing Absolute-Zero Cryo-Torrent Beams (3-wide Packed Ice bridges & Lava -> Obsidian), 6m 4s-Blinding 80%-Slowing fire-snuffing Hoarfrost Blizzard Shockwaves, weapon-stacking -30%-toughness Slowness-IV Brittle Frost Strikes, every-tick Powder-Snow-walking Frost-Walker Permafrost Cryo-Shrouds (40% Slowness & 0.5s freeze stutter on melee attackers, mobile or anchored), disarmable Single/Repeating 3x3 Powder Snow Pitfall Traps (restoring floor cleanly), 60° -30%-toughness 1.5s-ground-flattening Blizzard Shrapnel Fans, cave-ready 2s-telegraph Glacial Monolith Cataclysms (2s grounded freeze shockwave & permanent Ice/Packed Ice/Blue Ice spire monuments), 3-hit solid-freezing / rapid-icicle / 4m-freeze-nova Glacial-Bruiser Eidolons, gear-mirroring strike-shattering Ice Statue Blinks, batch-discounted Cryo-Solidification & Silk Touch harvesting, sprint/jump-freezing -50%-speed -40%-toughness Absolute-Zero Cryo-Hexes, and 2s 100%-invulnerable rapidly-healing 3D Cryo-Cocoon Mending shells.\n" +
-                "▪ Overgrowth (Nature + Earth): 3D earthen-thorned Verdant Briar-Spike Seeds (+1 vs Water & Earth, -1 vs Nether, Frozen, Umbral & Air, 10% armor bypass, 2.5s 3D bramble cage root & moss/tall-grass spread), 5m-tethering 1.5s-rooting Entangling Briar Chains, -60%-speed root-dragging & crop/sapling-accelerating Verdant Growth Tether Rays, 6m knockback & 2.5s-rooting Bramble Rampart Blooms (erecting mossy stone/root spires & wildflower carpets), weapon-stacking ground-flattening Botanical Ground Slams, 2s-stillness +8-Armor 1-HP/s Earth-Root Bastions (mobile or anchored), disarmable Single/Repeating 4m 4s Strangler Briar Cage Mines, 60° knockback/1.5s-rooting & crop-harvesting/replanting Bramble Flurry & Phyto-Waves, cave-ready 8s 16m Phyto-Canopy Downpours (maturing saplings into trees & healing constructs), ground-smashing / crop-pulsing root-totem / 4m-snare Sylvan-Goliath Eidolons, 24m+ foliage-phasing Tree-Stepping blinks, batch-discounted Botanical Synthesis, silencing -35%-toughness movement-bramble Strangling Phyto-Bramble Hexes, and 2x-sunlight Photosynthesis Mending.\n" +
+                "▪ Magma (Earth + Nether): Arcing 3D Molten Magma Boulders (+1 vs Frozen & Nature, -1 vs Air & Water, 10% armor bypass, 1 armor shred; bursting on hit or mid-air expiry to ignite foes for 6s, smelt loose items, and place a temporary 1-block magma crust atop the ground below), split-only Pyroclastic Split Flows (erupting a 5s fire pop strictly at Bifurcation, Trifurcation & Omnication split points), 8-pierce full-reach Pyroclastic Lavastreams (igniting foes in unquenchable fire, melting snow/ice, vaporizing water, boring a 1x1 tunnel strictly through natural stone, dirt & ores, and smelting mined raw ores into ingots), tier-scaled 6m+ Caldera Shockwave Novas (knocking foes back, igniting them & turning random floor spots into 5s contained lava or magma crusts), weapon-synergy Volcanic Slag Cleaves (full-power 6s unquenchable fire, 4s 30% Toughness shred & slain-drop + floor-item smelting across direct & primed swings), +4-Armor +50%-knockback-resist fire/lava/hot-floor-immune Igneous Armor Mantles (-10% speed, uncapped 4m snow/ice melt & adjacent water-source steam across mobile halos & ally-buffing Sneak-Anchored sanctuaries), Single/Repeating 3s 8m-launching Volcanic Vent Geyser Traps (3x3 temporary contained lava/magma basin), exact 60° Pyroclastic Surges (melting snow/ice into water, quenching water into obsidian/cobblestone, pushing/burning foes & smelting loose items in the cone), cave-ready 6s tier-scaled 12m+ Volcanic Meteorite Bombardments (leaving natural surface fires, vaporizing water & smelting loose ground items), volcanic red-orange Magma-Brute Eidolons (ground-shaking Agent & taunt-only Effigy Decoy both detonating a 6m Caldera Nova strictly when destroyed in combat, plus ground-crusting Mortar Sentry), 16m line-of-sight Caldera Steps (4s 5-cell departure lava/magma pool & 4m arrival fire shockwave), Transmute-only 2.5s channeled Igneous Forging (forging raw ores into ingots, water into obsidian/magma & natural stone into magma blocks while Break mines normally), 12m-airborne 5s-igniting Volcanic Eruption Blasts, and milk-proof regen-locking underwater-burning Molten Slag Encasement Hexes (-3 flat Armor, -40% Toughness, -30% speed, 30s boss cap & cleansed strictly via pure Water magic, Restoration, or caster defeat).\n" +
+                "▪ Storm (Air + Water): Zero-gravity 3D Squall Tempest Slugs (+1 vs Earth & Glacial, -1 vs Nature, 10% armor bypass, 1 armor shred; knocking foes 5m back, soaking them & snuffing normal fires on both direct hits and 2.2m terrain splashes), Leaping-Chain-only Squall-Leap Chains (+50% 18m spherical jump reach during rain or thunder, pulling chained foes together & drenching them), 8-pierce full-reach Gale-Cutter Torrent Beams (steadily shoving foes back, soaking targets, snuffing fires & propelling you upward strictly when aimed downward against ground within reach), tier-scaled 6m+ Tempest Nova Bursts (blasting foes 8m back, soaking & dousing both you and nearby creatures, and deflecting incoming hostile projectiles), weapon-synergy Squall Cleaves (hurling the main foe 6m back & 4m airborne with 50% cleave splash on nearby foes, plus parrying incoming arrows even when swinging a primed strike into open air), every-tick smooth glider Squall-Rider Shrouds (2.0x glide speed in rain/thunder, +20% or +40% rain/thunder ground speed, fall immunity & normal fire clearing across mobile halos & ally-buffing Sneak-Anchored sanctuaries), Single/Repeating 3s 4m ground-pinning Atmospheric Downburst Traps (soaking foes, snuffing fires & dealing trigger downburst damage), exact 60° full-reach Deluge Squall Cones (8m push, soaking, fire snuffing, cobweb washing & farmland hydration), cave-ready 8s 16m+ Tempest Monsoon Downpours (hydrating farmland & snuffing fires while pushing hostiles to the rim, grounding flyers & sparing farm animals and villagers), tempest-teal Tempest-Zephyr Eidolons (dashing squall Agent & cyclone Effigy Decoy both detonating a 6m Tempest Nova strictly when destroyed in combat, plus 6m fire-dousing & farmland-hydrating Spire Sentry), rift-free +40%-speed Squall-Steps (3.6m departure vacuum splash), Transmute-only 2.5s channeled Aero-Hydraulic Erosion (eroding dirt/soils -> mud -> clay -> gravel -> sand, sandstone -> sand, lava/magma -> obsidian & sponge -> wet sponge while Break mines normally), 14m Hurricane Force Pushes (exact 2x 28m push against wet or swimming foes), and milk-proof land-drowning Waterlogged Hypoxia Hexes (-40% attack speed, 2x incoming Lightning damage, 30s boss cap & cleansed strictly via Fire/Heat reactions, Restoration magic, or caster defeat).\n" +
+                "▪ Glacial (Water + Frozen): Heavy 2-pierce 3D Glacial Ice-Lances (Strong vs Arid, Weak vs Nature & Undead with Nether neutralized under water dominance, 10% armor bypass, 1 armor shred; piercing through 2 foes to strike up to 3 in line with innate Glacial damage, an exact 60% slow for 3s & Packed/Blue Ice water flash-freezing), Slow-Flow-only Permafrost Creep wakes (applying the single +0.4 Slow Flow Materia Advantage bonus and permanently freezing water and ice into solid Blue Ice across projectile flights and non-projectile Slow spells), 8-pierce Absolute-Zero Cryo-Torrent Beams (freezing dry foes solid for 2s after 3s of contact—or 1s on wet/soaked foes—while snuffing fires, cooling lava into obsidian & building 3-wide Packed/Blue Ice bridges), tier-scaled 6m+ Hoarfrost Blizzard Shockwaves (inflicting 4s Blindness & an exact 80% slow strictly on hostiles while sparing villagers and farm animals, freezing surface water & snuffing fires), weapon-synergy Brittle Frost Strikes (5s -30% Toughness, -2 flat Armor & exact 60% slow on the main foe with 50% cleave splash on nearby foes across direct & primed swings), Frost-Walker Permafrost Cryo-Shrouds (full frostbite & Powder Snow immunity, normal fire clearing, and a 0.5s solid freeze stutter followed by an exact 40% slow on melee attackers across mobile halos & ally-buffing Sneak-Anchored sanctuaries), Single/Repeating trigger-opened 6s 3x3x2 Powder Snow Pitfall Traps (periodic pit frostbite & clean floor restoration), exact 60° Blizzard Shrapnel Fans (-30% Toughness, exact 1.5s solid ice knockdown, water freezing & fire snuffing), cave-ready 2s-telegraph Glacial Monolith Cataclysms (innate crush damage, 2s grounded freeze shockwave & permanent Blue Ice, Packed Ice, and solid Ice monuments across all tiers), pale cryo-blue Glacial-Bruiser Eidolons (Frosted-Ice-walking 3-hit solid-freezing Agent & 4m chilling-aura 60%-slowing icicle Pylon Sentry with zero death blasts, plus 40%-chilling Effigy Decoy shattering into a 4m Freeze-Nova strictly when destroyed in combat), rift-free gear-mirroring Ice Statue Blinks (Packed/Blue Ice water pads & a statue decoy that shatters strictly when struck), Transmute-only 2.5s channeled Cryo-Solidification & Silk Touch (turning water into Blue/Packed Ice, lava into obsidian, magma blocks into basalt, snow/mud into Packed Ice & harvesting fragile blocks, turf, sculk, bookshelves, ender chests & ores intact while Break mines normally), milk-proof Absolute-Zero Cryo-Hexes (-50% speed, -40% Toughness, immediate 2s solid ice encasement on any sprint or jump attempt including right after thawing, 30s boss cap & thawed strictly via Fire/Heat reactions, Restoration magic, or caster defeat), and allies-only 2s invulnerable Cryo-Cocoon Mending shells (blocking combat damage & rapidly healing friendly targets without healing hostile mobs or undead).\n" +
+                "▪ Overgrowth (Nature + Earth): Earthen-thorned 3D Verdant Briar-Spike Seeds (+1 vs Water & Earth, -1 vs Nether, Frozen, Umbral & Air, +1 vs Void under earth dominance, 10% armor bypass, 1 armor shred; dealing innate Overgrowth damage and rooting foes in a 2.5s 3D bramble cage across both direct hits and 1.85m block splashes while spreading moss & tall grass), Leaping-Chain-only Entangling Briar Chains (tethering chained foes across a 5m briar leash, actively dragging pairs together toward their midpoint & rooting them for an exact 1.5s), 8-pierce Verdant Growth Tether Rays (dragging up to 8 foes in line toward you with an exact 60% speed cut while hydrating farmland & rapidly growing crops, saplings & flora), tier-scaled 6m+ Bramble Rampart Blooms (knocking hostiles back, rooting grounded hostiles for an exact 2.5s while sparing villagers and farm animals, raising 5s mossy stone & root rampart spires, and carpeting the blast in moss & wildflowers), weapon-synergy Botanical Ground Slams (1.4s knockdown & 2.25s floral briar root on the main foe with 50% cleave splash on nearby foes across direct & primed swings), 2s-stillness +8-Armor +85%-knockback-resist 1-HP/s Earth-Root Bastions (across mobile halos & ally-buffing Sneak-Anchored sanctuaries), disarmable Single/Repeating 4m+ 4s Strangler Briar Cage Mines (trapping foes inside a wooden root & stone cage with continuous Overgrowth strangling damage), exact 60° Bramble Flurry & Phyto-Waves (knockback, exact 1.5s briar root, moss carpeting & instant mature-crop harvesting and replanting), cave-ready 8s 16m+ Phyto-Canopy Downpours (maturing saplings into full trees & healing both friendly constructs and you and your allies), dense jungle-verdant Sylvan-Goliath Eidolons (4m-taunting briar-root-punching Agent & 6m crop-pulsing rooting-dart Root Totem Sentry with zero death snares, plus Floral Effigy Decoy detonating a 4m root-snare strictly when destroyed in combat), rift-free 24m+ forest-boosted Tree-Stepping blinks (phasing strictly through tree trunks, roots & leaves—never solid stone walls—while leaving a temporary 5s Flowering Azalea snare bush), Transmute-only 2.5s channeled Botanical Synthesis (turning stone/bricks, walls, slabs & stairs mossy, dirt/mud into podzol or moss, sand into dirt, dead bushes into saplings & maturing crops/flora while Break mines normally), milk-proof silencing -35%-Toughness Strangling Phyto-Bramble Hexes (grasping foot-brambles when moving, 30s boss cap & burned away strictly via Fire/Heat reactions, Restoration magic, or caster defeat), and allies-only 2x-sunlight Photosynthesis Mending (cleanly doubling both upfront healing and 8s of sap pulses under direct clear-sky sunlight without healing hostile mobs or undead).\n" +
                 "▪ Dust (Air + Earth): 3D compacted Choking Dust-Pods (+1 vs Water, Void & Vapor, -1 vs Water & Void mutually volatile clash, 10% armor bypass, 2.5s Blindness, 2m torch/fire snuff & smooth-stone polishing), aggro-clearing torch-snuffing Abrasive Sandblaster Chains (1.5s Blindness), pushback stone-polishing Abrasive Sandblasting Jets, 6m 4s-Blinding aggro-wiping Whiteout Powder Novas, weapon-stacking 4s-silencing suffocating Choking Smother Strikes, -60%-mob-detection arrow-deflecting fire-clearing Obscuring Chalk Veils (3m torch snuff, mobile or anchored), disarmable Single/Repeating 2-deep 4s suffocating Choking Powder Pitfalls (restoring floor cleanly), 60° 3s-Blinding copper-scraping/wax-stripping/mud-drying/stone-polishing Abrasive Sandblasting Deluges, cave-ready 15s 14m aggro-wiping Whiteout Dust Storm Downpours, dashing Armor-Eroding / pressurized-slug pylon / 5m-Whiteout-Nova Dust-Stalker Eidolons, gear-mirroring zero-vibration Chalk-Steps, batch-discounted Sedimentary Abrasion & Polishing, milk-immune blinding silencing Armor-Eroding Choking Powder Smother Hexes, and 10m Pneumatic Dust-Blasts inflicting Armor Erosion (-5% Armor & Toughness per level up to Level 20 / -100%).\n" +
                 "▪ Spore (Nature + Air): Zero-gravity 3D Aerodynamic Fungal Puffballs (+1 vs Water & Earth, -1 vs Nether, Frozen, Umbral & Void, 10% armor bypass, 3m Poison II + Nausea spore cloud & mushroom sprouting), toxic-shield spiraling & outward-flinging Drifting Spore-Pollen Orbit Flows, 3s-channeling Mycelial Inoculation Streams (Dirt/Grass -> Mycelium & accelerating small mushrooms into Huge Mushrooms), 6m wind-knockback 4s-Poison-II/Nausea Fungal Bloom Novas, weapon-stacking -40%-speed chain-infectious death-popping Mycelial Infestation Strikes, Poison/Nausea-immune +30%-Mycelium-speed retaliating Mycelial Spore-Cloud Mantles (mushroom trail underfoot, mobile or anchored), disarmable Single/Repeating 4s immobilizing & silencing Silencing Mycelium Webs, 60° 5s-Poison-II/Nausea crop-accelerating Billowing Windborne Spore Blasts, cave-ready 15s 14m Choking Fungal Fog Downpours (blinding & 50%-slowing non-arthropods while decaying organic drops into compost), crop-tending Spore-Tender / growth-pulsing Bio-Pollen Spire / calming & nauseating Mushroom Decoy Symbiotic Fungal Eidolons, 24m+ silent underground Hyphal Network Blinks, bidirectional Nether Spore Transmutations, milk-immune allegiance-confusing poison-coughing Hallucinatory Mycelial Hexes, and Absorption + Resistance chitinous Spore Carapace Restorations.\n" +
                 "▪ Taiga (Nature + Frozen): Zero-drop 2-pierce 3D Hardened Frost-Resin Spikes (+1 vs Water & Nature, -1 vs Nether, Umbral & Undead, 10% armor bypass, pinning the 2nd pierced foe in sticky freezing sap for 3s), impact/max-range Permafrost Fork Splits, speed- & toughness-siphoning Glacial Amber Leeching Beams (leaving frozen resin trails), 6m knockback 4s-Slowness-III/Freezing Boreal Blizzard Novas (snow & sweet berry bushes), weapon-stacking +30%-speed 10s-Frost-Walker Heat-Siphon Conifer Touches, 50%-arrow-deflecting instant-fire-snuffing cold-biome-regenerating Winter Solstice Shrouds (mobile or anchored), disarmable Single/Repeating 4s-pinning Slowness-IV Frosted Conifer Briar Traps (sweet berry bushes & powder snow), 60° -60%-speed +50%-shatter-vulnerability Frozen Sap Splatter Cones, tier-scaled cave-safe 6s Falling Glacial Timber Cataclysms (3D falling/standing Spruce-Log & Packed/Blue-Ice conjured barricades that solidify into real blocks upon completion), leaping Boreal Stalker / +25%-attack-speed cold-resist Frost-Howler Spire / blinding Phantom Snow Stalker Eidolons, 14m+ decoy-bush Boreal Pine-Phasing Blinks, batch-discounted Boreal Timber & Podzol Transmutes (+ Silk Touch Break), milk-immune anti-sprint +50%-shatter Petrifying Frost-Sap Hexes, and Regeneration-II 30s-cold-immune Evergreen Resilience Restorations.\n" +
@@ -4493,6 +5289,32 @@ public class CodexCategoryRegistry {
         ));
 
         ALL_NODES.add(new CodexNode(
+                "alchemy_sepulcher_ward_brews", "Sepulcher Ward-Ampoule", "MAGIC",
+                "Sister tomb-warding draught to Mire-Ward distilled from Cairn Bell-Heather, Barrow Moss Fiber, and Crypt-Grave Fibers.",
+                "Overview & Description:\n" +
+                "Brewed in the same corked Medium Ampoule flask tradition as Mire-Ward Draughts, the Sepulcher Ward-Ampoule fortifies explorers delving into the darkened Long-Barrows of Barrow Heath.\n\n" +
+                "Crafting & Restoration:\n" +
+                "▪ Sepulcher Ward-Ampoule: Crafted from 1x Medium Ampoule, 1x Cairn Bell-Heather, 1x Barrow Moss Fiber, and 1x Crypt-Grave Fibers (restores 3 Hearts, cleanses Hunger, Darkness, Blindness, and Wither, grants 60s of Sepulcher-Ward, and returns the empty Medium Ampoule).\n\n" +
+                "Sepulcher-Ward Blessing Effects:\n" +
+                "Grants +4 (+6 Strong) Armor Toughness, +50% Knockback Resistance, continuous cleansing of Hunger, Darkness, and Blindness, and Shroud-Proof Tomb-Sight that cannot be snuffed out inside enclosed Long-Barrow chambers.",
+                "magic_alchemy", 1, new ItemStack(ModItems.SEPULCHER_WARD_AMPOULE.get()),
+                420f, 0.0f, a_magic + 0.44f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "alchemy_void_verge_brews", "Void-Verge Draught Ampoule", "MAGIC",
+                "Sister spatial-grace draught to Mire-Ward and Sepulcher-Ward distilled from Phase-Snap Bellflower, Void Fiber, and Moss.",
+                "Overview & Description:\n" +
+                "Bottled in a corked Medium Ampoule flask, the Void-Verge Draught Ampoule safeguards explorers crossing circular Void sinkholes, floating terrain spires, and deep Void dungeons.\n\n" +
+                "Crafting & Restoration:\n" +
+                "▪ Void-Verge Draught Ampoule: Crafted from 1x Medium Ampoule, 1x Phase-Snap Bellflower, 1x Void Fiber, and 1x Moss Block (restores 3 Hearts, purges Levitation, Slowness, and Weakness, grants 60s of Void-Verge Grace, and returns the empty Medium Ampoule).\n\n" +
+                "Void-Verge Grace Blessing Effects:\n" +
+                "Grants +0.5 step height, +16 safe fall distance, continuous Levitation purging, and an automatic emergency phase-blink back onto solid ground if falling deep into a sinkhole or chasm.",
+                "magic_alchemy", 1, new ItemStack(ModItems.VOID_VERGE_AMPOULE.get()),
+                465f, 0.0f, a_magic + 0.50f, false
+        ));
+
+        ALL_NODES.add(new CodexNode(
                 "caprine_duality_arcana", "Caprine Duality Arcana", "MAGIC",
                 "Esoteric secrets of Radiant Fire and Umbral Waters mastered by the Gemini Goat Mage.",
                 "Overview & Description:\n" +
@@ -4566,6 +5388,23 @@ public class CodexCategoryRegistry {
                 "astral_celestial_atlas", 2, new ItemStack(ModItems.CELESTIAL_JOURNAL_VOL1.get()),
                 560f, 0.0f, a_magic + 0.13f, false
         
+        ));
+
+        ALL_NODES.add(new CodexNode(
+                "magic_space_ring", "Space Ring & Sealed Enchantment", "MAGIC",
+                "Arcanite spatial storage curio ring (1 to 90 slots, oversized stack capacity up to 8,192, Eidolite upgrades, and Sealed I-X locks).",
+                "Overview & Description:\n" +
+                "The Space Ring is an Arcanite accessory worn in the Curios or Accessories ring slot that folds an expandable pocket of spatial storage around the wearer's hand. Both its total slot count (from 1 up to 90 slots) and its per-slot item stack capacity (from 64 up to 8,192 items per slot) scale dynamically with the amount of Materia infused into it.\n\n" +
+                "Forging & Expanding:\n" +
+                "▪ Base Arcanite Ring Band: Arrange 4x Arcanite Ingots in a circle inside a 3x3 crafting grid (top, left, right, and bottom) to forge an Arcanite Ring Band.\n" +
+                "▪ Infusing Materia: Combine the Arcanite Ring Band (or the 4-ingot Arcanite circle directly) with one or more filled Materia Cells, Ampoules, or Raw Essences in a Crafting Table or Aetheric Synthesizer. All cells are drained and returned empty, while an existing Space Ring can be combined with more filled Materia Cells later to expand its space and stack size.\n" +
+                "▪ Optional Eidolite Functions: Forging or upgrading a Space Ring with an Eidolite Core (or 2x Eidolite Ingots) plus a Crafting Table installs a slide-out Auto-Crafter drawer along the right side of the ring screen, while combining Eidolite with a Furnace or Materia Furnace installs a slide-out Materia Furnace drawer that smelts items on the go while keeping your ring storage open.\n\n" +
+                "Accessing On the Go:\n" +
+                "Open a Space Ring at any time by pressing the Open Space Ring keybind while worn (with bookmark tabs on the top-left to switch between two worn rings and a slide-out search/sort/stash drawer on the left), right-clicking while held in hand, or right-clicking the ring directly inside your inventory with an empty cursor. Each open draws a tiny spark of Materia from any carried Materia Cell, Ampoule, or Raw Essence.\n\n" +
+                "The Sealed Enchantment (Tiers I-X):\n" +
+                "Space Rings can be enchanted at an Enchanting Table with Sealed (Tiers 1 through 10), an enchantment unique to Space Rings. The first player to open a newly enchanted ring binds it to themselves, locking out everyone else. Another player can only break a Sealed lock by clicking Break Seal and spending a strictly higher stage of Materia than the seal's tier—except for Tier 10 (Sealed X), which is anchored by peak Materia Liminalia and can never be unsealed.",
+                "hub_magic", 1, new ItemStack(ModItems.SPACE_RING.get()),
+                320f, 0.0f, a_magic - 0.34f, false
         ));
     }
 

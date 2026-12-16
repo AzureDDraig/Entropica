@@ -13,4 +13,11 @@ public class MirageFataSpriteRenderState extends LivingEntityRenderState {
 
     public boolean isIllusionActive;
     public boolean isSolarFocusing;
+
+    // Optional Guardian-style solar lock-on beam fields used by HelioPrismSentinelRenderer
+    public boolean hasActiveBeam;
+    public float beamChargeProgress;
+    public float beamDeltaX;
+    public float beamDeltaY;
+    public float beamDeltaZ;
 }

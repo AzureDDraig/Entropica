@@ -49,7 +49,8 @@ public class AbyssalWeeprootBlock extends GrowingPlantHeadBlock {
 
     @Override
     protected Block getBodyBlock() {
-        return ModBlocks.ABYSSAL_WEEPROOT_PLANT.get();
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ddraig.net.entropica.Entropica.MODID, "abyssal_weeproot_plant"));
     }
 
     @Override

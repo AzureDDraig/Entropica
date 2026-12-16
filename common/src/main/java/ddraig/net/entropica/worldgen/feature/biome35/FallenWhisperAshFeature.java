@@ -79,14 +79,14 @@ public class FallenWhisperAshFeature extends Feature<NoneFeatureConfiguration> {
                 if (sgy != Integer.MIN_VALUE && Math.abs(sgy - baseGy) <= 2) {
                     BlockState bankCap = (random.nextFloat() < 0.25F) ? calcite : grass;
                     AuraAlpineFeatureHelper.fillFoundationDown(level, center, cursor, sx, sgy, sz, dirt, bankCap, 3);
-                    if (random.nextFloat() < 0.45F) {
+                    if (random.nextFloat() < 0.12F) {
                         String fl = switch (random.nextInt(4)) {
                             case 0 -> "silver_star_fern";
                             case 1 -> "alpine_edelweiss";
                             case 2 -> "aura_wind_bell";
                             default -> "aegis_spire_orchid";
                         };
-                        AuraAlpineFeatureHelper.tryPlaceFlora(level, center, cursor, sx, sgy + 1, sz, fl);
+                        AuraAlpineFeatureHelper.tryPlaceFloraDirect(level, center, cursor, sx, sgy + 1, sz, fl);
                     }
                 }
             }

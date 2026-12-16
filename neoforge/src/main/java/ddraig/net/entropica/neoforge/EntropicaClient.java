@@ -96,31 +96,31 @@ public class EntropicaClient {
         event.registerAboveAll(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "haze_overlay"),
             (guiGraphics, deltaTracker) -> {
-                ddraig.net.entropica.client.HazeOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaTicks());
+                ddraig.net.entropica.client.HazeOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
             }
         );
         event.registerAboveAll(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "paralyzed_overlay"),
             (guiGraphics, deltaTracker) -> {
-                ddraig.net.entropica.client.ParalyzedOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaTicks());
+                ddraig.net.entropica.client.ParalyzedOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
             }
         );
         event.registerAboveAll(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "lens_overlay"),
             (guiGraphics, deltaTracker) -> {
-                ddraig.net.entropica.client.LensOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaTicks());
+                ddraig.net.entropica.client.LensOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
             }
         );
         event.registerAboveAll(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "looking_glass_overlay"),
             (guiGraphics, deltaTracker) -> {
-                ddraig.net.entropica.client.LookingGlassOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaTicks());
+                ddraig.net.entropica.client.LookingGlassOverlayRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
             }
         );
         event.registerAboveAll(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "gravity_shimmer"),
             (guiGraphics, deltaTracker) -> {
-                ddraig.net.entropica.client.renderer.GravityScreenShimmerRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaTicks());
+                ddraig.net.entropica.client.renderer.GravityScreenShimmerRenderer.render(guiGraphics, deltaTracker.getGameTimeDeltaPartialTick(false));
             }
         );
     }

@@ -1029,7 +1029,7 @@ public final class MiasmaSpellMutationHandler implements MateriaPartMutationHand
         }
         if (state.is(Blocks.WATER)) {
             if (level.getBlockState(pos.above()).isAir()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, pos.above(), level.getBlockState(pos.above()))) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pos.above(), level.getBlockState(pos.above()))) {
                 level.setBlockAndUpdate(pos.above(), Blocks.LILY_PAD.defaultBlockState());
             }
             registerAlgaeSwampWaterZone(level, caster, pos.immutable(), potencyTier);

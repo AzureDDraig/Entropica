@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "entropica:block/abyssal_chasm_moss_top",
+    "bottom": "entropica:block/deep_sea_slate",
+    "side": "entropica:block/abyssal_chasm_moss_side"
+  }
+}

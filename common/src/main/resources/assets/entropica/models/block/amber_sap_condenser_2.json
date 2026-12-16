@@ -1,0 +1,8 @@
+{
+  "parent": "entropica:block/amber_sap_condenser",
+  "textures": {
+    "particle": "entropica:block/amber_sap_condenser_side_2",
+    "side": "entropica:block/amber_sap_condenser_side_2",
+    "top": "entropica:block/amber_sap_condenser_top_2"
+  }
+}

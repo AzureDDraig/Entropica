@@ -10,4 +10,12 @@ public class ModFluidsImpl {
     public static FlowingFluid getFlowing() {
         return ModFluidsNeoForge.getFlowing();
     }
+
+    public static FlowingFluid getLiquidStarlightSource() {
+        return ModFluidsNeoForge.getLiquidStarlightSource();
+    }
+
+    public static FlowingFluid getLiquidStarlightFlowing() {
+        return ModFluidsNeoForge.getLiquidStarlightFlowing();
+    }
 }

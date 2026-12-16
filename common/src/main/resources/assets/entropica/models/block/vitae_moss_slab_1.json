@@ -1,0 +1,8 @@
+{
+  "parent": "entropica:block/turf_slab_bottom_template",
+  "textures": {
+    "top": "entropica:block/vitae_moss_1",
+    "bottom": "entropica:block/vitae_moss_1",
+    "side": "entropica:block/vitae_moss_1"
+  }
+}

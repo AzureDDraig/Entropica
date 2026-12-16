@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:whispering_cypress_pool_house",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 13,
+    "salt": 38023802
+  }
+}

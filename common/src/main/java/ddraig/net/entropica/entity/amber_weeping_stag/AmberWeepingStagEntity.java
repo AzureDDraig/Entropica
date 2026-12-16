@@ -21,10 +21,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,10 +36,12 @@ import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -70,6 +76,18 @@ public class AmberWeepingStagEntity extends Animal {
     public static final ResourceKey<Biome> LUMINOUS_CRAGS = ResourceKey.create(
             Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "luminous_crags")
+    );
+    public static final ResourceKey<Biome> RADIANT_FIELDS = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "radiant_fields")
+    );
+    public static final ResourceKey<Biome> BLIGHTED_ORCHARD = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "blighted_orchard")
+    );
+    public static final ResourceKey<Biome> BLIGHTED_SLUDGE = ResourceKey.create(
+            Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "blighted_sludge")
     );
     private static final ResourceLocation LIQUID_VITAE_RESIN_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "liquid_vitae_resin");
@@ -108,13 +126,36 @@ public class AmberWeepingStagEntity extends Animal {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new PanicGoal(this, 1.4D));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3D, true) {
+            @Override
+            public boolean canUse() {
+                return AmberWeepingStagEntity.this.getVariant() == AmberStagVariant.ROTTING && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return AmberWeepingStagEntity.this.getVariant() == AmberStagVariant.ROTTING && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(2, new PanicGoal(this, 1.4D) {
+            @Override
+            public boolean canUse() {
+                return AmberWeepingStagEntity.this.getVariant() != AmberStagVariant.ROTTING && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.15D, stack -> stack.is(Items.GLOW_BERRIES) || stack.is(Items.GOLDEN_CARROT) || stack.is(Items.AMETHYST_SHARD), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.15D, stack -> stack.is(Items.GLOW_BERRIES) || stack.is(Items.GOLDEN_CARROT) || stack.is(Items.AMETHYST_SHARD) || (ModItems.BLIGHT_FUNGAL_CAP.isBound() && stack.is(ModItems.BLIGHT_FUNGAL_CAP.get())), false));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+            @Override
+            public boolean canUse() {
+                return AmberWeepingStagEntity.this.getVariant() == AmberStagVariant.ROTTING && super.canUse();
+            }
+        });
     }
 
     @Override
@@ -155,7 +196,11 @@ public class AmberWeepingStagEntity extends Animal {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnGroupData) {
         Holder<Biome> biomeHolder = level.getBiome(this.blockPosition());
-        if (biomeHolder.is(LUMINOUS_CRAGS)) {
+        if (biomeHolder.is(BLIGHTED_ORCHARD) || biomeHolder.is(BLIGHTED_SLUDGE)) {
+            this.setVariant(AmberStagVariant.ROTTING);
+        } else if (biomeHolder.is(RADIANT_FIELDS)) {
+            this.setVariant(AmberStagVariant.SOLAR);
+        } else if (biomeHolder.is(LUMINOUS_CRAGS)) {
             this.setVariant(this.random.nextFloat() < 0.85F ? AmberStagVariant.SOLAR : AmberStagVariant.AMBER);
         } else if (biomeHolder.is(RADIANT_GLAZE_PLAINS)) {
             this.setVariant(this.random.nextBoolean() ? AmberStagVariant.SOLAR : AmberStagVariant.FROST);
@@ -207,7 +252,12 @@ public class AmberWeepingStagEntity extends Animal {
                 || "radiant_glaze_ice".equals(path)
                 || "amber_resin_block".equals(path)
                 || "aureate_calcite".equals(path)
-                || "aegis_plated_stone".equals(path);
+                || "gilded_vitae_turf".equals(path)
+                || "overgrown_aureate_calcite".equals(path)
+                || "vitae_moss".equals(path)
+                || "aegis_plated_stone".equals(path)
+                || "blighted_bark_mulch".equals(path)
+                || "rotten_peat".equals(path);
     }
 
     public static boolean checkAmberWeepingStagSpawnRules(
@@ -270,13 +320,25 @@ public class AmberWeepingStagEntity extends Animal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.is(Items.GLASS_BOTTLE) && !this.isBaby() && this.isAlive()) {
+        if ((stack.is(Items.GLASS_BOTTLE) || (this.getVariant() == AmberStagVariant.ROTTING && stack.is(Items.BUCKET)))
+                && !this.isBaby() && this.isAlive()) {
             if (this.resinCooldown <= 0) {
-                Optional<Item> resinOpt = ModItems.LIQUID_VITAE_RESIN.isPresent()
-                        ? Optional.of(ModItems.LIQUID_VITAE_RESIN.get())
-                        : BuiltInRegistries.ITEM.getOptional(LIQUID_VITAE_RESIN_ID);
-                if (resinOpt.isPresent()) {
-                    ItemStack filled = ItemUtils.createFilledResult(stack, player, new ItemStack(resinOpt.get()));
+                Optional<Item> siphonOpt;
+                if (this.getVariant() == AmberStagVariant.ROTTING) {
+                    if (stack.is(Items.BUCKET) && ModItems.NECROTIC_SLIME_BUCKET.isPresent()) {
+                        siphonOpt = Optional.of(ModItems.NECROTIC_SLIME_BUCKET.get());
+                    } else if (ModItems.NECROTIC_SLIME.isPresent()) {
+                        siphonOpt = Optional.of(ModItems.NECROTIC_SLIME.get());
+                    } else {
+                        siphonOpt = Optional.empty();
+                    }
+                } else {
+                    siphonOpt = ModItems.LIQUID_VITAE_RESIN.isPresent()
+                            ? Optional.of(ModItems.LIQUID_VITAE_RESIN.get())
+                            : BuiltInRegistries.ITEM.getOptional(LIQUID_VITAE_RESIN_ID);
+                }
+                if (siphonOpt.isPresent()) {
+                    ItemStack filled = ItemUtils.createFilledResult(stack, player, new ItemStack(siphonOpt.get()));
                     player.setItemInHand(hand, filled);
                     this.resinCooldown = RESIN_SIPHON_COOLDOWN_TICKS;
 
@@ -285,14 +347,14 @@ public class AmberWeepingStagEntity extends Animal {
                             this.getX(),
                             this.getY() + 1.1D,
                             this.getZ(),
-                            SoundEvents.BOTTLE_FILL,
+                            stack.is(Items.BUCKET) ? SoundEvents.BUCKET_FILL : SoundEvents.BOTTLE_FILL,
                             SoundSource.PLAYERS,
                             1.0F,
-                            1.0F
+                            this.getVariant() == AmberStagVariant.ROTTING ? 0.8F : 1.0F
                     );
                     if (this.level() instanceof ServerLevel serverLevel) {
                         serverLevel.sendParticles(
-                                ParticleTypes.END_ROD,
+                                this.getVariant() == AmberStagVariant.ROTTING ? ParticleTypes.SPORE_BLOSSOM_AIR : ParticleTypes.END_ROD,
                                 this.getX(),
                                 this.getY() + 1.25D,
                                 this.getZ(),
@@ -309,6 +371,15 @@ public class AmberWeepingStagEntity extends Animal {
             return InteractionResult.PASS;
         }
         return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hurt = super.doHurtTarget(level, target);
+        if (hurt && this.getVariant() == AmberStagVariant.ROTTING && target instanceof LivingEntity living) {
+            living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0), this);
+        }
+        return hurt;
     }
 
     @Override
@@ -343,6 +414,8 @@ public class AmberWeepingStagEntity extends Animal {
                     this.level().addParticle(ParticleTypes.SNOWFLAKE, ox, oy, oz, 0, -0.04D, 0);
                 } else if (var == AmberStagVariant.SOLAR) {
                     this.level().addParticle(ParticleTypes.WAX_OFF, ox, oy, oz, 0, -0.02D, 0);
+                } else if (var == AmberStagVariant.ROTTING) {
+                    this.level().addParticle(ParticleTypes.SPORE_BLOSSOM_AIR, ox, oy, oz, 0, -0.025D, 0);
                 } else {
                     this.level().addParticle(ParticleTypes.DRIPPING_HONEY, ox, oy, oz, 0, -0.03D, 0);
                 }

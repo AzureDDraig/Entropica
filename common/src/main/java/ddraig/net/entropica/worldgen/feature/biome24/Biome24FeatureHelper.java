@@ -540,7 +540,28 @@ public final class Biome24FeatureHelper {
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static boolean tryPlacePeakFlora(
+            WorldGenLevel level,
+            ChunkPos centerChunk,
+            BlockPos.MutableBlockPos cursor,
+            int x,
+            int y,
+            int z,
+            BlockState plantState
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlacePeakFloraDirect(level, centerChunk, cursor, x, y, z, plantState);
+    }
+
+    public static boolean tryPlacePeakFloraDirect(
             WorldGenLevel level,
             ChunkPos centerChunk,
             BlockPos.MutableBlockPos cursor,
@@ -559,6 +580,12 @@ public final class Biome24FeatureHelper {
         cursor.set(x, y - 1, z);
         if (!isSolidPeakGround(level.getBlockState(cursor))) {
             return false;
+        }
+        try {
+            if (!plantState.canSurvive(level, new BlockPos(x, y, z))) {
+                return false;
+            }
+        } catch (IllegalStateException | LinkageError ignored) {
         }
         safeSetNoShapeUpdate(level, centerChunk, cursor, x, y, z, plantState);
         return true;
@@ -581,6 +608,11 @@ public final class Biome24FeatureHelper {
         if (!canWrite(level, centerChunk, tx, supportY, tz)) {
             return false;
         }
+        cursor.set(supportX, supportY, supportZ);
+        BlockState support = level.getBlockState(cursor);
+        if (support.isAir() || !support.getFluidState().isEmpty() || support.canBeReplaced()) {
+            return false;
+        }
         cursor.set(tx, supportY, tz);
         if (!isAirOrReplaceablePeakCover(level.getBlockState(cursor))) {
             return false;
@@ -591,6 +623,12 @@ public final class Biome24FeatureHelper {
             shelf = shelf.setValue(HorizontalDirectionalBlock.FACING, outwardDir);
         } else if (shelf.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             shelf = shelf.setValue(BlockStateProperties.HORIZONTAL_FACING, outwardDir);
+        }
+        try {
+            if (!shelf.canSurvive(level, new BlockPos(tx, supportY, tz))) {
+                return false;
+            }
+        } catch (IllegalStateException | LinkageError ignored) {
         }
         safeSetNoShapeUpdate(level, centerChunk, cursor, tx, supportY, tz, shelf);
         return true;

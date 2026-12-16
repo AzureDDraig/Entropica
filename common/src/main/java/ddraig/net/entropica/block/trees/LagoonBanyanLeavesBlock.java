@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * to Cypress Jungles, Steaming Lagoons, Thundering Bayous, and Luminous Wetlands.
  * Stays stable across wide banyan domes without unexpected decay and drifts warm jade dew motes.
  */
-public class LagoonBanyanLeavesBlock extends Block {
+public class LagoonBanyanLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<LagoonBanyanLeavesBlock> CODEC = simpleCodec(LagoonBanyanLeavesBlock::new);
 
     public LagoonBanyanLeavesBlock(Properties properties) {

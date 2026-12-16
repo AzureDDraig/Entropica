@@ -1,0 +1,7 @@
+{
+  "type": "entropica:moss_weave_canopy_shrine",
+  "biomes": "#entropica:has_structure/moss_weave_canopy_shrine",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

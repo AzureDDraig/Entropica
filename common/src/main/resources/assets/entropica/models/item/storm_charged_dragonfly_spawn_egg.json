@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "entropica:item/storm_charged_dragonfly_spawn_egg"
+  }
+}

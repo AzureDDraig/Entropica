@@ -1,0 +1,7 @@
+{
+  "type": "entropica:chasm_spanning_watch_bridge",
+  "biomes": "#entropica:has_structure/chasm_spanning_watch_bridge",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

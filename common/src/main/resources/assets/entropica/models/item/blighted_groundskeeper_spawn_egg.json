@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "entropica:item/blighted_groundskeeper_spawn_egg"
+  }
+}

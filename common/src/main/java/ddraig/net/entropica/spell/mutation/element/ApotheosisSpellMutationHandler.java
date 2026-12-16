@@ -580,7 +580,7 @@ public final class ApotheosisSpellMutationHandler implements MateriaPartMutation
             for (BlockPos p : BlockPos.betweenClosed(cPos.offset(-7, -2, -7), cPos.offset(7, 2, 7))) {
                 if (cPos.distSqr(p) > 49.0D) continue;
                 BlockState cur = level.getBlockState(p);
-                if (!cur.isAir() || SpellExecutionEngine.isProtectedBlockOrContainer(level, p, cur)) continue;
+                if (!cur.isAir() || SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, cur)) continue;
                 if (Blocks.FLOWERING_AZALEA.defaultBlockState().canSurvive(level, p) && level.random.nextFloat() < 0.22F) {
                     level.setBlockAndUpdate(p, Blocks.FLOWERING_AZALEA.defaultBlockState());
                 }

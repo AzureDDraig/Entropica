@@ -117,12 +117,6 @@
         "maxCount": 1
       },
       {
-        "type": "entropica:storm_kite",
-        "weight": 12,
-        "minCount": 1,
-        "maxCount": 3
-      },
-      {
         "type": "entropica:patina_ovis",
         "weight": 14,
         "minCount": 2,
@@ -184,6 +178,12 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "entropica:storm_kite",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "underground_water_creature": [

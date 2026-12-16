@@ -1,13 +1,16 @@
 package ddraig.net.entropica.worldgen.feature.trees;
 
 import com.mojang.serialization.Codec;
-import ddraig.net.entropica.registry.ModBlocks;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -28,9 +31,10 @@ public class ChurchyardWeepingSepulcherYewFeature extends Feature<NoneFeatureCon
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        if (!ModBlocks.SEPULCHER_YEW_LOG.isBound()
-                || !ModBlocks.SEPULCHER_YEW_WOOD.isBound()
-                || !ModBlocks.SEPULCHER_YEW_LEAVES.isBound()) {
+        var logOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "sepulcher_yew_log"));
+        var woodOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "sepulcher_yew_wood"));
+        var leavesOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "sepulcher_yew_leaves"));
+        if (logOpt.isEmpty() || woodOpt.isEmpty() || leavesOpt.isEmpty()) {
             return false;
         }
 
@@ -52,14 +56,12 @@ public class ChurchyardWeepingSepulcherYewFeature extends Feature<NoneFeatureCon
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int groundY;
-        if (isSaplingGrowth) {
-            groundY = origin.getY() - 1;
-        } else {
-            groundY = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-            if (groundY == Integer.MIN_VALUE) {
-                return false;
-            }
+        int groundY = isSaplingGrowth
+                ? origin.getY() - 1
+                : PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz);
+        if (groundY == Integer.MIN_VALUE
+                || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, 2, true)) {
+            return false;
         }
 
         int height = 13 + random.nextInt(5); // 13..17
@@ -78,11 +80,17 @@ public class ChurchyardWeepingSepulcherYewFeature extends Feature<NoneFeatureCon
             }
         }
 
-        BlockState logY = ModBlocks.SEPULCHER_YEW_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState woodY = ModBlocks.SEPULCHER_YEW_WOOD.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState leaves = ModBlocks.SEPULCHER_YEW_LEAVES.get().defaultBlockState();
+        Block logBlock = logOpt.get();
+        Block woodBlock = woodOpt.get();
+        BlockState logY = logBlock.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? logBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
+                : logBlock.defaultBlockState();
+        BlockState woodY = woodBlock.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? woodBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
+                : woodBlock.defaultBlockState();
+        BlockState leaves = leavesOpt.get().defaultBlockState();
 
-        // 1. Thick Fluted 2x2 Bone-Bark Trunk + Stepped Full-Cube Root Collar (exact Option A silhouette!)
+        // 1. Thick Fluted 2x2 Bone-Bark Trunk + Stepped Full-Cube Root Collar
         for (int dx = 0; dx <= 1; dx++) {
             for (int dz = 0; dz <= 1; dz++) {
                 for (int dy = -2; dy <= height; dy++) {
@@ -119,7 +127,7 @@ public class ChurchyardWeepingSepulcherYewFeature extends Feature<NoneFeatureCon
             }
         }
 
-        // 3. Broad Domed Canopy + Long Hanging Churchyard Weeping Curtains!
+        // 3. Broad Domed Canopy + Long Hanging Churchyard Weeping Curtains
         int domeY = groundY + height - 1;
         for (int dx = -5; dx <= 6; dx++) {
             for (int dz = -5; dz <= 6; dz++) {
@@ -136,9 +144,8 @@ public class ChurchyardWeepingSepulcherYewFeature extends Feature<NoneFeatureCon
                         VaultedCloisterSepulcherYewFeature.setLeafSafe(level, center, cursor, tx + dx, domeY + 3, tz + dz, leaves);
                     }
 
-                    // Long weeping yew curtains around the outer canopy skirt (4..7 blocks hanging down!)
                     if (distSq >= 18.0D && (((dx * 3 + dz * 5) & 1) == 0 || distSq >= 23.0D)) {
-                        int curtainLen = 3 + random.nextInt(5); // 3..7 blocks!
+                        int curtainLen = 3 + random.nextInt(5);
                         for (int drop = 1; drop <= curtainLen; drop++) {
                             VaultedCloisterSepulcherYewFeature.setLeafSafe(level, center, cursor,
                                     tx + dx, domeY - drop, tz + dz, leaves);
@@ -148,6 +155,7 @@ public class ChurchyardWeepingSepulcherYewFeature extends Feature<NoneFeatureCon
             }
         }
 
+        EchoFruitingLeavesHelper.tryPlaceRareWorldgenEchoFruit(level, new BlockPos(tx, domeY, tz), random, 32);
         return true;
     }
 }

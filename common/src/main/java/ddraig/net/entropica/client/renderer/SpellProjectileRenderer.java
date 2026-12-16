@@ -128,7 +128,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         state.entitySeed = entity.getId();
         state.halfHeight = entity.getBbHeight() * 0.5F;
 
-        double animTime = (entity.level() != null ? entity.level().getGameTime() : 0L) + partialTick;
+        long vfxClock = ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.getClientVfxTicks();
+        double animTime = (vfxClock > 0L ? (vfxClock & 0x3FFFFL) : (entity.level() != null ? entity.level().getGameTime() : 0L)) + partialTick;
         if (state.essence.isDynamic()) {
             state.primaryRgb = SpellParticleHelper.resolveVibrantPrimaryRgb(state.essence, animTime + state.entitySeed * 3);
             state.accentRgb = SpellParticleHelper.resolveVibrantAccentRgb(state.essence, entity.getVisualSecondaryEssenceType(), animTime + state.entitySeed * 3);
@@ -138,12 +139,36 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         }
 
         state.relativeTrail.clear();
-        Vec3 interpPos = entity.getPosition(partialTick).add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
-        state.relativeTrail.add(new Vec3(0.0D, entity.getBbHeight() * 0.5D, 0.0D));
-        for (Vec3 worldPt : entity.getClientTrailPoints()) {
-            Vec3 rel = worldPt.add(0.0D, entity.getBbHeight() * 0.5D, 0.0D).subtract(interpPos)
-                    .add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
-            state.relativeTrail.add(rel);
+        float clampedPt = Mth.clamp(partialTick, 0.0F, 1.0F);
+        double centerOffY = entity.getBbHeight() * 0.5D;
+        Vec3 interpBase = entity.getPosition(partialTick);
+        Vec3 interpPos = interpBase.add(0.0D, centerOffY, 0.0D);
+        state.relativeTrail.add(new Vec3(0.0D, centerOffY, 0.0D));
+
+        java.util.ArrayDeque<Vec3> trailDeque = entity.getClientTrailPoints();
+        if (!trailDeque.isEmpty()) {
+            List<Vec3> rawTrail = new ArrayList<>(trailDeque);
+            int rawSize = rawTrail.size();
+            Vec3 curEntityPos = entity.position();
+            if (rawSize == 1 && rawTrail.get(0).distanceToSqr(curEntityPos) < 0.0025D) {
+                Vec3 prevTickPos = new Vec3(entity.xo, entity.yo, entity.zo);
+                if (prevTickPos.distanceToSqr(interpBase) > 1.0E-5D) {
+                    Vec3 rel = prevTickPos.add(0.0D, centerOffY, 0.0D).subtract(interpPos).add(0.0D, centerOffY, 0.0D);
+                    state.relativeTrail.add(rel);
+                }
+            } else {
+                int startIdx = (rawSize >= 2 && rawTrail.get(0).distanceToSqr(curEntityPos) < 0.0025D) ? 1 : 0;
+                boolean moving = curEntityPos.distanceToSqr(entity.xo, entity.yo, entity.zo) > 0.0025D;
+                boolean slideOldestTail = (moving && rawSize >= 28 && rawSize >= startIdx + 2);
+                for (int idx = startIdx; idx < rawSize; idx++) {
+                    Vec3 worldPt = rawTrail.get(idx);
+                    if (slideOldestTail && idx == rawSize - 1) {
+                        worldPt = worldPt.lerp(rawTrail.get(idx - 1), clampedPt);
+                    }
+                    Vec3 rel = worldPt.add(0.0D, centerOffY, 0.0D).subtract(interpPos).add(0.0D, centerOffY, 0.0D);
+                    state.relativeTrail.add(rel);
+                }
+            }
         }
     }
 
@@ -649,7 +674,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 pr, pg, pb, 0.72F);
 
         // 3 crackling 3D jagged arcs dancing from nose to tail
-        int flicker = (int) (age * 0.85F) + seed * 13;
+        float flickerFrame = age * 0.85F;
+        int flickerSalt = seed * 13;
         for (int a = 0; a < 3; a++) {
             Vec3 prev = new Vec3(0.0D, 0.0D, 0.65D * scale);
             int segs = 5;
@@ -660,8 +686,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 if (i == segs) {
                     curr = new Vec3(0.0D, 0.0D, z);
                 } else {
-                    float jx = (hash01(flicker + a * 31, i * 7) - 0.5F) * 0.42F * scale;
-                    float jy = (hash01(flicker + a * 31, i * 7 + 3) - 0.5F) * 0.42F * scale;
+                    float jx = (smoothHash01(flickerFrame, flickerSalt + a * 31, i * 7) - 0.5F) * 0.42F * scale;
+                    float jy = (smoothHash01(flickerFrame, flickerSalt + a * 31, i * 7 + 3) - 0.5F) * 0.42F * scale;
                     curr = new Vec3(jx, jy, z);
                 }
                 renderLocalSegment(mat, vc, prev, curr, 0.036F * scale, ar, ag, ab, 0.88F);
@@ -692,7 +718,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         List<Vec3> pts;
         if (voltaicTrail && rawPts.size() >= 2) {
             pts = new ArrayList<>(rawPts.size() * 2);
-            int kinkFrame = (int) (ageTicks * 1.65F) + trailSeed * 19;
+            float kinkFrame = ageTicks * 1.65F;
+            int kinkSalt = trailSeed * 19;
             pts.add(rawPts.get(0));
             int subIdx = 1;
             int rawSegments = rawPts.size() - 1;
@@ -708,15 +735,15 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
 
                     float tMid = (k + 0.5F) / rawSegments;
                     float ampMid = 0.092F * scale * (1.0F - tMid * 0.45F);
-                    float jxMid = (hash01(kinkFrame, subIdx * 13 + 3) - 0.5F) * 2.0F * ampMid;
-                    float jyMid = (hash01(kinkFrame, subIdx * 13 + 9) - 0.5F) * 2.0F * ampMid;
+                    float jxMid = (smoothHash01(kinkFrame, kinkSalt, subIdx * 13 + 3) - 0.5F) * 2.0F * ampMid;
+                    float jyMid = (smoothHash01(kinkFrame, kinkSalt, subIdx * 13 + 9) - 0.5F) * 2.0F * ampMid;
                     pts.add(a.lerp(b, 0.5D).add(latX.scale(jxMid)).add(latY.scale(jyMid)));
                     subIdx++;
 
                     float tEnd = (float) (k + 1) / rawSegments;
                     float ampEnd = 0.072F * scale * (1.0F - tEnd * 0.50F);
-                    float jxEnd = (hash01(kinkFrame, subIdx * 13 + 5) - 0.5F) * 2.0F * ampEnd;
-                    float jyEnd = (hash01(kinkFrame, subIdx * 13 + 11) - 0.5F) * 2.0F * ampEnd;
+                    float jxEnd = (smoothHash01(kinkFrame, kinkSalt, subIdx * 13 + 5) - 0.5F) * 2.0F * ampEnd;
+                    float jyEnd = (smoothHash01(kinkFrame, kinkSalt, subIdx * 13 + 11) - 0.5F) * 2.0F * ampEnd;
                     pts.add(b.add(latX.scale(jxEnd)).add(latY.scale(jyEnd)));
                     subIdx++;
                 } else {
@@ -792,12 +819,15 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     u0, v0, u1, v1,
                     r0, g0, b0, a0, r1, g1, b1, a1);
 
-            // Subtle stepped sky-lightning side forks along high-voltage wakes
+            // Subtle smooth sky-lightning side forks along high-voltage wakes
             if (voltaicTrail && (i == 2 || i == 5) && t0 < 0.72F) {
-                int forkFrame = (int) (ageTicks * 1.4F) + trailSeed * 11 + i * 7;
-                float forkAng = hash01(forkFrame, 19) * ((float) Math.PI * 2.0F);
-                Vec3 forkDir = right.scale(Mth.cos(forkAng)).add(up.scale(Mth.sin(forkAng)))
-                        .add(fwd.scale(0.65D)).normalize();
+                float forkFrame = ageTicks * 1.4F;
+                int forkSalt = trailSeed * 11 + i * 7;
+                float forkX = smoothHash01(forkFrame, forkSalt, 19) * 2.0F - 1.0F;
+                float forkY = smoothHash01(forkFrame, forkSalt, 37) * 2.0F - 1.0F;
+                Vec3 lateral = right.scale(forkX).add(up.scale(forkY));
+                lateral = lateral.lengthSqr() > 1.0E-4D ? lateral.normalize() : right;
+                Vec3 forkDir = lateral.add(fwd.scale(0.65D)).normalize();
                 Vec3 forkTip = p0.add(forkDir.scale(0.24D * scale * (1.0F - t0 * 0.45F)));
                 renderLocalSegmentUv(mat, vc, p0, forkTip, 0.026F * scale * (1.0F - t0 * 0.4F),
                         u0, v0, u0 + 0.55F, v1,
@@ -986,7 +1016,9 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                 }
             } else if (archetype == SpellParticleHelper.ARCHETYPE_BALL_LIGHTNING) {
                 // Section 6.13 Plasma Bolt (Ball Lightning): jagged crackling #FFE600 & #FFFDF0 electric plasma arcs!
-                int frame = (int) (ageTicks * 1.35F);
+                float rawFrame = ageTicks * 1.35F;
+                int f0 = Mth.floor(rawFrame);
+                float frame = f0 + smoothStep(rawFrame - f0);
                 float j0 = Mth.sin((i + frame) * 2.9F) * 0.16F * scale * (1.0F - t0 * 0.45F);
                 float j1 = Mth.sin((i + 1 + frame) * 2.9F) * 0.16F * scale * (1.0F - t1 * 0.45F);
                 float k0 = Mth.cos((i + frame) * 3.7F) * 0.16F * scale * (1.0F - t0 * 0.45F);
@@ -2021,8 +2053,10 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
                     cyanArc ? ar : 1.00F, cyanArc ? ag : 0.902F, cyanArc ? ab : 0.00F, 0.92F);
         }
 
-        // 3. Eight snapping 3D jagged corona lightning arcs leaping off the Ball-Lightning core!
-        int flicker = (int) (age * 1.4F) + (seed & 63);
+        // 3. Eight smooth 3D jagged corona lightning arcs leaping off the Ball-Lightning core!
+        float rawFlicker = age * 1.4F;
+        int fl0 = Mth.floor(rawFlicker);
+        float flicker = (fl0 + smoothStep(rawFlicker - fl0)) + (seed & 63);
         for (int aIdx = 0; aIdx < 8; aIdx++) {
             float phi = (flicker * 0.93F) + (float) (Math.PI * 2.0D * aIdx / 8.0D);
             float elev = Mth.sin((flicker + aIdx * 3) * 1.7F) * 0.72F;
@@ -4430,6 +4464,17 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             Vec3 p1 = new Vec3(Mth.cos(tAng + 0.56F) * 0.38D * s, Mth.sin(tAng + 0.56F) * 0.38D * s, -1.06D * s);
             renderLocalSegment(mat, vc, p0, p1, 0.046F * s, c[0], c[1], c[2], 0.97F);
         }
+    }
+
+    private static float smoothStep(float t) {
+        float c = Mth.clamp(t, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
+    }
+
+    private static float smoothHash01(float continuousFrame, int saltA, int saltB) {
+        int f0 = Mth.floor(continuousFrame);
+        float u = smoothStep(continuousFrame - f0);
+        return Mth.lerp(u, hash01(f0 + saltA, saltB), hash01(f0 + 1 + saltA, saltB));
     }
 
     private static float hash01(int a, int b) {

@@ -25,6 +25,8 @@
     "entropica:abyssal_spore_cypress_button",
     "entropica:starlight_aether_birch_button",
     "entropica:blood_root_iron_oak_button",
-    "entropica:materia_echo_button"
+    "entropica:materia_echo_button",
+    "entropica:astral_wood_button",
+    "entropica:constellation_wood_button"
   ]
 }

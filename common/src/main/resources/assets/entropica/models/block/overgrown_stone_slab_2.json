@@ -1,0 +1,8 @@
+{
+  "parent": "entropica:block/turf_slab_bottom_template",
+  "textures": {
+    "top": "entropica:block/overgrown_stone_top_2",
+    "bottom": "minecraft:block/stone",
+    "side": "entropica:block/overgrown_stone_side_2"
+  }
+}

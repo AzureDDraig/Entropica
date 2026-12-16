@@ -1,0 +1,32 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/squall_pool_end",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/gravel_seep_end",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:storm_swept_plains_brook/seal_cap",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

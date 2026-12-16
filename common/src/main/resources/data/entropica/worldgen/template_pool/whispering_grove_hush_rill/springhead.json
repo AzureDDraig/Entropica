@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/springhead_01",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:whispering_grove_hush_rill/springhead_fork",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

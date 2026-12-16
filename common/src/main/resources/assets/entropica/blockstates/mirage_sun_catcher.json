@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "charge_level=0": {
+      "model": "entropica:block/mirage_sun_catcher_0"
+    },
+    "charge_level=1": {
+      "model": "entropica:block/mirage_sun_catcher_1"
+    },
+    "charge_level=2": {
+      "model": "entropica:block/mirage_sun_catcher_2"
+    },
+    "charge_level=3": {
+      "model": "entropica:block/mirage_sun_catcher_3"
+    },
+    "charge_level=4": {
+      "model": "entropica:block/mirage_sun_catcher_4"
+    }
+  }
+}

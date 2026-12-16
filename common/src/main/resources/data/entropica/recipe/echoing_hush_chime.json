@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "CPC",
+    "RTR"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "C": "entropica:abyssal_spore_cypress_slab",
+    "P": "entropica:abyssal_tendril",
+    "R": "entropica:whisper_reed",
+    "T": "entropica:auroral_petal"
+  },
+  "result": {
+    "id": "entropica:echoing_hush_chime",
+    "count": 2
+  }
+}

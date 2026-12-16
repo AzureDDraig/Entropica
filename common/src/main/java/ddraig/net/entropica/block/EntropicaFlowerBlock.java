@@ -14,33 +14,64 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class EntropicaFlowerBlock extends BushBlock implements BonemealableBlock {
+    protected static final VoxelShape DEFAULT_FLOWER_SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 14.0D, 13.0D);
+
     public EntropicaFlowerBlock(Properties properties) {
         super(properties);
     }
 
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return DEFAULT_FLOWER_SHAPE.move(state.getOffset(pos));
+    }
+
     private boolean isAegisSpireOrchid() {
-        return ModBlocks.AEGIS_SPIRE_ORCHID.isBound() && this == ModBlocks.AEGIS_SPIRE_ORCHID.get();
+        return "aegis_spire_orchid".equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath());
     }
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        if (EntropicaFloraGroundHelper.isIceOrSnowLayer(state)) {
+        if (state == null || state.isAir() || !state.getFluidState().isEmpty()
+                || EntropicaFloraGroundHelper.isIceOrSnowLayer(state)
+                || EntropicaFloraGroundHelper.isLeavesBlock(state)) {
             return false;
         }
         if (state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.COARSE_DIRT)
-                || state.is(net.minecraft.tags.BlockTags.DIRT)
+                || state.is(Blocks.PODZOL) || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.MYCELIUM)
+                || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.FARMLAND)
                 || state.is(Blocks.CLAY) || state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)) {
             return true;
         }
-        if (isAegisSpireOrchid() || (ModBlocks.AEGIS_ROSE.isBound() && this == ModBlocks.AEGIS_ROSE.get())) {
-            String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (path.endsWith("_turf")
+                || path.endsWith("_moss")
+                || path.endsWith("_loam")
+                || path.endsWith("_duff")
+                || path.startsWith("overgrown_")
+                || "star_sparkle_grass".equals(path)
+                || "steppe_turf_stone".equals(path)
+                || "blighted_bark_mulch".equals(path)
+                || "rotten_peat".equals(path)) {
+            return true;
+        }
+        try {
+            if (state.is(net.minecraft.tags.BlockTags.DIRT)) {
+                return true;
+            }
+        } catch (IllegalStateException ignored) {
+        }
+        String selfPath = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath();
+        if ("aegis_spire_orchid".equals(selfPath) || "aegis_rose".equals(selfPath)) {
             return state.is(Blocks.STONE)
                     || state.is(Blocks.DEEPSLATE)
                     || state.is(Blocks.CALCITE)

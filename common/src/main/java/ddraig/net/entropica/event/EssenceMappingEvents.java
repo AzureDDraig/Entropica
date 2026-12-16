@@ -1213,5 +1213,429 @@ public class EssenceMappingEvents {
         registerIfBound(ModItems.ZEPHYR_GALE_DISC,
                 new EssenceValue(EssenceType.AURA, 1.5f),
                 new EssenceValue(EssenceType.AEGIS, 1.0f));
+
+        // Biome 36: 3.36 Cold Abyssal Chasm (Pure Abyss + Taiga Materia)
+        registerIfBound(ModItems.ABYSSAL_CHASM_MOSS_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 1.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.5f));
+        registerIfBound(ModItems.DEEP_SEA_SLATE_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.0f));
+        registerIfBound(ModItems.ABYSSAL_LICHEN_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 0.5f));
+        registerIfBound(ModItems.HADAL_BELL_ANEMONE_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.0f));
+        registerIfBound(ModItems.ABYSS_RIME_TENDRIL_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 1.5f),
+                new EssenceValue(EssenceType.TAIGA, 1.0f));
+        registerIfBound(ModItems.ABYSSAL_BALLAST_BOOTS,
+                new EssenceValue(EssenceType.ABYSS, 6.0f),
+                new EssenceValue(EssenceType.TAIGA, 4.0f));
+        registerIfBound(ModItems.HADAL_DEPTH_CHARGE,
+                new EssenceValue(EssenceType.ABYSS, 2.0f),
+                new EssenceValue(EssenceType.TAIGA, 1.0f));
+        registerIfBound(ModItems.ABYSSAL_DRAUGHT_AMPOULE,
+                new EssenceValue(EssenceType.ABYSS, 4.5f),
+                new EssenceValue(EssenceType.TAIGA, 3.0f));
+
+        // Biome 37: 4.37 Mossy Meadow (Pure Overgrowth + Vitae Materia)
+        registerIfBound(ModItems.VITAE_MOSS_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.VITAE, 1.5f));
+        registerIfBound(ModItems.VITAE_MOSS_SLAB_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                new EssenceValue(EssenceType.VITAE, 0.75f));
+        registerIfBound(ModItems.OVERGROWN_STONE_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.VITAE, 1.0f));
+        registerIfBound(ModItems.OVERGROWN_STONE_SLAB_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                new EssenceValue(EssenceType.VITAE, 0.5f));
+        registerIfBound(ModItems.OVERGROWN_CALCITE_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.VITAE, 1.0f));
+        registerIfBound(ModItems.OVERGROWN_CALCITE_SLAB_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                new EssenceValue(EssenceType.VITAE, 0.5f));
+        registerIfBound(ModItems.OVERGROWN_DIORITE_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.VITAE, 1.0f));
+        registerIfBound(ModItems.OVERGROWN_DIORITE_SLAB_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                new EssenceValue(EssenceType.VITAE, 0.5f));
+        registerIfBound(ModItems.OVERGROWN_GRANITE_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.VITAE, 1.0f));
+        registerIfBound(ModItems.OVERGROWN_GRANITE_SLAB_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                new EssenceValue(EssenceType.VITAE, 0.5f));
+        registerIfBound(ModItems.OVERGROWN_DEEPSLATE_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.VITAE, 1.0f));
+        registerIfBound(ModItems.OVERGROWN_DEEPSLATE_SLAB_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                new EssenceValue(EssenceType.VITAE, 0.5f));
+        registerIfBound(ModItems.SCRAPER,
+                new EssenceValue(EssenceType.EARTH, 2.0f));
+        for (var scrapSup : java.util.List.of(
+                ModItems.DEEP_MOSS_TEAL_SCRAP, ModItems.DEEP_MOSS_YELLOW_SCRAP, ModItems.DEEP_MOSS_RED_SCRAP,
+                ModItems.DEEP_MOSS_BLUE_SCRAP, ModItems.DEEP_MOSS_PURPLE_SCRAP)) {
+            registerIfBound(scrapSup,
+                    new EssenceValue(EssenceType.OVERGROWTH, 0.75f),
+                    new EssenceValue(EssenceType.ABYSS, 0.5f));
+        }
+        for (var glowScrapSup : java.util.List.of(
+                ModItems.GLOWING_DEEP_MOSS_ORANGE_SCRAP, ModItems.GLOWING_DEEP_MOSS_LIME_SCRAP, ModItems.GLOWING_DEEP_MOSS_BLUE_SCRAP,
+                ModItems.GLOWING_DEEP_MOSS_NEON_SCRAP, ModItems.GLOWING_DEEP_MOSS_ARGON_SCRAP)) {
+            registerIfBound(glowScrapSup,
+                    new EssenceValue(EssenceType.OVERGROWTH, 1.0f),
+                    new EssenceValue(EssenceType.VITAE, 0.75f),
+                    new EssenceValue(EssenceType.ABYSS, 0.5f));
+        }
+        for (var blkSup : java.util.List.of(
+                ModItems.DEEP_MOSS_TEAL_BLOCK_ITEM, ModItems.DEEP_MOSS_YELLOW_BLOCK_ITEM, ModItems.DEEP_MOSS_RED_BLOCK_ITEM,
+                ModItems.DEEP_MOSS_BLUE_BLOCK_ITEM, ModItems.DEEP_MOSS_PURPLE_BLOCK_ITEM)) {
+            registerIfBound(blkSup,
+                    new EssenceValue(EssenceType.OVERGROWTH, 3.0f),
+                    new EssenceValue(EssenceType.ABYSS, 2.0f));
+        }
+        for (var glowBlkSup : java.util.List.of(
+                ModItems.GLOWING_DEEP_MOSS_ORANGE_BLOCK_ITEM, ModItems.GLOWING_DEEP_MOSS_LIME_BLOCK_ITEM, ModItems.GLOWING_DEEP_MOSS_BLUE_BLOCK_ITEM,
+                ModItems.GLOWING_DEEP_MOSS_NEON_BLOCK_ITEM, ModItems.GLOWING_DEEP_MOSS_ARGON_BLOCK_ITEM)) {
+            registerIfBound(glowBlkSup,
+                    new EssenceValue(EssenceType.OVERGROWTH, 4.0f),
+                    new EssenceValue(EssenceType.VITAE, 3.0f),
+                    new EssenceValue(EssenceType.ABYSS, 2.0f));
+        }
+        registerIfBound(ModItems.AUREATE_CALCITE_SLAB_ITEM,
+                new EssenceValue(EssenceType.VITAE, 0.75f),
+                new EssenceValue(EssenceType.AEGIS, 0.5f));
+        registerIfBound(ModItems.SUN_DEW_CLOVER_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.VITAE, 1.5f));
+        registerIfBound(ModItems.MEADOW_BUTTER_BELL_ITEM,
+                new EssenceValue(EssenceType.VITAE, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerIfBound(ModItems.MOSS_CURTAIN_VINE_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f),
+                new EssenceValue(EssenceType.VITAE, 1.0f));
+        registerIfBound(ModItems.MEADOW_VITALITY_AMPOULE,
+                new EssenceValue(EssenceType.OVERGROWTH, 4.5f),
+                new EssenceValue(EssenceType.VITAE, 4.5f));
+
+        // Biome 38: 4.38 Whispering Grove (Pure Abyss + Overgrowth Materia)
+        registerIfBound(ModItems.WHISPERING_MOSS_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.ABYSSAL_ROOT_STONE_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerIfBound(ModItems.LAGOON_TURF_MOSS_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.LAGOON_OVERGROWN_STONE_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerIfBound(ModItems.LAGOON_OVERGROWN_STONE_SLAB_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 0.75f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.5f));
+        registerIfBound(ModItems.WHISPER_REED_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerIfBound(ModItems.HUSH_BELL_LILY_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.CANOPY_WHISPER_TENDRIL_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerIfBound(ModItems.ECHOING_HUSH_CHIME_ITEM,
+                new EssenceValue(EssenceType.ABYSS, 3.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.5f));
+        registerIfBound(ModItems.WHISPERING_HUSH_AMPOULE,
+                new EssenceValue(EssenceType.ABYSS, 4.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 4.5f));
+
+        // Biome 39 (4.39 Static Steppe): Pure Lightning + Overgrowth Materia
+        registerIfBound(ModItems.STEPPE_TURF_STONE_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.LIGHTNING, 1.0f));
+        registerIfBound(ModItems.MAGNETIC_IRON_SAND_ITEM,
+                new EssenceValue(EssenceType.LIGHTNING, 1.5f),
+                new EssenceValue(EssenceType.EARTH, 1.0f));
+        registerIfBound(ModItems.SHATTERED_FULGURITE_ITEM,
+                new EssenceValue(EssenceType.LIGHTNING, 2.5f));
+        registerIfBound(ModItems.FULGURITE_GRAVEL_GLASS_ITEM,
+                new EssenceValue(EssenceType.LIGHTNING, 2.0f));
+        registerIfBound(ModItems.GALVANIC_FEATHER_GRASS_ITEM,
+                new EssenceValue(EssenceType.LIGHTNING, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.SPARK_THISTLE_ITEM,
+                new EssenceValue(EssenceType.LIGHTNING, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.LODESTONE_LICHEN_MAT_ITEM,
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f),
+                new EssenceValue(EssenceType.LIGHTNING, 1.0f));
+
+        // Biome 40 (4.40 Blighted Orchard): Pure Blight + Overgrowth Materia
+        registerIfBound(ModItems.BLIGHTED_BARK_FLAKES,
+                new EssenceValue(EssenceType.BLIGHT, 1.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.5f));
+        registerIfBound(ModItems.BLIGHT_FUNGAL_CAP,
+                new EssenceValue(EssenceType.BLIGHT, 1.5f),
+                new EssenceValue(EssenceType.SPORE, 0.5f));
+        registerIfBound(ModItems.BLIGHTED_BARK_MULCH_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.BLIGHT_FUNGAL_CAP_BLOCK_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 3.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.BLIGHT_BLOSSOM_BELL_ITEM,
+                new EssenceValue(EssenceType.BLIGHT, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.BARROW_HEATH_TURF_ITEM,
+                new EssenceValue(EssenceType.BARROW, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerIfBound(ModItems.CAIRN_BELL_HEATHER_ITEM,
+                new EssenceValue(EssenceType.BARROW, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.SEPULCHER_LYCH_BELL_ITEM,
+                new EssenceValue(EssenceType.BARROW, 5.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.5f));
+        registerIfBound(ModItems.BARROW_TREAD_BOOTS,
+                new EssenceValue(EssenceType.BARROW, 6.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f));
+        registerIfBound(ModItems.SEPULCHER_WARD_AMPOULE,
+                new EssenceValue(EssenceType.BARROW, 4.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 3.0f));
+        registerIfBound(ModItems.NULL_CLOVER_TURF_ITEM,
+                new EssenceValue(EssenceType.NULL_U, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerIfBound(ModItems.RIFT_PLUME_GRASS_ITEM,
+                new EssenceValue(EssenceType.NULL_U, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.PHASE_SNAP_BELLFLOWER_ITEM,
+                new EssenceValue(EssenceType.NULL_U, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.HORIZON_PHASE_WAYSTONE_ITEM,
+                new EssenceValue(EssenceType.NULL_U, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f));
+        registerIfBound(ModItems.RIFT_SHEPHERDS_CROOK,
+                new EssenceValue(EssenceType.NULL_U, 6.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f));
+        registerIfBound(ModItems.POCKET_GLADE_POD,
+                new EssenceValue(EssenceType.NULL_U, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.5f));
+        registerIfBound(ModItems.VOID_VERGE_AMPOULE,
+                new EssenceValue(EssenceType.NULL_U, 4.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 3.0f));
+        registerIfBound(ModItems.RED_VOID_SHADE_SPAWN_EGG,
+                new EssenceValue(EssenceType.NULL_U, 6.0f),
+                new EssenceValue(EssenceType.BLOOD, 4.0f));
+        registerIfBound(ModItems.GILDED_VITAE_TURF_ITEM,
+                new EssenceValue(EssenceType.VITAE, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.OVERGROWN_AUREATE_CALCITE_ITEM,
+                new EssenceValue(EssenceType.VITAE, 2.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.OVERGROWN_AUREATE_CALCITE_SLAB_ITEM,
+                new EssenceValue(EssenceType.VITAE, 1.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.75f));
+        registerIfBound(ModItems.GOLDEN_POLLEN_GRASS_ITEM,
+                new EssenceValue(EssenceType.VITAE, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.SUN_CHALICE_LILY_ITEM,
+                new EssenceValue(EssenceType.VITAE, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerIfBound(ModItems.VITAE_CORE_ITEM,
+                new EssenceValue(EssenceType.VITAE, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f));
+        registerIfBound(ModItems.GOLDEN_POLLEN_AMPOULE,
+                new EssenceValue(EssenceType.VITAE, 3.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerIfBound(ModItems.SUN_FONT_THURIBLE,
+                new EssenceValue(EssenceType.VITAE, 6.0f),
+                new EssenceValue(EssenceType.RADIANT, 3.0f));
+        registerIfBound(ModItems.SOLAR_POLLEN_AMPOULE,
+                new EssenceValue(EssenceType.VITAE, 5.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 3.0f));
+        registerIfBound(ModItems.HELIO_PRISM_SENTINEL_SPAWN_EGG,
+                new EssenceValue(EssenceType.VITAE, 5.0f),
+                new EssenceValue(EssenceType.RADIANT, 5.0f));
+        registerIfBound(ModItems.SUN_ROOT_WARDEN_SPAWN_EGG,
+                new EssenceValue(EssenceType.VITAE, 5.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 5.0f));
+
+        // Biome 44: 4.44 Storm-Swept Plains (Storm + Overgrowth Materia)
+        registerByIdIfPresent("storm_capacitor",
+                new EssenceValue(EssenceType.STORM, 8.0f),
+                new EssenceValue(EssenceType.LIGHTNING, 4.0f));
+        registerByIdIfPresent("wind_runner_feather",
+                new EssenceValue(EssenceType.STORM, 8.0f),
+                new EssenceValue(EssenceType.AURA, 4.0f));
+        registerByIdIfPresent("charged_copper_scute",
+                new EssenceValue(EssenceType.STORM, 3.0f),
+                new EssenceValue(EssenceType.LIGHTNING, 2.0f));
+        registerByIdIfPresent("zephyr_feather",
+                new EssenceValue(EssenceType.STORM, 3.0f),
+                new EssenceValue(EssenceType.AURA, 2.0f));
+        registerByIdIfPresent("storm_charged_dragonfly_spawn_egg",
+                new EssenceValue(EssenceType.STORM, 5.0f),
+                new EssenceValue(EssenceType.LIGHTNING, 3.0f));
+        registerByIdIfPresent("aurora_winged_zephyr_spawn_egg",
+                new EssenceValue(EssenceType.STORM, 5.0f),
+                new EssenceValue(EssenceType.AURA, 4.0f));
+
+        // Biome 45: 4.45 Spore Orchard (Spore + Overgrowth Materia)
+        registerByIdIfPresent("fungal_mud_peat",
+                new EssenceValue(EssenceType.SPORE, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerByIdIfPresent("dense_peat_fiber",
+                new EssenceValue(EssenceType.OVERGROWTH, 3.0f),
+                new EssenceValue(EssenceType.SPORE, 2.0f));
+        registerByIdIfPresent("fungal_mud_sow_spawn_egg",
+                new EssenceValue(EssenceType.SPORE, 5.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f));
+        registerByIdIfPresent("peat_compost_beast_spawn_egg",
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f),
+                new EssenceValue(EssenceType.SPORE, 5.0f));
+
+        // Biome 46: 4.46 Shimmering Glade (Mirage + Overgrowth Materia, plus Mirage + Earth Materia on Mossy Bark-Chameleon)
+        registerByIdIfPresent("sun_dew_prism_lily",
+                new EssenceValue(EssenceType.MIRAGE, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerByIdIfPresent("mirage_sun_catcher",
+                new EssenceValue(EssenceType.MIRAGE, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 4.0f));
+        registerByIdIfPresent("moss_grown_relic",
+                new EssenceValue(EssenceType.MIRAGE, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+        registerByIdIfPresent("soft_moss_feather",
+                new EssenceValue(EssenceType.OVERGROWTH, 3.0f),
+                new EssenceValue(EssenceType.MIRAGE, 1.5f));
+        registerByIdIfPresent("bark_chameleon_scale",
+                new EssenceValue(EssenceType.MIRAGE, 3.5f),
+                new EssenceValue(EssenceType.EARTH, 3.5f));
+        registerByIdIfPresent("sylvan_boar_hide",
+                new EssenceValue(EssenceType.OVERGROWTH, 3.5f));
+        registerByIdIfPresent("mossy_log_owl_spawn_egg",
+                new EssenceValue(EssenceType.OVERGROWTH, 5.0f),
+                new EssenceValue(EssenceType.MIRAGE, 3.0f));
+        registerByIdIfPresent("mossy_bark_chameleon_spawn_egg",
+                new EssenceValue(EssenceType.MIRAGE, 5.0f),
+                new EssenceValue(EssenceType.EARTH, 5.0f));
+        registerByIdIfPresent("sylvan_bark_boar_spawn_egg",
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+
+        // Biome 47: 4.47 Amber Glade (Oasis + Overgrowth Materia)
+        registerByIdIfPresent("amber_tear_orchid",
+                new EssenceValue(EssenceType.OASIS, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerByIdIfPresent("amber_sap_condenser",
+                new EssenceValue(EssenceType.OASIS, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+        registerByIdIfPresent("amber_tear_charm",
+                new EssenceValue(EssenceType.OASIS, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+        registerByIdIfPresent("sylvan_thorn_fur",
+                new EssenceValue(EssenceType.OVERGROWTH, 3.5f),
+                new EssenceValue(EssenceType.OASIS, 1.5f));
+        registerByIdIfPresent("lichen_coated_claw",
+                new EssenceValue(EssenceType.OVERGROWTH, 3.5f),
+                new EssenceValue(EssenceType.EARTH, 2.0f));
+        registerByIdIfPresent("sylvan_bramble_fox_spawn_egg",
+                new EssenceValue(EssenceType.OVERGROWTH, 5.0f),
+                new EssenceValue(EssenceType.OASIS, 3.0f));
+        registerByIdIfPresent("lichen_back_badger_spawn_egg",
+                new EssenceValue(EssenceType.OVERGROWTH, 5.5f),
+                new EssenceValue(EssenceType.EARTH, 2.5f));
+
+        // Biome 48: 4.48 Dust-Silt Heath (Dust + Overgrowth Materia, plus Mirage + Dust on Silica Scarab)
+        registerByIdIfPresent("dust_woven_talisman",
+                new EssenceValue(EssenceType.DUST, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 5.0f));
+        registerByIdIfPresent("fused_silica_plate",
+                new EssenceValue(EssenceType.MIRAGE, 3.5f),
+                new EssenceValue(EssenceType.DUST, 2.5f));
+        registerByIdIfPresent("silica_scarab_spawn_egg",
+                new EssenceValue(EssenceType.MIRAGE, 4.5f),
+                new EssenceValue(EssenceType.DUST, 3.5f));
+
+        // Biome 49: 4.49 Crimson Orchard (Blood + Overgrowth Materia, plus Blood + Abyss on Nighthaunt Feline)
+        registerByIdIfPresent("sinew_blade_turf",
+                new EssenceValue(EssenceType.BLOOD, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerByIdIfPresent("sinew_blade_turf_slab",
+                new EssenceValue(EssenceType.BLOOD, 0.75f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.5f));
+        registerByIdIfPresent("sanguine_sap_press",
+                new EssenceValue(EssenceType.BLOOD, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+        registerByIdIfPresent("sanguine_heart_root_talisman",
+                new EssenceValue(EssenceType.BLOOD, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+        registerByIdIfPresent("nighthaunt_fur",
+                new EssenceValue(EssenceType.BLOOD, 3.5f),
+                new EssenceValue(EssenceType.ABYSS, 3.0f));
+        registerByIdIfPresent("ironwood_heart_core",
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f),
+                new EssenceValue(EssenceType.BLOOD, 5.0f));
+        registerByIdIfPresent("nighthaunt_feline_spawn_egg",
+                new EssenceValue(EssenceType.BLOOD, 5.0f),
+                new EssenceValue(EssenceType.ABYSS, 4.0f));
+        registerByIdIfPresent("moss_core_ironroot_golem_spawn_egg",
+                new EssenceValue(EssenceType.OVERGROWTH, 7.0f),
+                new EssenceValue(EssenceType.BLOOD, 6.0f));
+
+        // Biome 50: 4.50 Astral Grove (Astral + Overgrowth Materia, plus Astral + Mirage on Astral Mirage Stalker)
+        registerByIdIfPresent("astral_wood_log",
+                new EssenceValue(EssenceType.ASTRAL, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerByIdIfPresent("stripped_astral_wood_log",
+                new EssenceValue(EssenceType.ASTRAL, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerByIdIfPresent("astral_wood_planks",
+                new EssenceValue(EssenceType.ASTRAL, 0.75f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.5f));
+        registerByIdIfPresent("astral_wood_leaves",
+                new EssenceValue(EssenceType.ASTRAL, 1.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerByIdIfPresent("astral_wood_sapling",
+                new EssenceValue(EssenceType.ASTRAL, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerByIdIfPresent("constellation_wood_log",
+                new EssenceValue(EssenceType.ASTRAL, 2.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 2.0f));
+        registerByIdIfPresent("stripped_constellation_wood_log",
+                new EssenceValue(EssenceType.ASTRAL, 3.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerByIdIfPresent("constellation_wood_planks",
+                new EssenceValue(EssenceType.ASTRAL, 0.75f),
+                new EssenceValue(EssenceType.OVERGROWTH, 0.5f));
+        registerByIdIfPresent("constellation_wood_leaves",
+                new EssenceValue(EssenceType.ASTRAL, 1.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.0f));
+        registerByIdIfPresent("constellation_wood_sapling",
+                new EssenceValue(EssenceType.ASTRAL, 1.5f),
+                new EssenceValue(EssenceType.OVERGROWTH, 1.5f));
+        registerByIdIfPresent("liquid_starlight_bucket",
+                new EssenceValue(EssenceType.ASTRAL, 12.0f),
+                new EssenceValue(EssenceType.RADIANT, 3.0f));
+        registerByIdIfPresent("star_moss_astrolabe_charm",
+                new EssenceValue(EssenceType.ASTRAL, 8.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+        registerByIdIfPresent("star_dew_condenser",
+                new EssenceValue(EssenceType.ASTRAL, 9.0f),
+                new EssenceValue(EssenceType.OVERGROWTH, 6.0f));
+        registerByIdIfPresent("mirage_dust",
+                new EssenceValue(EssenceType.MIRAGE, 4.0f),
+                new EssenceValue(EssenceType.ASTRAL, 3.0f));
+        registerByIdIfPresent("stardust_whiskers",
+                new EssenceValue(EssenceType.ASTRAL, 5.5f),
+                new EssenceValue(EssenceType.MIRAGE, 4.5f));
+        registerByIdIfPresent("astral_mirage_stalker_spawn_egg",
+                new EssenceValue(EssenceType.ASTRAL, 6.0f),
+                new EssenceValue(EssenceType.MIRAGE, 5.0f));
     }
 }

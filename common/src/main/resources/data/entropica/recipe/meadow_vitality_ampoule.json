@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule_base",
+    "entropica:vitae_nectar",
+    "entropica:vitae_moss",
+    "entropica:vitae_petal"
+  ],
+  "result": {
+    "id": "entropica:meadow_vitality_ampoule",
+    "count": 2
+  }
+}

@@ -105,12 +105,6 @@
         "weight": 10,
         "minCount": 1,
         "maxCount": 3
-      },
-      {
-        "type": "entropica:grot",
-        "weight": 10,
-        "minCount": 2,
-        "maxCount": 4
       }
     ],
     "misc": [],
@@ -162,6 +156,12 @@
         "weight": 5,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "entropica:grot",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "underground_water_creature": [

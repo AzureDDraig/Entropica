@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DT",
+    "TD"
+  ],
+  "key": {
+    "D": "minecraft:deepslate",
+    "T": "entropica:abyssal_tendril"
+  },
+  "result": {
+    "id": "entropica:deep_sea_slate",
+    "count": 4
+  }
+}

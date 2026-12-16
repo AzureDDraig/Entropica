@@ -54,6 +54,12 @@ public class ShadowedEclipseMossBlock extends Block {
             return false;
         }
         BlockState belowState = level.getBlockState(belowPos);
+        if (belowState.isAir()
+                || !belowState.getFluidState().isEmpty()
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isLeavesBlock(belowState)
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isIceOrSnowLayer(belowState)) {
+            return false;
+        }
         return belowState.isFaceSturdy(level, belowPos, Direction.UP)
                 || belowState.isCollisionShapeFullBlock(level, belowPos);
     }

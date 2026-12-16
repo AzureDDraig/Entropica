@@ -374,6 +374,8 @@ public class ModItems {
     // --- Gravity Manipulation Gear & Items ---
     public static final RegistrySupplier<Item> GRAVITON_SOLES = ITEMS.registerItem("graviton_soles", properties -> new ddraig.net.entropica.item.GravitonSolesItem(properties));
     public static final RegistrySupplier<Item> INERTIAL_ANCHOR_AMULET = ITEMS.registerItem("inertial_anchor_amulet", properties -> new ddraig.net.entropica.item.InertialAnchorAmuletItem(properties));
+    public static final RegistrySupplier<Item> ARCANITE_RING_BAND = ITEMS.registerItem("arcanite_ring_band", properties -> new EntropicaComponentItem(properties.stacksTo(16), "tooltip.entropica.arcanite_ring_band"));
+    public static final RegistrySupplier<Item> SPACE_RING = ITEMS.registerItem("space_ring", properties -> new ddraig.net.entropica.item.SpaceRingItem(properties));
     public static final RegistrySupplier<Item> GRAVITON_WAND = ITEMS.registerItem("graviton_wand", properties -> new ddraig.net.entropica.item.GravitonWandItem(properties));
     public static final RegistrySupplier<Item> SINGULARITY_GRENADE = ITEMS.registerItem("singularity_grenade", properties -> new ddraig.net.entropica.item.SingularityGrenadeItem(properties));
     public static final RegistrySupplier<Item> FIRMAMENT_WEAVER = ITEMS.registerItem("firmament_weaver", properties -> new ddraig.net.entropica.item.FirmamentWeaverItem(properties));
@@ -953,6 +955,7 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
             SMALL_AMPOULE, MEDIUM_AMPOULE, LARGE_AMPOULE, ESSENCE_HARVESTING_BLADE, SOULBOUND_BLADE,
             OBLIVION_BLADE, TIDAL_TRIDENT, VOID_SWORD, BASALT_PICKAXE, WHISPERWOOD_WAND, SHIMMERING_FOCUS,
             ARCANITE_INGOT, VISCANITE_INGOT, RESONITE_INGOT, EIDOLITE_INGOT, CHARGED_ARCANITE_INGOT, CHARGED_VISCANITE_INGOT, CHARGED_RESONITE_INGOT, CHARGED_EIDOLITE_INGOT,
+            ARCANITE_RING_BAND, SPACE_RING,
             CAPUTITE_INGOT, CHARGED_CAPUTITE_INGOT, SANGUINITE_INGOT, CHARGED_SANGUINITE_INGOT, MERCURITE_INGOT, CHARGED_MERCURITE_INGOT, EUCLIDITE_INGOT, CHARGED_EUCLIDITE_INGOT, ATHANORITE_INGOT, CHARGED_ATHANORITE_INGOT,
             ARCANITE_NUGGET, VISCANITE_NUGGET, RESONITE_NUGGET, EIDOLITE_NUGGET, CHARGED_ARCANITE_NUGGET, CHARGED_VISCANITE_NUGGET, CHARGED_RESONITE_NUGGET, CHARGED_EIDOLITE_NUGGET,
             ARCANITE_WIRE, VISCANITE_WIRE, RESONITE_WIRE, EIDOLITE_WIRE, COATED_ARCANITE_WIRE, COATED_VISCANITE_WIRE, COATED_RESONITE_WIRE, COATED_EIDOLITE_WIRE, ARCANITE_SPOOL, VISCANITE_SPOOL, RESONITE_SPOOL, EIDOLITE_SPOOL,
@@ -2128,6 +2131,8 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
     // ==========================================
     public static final RegistrySupplier<BlockItem> AUREATE_CALCITE_ITEM = ITEMS.registerItem("aureate_calcite",
             properties -> new BlockItem(ModBlocks.AUREATE_CALCITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AUREATE_CALCITE_SLAB_ITEM = ITEMS.registerItem("aureate_calcite_slab",
+            properties -> new BlockItem(ModBlocks.AUREATE_CALCITE_SLAB.get(), properties.useBlockDescriptionPrefix()));
     public static final RegistrySupplier<BlockItem> GOLD_VEINED_AEGIS_CRYSTAL_ITEM = ITEMS.registerItem("gold_veined_aegis_crystal",
             properties -> new BlockItem(ModBlocks.GOLD_VEINED_AEGIS_CRYSTAL.get(), properties.useBlockDescriptionPrefix()));
     public static final RegistrySupplier<BlockItem> GOLD_VEINED_AEGIS_CLUSTER_ITEM = ITEMS.registerItem("gold_veined_aegis_cluster",
@@ -2704,6 +2709,385 @@ public static final RegistrySupplier<Item> PYROCYST_VESICLE = ITEMS.registerItem
             properties -> new BlockItem(ModBlocks.ZEPHYR_RIBBON_VINE.get(), properties.useBlockDescriptionPrefix()));
     public static final RegistrySupplier<Item> ZEPHYR_GALE_DISC = ITEMS.registerItem("zephyr_gale_disc",
             ddraig.net.entropica.item.biome35.ZephyrGaleDiscItem::new);
+
+    // ==========================================
+    // BIOME 36: 3.36 COLD ABYSSAL CHASM BLOCKS, FLORA & DIVING GEAR (PURE ABYSS + TAIGA)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ABYSSAL_CHASM_MOSS_ITEM = ITEMS.registerItem("abyssal_chasm_moss",
+            properties -> new BlockItem(ModBlocks.ABYSSAL_CHASM_MOSS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_SEA_SLATE_ITEM = ITEMS.registerItem("deep_sea_slate",
+            properties -> new BlockItem(ModBlocks.DEEP_SEA_SLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_LICHEN_ITEM = ITEMS.registerItem("abyssal_lichen",
+            properties -> new BlockItem(ModBlocks.ABYSSAL_LICHEN.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> HADAL_BELL_ANEMONE_ITEM = ITEMS.registerItem("hadal_bell_anemone",
+            properties -> new BlockItem(ModBlocks.HADAL_BELL_ANEMONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSS_RIME_TENDRIL_ITEM = ITEMS.registerItem("abyss_rime_tendril",
+            properties -> new BlockItem(ModBlocks.ABYSS_RIME_TENDRIL.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> ABYSSAL_BALLAST_BOOTS = ITEMS.registerItem("abyssal_ballast_boots",
+            ddraig.net.entropica.item.biome36.AbyssalBallastBootsItem::new);
+    public static final RegistrySupplier<Item> HADAL_DEPTH_CHARGE = ITEMS.registerItem("hadal_depth_charge",
+            ddraig.net.entropica.item.biome36.HadalDepthChargeItem::new);
+    public static final RegistrySupplier<Item> ABYSSAL_DRAUGHT_AMPOULE = ITEMS.registerItem("abyssal_draught_ampoule",
+            ddraig.net.entropica.item.biome36.AbyssalDraughtAmpouleItem::new);
+
+    // ==========================================
+    // BIOME 37: 4.37 MOSSY MEADOW BLOCKS, FLORA & AMPOULE (PURE OVERGROWTH + VITAE, 0 BOOTS, 0 PUFF-POD)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> VITAE_MOSS_ITEM = ITEMS.registerItem("vitae_moss",
+            properties -> new BlockItem(ModBlocks.VITAE_MOSS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VITAE_MOSS_SLAB_ITEM = ITEMS.registerItem("vitae_moss_slab",
+            properties -> new BlockItem(ModBlocks.VITAE_MOSS_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_STONE_ITEM = ITEMS.registerItem("overgrown_stone",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_STONE_SLAB_ITEM = ITEMS.registerItem("overgrown_stone_slab",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_STONE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_CALCITE_ITEM = ITEMS.registerItem("overgrown_calcite",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_CALCITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_CALCITE_SLAB_ITEM = ITEMS.registerItem("overgrown_calcite_slab",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_CALCITE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_DIORITE_ITEM = ITEMS.registerItem("overgrown_diorite",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_DIORITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_DIORITE_SLAB_ITEM = ITEMS.registerItem("overgrown_diorite_slab",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_DIORITE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_GRANITE_ITEM = ITEMS.registerItem("overgrown_granite",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_GRANITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_GRANITE_SLAB_ITEM = ITEMS.registerItem("overgrown_granite_slab",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_GRANITE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_DEEPSLATE_ITEM = ITEMS.registerItem("overgrown_deepslate",
+            properties -> new ddraig.net.entropica.item.biome37.OvergrownDeepslateBlockItem(ModBlocks.OVERGROWN_DEEPSLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_DEEPSLATE_SLAB_ITEM = ITEMS.registerItem("overgrown_deepslate_slab",
+            properties -> new ddraig.net.entropica.item.biome37.OvergrownDeepslateBlockItem(ModBlocks.OVERGROWN_DEEPSLATE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+
+    // Scraper Tool + 10 Deep Moss Scraps + 10 Deep Moss Blocks
+    public static final RegistrySupplier<Item> SCRAPER = ITEMS.registerItem("scraper",
+            properties -> new ddraig.net.entropica.item.biome37.ScraperItem(properties.durability(256)));
+
+    public static final RegistrySupplier<Item> DEEP_MOSS_TEAL_SCRAP = ITEMS.registerItem("deep_moss_teal_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.TEAL, properties));
+    public static final RegistrySupplier<Item> DEEP_MOSS_YELLOW_SCRAP = ITEMS.registerItem("deep_moss_yellow_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.YELLOW, properties));
+    public static final RegistrySupplier<Item> DEEP_MOSS_RED_SCRAP = ITEMS.registerItem("deep_moss_red_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.RED, properties));
+    public static final RegistrySupplier<Item> DEEP_MOSS_BLUE_SCRAP = ITEMS.registerItem("deep_moss_blue_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.BLUE, properties));
+    public static final RegistrySupplier<Item> DEEP_MOSS_PURPLE_SCRAP = ITEMS.registerItem("deep_moss_purple_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.PURPLE, properties));
+    public static final RegistrySupplier<Item> GLOWING_DEEP_MOSS_ORANGE_SCRAP = ITEMS.registerItem("glowing_deep_moss_orange_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.GLOWING_ORANGE, properties));
+    public static final RegistrySupplier<Item> GLOWING_DEEP_MOSS_LIME_SCRAP = ITEMS.registerItem("glowing_deep_moss_lime_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.GLOWING_LIME, properties));
+    public static final RegistrySupplier<Item> GLOWING_DEEP_MOSS_BLUE_SCRAP = ITEMS.registerItem("glowing_deep_moss_blue_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.GLOWING_BLUE, properties));
+    public static final RegistrySupplier<Item> GLOWING_DEEP_MOSS_NEON_SCRAP = ITEMS.registerItem("glowing_deep_moss_neon_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.GLOWING_NEON, properties));
+    public static final RegistrySupplier<Item> GLOWING_DEEP_MOSS_ARGON_SCRAP = ITEMS.registerItem("glowing_deep_moss_argon_scrap",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossScrapItem(ddraig.net.entropica.block.biome37.DeepMossType.GLOWING_ARGON, properties));
+
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_TEAL_BLOCK_ITEM = ITEMS.registerItem("deep_moss_teal_block",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_TEAL_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_YELLOW_BLOCK_ITEM = ITEMS.registerItem("deep_moss_yellow_block",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_YELLOW_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_RED_BLOCK_ITEM = ITEMS.registerItem("deep_moss_red_block",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_RED_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_BLUE_BLOCK_ITEM = ITEMS.registerItem("deep_moss_blue_block",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_BLUE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_PURPLE_BLOCK_ITEM = ITEMS.registerItem("deep_moss_purple_block",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_PURPLE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GLOWING_DEEP_MOSS_ORANGE_BLOCK_ITEM = ITEMS.registerItem("glowing_deep_moss_orange_block",
+            properties -> new BlockItem(ModBlocks.GLOWING_DEEP_MOSS_ORANGE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GLOWING_DEEP_MOSS_LIME_BLOCK_ITEM = ITEMS.registerItem("glowing_deep_moss_lime_block",
+            properties -> new BlockItem(ModBlocks.GLOWING_DEEP_MOSS_LIME_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GLOWING_DEEP_MOSS_BLUE_BLOCK_ITEM = ITEMS.registerItem("glowing_deep_moss_blue_block",
+            properties -> new BlockItem(ModBlocks.GLOWING_DEEP_MOSS_BLUE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GLOWING_DEEP_MOSS_NEON_BLOCK_ITEM = ITEMS.registerItem("glowing_deep_moss_neon_block",
+            properties -> new BlockItem(ModBlocks.GLOWING_DEEP_MOSS_NEON_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GLOWING_DEEP_MOSS_ARGON_BLOCK_ITEM = ITEMS.registerItem("glowing_deep_moss_argon_block",
+            properties -> new BlockItem(ModBlocks.GLOWING_DEEP_MOSS_ARGON_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_MUSHROOM_STEM_ITEM = ITEMS.registerItem("deep_moss_mushroom_stem",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_MUSHROOM_STEM.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_MUSHROOM_HYPHAE_ITEM = ITEMS.registerItem("deep_moss_mushroom_hyphae",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_MUSHROOM_HYPHAE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_MUSHROOM_PORE_BLOCK_ITEM = ITEMS.registerItem("deep_moss_mushroom_pore_block",
+            properties -> new BlockItem(ModBlocks.DEEP_MOSS_MUSHROOM_PORE_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_MUSHROOM_CAP_BLOCK_ITEM = ITEMS.registerItem("deep_moss_mushroom_cap_block",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossMushroomBlockItem(
+                    ModBlocks.DEEP_MOSS_MUSHROOM_CAP_BLOCK.get(), "block.entropica.deep_moss_mushroom_cap_block.named", properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_MUSHROOM_GILL_BLOCK_ITEM = ITEMS.registerItem("deep_moss_mushroom_gill_block",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossMushroomBlockItem(
+                    ModBlocks.DEEP_MOSS_MUSHROOM_GILL_BLOCK.get(), "block.entropica.deep_moss_mushroom_gill_block.named", properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> DEEP_MOSS_MUSHROOM_ITEM = ITEMS.registerItem("deep_moss_mushroom",
+            properties -> new ddraig.net.entropica.item.biome37.DeepMossMushroomBlockItem(
+                    ModBlocks.DEEP_MOSS_MUSHROOM.get(), "block.entropica.deep_moss_mushroom.named", properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SUN_DEW_CLOVER_ITEM = ITEMS.registerItem("sun_dew_clover",
+            properties -> new BlockItem(ModBlocks.SUN_DEW_CLOVER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MEADOW_BUTTER_BELL_ITEM = ITEMS.registerItem("meadow_butter_bell",
+            properties -> new BlockItem(ModBlocks.MEADOW_BUTTER_BELL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MOSS_CURTAIN_VINE_ITEM = ITEMS.registerItem("moss_curtain_vine",
+            properties -> new BlockItem(ModBlocks.MOSS_CURTAIN_VINE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MEADOW_VITALITY_AMPOULE = ITEMS.registerItem("meadow_vitality_ampoule",
+            ddraig.net.entropica.item.biome37.MeadowVitalityAmpouleItem::new);
+
+    // ==========================================
+    // BIOME 38: 4.38 WHISPERING GROVE BLOCKS, FUTURE-REUSE LAGOON BLOCKS, FLORA, 3D CHIME & AMPOULE
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> WHISPERING_MOSS_ITEM = ITEMS.registerItem("whispering_moss",
+            properties -> new BlockItem(ModBlocks.WHISPERING_MOSS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ABYSSAL_ROOT_STONE_ITEM = ITEMS.registerItem("abyssal_root_stone",
+            properties -> new BlockItem(ModBlocks.ABYSSAL_ROOT_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_TURF_MOSS_ITEM = ITEMS.registerItem("lagoon_turf_moss",
+            properties -> new BlockItem(ModBlocks.LAGOON_TURF_MOSS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_OVERGROWN_STONE_ITEM = ITEMS.registerItem("lagoon_overgrown_stone",
+            properties -> new BlockItem(ModBlocks.LAGOON_OVERGROWN_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LAGOON_OVERGROWN_STONE_SLAB_ITEM = ITEMS.registerItem("lagoon_overgrown_stone_slab",
+            properties -> new BlockItem(ModBlocks.LAGOON_OVERGROWN_STONE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> WHISPER_REED_ITEM = ITEMS.registerItem("whisper_reed",
+            properties -> new BlockItem(ModBlocks.WHISPER_REED.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> HUSH_BELL_LILY_ITEM = ITEMS.registerItem("hush_bell_lily",
+            properties -> new BlockItem(ModBlocks.HUSH_BELL_LILY.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CANOPY_WHISPER_TENDRIL_ITEM = ITEMS.registerItem("canopy_whisper_tendril",
+            properties -> new BlockItem(ModBlocks.CANOPY_WHISPER_TENDRIL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ECHOING_HUSH_CHIME_ITEM = ITEMS.registerItem("echoing_hush_chime",
+            properties -> new BlockItem(ModBlocks.ECHOING_HUSH_CHIME.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> WHISPERING_HUSH_AMPOULE = ITEMS.registerItem("whispering_hush_ampoule",
+            ddraig.net.entropica.item.biome38.WhisperingHushAmpouleItem::new);
+
+    // ==========================================
+    // BIOME 39: 4.39 STATIC STEPPE BLOCKS & FLORA (0 AMPOULE, 0 TUNING-ROD — REUSES GROUNDING COIL)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> STEPPE_TURF_STONE_ITEM = ITEMS.registerItem("steppe_turf_stone",
+            properties -> new BlockItem(ModBlocks.STEPPE_TURF_STONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MAGNETIC_IRON_SAND_ITEM = ITEMS.registerItem("magnetic_iron_sand",
+            properties -> new BlockItem(ModBlocks.MAGNETIC_IRON_SAND.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SHATTERED_FULGURITE_ITEM = ITEMS.registerItem("shattered_fulgurite",
+            properties -> new BlockItem(ModBlocks.SHATTERED_FULGURITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> FULGURITE_GRAVEL_GLASS_ITEM = ITEMS.registerItem("fulgurite_gravel_glass",
+            properties -> new BlockItem(ModBlocks.FULGURITE_GRAVEL_GLASS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GALVANIC_FEATHER_GRASS_ITEM = ITEMS.registerItem("galvanic_feather_grass",
+            properties -> new BlockItem(ModBlocks.GALVANIC_FEATHER_GRASS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SPARK_THISTLE_ITEM = ITEMS.registerItem("spark_thistle",
+            properties -> new BlockItem(ModBlocks.SPARK_THISTLE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> LODESTONE_LICHEN_MAT_ITEM = ITEMS.registerItem("lodestone_lichen_mat",
+            properties -> new BlockItem(ModBlocks.LODESTONE_LICHEN_MAT.get(), properties.useBlockDescriptionPrefix()));
+
+    // ==========================================
+    // BIOME 40: 4.40 BLIGHTED ORCHARD BLOCKS, FLORA & SPAWN EGGS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> BLIGHTED_BARK_MULCH_ITEM = ITEMS.registerItem("blighted_bark_mulch",
+            properties -> new BlockItem(ModBlocks.BLIGHTED_BARK_MULCH.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_FUNGAL_CAP_BLOCK_ITEM = ITEMS.registerItem("blight_fungal_cap_block",
+            properties -> new BlockItem(ModBlocks.BLIGHT_FUNGAL_CAP_BLOCK.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> BLIGHT_BLOSSOM_BELL_ITEM = ITEMS.registerItem("blight_blossom_bell",
+            properties -> new BlockItem(ModBlocks.BLIGHT_BLOSSOM_BELL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BLIGHTED_GROUNDSKEEPER_SPAWN_EGG = ITEMS.registerItem("blighted_groundskeeper_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.BLIGHTED_GROUNDSKEEPER, properties));
+    public static final RegistrySupplier<Item> ROTTING_OVIS_SPAWN_EGG = ITEMS.registerItem("rotting_ovis_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.ROTTING_OVIS, properties));
+
+    // ==========================================
+    // BIOME 41: 4.41 BARROW HEATH BLOCKS, FLORA, BOOTS, MIRE-WARD SISTER AMPOULE & 3D LYCH-BELL
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> BARROW_HEATH_TURF_ITEM = ITEMS.registerItem("barrow_heath_turf",
+            properties -> new BlockItem(ModBlocks.BARROW_HEATH_TURF.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CAIRN_BELL_HEATHER_ITEM = ITEMS.registerItem("cairn_bell_heather",
+            properties -> new BlockItem(ModBlocks.CAIRN_BELL_HEATHER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SEPULCHER_LYCH_BELL_ITEM = ITEMS.registerItem("sepulcher_lych_bell",
+            properties -> new BlockItem(ModBlocks.SEPULCHER_LYCH_BELL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> BARROW_TREAD_BOOTS = ITEMS.registerItem("barrow_tread_boots",
+            ddraig.net.entropica.item.biome41.BarrowTreadBootsItem::new);
+    public static final RegistrySupplier<Item> SEPULCHER_WARD_AMPOULE = ITEMS.registerItem("sepulcher_ward_ampoule",
+            ddraig.net.entropica.item.biome41.SepulcherWardAmpouleItem::new);
+
+    // ==========================================
+    // BIOME 42: 4.42 VOID-TOUCHED GRASSLANDS TURF, FLORA, CROOK (90s BLINK), POD, AMPOULE & 3D WAYSTONE
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> NULL_CLOVER_TURF_ITEM = ITEMS.registerItem("null_clover_turf",
+            properties -> new BlockItem(ModBlocks.NULL_CLOVER_TURF.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> RIFT_PLUME_GRASS_ITEM = ITEMS.registerItem("rift_plume_grass",
+            properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.RIFT_PLUME_GRASS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> PHASE_SNAP_BELLFLOWER_ITEM = ITEMS.registerItem("phase_snap_bellflower",
+            properties -> new BlockItem(ModBlocks.PHASE_SNAP_BELLFLOWER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> HORIZON_PHASE_WAYSTONE_ITEM = ITEMS.registerItem("horizon_phase_waystone",
+            properties -> new BlockItem(ModBlocks.HORIZON_PHASE_WAYSTONE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> RIFT_SHEPHERDS_CROOK = ITEMS.registerItem("rift_shepherds_crook",
+            ddraig.net.entropica.item.biome42.RiftShepherdsCrookItem::new);
+    public static final RegistrySupplier<Item> POCKET_GLADE_POD = ITEMS.registerItem("pocket_glade_pod",
+            ddraig.net.entropica.item.biome42.PocketGladePodItem::new);
+    public static final RegistrySupplier<Item> VOID_VERGE_AMPOULE = ITEMS.registerItem("void_verge_ampoule",
+            ddraig.net.entropica.item.biome42.VoidVergeAmpouleItem::new);
+    public static final RegistrySupplier<Item> RED_VOID_SHADE_SPAWN_EGG = ITEMS.registerItem("red_void_shade_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.RED_VOID_SHADE, properties));
+
+    // ==========================================
+    // BIOME 43: 4.43 RADIANT FIELDS GILDED TURF, 3D FLORA, SMALL/MEDIUM POLLEN AMPOULES, MATERIA THURIBLE, 3D VITAE CORE & SPAWN EGGS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> GILDED_VITAE_TURF_ITEM = ITEMS.registerItem("gilded_vitae_turf",
+            properties -> new BlockItem(ModBlocks.GILDED_VITAE_TURF.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<BlockItem> OVERGROWN_AUREATE_CALCITE_ITEM = ITEMS.registerItem("overgrown_aureate_calcite",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_AUREATE_CALCITE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> OVERGROWN_AUREATE_CALCITE_SLAB_ITEM = ITEMS.registerItem("overgrown_aureate_calcite_slab",
+            properties -> new BlockItem(ModBlocks.OVERGROWN_AUREATE_CALCITE_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> GOLDEN_POLLEN_GRASS_ITEM = ITEMS.registerItem("golden_pollen_grass",
+            properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.GOLDEN_POLLEN_GRASS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SUN_CHALICE_LILY_ITEM = ITEMS.registerItem("sun_chalice_lily",
+            properties -> new BlockItem(ModBlocks.SUN_CHALICE_LILY.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> VITAE_CORE_ITEM = ITEMS.registerItem("vitae_core",
+            properties -> new BlockItem(ModBlocks.VITAE_CORE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> GOLDEN_POLLEN_AMPOULE = ITEMS.registerItem("golden_pollen_ampoule",
+            ddraig.net.entropica.item.biome43.GoldenPollenAmpouleItem::new);
+    public static final RegistrySupplier<Item> SUN_FONT_THURIBLE = ITEMS.registerItem("sun_font_thurible",
+            ddraig.net.entropica.item.biome43.SunFontThuribleItem::new);
+    public static final RegistrySupplier<Item> SOLAR_POLLEN_AMPOULE = ITEMS.registerItem("solar_pollen_ampoule",
+            ddraig.net.entropica.item.biome43.SolarPollenAmpouleItem::new);
+    public static final RegistrySupplier<Item> HELIO_PRISM_SENTINEL_SPAWN_EGG = ITEMS.registerItem("helio_prism_sentinel_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.HELIO_PRISM_SENTINEL, properties));
+    public static final RegistrySupplier<Item> SUN_ROOT_WARDEN_SPAWN_EGG = ITEMS.registerItem("sun_root_warden_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.SUN_ROOT_WARDEN, properties));
+
+    // ==========================================
+    // BIOME 44: 4.44 STORM-SWEPT PLAINS — STORM CAPACITOR, WIND-RUNNER FEATHER, FAUNA REAGENTS & SPAWN EGGS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> STORM_CAPACITOR_ITEM = ITEMS.registerItem("storm_capacitor",
+            properties -> new ddraig.net.entropica.item.biome44.StormCapacitorBlockItem(
+                    ModBlocks.STORM_CAPACITOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> WIND_RUNNER_FEATHER = ITEMS.registerItem("wind_runner_feather",
+            ddraig.net.entropica.item.biome44.WindRunnerFeatherItem::new);
+    public static final RegistrySupplier<Item> CHARGED_COPPER_SCUTE = ITEMS.registerItem("charged_copper_scute", Item::new);
+    public static final RegistrySupplier<Item> ZEPHYR_FEATHER = ITEMS.registerItem("zephyr_feather", Item::new);
+    public static final RegistrySupplier<Item> STORM_CHARGED_DRAGONFLY_SPAWN_EGG = ITEMS.registerItem("storm_charged_dragonfly_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.STORM_CHARGED_DRAGONFLY, properties));
+    public static final RegistrySupplier<Item> AURORA_WINGED_ZEPHYR_SPAWN_EGG = ITEMS.registerItem("aurora_winged_zephyr_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.AURORA_WINGED_ZEPHYR, properties));
+
+    // BIOME 45: 4.45 SPORE ORCHARD FAUNA DROPS & SPAWN EGGS
+    public static final RegistrySupplier<Item> FUNGAL_MUD_PEAT = ITEMS.registerItem("fungal_mud_peat", Item::new);
+    public static final RegistrySupplier<Item> DENSE_PEAT_FIBER = ITEMS.registerItem("dense_peat_fiber", Item::new);
+    public static final RegistrySupplier<Item> FUNGAL_MUD_SOW_SPAWN_EGG = ITEMS.registerItem("fungal_mud_sow_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.FUNGAL_MUD_SOW, properties));
+    public static final RegistrySupplier<Item> PEAT_COMPOST_BEAST_SPAWN_EGG = ITEMS.registerItem("peat_compost_beast_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.PEAT_COMPOST_BEAST, properties));
+
+    // ==========================================
+    // BIOME 46: 4.46 SHIMMERING GLADE — SUN-DEW PRISM-LILY, MIRAGE SUN-CATCHER, MOSS-GROWN PRISM RELIC, FAUNA DROPS & SPAWN EGGS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> SUN_DEW_PRISM_LILY_ITEM = ITEMS.registerItem("sun_dew_prism_lily",
+            properties -> new BlockItem(ModBlocks.SUN_DEW_PRISM_LILY.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> MIRAGE_SUN_CATCHER_ITEM = ITEMS.registerItem("mirage_sun_catcher",
+            properties -> new ddraig.net.entropica.item.biome46.MirageSunCatcherBlockItem(
+                    ModBlocks.MIRAGE_SUN_CATCHER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MOSS_GROWN_RELIC = ITEMS.registerItem("moss_grown_relic",
+            ddraig.net.entropica.item.biome46.MossGrownRelicItem::new);
+    public static final RegistrySupplier<Item> SOFT_MOSS_FEATHER = ITEMS.registerItem("soft_moss_feather", Item::new);
+    public static final RegistrySupplier<Item> BARK_CHAMELEON_SCALE = ITEMS.registerItem("bark_chameleon_scale", Item::new);
+    public static final RegistrySupplier<Item> SYLVAN_BOAR_HIDE = ITEMS.registerItem("sylvan_boar_hide", Item::new);
+    public static final RegistrySupplier<Item> MOSSY_LOG_OWL_SPAWN_EGG = ITEMS.registerItem("mossy_log_owl_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.MOSSY_LOG_OWL, properties));
+    public static final RegistrySupplier<Item> MOSSY_BARK_CHAMELEON_SPAWN_EGG = ITEMS.registerItem("mossy_bark_chameleon_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.MOSSY_BARK_CHAMELEON, properties));
+    public static final RegistrySupplier<Item> SYLVAN_BARK_BOAR_SPAWN_EGG = ITEMS.registerItem("sylvan_bark_boar_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.SYLVAN_BARK_BOAR, properties));
+
+    // ==========================================
+    // BIOME 47: 4.47 AMBER GLADE — AMBER-TEAR ORCHID, AMBER SAP-CONDENSER, MOSS-WRAPPED AMBER-TEAR CHARM, FAUNA DROPS & SPAWN EGGS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> AMBER_TEAR_ORCHID_ITEM = ITEMS.registerItem("amber_tear_orchid",
+            properties -> new BlockItem(ModBlocks.AMBER_TEAR_ORCHID.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> AMBER_SAP_CONDENSER_ITEM = ITEMS.registerItem("amber_sap_condenser",
+            properties -> new ddraig.net.entropica.item.biome47.AmberSapCondenserBlockItem(
+                    ModBlocks.AMBER_SAP_CONDENSER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> AMBER_TEAR_CHARM = ITEMS.registerItem("amber_tear_charm",
+            ddraig.net.entropica.item.biome47.AmberTearCharmItem::new);
+    public static final RegistrySupplier<Item> SYLVAN_THORN_FUR = ITEMS.registerItem("sylvan_thorn_fur", Item::new);
+    public static final RegistrySupplier<Item> LICHEN_COATED_CLAW = ITEMS.registerItem("lichen_coated_claw", Item::new);
+    public static final RegistrySupplier<Item> SYLVAN_BRAMBLE_FOX_SPAWN_EGG = ITEMS.registerItem("sylvan_bramble_fox_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.SYLVAN_BRAMBLE_FOX, properties));
+    public static final RegistrySupplier<Item> LICHEN_BACK_BADGER_SPAWN_EGG = ITEMS.registerItem("lichen_back_badger_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.LICHEN_BACK_BADGER, properties));
+
+    // ==========================================
+    // BIOME 48: 4.48 DUST-SILT HEATH — DUST-WOVEN HEATH TALISMAN (I1), FUSED SILICA PLATE & SILICA SCARAB SPAWN EGG (M2)
+    // ==========================================
+    public static final RegistrySupplier<Item> DUST_WOVEN_TALISMAN = ITEMS.registerItem("dust_woven_talisman",
+            ddraig.net.entropica.item.biome48.DustWovenTalismanItem::new);
+    public static final RegistrySupplier<Item> FUSED_SILICA_PLATE = ITEMS.registerItem("fused_silica_plate", Item::new);
+    public static final RegistrySupplier<Item> SILICA_SCARAB_SPAWN_EGG = ITEMS.registerItem("silica_scarab_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.SILICA_SCARAB, properties));
+
+    // ==========================================
+    // BIOME 49: 4.49 CRIMSON ORCHARD — SINEW-BLADE TURF (+ SLAB), SANGUINE SAP-PRESS (I2), SANGUINE HEART-ROOT TALISMAN (I1), FAUNA DROPS & SPAWN EGGS
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> SINEW_BLADE_TURF_ITEM = ITEMS.registerItem("sinew_blade_turf",
+            properties -> new BlockItem(ModBlocks.SINEW_BLADE_TURF.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SINEW_BLADE_TURF_SLAB_ITEM = ITEMS.registerItem("sinew_blade_turf_slab",
+            properties -> new BlockItem(ModBlocks.SINEW_BLADE_TURF_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> SANGUINE_SAP_PRESS_ITEM = ITEMS.registerItem("sanguine_sap_press",
+            properties -> new ddraig.net.entropica.item.biome49.SanguineSapPressBlockItem(
+                    ModBlocks.SANGUINE_SAP_PRESS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> SANGUINE_HEART_ROOT_TALISMAN = ITEMS.registerItem("sanguine_heart_root_talisman",
+            ddraig.net.entropica.item.biome49.SanguineHeartRootTalismanItem::new);
+    public static final RegistrySupplier<Item> NIGHTHAUNT_FUR = ITEMS.registerItem("nighthaunt_fur", Item::new);
+    public static final RegistrySupplier<Item> IRONWOOD_HEART_CORE = ITEMS.registerItem("ironwood_heart_core", Item::new);
+    public static final RegistrySupplier<Item> NIGHTHAUNT_FELINE_SPAWN_EGG = ITEMS.registerItem("nighthaunt_feline_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.NIGHTHAUNT_FELINE, properties));
+    public static final RegistrySupplier<Item> MOSS_CORE_IRONROOT_GOLEM_SPAWN_EGG = ITEMS.registerItem("moss_core_ironroot_golem_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.MOSS_CORE_IRONROOT_GOLEM, properties));
+
+    // ==========================================
+    // BIOME 50: 4.50 ASTRAL GROVE — L1 ASTRAL WOOD (18 BLOCK ITEMS), L2 CONSTELLATION WOOD (18 BLOCK ITEMS),
+    // LIQUID STARLIGHT BUCKET, STAR-MOSS ASTROLABE CHARM (I1), STAR-DEW CONDENSER (I2), FAUNA DROPS & SPAWN EGG (M1)
+    // ==========================================
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_LOG_ITEM = ITEMS.registerItem("astral_wood_log", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_WOOD_LOG_ITEM = ITEMS.registerItem("stripped_astral_wood_log", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_WOOD_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_WOOD_ITEM = ITEMS.registerItem("astral_wood_wood", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_ASTRAL_WOOD_WOOD_ITEM = ITEMS.registerItem("stripped_astral_wood_wood", properties -> new BlockItem(ModBlocks.STRIPPED_ASTRAL_WOOD_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_PLANKS_ITEM = ITEMS.registerItem("astral_wood_planks", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_STAIRS_ITEM = ITEMS.registerItem("astral_wood_stairs", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_SLAB_ITEM = ITEMS.registerItem("astral_wood_slab", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_VERTICAL_SLAB_ITEM = ITEMS.registerItem("astral_wood_vertical_slab", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_FENCE_ITEM = ITEMS.registerItem("astral_wood_fence", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_FENCE_GATE_ITEM = ITEMS.registerItem("astral_wood_fence_gate", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_DOOR_ITEM = ITEMS.registerItem("astral_wood_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.ASTRAL_WOOD_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_TRAPDOOR_ITEM = ITEMS.registerItem("astral_wood_trapdoor", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_BUTTON_ITEM = ITEMS.registerItem("astral_wood_button", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_PRESSURE_PLATE_ITEM = ITEMS.registerItem("astral_wood_pressure_plate", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_CHEST_ITEM = ITEMS.registerItem("astral_wood_chest", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_BARREL_ITEM = ITEMS.registerItem("astral_wood_barrel", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_LEAVES_ITEM = ITEMS.registerItem("astral_wood_leaves", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> ASTRAL_WOOD_SAPLING_ITEM = ITEMS.registerItem("astral_wood_sapling", properties -> new BlockItem(ModBlocks.ASTRAL_WOOD_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_LOG_ITEM = ITEMS.registerItem("constellation_wood_log", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_CONSTELLATION_WOOD_LOG_ITEM = ITEMS.registerItem("stripped_constellation_wood_log", properties -> new BlockItem(ModBlocks.STRIPPED_CONSTELLATION_WOOD_LOG.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_WOOD_ITEM = ITEMS.registerItem("constellation_wood_wood", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> STRIPPED_CONSTELLATION_WOOD_WOOD_ITEM = ITEMS.registerItem("stripped_constellation_wood_wood", properties -> new BlockItem(ModBlocks.STRIPPED_CONSTELLATION_WOOD_WOOD.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_PLANKS_ITEM = ITEMS.registerItem("constellation_wood_planks", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_PLANKS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_STAIRS_ITEM = ITEMS.registerItem("constellation_wood_stairs", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_STAIRS.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_SLAB_ITEM = ITEMS.registerItem("constellation_wood_slab", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_VERTICAL_SLAB_ITEM = ITEMS.registerItem("constellation_wood_vertical_slab", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_VERTICAL_SLAB.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_FENCE_ITEM = ITEMS.registerItem("constellation_wood_fence", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_FENCE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_FENCE_GATE_ITEM = ITEMS.registerItem("constellation_wood_fence_gate", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_FENCE_GATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_DOOR_ITEM = ITEMS.registerItem("constellation_wood_door", properties -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.CONSTELLATION_WOOD_DOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_TRAPDOOR_ITEM = ITEMS.registerItem("constellation_wood_trapdoor", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_TRAPDOOR.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_BUTTON_ITEM = ITEMS.registerItem("constellation_wood_button", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_BUTTON.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_PRESSURE_PLATE_ITEM = ITEMS.registerItem("constellation_wood_pressure_plate", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_PRESSURE_PLATE.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_CHEST_ITEM = ITEMS.registerItem("constellation_wood_chest", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_CHEST.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_BARREL_ITEM = ITEMS.registerItem("constellation_wood_barrel", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_BARREL.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_LEAVES_ITEM = ITEMS.registerItem("constellation_wood_leaves", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_LEAVES.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<BlockItem> CONSTELLATION_WOOD_SAPLING_ITEM = ITEMS.registerItem("constellation_wood_sapling", properties -> new BlockItem(ModBlocks.CONSTELLATION_WOOD_SAPLING.get(), properties.useBlockDescriptionPrefix()));
+
+    public static final RegistrySupplier<Item> LIQUID_STARLIGHT_BUCKET = ITEMS.registerItem("liquid_starlight_bucket",
+            properties -> new net.minecraft.world.item.BucketItem(
+                    ModFluids.getLiquidStarlightSource(),
+                    properties.craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
+    public static final RegistrySupplier<Item> STAR_MOSS_ASTROLABE_CHARM = ITEMS.registerItem("star_moss_astrolabe_charm",
+            ddraig.net.entropica.item.biome50.StarMossAstrolabeCharmItem::new);
+    public static final RegistrySupplier<BlockItem> STAR_DEW_CONDENSER_ITEM = ITEMS.registerItem("star_dew_condenser",
+            properties -> new ddraig.net.entropica.item.biome50.StarDewCondenserBlockItem(
+                    ModBlocks.STAR_DEW_CONDENSER.get(), properties.useBlockDescriptionPrefix()));
+    public static final RegistrySupplier<Item> MIRAGE_DUST = ITEMS.registerItem("mirage_dust", Item::new);
+    public static final RegistrySupplier<Item> STARDUST_WHISKERS = ITEMS.registerItem("stardust_whiskers", Item::new);
+    public static final RegistrySupplier<Item> ASTRAL_MIRAGE_STALKER_SPAWN_EGG = ITEMS.registerItem("astral_mirage_stalker_spawn_egg",
+            properties -> new ddraig.net.entropica.item.ModSpawnEggItem(ModEntityTypes.ASTRAL_MIRAGE_STALKER, properties));
 
     public static RegistrySupplier<Item> getCelestialJournal(int volume) {
         return switch (volume) {

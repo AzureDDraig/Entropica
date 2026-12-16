@@ -436,7 +436,7 @@ public final class CelestialSpellMutationHandler implements MateriaPartMutationH
                     if (dSq >= 2.25D && dSq <= 10.5D
                             && level.getBlockState(p).isAir()
                             && Blocks.LILY_OF_THE_VALLEY.defaultBlockState().canSurvive(level, p)
-                            && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, level.getBlockState(p))
+                            && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, level.getBlockState(p))
                             && level.random.nextFloat() < 0.45F) {
                         BlockPos imm = p.immutable();
                         bloomedLilies.put(imm, level.getBlockState(imm));
@@ -1154,7 +1154,7 @@ public final class CelestialSpellMutationHandler implements MateriaPartMutationH
             };
             level.setBlockAndUpdate(pos, out);
             if (pick == 2 && level.getBlockState(pos.above()).isAir() && level.random.nextBoolean()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, pos.above(), level.getBlockState(pos.above()))) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pos.above(), level.getBlockState(pos.above()))) {
                 level.setBlockAndUpdate(pos.above(), Blocks.FLOWERING_AZALEA.defaultBlockState());
             }
             return true;

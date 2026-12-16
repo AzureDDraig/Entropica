@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:diorite_slab",
+    "minecraft:diorite_slab"
+  ],
+  "result": {
+    "id": "minecraft:diorite",
+    "count": 1
+  }
+}

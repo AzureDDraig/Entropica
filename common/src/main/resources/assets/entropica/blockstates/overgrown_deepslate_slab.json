@@ -1,0 +1,2050 @@
+{
+  "variants": {
+    "type=bottom,moss_type=normal": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=normal": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=normal": [
+      {
+        "model": "entropica:block/overgrown_deepslate"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=teal": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=teal": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_teal_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=teal": [
+      {
+        "model": "entropica:block/overgrown_deepslate_teal"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_teal_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=yellow": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=yellow": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_yellow_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=yellow": [
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_yellow_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=red": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=red": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_red_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=red": [
+      {
+        "model": "entropica:block/overgrown_deepslate_red"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_red_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=blue": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=blue": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_blue_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=blue": [
+      {
+        "model": "entropica:block/overgrown_deepslate_blue"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_blue_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=purple": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=purple": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_purple_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=purple": [
+      {
+        "model": "entropica:block/overgrown_deepslate_purple"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_purple_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=glowing_orange": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=glowing_orange": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_orange_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=glowing_orange": [
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_orange_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=glowing_lime": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=glowing_lime": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_lime_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=glowing_lime": [
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_lime_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=glowing_blue": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=glowing_blue": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_blue_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=glowing_blue": [
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_blue_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=glowing_neon": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=glowing_neon": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_neon_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=glowing_neon": [
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_neon_3",
+        "y": 270
+      }
+    ],
+    "type=bottom,moss_type=glowing_argon": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_3",
+        "y": 270
+      }
+    ],
+    "type=top,moss_type=glowing_argon": [
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_slab_glowing_argon_top_3",
+        "y": 270
+      }
+    ],
+    "type=double,moss_type=glowing_argon": [
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_1"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_2"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_3"
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/overgrown_deepslate_glowing_argon_3",
+        "y": 270
+      }
+    ]
+  }
+}

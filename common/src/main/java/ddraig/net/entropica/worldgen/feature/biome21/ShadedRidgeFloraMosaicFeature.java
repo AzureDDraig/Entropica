@@ -57,7 +57,7 @@ public class ShadedRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurat
                 cx, centerY, cz, Direction.UP, 2 + random.nextInt(3));
         placed++;
 
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 6; i++) {
             int dx = random.nextInt(9) - 4;
             int dz = random.nextInt(9) - 4;
             if (dx == 0 && dz == 0) {
@@ -72,10 +72,10 @@ public class ShadedRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurat
 
             int roll = random.nextInt(10);
             if (roll <= 2) {
-                Biome21FeatureHelper.tryPlaceRidgeFlora(level, centerChunk, cursor, wx, gy + 1, wz, bellwort);
+                Biome21FeatureHelper.tryPlaceRidgeFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, bellwort);
                 placed++;
             } else if (roll <= 5) {
-                Biome21FeatureHelper.tryPlaceRidgeFlora(level, centerChunk, cursor, wx, gy + 1, wz, eclipseMoss);
+                Biome21FeatureHelper.tryPlaceRidgeFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, eclipseMoss);
                 placed++;
             } else if (roll <= 7) {
                 Biome21FeatureHelper.safeSetBlock(level, centerChunk, cursor, wx, gy, wz, blueMoss);
@@ -89,6 +89,6 @@ public class ShadedRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurat
             }
         }
 
-        return placed >= 3;
+        return placed >= 1;
     }
 }

@@ -70,7 +70,7 @@ public class RedAlgaeMarginFeature extends Feature<NoneFeatureConfiguration> {
         int seaLevel = level.getSeaLevel() > 0 ? level.getSeaLevel() : 63;
         int waterTopY = seaLevel - 1; // Y = 62
 
-        int attempts = 8 + random.nextInt(11); // 8..18 attempts
+        int attempts = 4 + random.nextInt(4); // 4..7 attempts
         int placed = 0;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos below = new BlockPos.MutableBlockPos();

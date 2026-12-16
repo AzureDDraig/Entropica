@@ -1,0 +1,7 @@
+{
+  "type": "entropica:radiant_sun_geode_fane",
+  "biomes": "#entropica:has_structure/radiant_sun_geode_fane",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

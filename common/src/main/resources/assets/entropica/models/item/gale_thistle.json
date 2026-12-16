@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/gale_thistle"
-  }
+  "parent": "entropica:block/gale_thistle"
 }

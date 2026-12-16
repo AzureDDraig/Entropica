@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:vitae_moss_slab",
+    "entropica:vitae_moss_slab"
+  ],
+  "result": {
+    "id": "entropica:vitae_moss",
+    "count": 1
+  }
+}

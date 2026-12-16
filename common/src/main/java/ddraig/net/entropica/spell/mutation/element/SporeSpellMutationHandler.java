@@ -648,7 +648,7 @@ public final class SporeSpellMutationHandler implements MateriaPartMutationHandl
             if (toBlock.normalize().dot(normDir) < 0.84D) continue;
 
             BlockState bs = level.getBlockState(p);
-            if (bs.getBlock() instanceof ScribedChalkBlock || SpellExecutionEngine.isProtectedBlockOrContainer(level, p, bs)) {
+            if (bs.getBlock() instanceof ScribedChalkBlock || SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, bs)) {
                 continue;
             }
             if (bs.getBlock() instanceof BonemealableBlock grow
@@ -696,7 +696,7 @@ public final class SporeSpellMutationHandler implements MateriaPartMutationHandl
         }
         final double finalCanopyH = canopyH;
 
-        SpellWorldVfxManager.broadcastSkyfallPillar(level, impactCenter, fogRad, EssenceType.SPORE, EssenceType.AIR, 68, tier);
+        SpellWorldVfxManager.broadcastSkyfallPillar(level, impactCenter, fogRad, EssenceType.SPORE, EssenceType.AIR, fogTicks, tier);
         level.playSound(null, baseBlock, SoundEvents.SPORE_BLOSSOM_PLACE, SoundSource.PLAYERS, 1.0F, 0.78F);
 
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
@@ -704,9 +704,6 @@ public final class SporeSpellMutationHandler implements MateriaPartMutationHandl
                 (srv, zone, elapsed) -> {
                     if (elapsed > zone.maxDurationTicks) return false;
 
-                    if (elapsed > 0 && elapsed % 48 == 0) {
-                        SpellWorldVfxManager.broadcastSkyfallPillar(srv, zone.center, zone.radius, EssenceType.SPORE, EssenceType.AIR, 56, tier);
-                    }
                     if (elapsed % 5 == 0) {
                         int rgb = (elapsed % 10 == 0) ? NATURE_GREEN_HEX : BUFF_AIR_GOLD_HEX;
                         srv.sendParticles(
@@ -1096,7 +1093,7 @@ public final class SporeSpellMutationHandler implements MateriaPartMutationHandl
     public static void sproutMushroomsPublic(ServerLevel level, BlockPos center, int r, boolean convertTurf) {
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -1, -r), center.offset(r, 1, r))) {
             BlockState bs = level.getBlockState(p);
-            if (bs.getBlock() instanceof ScribedChalkBlock || SpellExecutionEngine.isProtectedBlockOrContainer(level, p, bs)) {
+            if (bs.getBlock() instanceof ScribedChalkBlock || SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, bs)) {
                 continue;
             }
             if (convertTurf

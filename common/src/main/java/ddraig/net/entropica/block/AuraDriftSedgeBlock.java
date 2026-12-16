@@ -1,8 +1,9 @@
 package ddraig.net.entropica.block;
 
-import ddraig.net.entropica.registry.ModBlocks;
 import ddraig.net.entropica.registry.ModParticles;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -20,22 +21,35 @@ public class AuraDriftSedgeBlock extends EntropicaFlowerBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(Blocks.GRASS_BLOCK)
+        if (state.is(Blocks.GRASS_BLOCK)
                 || state.is(Blocks.DIRT)
                 || state.is(Blocks.COARSE_DIRT)
                 || state.is(Blocks.ROOTED_DIRT)
                 || state.is(Blocks.PODZOL)
                 || state.is(Blocks.MOSS_BLOCK)
+                || state.is(Blocks.SAND)
+                || state.is(Blocks.GRAVEL)
                 || state.is(Blocks.SNOW_BLOCK)
                 || state.is(Blocks.POWDER_SNOW)
                 || state.is(Blocks.ICE)
                 || state.is(Blocks.PACKED_ICE)
                 || state.is(Blocks.BLUE_ICE)
                 || state.is(Blocks.CALCITE)
-                || state.is(Blocks.STONE)
-                || (ModBlocks.MIRAGE_ICE.isBound() && state.is(ModBlocks.MIRAGE_ICE.get()))
-                || (ModBlocks.ZEPHYR_ICE.isBound() && state.is(ModBlocks.ZEPHYR_ICE.get()))
-                || (ModBlocks.CLOUD_BANK_BLOCK.isBound() && state.is(ModBlocks.CLOUD_BANK_BLOCK.get()));
+                || state.is(Blocks.STONE)) {
+            return true;
+        }
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (key != null && "entropica".equals(key.getNamespace())) {
+            String path = key.getPath();
+            return "mirage_ice".equals(path)
+                    || "zephyr_ice".equals(path)
+                    || "cloud_bank_block".equals(path)
+                    || "grey_sand".equals(path)
+                    || "wind_scoured_loess".equals(path)
+                    || "coarse_gravel".equals(path)
+                    || "overgrown_stone".equals(path);
+        }
+        return false;
     }
 
     @Override

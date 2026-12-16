@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:chasm_spanning_watch_bridge",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 36033603,
+    "spacing": 28,
+    "separation": 11
+  }
+}

@@ -1,6 +1,20 @@
 {
   "replace": false,
   "values": [
-    "entropica:silver_pine_taiga"
+    "entropica:silver_pine_taiga",
+    "entropica:mossy_meadow",
+    "entropica:whispering_grove",
+    "entropica:static_steppe",
+    "entropica:blighted_orchard",
+    "entropica:barrow_heath",
+    "entropica:void_touched_grasslands",
+    "entropica:radiant_fields",
+    "entropica:storm_swept_plains",
+    "entropica:spore_orchard",
+    "entropica:shimmering_glade",
+    "entropica:amber_glade",
+    "entropica:dust_silt_heath",
+    "entropica:crimson_orchard",
+    "entropica:astral_grove"
   ]
 }

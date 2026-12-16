@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:radiant_pear_pavilion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 19,
+    "separation": 7,
+    "salt": 43024302
+  }
+}

@@ -49,10 +49,12 @@ public final class StaticCombatHandler {
                 return EventResult.pass();
             }
 
-            // 1. Grounding Coil: halve incoming lightning bolt damage and store static charge
+            // 1. Grounding Coil & Storm Capacitor: halve incoming lightning bolt damage and store static / Storm Materia charge
             if (entity instanceof Player player
                     && (source.is(DamageTypes.LIGHTNING_BOLT) || source.is(DamageTypeTags.IS_LIGHTNING))) {
-                if (GroundingCoilItem.tryAbsorbLightningOrStatic(player)) {
+                boolean absorbedCoil = GroundingCoilItem.tryAbsorbLightningOrStatic(player);
+                boolean absorbedCapacitor = ddraig.net.entropica.item.biome44.StormCapacitorBlockItem.absorbPlayerLightningStrike(player, 100);
+                if (absorbedCoil || absorbedCapacitor) {
                     serverLevel.playSound(null, player.blockPosition(), SoundEvents.COPPER_HIT, SoundSource.PLAYERS, 0.9F, 1.35F);
                     serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                             player.getX(), player.getY() + 1.0D, player.getZ(),
@@ -156,7 +158,7 @@ public final class StaticCombatHandler {
             return EventResult.pass();
         });
 
-        // Natural / Channeling LightningBolt hooks for Cryo-Static Shrubs & Biomass Capacitors
+        // Natural / Channeling LightningBolt hooks for Cryo-Static Shrubs, Biomass Capacitors & Storm Capacitors
         EntityEvent.ADD.register((entity, level) -> {
             if (!level.isClientSide() && level instanceof ServerLevel serverLevel && entity instanceof LightningBolt bolt) {
                 BlockPos strikePos = BlockPos.containing(bolt.position());
@@ -167,6 +169,8 @@ public final class StaticCombatHandler {
                         BiomassCapacitorBlock.chargeFromLightning(serverLevel, check, st);
                     }
                 }
+                ddraig.net.entropica.block.entity.StormCapacitorBlockEntity.chargeNearbyCapacitorsFromLightning(
+                        serverLevel, strikePos, 3);
             }
             return EventResult.pass();
         });

@@ -107,7 +107,7 @@ public class StormRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurati
         BlockState aegisRose = aegisRose();
         Block tallAegisRose = tallAegisRoseBlock();
 
-        int attempts = 16 + random.nextInt(9);
+        int attempts = 5 + random.nextInt(3);
         int placed = 0;
 
         for (int i = 0; i < attempts; i++) {
@@ -127,23 +127,23 @@ public class StormRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurati
             float roll = random.nextFloat();
             boolean ok;
             if (roll < 0.13F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, fulguriteBramble, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, fulguriteBramble, true);
             } else if (roll < 0.25F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, cryoStaticShrub, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, cryoStaticShrub, true);
             } else if (roll < 0.37F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, galeBloomDandelion, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, galeBloomDandelion, true);
             } else if (roll < 0.49F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, galeThistle, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, galeThistle, true);
             } else if (roll < 0.62F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, zephyrGlassGrass, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, zephyrGlassGrass, true);
             } else if (roll < 0.74F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, staticSpearGrass, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, staticSpearGrass, true);
             } else if (roll < 0.84F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, shieldingBramble, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, shieldingBramble, true);
             } else if (roll < 0.93F) {
-                ok = tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, aegisRose, true);
+                ok = tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, aegisRose, true);
             } else {
-                ok = tryPlaceDoubleRidgeFlora(level, centerChunk, cursor, random, x, plantY, z, tallAegisRose);
+                ok = tryPlaceDoubleRidgeFloraDirect(level, centerChunk, cursor, random, x, plantY, z, tallAegisRose);
             }
 
             if (ok) {
@@ -151,7 +151,7 @@ public class StormRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurati
             }
         }
 
-        return placed >= 2;
+        return placed >= 1;
     }
 
     static Block resolveBlock(ResourceLocation id, Block fallback) {
@@ -435,7 +435,23 @@ public class StormRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurati
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     static boolean tryPlaceSingleRidgeFlora(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
+            int x, int y, int z, BlockState flora, boolean allowSoilPocket
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, y, z, flora, allowSoilPocket);
+    }
+
+    static boolean tryPlaceSingleRidgeFloraDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
             int x, int y, int z, BlockState flora, boolean allowSoilPocket
     ) {
@@ -473,6 +489,16 @@ public class StormRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurati
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
             int x, int y, int z, Block doublePlantBlock
     ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceDoubleRidgeFloraDirect(level, centerChunk, cursor, random, x, y, z, doublePlantBlock);
+    }
+
+    static boolean tryPlaceDoubleRidgeFloraDirect(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
+            int x, int y, int z, Block doublePlantBlock
+    ) {
         if (!isWithinWriteWindow(centerChunk, x, z) || y <= level.getMinY() + 1 || y >= level.getMaxY() - 2) {
             return false;
         }
@@ -494,7 +520,7 @@ public class StormRidgeFloraMosaicFeature extends Feature<NoneFeatureConfigurati
 
         BlockState base = doublePlantBlock.defaultBlockState();
         if (!base.hasProperty(DoublePlantBlock.HALF)) {
-            return tryPlaceSingleRidgeFlora(level, centerChunk, cursor, random, x, y, z, base, true);
+            return tryPlaceSingleRidgeFloraDirect(level, centerChunk, cursor, random, x, y, z, base, true);
         }
 
         BlockState lower = base.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);

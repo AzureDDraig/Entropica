@@ -22,4 +22,5 @@ public class CrystallineQilinRenderState extends LivingEntityRenderState {
 
     public boolean isRefracting;
     public boolean isProvoked;
+    public int variant;
 }

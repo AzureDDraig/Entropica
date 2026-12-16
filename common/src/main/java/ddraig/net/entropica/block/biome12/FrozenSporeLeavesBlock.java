@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -12,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Frozen Spore Leaves — frost-rimmed bioluminescent canopy foliage of Spore-Wood trees.
  * Never decays when placed in structures or features and gently sheds drifting spore motes.
  */
-public class FrozenSporeLeavesBlock extends Block {
+public class FrozenSporeLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<FrozenSporeLeavesBlock> CODEC = simpleCodec(FrozenSporeLeavesBlock::new);
 
     public FrozenSporeLeavesBlock(Properties properties) {

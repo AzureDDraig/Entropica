@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:medium_ampoule_base",
+    "entropica:abyssal_tendril",
+    "entropica:vitae_nectar",
+    "entropica:whispering_moss"
+  ],
+  "result": {
+    "id": "entropica:whispering_hush_ampoule",
+    "count": 2
+  }
+}

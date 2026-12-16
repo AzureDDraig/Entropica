@@ -636,7 +636,7 @@ public final class NatureSpellMutationHandler implements MateriaPartMutationHand
             if (bx * bx + bz * bz > radSq) continue;
             if (level.getBlockState(p).isAir()
                     && level.getBlockState(p.below()).isSolidRender()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, level.getBlockState(p))
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, level.getBlockState(p))
                     && level.random.nextFloat() < 0.38F) {
                 level.setBlockAndUpdate(p, Blocks.MOSS_CARPET.defaultBlockState());
                 placedBriars.add(p.immutable());
@@ -963,7 +963,7 @@ public final class NatureSpellMutationHandler implements MateriaPartMutationHand
             if (dx * dx + dz * dz > rSq) continue;
             if (level.getBlockState(p).isAir()
                     && level.getBlockState(p.below()).isSolidRender()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, level.getBlockState(p))
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, level.getBlockState(p))
                     && level.random.nextFloat() < 0.36F) {
                 level.setBlockAndUpdate(p, Blocks.MOSS_CARPET.defaultBlockState());
                 sporeMoss.add(p.immutable());
@@ -1054,7 +1054,7 @@ public final class NatureSpellMutationHandler implements MateriaPartMutationHand
             BlockState under = level.getBlockState(cand.below());
             if ((at.isAir() || at.canBeReplaced())
                     && !under.getCollisionShape(level, cand.below()).isEmpty()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, cand, at)) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, cand, at)) {
                 placePos = cand.immutable();
                 break;
             }

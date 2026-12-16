@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/aura_drift_sedge"
-  }
+  "parent": "entropica:block/aura_drift_sedge"
 }

@@ -1103,8 +1103,8 @@ public final class EschatonSpellMutationHandler implements MateriaPartMutationHa
                     int zTier = zone.spell != null ? zone.spell.getEffectiveTier() : tier;
 
                     if (elapsed == 18 || elapsed == 240) {
-                        ApexEschatonSingularityHelper.dissolveNonProtectedBlocksIntoFuel(
-                                srv, zone.resolveCaster(srv), BlockPos.containing(zone.center), 4, EssenceType.ESCHATON, 32L
+                        dissolveStarfallTerrainPreservingSupports(
+                                srv, zone.resolveCaster(srv), BlockPos.containing(zone.center), 4, singularityTargets
                         );
                     }
 
@@ -1228,6 +1228,50 @@ public final class EschatonSpellMutationHandler implements MateriaPartMutationHa
             case 2 -> Blocks.OBSIDIAN.defaultBlockState();
             default -> ModBlocks.CHISELED_ECLIPSE_BASALT.get().defaultBlockState();
         };
+    }
+
+    private static void dissolveStarfallTerrainPreservingSupports(
+            ServerLevel level,
+            @Nullable LivingEntity caster,
+            BlockPos center,
+            int radius,
+            BlockPos[] protectedTargets
+    ) {
+        int r = Math.clamp(radius, 1, 16);
+        int rSq = r * r;
+        int dissolved = 0;
+        int maxPerBurst = 72;
+
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -2, -r), center.offset(r, 3, r))) {
+            if (dissolved >= maxPerBurst) break;
+            if (center.distSqr(p) > (double) rSq) continue;
+            if (isSkyfallTargetSupportColumn(p, protectedTargets)) continue;
+            BlockState bs = level.getBlockState(p);
+            if (bs.isAir() || !bs.getFluidState().isEmpty()) continue;
+            if (bs.getDestroySpeed(level, p) < 0.0F) continue;
+            if (SpellExecutionEngine.isProtectedBlockOrContainer(level, p, bs)) continue;
+            if (bs.is(Blocks.CRYING_OBSIDIAN) || bs.is(Blocks.OBSIDIAN) || bs.is(Blocks.BLACKSTONE)) continue;
+
+            level.removeBlock(p, false);
+            dissolved++;
+        }
+
+        if (dissolved > 0 && caster instanceof Player player) {
+            SpellFuelService.restorePlayerMateriaFuel(player, EssenceType.ESCHATON, dissolved * 32L);
+        }
+    }
+
+    private static boolean isSkyfallTargetSupportColumn(BlockPos pos, @Nullable BlockPos[] targets) {
+        if (targets == null) return false;
+        for (BlockPos target : targets) {
+            if (target != null
+                    && pos.getX() == target.getX()
+                    && pos.getZ() == target.getZ()
+                    && pos.getY() < target.getY()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

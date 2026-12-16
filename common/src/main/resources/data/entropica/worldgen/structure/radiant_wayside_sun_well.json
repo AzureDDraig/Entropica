@@ -1,0 +1,7 @@
+{
+  "type": "entropica:radiant_wayside_sun_well",
+  "biomes": "#entropica:has_structure/radiant_wayside_sun_well",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

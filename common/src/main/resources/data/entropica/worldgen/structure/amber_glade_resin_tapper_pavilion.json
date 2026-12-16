@@ -1,0 +1,7 @@
+{
+  "type": "entropica:amber_glade_resin_tapper_pavilion",
+  "biomes": "#entropica:has_structure/amber_glade_resin_tapper_pavilion",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

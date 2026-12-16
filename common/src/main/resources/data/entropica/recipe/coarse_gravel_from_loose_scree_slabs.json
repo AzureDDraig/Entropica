@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:loose_scree_slab",
+    "entropica:loose_scree_slab"
+  ],
+  "result": {
+    "id": "entropica:coarse_gravel",
+    "count": 1
+  }
+}

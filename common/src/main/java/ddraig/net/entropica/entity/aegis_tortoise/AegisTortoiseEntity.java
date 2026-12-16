@@ -260,7 +260,8 @@ public class AegisTortoiseEntity extends Animal {
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.is(Items.BRUSH) || stack.is(ItemTags.PICKAXES) || matchesItem(stack, RUNIC_SCREE_MATTOCK_ID)) {
+        if (stack.is(Items.BRUSH) || stack.is(ItemTags.PICKAXES) || matchesItem(stack, RUNIC_SCREE_MATTOCK_ID)
+                || ddraig.net.entropica.item.biome37.ScraperItem.isDedicatedScraper(stack)) {
             return true;
         }
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();

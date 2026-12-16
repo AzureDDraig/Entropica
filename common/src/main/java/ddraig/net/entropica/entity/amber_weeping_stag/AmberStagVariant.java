@@ -7,7 +7,8 @@ import org.jetbrains.annotations.NotNull;
 public enum AmberStagVariant implements StringRepresentable {
     AMBER(0, "amber", "textures/entity/amber_weeping_stag/amber_weeping_stag.png"),
     FROST(1, "frost", "textures/entity/amber_weeping_stag/amber_weeping_stag_frost.png"),
-    SOLAR(2, "solar", "textures/entity/amber_weeping_stag/amber_weeping_stag_solar.png");
+    SOLAR(2, "solar", "textures/entity/amber_weeping_stag/amber_weeping_stag_solar.png"),
+    ROTTING(3, "rotting", "textures/entity/amber_weeping_stag/amber_weeping_stag_rotting.png");
 
     public static final Codec<AmberStagVariant> CODEC = StringRepresentable.fromEnum(AmberStagVariant::values);
 

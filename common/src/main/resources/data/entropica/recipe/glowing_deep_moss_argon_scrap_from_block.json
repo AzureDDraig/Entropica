@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:glowing_deep_moss_argon_block"
+  ],
+  "result": {
+    "id": "entropica:glowing_deep_moss_argon_scrap",
+    "count": 4
+  }
+}

@@ -25,8 +25,14 @@ public class AttunedDisplayVitrineBlockEntity extends BlockEntity implements IWi
     private int pulseTicksRemaining = 0;
     private int animationTicks = 0;
 
+    private static net.minecraft.world.level.block.entity.BlockEntityType<?> resolveType() {
+        var opt = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("entropica", "attuned_display_vitrine"));
+        return opt.isPresent() ? opt.get() : ModBlockEntities.ATTUNED_DISPLAY_VITRINE_BE.get();
+    }
+
     public AttunedDisplayVitrineBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.ATTUNED_DISPLAY_VITRINE_BE.get(), pos, state);
+        super(resolveType(), pos, state);
     }
 
     public ItemStack getDisplayedItem() {

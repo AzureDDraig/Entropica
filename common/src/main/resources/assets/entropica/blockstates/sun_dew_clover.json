@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/sun_dew_clover"
+      },
+      {
+        "model": "entropica:block/sun_dew_clover",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/sun_dew_clover",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/sun_dew_clover",
+        "y": 270
+      }
+    ]
+  }
+}

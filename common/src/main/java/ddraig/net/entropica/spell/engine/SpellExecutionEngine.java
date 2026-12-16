@@ -102,6 +102,7 @@ public final class SpellExecutionEngine {
     private static final ThreadLocal<Boolean> BLINK_CANCELLED_REFUND_FLAG = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<String> BLINK_CANCELLED_REASON = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> ACTIVE_BLINK_SLOW_FLOW = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Boolean> ACTIVE_BLINK_GLACIAL_SLOW_FLOW = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<Boolean> ACTIVE_EARTH_BURROW_BOOST = ThreadLocal.withInitial(() -> false);
     private static final ThreadLocal<Integer> VOID_GRAVITY_WELL_SCOPE_DEPTH = ThreadLocal.withInitial(() -> 0);
     private static final ThreadLocal<Boolean> VOID_GRAVITY_WELL_SPAWNED_IN_SCOPE = ThreadLocal.withInitial(() -> false);
@@ -209,7 +210,10 @@ public final class SpellExecutionEngine {
             return true;
         }
 
-        int payloadDivisor = Math.max(1, spell.flowPart().flow().getCarrierPayloadCount());
+        SpellTriggerType trig = spell.flowPart().trigger();
+        int payloadDivisor = (trig == SpellTriggerType.SELF_TIMED || trig == SpellTriggerType.DELAYED_LAUNCH)
+                ? 1
+                : Math.max(1, spell.flowPart().flow().getCarrierPayloadCount());
         boolean auraDiscount = level.getGameTime() <= EntityHelper.getPersistentData(player).getLong(SpellLingeringZoneManager.TAG_AURA_SHROUD_UNTIL).orElse(0L);
         Map<EssenceType, Long> perPayloadTriggerCost = new EnumMap<>(EssenceType.class);
         for (Map.Entry<EssenceType, Long> entry : cost.dynamicTriggerMfumByType().entrySet()) {
@@ -250,7 +254,10 @@ public final class SpellExecutionEngine {
         if (cost.upfrontMfumByType().isEmpty()) {
             return;
         }
-        int payloadDivisor = Math.max(1, spell.flowPart().flow().getCarrierPayloadCount());
+        SpellTriggerType trig = spell.flowPart().trigger();
+        int payloadDivisor = (trig == SpellTriggerType.SELF_TIMED || trig == SpellTriggerType.DELAYED_LAUNCH)
+                ? 1
+                : Math.max(1, spell.flowPart().flow().getCarrierPayloadCount());
         Map<EssenceType, Long> refundByType = new EnumMap<>(EssenceType.class);
         for (Map.Entry<EssenceType, Long> entry : cost.upfrontMfumByType().entrySet()) {
             refundByType.put(entry.getKey(), Math.max(1L, Math.round((double) entry.getValue() / payloadDivisor)));
@@ -289,6 +296,57 @@ public final class SpellExecutionEngine {
         ));
     }
 
+    /**
+     * Returns {@code true} when a spell's first-person casting circles (especially the crosshair muzzle circle)
+     * should render at reduced opacity for the local player in first-person view so block mining, transmuting,
+     * building, harvesting, and utility aiming stay unobstructed.
+     */
+    public static boolean shouldDimFirstPersonCastCircle(@Nullable SpellAssembly spell, @Nullable EssenceType fallbackMateria) {
+        if (spell == null) {
+            return false;
+        }
+        if (spell.prefix() == SpellPrefix.UTILITY || spell.prefix() == SpellPrefix.MISC) {
+            return true;
+        }
+        boolean materiaSpecific = spell.materiaSpecific();
+        for (SubSpellSlot slot : spell.subSpells()) {
+            if (isFirstPersonLowOpacityEffect(slot.primaryEffect().effect())) {
+                return true;
+            }
+            if (slot.secondaryEffect().isPresent()
+                    && isFirstPersonLowOpacityEffect(slot.secondaryEffect().get().effect())) {
+                return true;
+            }
+            if (slot.formPart().form() == SpellDeliveryForm.BEAM && slot.formPart().mutationEnabled()) {
+                EssenceType formMateria = slot.formPart().resolveEffectiveMateria(materiaSpecific, fallbackMateria);
+                if (isTerrainBoringBeamMateria(formMateria)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isFirstPersonLowOpacityEffect(@Nullable SpellCoreEffect effect) {
+        if (effect == null) {
+            return false;
+        }
+        return switch (effect) {
+            case BREAK, TRANSMUTE, HARVEST, CONSTRUCT, LOGISTICS, DIAGNOSTIC, SONAR -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isTerrainBoringBeamMateria(@Nullable EssenceType materia) {
+        if (materia == null) {
+            return false;
+        }
+        return switch (materia) {
+            case EARTH, MAGMA, WATER, CATACLYSM, OBLIVION, ESCHATON, ENTROPICA -> true;
+            default -> false;
+        };
+    }
+
     public static boolean hasAnyOpenAirVerb(SpellAssembly spell) {
         for (SubSpellSlot slot : spell.subSpells()) {
             if (hasOpenAirBlockVerb(slot) && slot.primaryEffect().effect() != SpellCoreEffect.FLIGHT) {
@@ -314,6 +372,15 @@ public final class SpellExecutionEngine {
                     || form == SpellDeliveryForm.SKYFALL
                     || form == SpellDeliveryForm.GLYPH
                     || form.isSummonForm()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasBeamFormSlot(SpellAssembly spell) {
+        for (SubSpellSlot slot : spell.subSpells()) {
+            if (slot.formPart().form() == SpellDeliveryForm.BEAM) {
                 return true;
             }
         }
@@ -390,7 +457,14 @@ public final class SpellExecutionEngine {
         Vec3 handPos = computeCasterMuzzleOrigin(player, InteractionHand.MAIN_HAND);
         if (!isSilentStealthSpell(spell, fallbackMateria)) {
             ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnCastMuzzleBurst(
-                    level, handPos, player.getLookAngle(), vPrimary, vSecondary, spell.getEffectiveTier()
+                    level,
+                    handPos,
+                    player.getLookAngle(),
+                    vPrimary,
+                    vSecondary,
+                    spell.getEffectiveTier(),
+                    player.getId(),
+                    shouldDimFirstPersonCastCircle(spell, fallbackMateria)
             );
             level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.80F, 1.35F);
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.70F, 1.45F);
@@ -431,6 +505,28 @@ public final class SpellExecutionEngine {
             if (elapsed > 3600L) {
                 it.remove();
                 continue;
+            }
+
+            if (elapsed >= 2L && player.swinging && hasPrimedStormSquallCleaveStrike(player)) {
+                Vec3 lookDir = player.getLookAngle().normalize();
+                int tier = primed.spell().getEffectiveTier();
+                int parried = ddraig.net.entropica.spell.mutation.element.StormSpellMutationHandler
+                        .deflectIncomingHostileProjectilesOnSwing(level, player, lookDir, tier);
+                if (parried > 0) {
+                    ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCrescentSlash(
+                            level, player.getEyePosition().subtract(0.0D, 0.28D, 0.0D),
+                            lookDir, 3.1D, EssenceType.STORM, EssenceType.AIR, tier
+                    );
+                    level.playSound(null, player.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.85F, 1.18F);
+                    ddraig.net.entropica.spell.mutation.element.StormSpellMutationHandler
+                            .registerSwingArrowDeflectionWindow(level, player);
+                    player.displayClientMessage(
+                            Component.literal("§b✦ Squall Cleave Parry! §7Deflected " + parried + " incoming projectile" + (parried > 1 ? "s" : "") + "!"),
+                            true
+                    );
+                    it.remove();
+                    continue;
+                }
             }
 
             // Subtle primed hand/weapon shimmer every 6 ticks
@@ -752,16 +848,101 @@ public final class SpellExecutionEngine {
     }
 
     /**
-     * Returns {@code true} if the attacker's primed Glacial {@code TOUCH_STRIKE} also carries mutated Glacial
-     * {@code SLOW_HEAVY} Flow (Section 6.16 <i>Permafrost Creep</i>, +0.4 Materia Advantage score).
+     * Returns {@code true} if the attacker's primed Glacial {@code TOUCH_STRIKE} or active {@code BLINK} carries mutated Glacial
+     * {@code SLOW_HEAVY} Flow (Section 6.16 <i>Permafrost Creep</i>, +0.4 Materia Advantage score &amp; permanent Blue Ice wake).
      */
-    public static boolean hasPrimedGlacialPermafrostCreep(LivingEntity attacker) {
+    public static boolean hasPrimedGlacialPermafrostCreep(@Nullable LivingEntity attacker) {
+        if (ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get()) {
+            return true;
+        }
+        if (attacker == null) {
+            return false;
+        }
         PrimedTouchStrike primed = PRIMED_TOUCH_STRIKES.get(attacker.getUUID());
         if (primed == null) return false;
         SpellAssembly spell = primed.spell();
         return spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY
                 && spell.flowPart().mutationEnabled()
                 && spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), primed.fallbackMateria()) == EssenceType.GLACIAL;
+    }
+
+    private static boolean hasGlacialPermafrostCreepStrict(@Nullable SpellAssembly spell, @Nullable EssenceType fallbackMateria) {
+        return spell != null
+                && spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY
+                && spell.flowPart().mutationEnabled()
+                && spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.GLACIAL;
+    }
+
+    private static void applyPermafrostCreepRayWakeIfActive(
+            ServerLevel level,
+            Vec3 start,
+            Vec3 end,
+            @Nullable SpellAssembly spell,
+            @Nullable EssenceType fallbackMateria
+    ) {
+        if (!hasGlacialPermafrostCreepStrict(spell, fallbackMateria)) {
+            return;
+        }
+        Vec3 span = end.subtract(start);
+        double len = span.length();
+        if (len < 1.0E-4D) {
+            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, start);
+            return;
+        }
+        Vec3 dir = span.scale(1.0D / len);
+        for (double d = 0.75D; d <= len; d += 1.0D) {
+            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, start.add(dir.scale(d)));
+        }
+        ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, end);
+    }
+
+    private static void applyPermafrostCreepConeWakeIfActive(
+            ServerLevel level,
+            Vec3 origin,
+            Vec3 direction,
+            double coneRange,
+            @Nullable SpellAssembly spell,
+            @Nullable EssenceType fallbackMateria
+    ) {
+        if (!hasGlacialPermafrostCreepStrict(spell, fallbackMateria)) {
+            return;
+        }
+        Vec3 normDir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+        float baseYaw = (float) Math.toDegrees(Math.atan2(-normDir.x, normDir.z));
+        float basePitch = (float) Math.toDegrees(-Math.asin(Math.clamp(normDir.y, -1.0D, 1.0D)));
+        double maxR = Math.min(12.0D, Math.max(2.0D, coneRange));
+        for (int yawOff = -28; yawOff <= 28; yawOff += 14) {
+            Vec3 rayDir = Vec3.directionFromRotation(basePitch, baseYaw + yawOff);
+            for (double d = 1.0D; d <= maxR; d += 1.25D) {
+                Vec3 sample = origin.add(rayDir.scale(d));
+                ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, sample);
+                ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(
+                        level, new Vec3(sample.x, origin.y - 0.65D, sample.z)
+                );
+            }
+        }
+    }
+
+    private static void applyPermafrostCreepRadialWakeIfActive(
+            ServerLevel level,
+            Vec3 center,
+            double radius,
+            @Nullable SpellAssembly spell,
+            @Nullable EssenceType fallbackMateria
+    ) {
+        if (!hasGlacialPermafrostCreepStrict(spell, fallbackMateria)) {
+            return;
+        }
+        int r = Math.min(16, (int) Math.ceil(radius));
+        double rSq = (radius + 0.5D) * (radius + 0.5D);
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > rSq) continue;
+                ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(
+                        level, new Vec3(center.x + dx, center.y, center.z + dz)
+                );
+            }
+        }
     }
 
     /**
@@ -1576,16 +1757,17 @@ public final class SpellExecutionEngine {
                         EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_ARID_MUMMIFY_DROPS_UNTIL, aridMummifyUntil);
                     }
                     allTouchStruck.add(cleaveTarget);
+                    float cleavePotencyMult = (slot.formPart().mutationEnabled() && formMat == EssenceType.MAGMA) ? 1.0F : 0.50F;
                     if (slot.primaryEffect().effect() == SpellCoreEffect.BLINK) {
                         slot.secondaryEffect().ifPresent(sec -> {
                             if (sec.effect() != SpellCoreEffect.BLINK) {
                                 executeSingleEffectOnEntity(level, attacker, cleaveTarget, direction, spell, slot, sec,
-                                        SpellPartSlotType.SECONDARY_EFFECT, fallbackMateria, potency * 0.50F);
+                                        SpellPartSlotType.SECONDARY_EFFECT, fallbackMateria, potency * cleavePotencyMult);
                             }
                         });
                         continue;
                     }
-                    deliverSubSpellOnEntity(level, attacker, cleaveTarget, direction, spell, slot, fallbackMateria, potency * 0.50F);
+                    deliverSubSpellOnEntity(level, attacker, cleaveTarget, direction, spell, slot, fallbackMateria, potency * cleavePotencyMult);
                 }
             } finally {
                 exitVoidGravityWellScope();
@@ -1594,6 +1776,9 @@ public final class SpellExecutionEngine {
             MateriaPartMutationHandler formHandler = SpellMutationHandlerRegistry.resolveActive(formMat, slot.formPart().mutationEnabled());
             if (formHandler != null) {
                 formHandler.onTouchStrikeFormCast(level, attacker, direction, allTouchStruck, spell, slot, fallbackMateria, potency);
+            }
+            if (hasGlacialPermafrostCreepStrict(spell, fallbackMateria)) {
+                ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, primaryTarget.position());
             }
             if (radiantPurifyDrops) {
                 for (LivingEntity struckEnt : allTouchStruck) {
@@ -2097,6 +2282,7 @@ public final class SpellExecutionEngine {
         int tier = spell.getEffectiveTier();
         float flawRangeMult = spell.flawProfile().getRangeAndRadiusMultiplier();
         boolean silent = isSilentStealthSpell(spell, fallbackMateria);
+        boolean dimFpCircle = shouldDimFirstPersonCastCircle(spell, fallbackMateria);
         boolean voidFlowPhase = spell.flowPart().isVoidWarpAuthorized(spell.materiaSpecific(), fallbackMateria);
         if (actionPulse && spell.flowPart().mutationEnabled() && spell.flowPart().flow() == SpellFlowModifier.ORBIT_SATELLITE) {
             applyCasterOrbitFlowPassivesIfApplicable(level, player, spell, fallbackMateria);
@@ -2115,12 +2301,20 @@ public final class SpellExecutionEngine {
                     SpellMutationProfile fMut = slot.formPart().resolveMutation(spell.materiaSpecific(), fallbackMateria);
                     double cRange = SpellDeliveryForm.getCombatRadiusBlocks(SpellDeliveryForm.CONE, tier)
                             * (fMut.mutated() ? fMut.radiusMultiplier() : 1.0F) * apparatusRange * flawRangeMult;
+                    if (fMut.mutated() && fm == EssenceType.WATER) {
+                        cRange = Math.max(12.0D * apparatusRange * flawRangeMult, cRange);
+                    } else if (fMut.mutated() && fm == EssenceType.FROZEN) {
+                        cRange = Math.max(10.0D * apparatusRange * flawRangeMult, cRange);
+                    }
                     EssenceType ep = slot.primaryEffect().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
                     EssenceType vp = fm != EssenceType.REGULAR ? fm : ep;
-                    EssenceType vs = slot.secondaryEffect().map(s -> s.resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria)).orElse(null);
+                    EssenceType vs = slot.secondaryEffect()
+                            .map(s -> s.resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria))
+                            .orElse(ep != vp ? ep : null);
                     Vec3 coneOrigin = player.getEyePosition().subtract(0.0D, 0.2D, 0.0D);
-                    ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVortexCone(
-                            level, coneOrigin, lookDir, cRange, vp, vs, tier
+                    float coneScale = (float) Math.max(2.0D, cRange);
+                    ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastChanneledVortexCone(
+                            level, vp, vs, tier, coneOrigin, lookDir, coneScale, 6, player.getId()
                     );
                     if (heldTicks % 14 == 0 && !pulsedConeCircles) {
                         pulsedConeCircles = true;
@@ -2133,7 +2327,9 @@ public final class SpellExecutionEngine {
                                 vs,
                                 0.46F + clampedTier * 0.04F,
                                 16,
-                                clampedTier
+                                clampedTier,
+                                player.getId(),
+                                dimFpCircle
                         );
                         ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
                                 level,
@@ -2143,7 +2339,9 @@ public final class SpellExecutionEngine {
                                 vs,
                                 0.82F + clampedTier * 0.08F,
                                 16,
-                                clampedTier
+                                clampedTier,
+                                player.getId(),
+                                dimFpCircle
                         );
                     }
                 }
@@ -2218,7 +2416,7 @@ public final class SpellExecutionEngine {
             for (BeamRaySpec ray : rays) {
                 Vec3 rayStart = player.getEyePosition();
                 Vec3 rayEnd = rayStart.add(ray.direction().scale(maxReach));
-                boolean cryoBridgeBeam = formMat == EssenceType.FROZEN && formMutation.mutated();
+                boolean cryoBridgeBeam = (formMat == EssenceType.FROZEN || formMat == EssenceType.GLACIAL) && formMutation.mutated();
                 boolean hydroCutterBeam = formMat == EssenceType.WATER && formMutation.mutated();
                 ClipContext.Block beamBlockClip = hydroCutterBeam ? ClipContext.Block.COLLIDER : ClipContext.Block.OUTLINE;
                 ClipContext.Fluid beamFluidClip = (formMat == EssenceType.WATER || cryoBridgeBeam || !slotHasEffect(slot, SpellCoreEffect.TRANSMUTE))
@@ -2262,7 +2460,7 @@ public final class SpellExecutionEngine {
 
                 if (visualPulse && !silent) {
                     ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastChanneledBeamSlice(
-                            level, ray.origin(), effectiveEnd, vPrimary, vSecondary, tier, 3
+                            level, vPrimary, vSecondary, tier, ray.origin(), effectiveEnd, ray.potencyScale(), 5, player.getId()
                     );
                     if (heldTicks % 14 == 0 && !pulsedBeamCircles) {
                         pulsedBeamCircles = true;
@@ -2278,7 +2476,9 @@ public final class SpellExecutionEngine {
                                 vSecondary,
                                 0.44F + clampedTier * 0.04F,
                                 16,
-                                clampedTier
+                                clampedTier,
+                                player.getId(),
+                                dimFpCircle
                         );
                         ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
                                 level,
@@ -2288,7 +2488,9 @@ public final class SpellExecutionEngine {
                                 vSecondary,
                                 0.82F + clampedTier * 0.08F,
                                 16,
-                                clampedTier
+                                clampedTier,
+                                player.getId(),
+                                dimFpCircle
                         );
                     }
                 }
@@ -2380,6 +2582,7 @@ public final class SpellExecutionEngine {
                     if (formHandler != null) {
                         formHandler.onBeamFormCast(level, player, ray.direction(), maxReach, struckTargets, blockHit, spell, slot, fallbackMateria, tickPotency, heldTicks);
                     }
+                    applyPermafrostCreepRayWakeIfActive(level, rayStart, effectiveEnd, spell, fallbackMateria);
                 }
 
                 // Guide Section 4.2 "The Burst Finisher": automatic shockwave pulse every 3.0 seconds (60 ticks) of continuous channel
@@ -3048,21 +3251,30 @@ public final class SpellExecutionEngine {
             EssenceType sMat = first.secondaryEffect()
                     .map(s -> s.resolveEffectiveMateria(materiaSpecific, fallbackMateria))
                     .orElse(pMat != vPrimary ? pMat : null);
-            ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnCastMuzzleBurst(
-                    level,
-                    caster.getEyePosition().subtract(0.0D, 0.18D, 0.0D),
-                    caster.getLookAngle(),
-                    vPrimary,
-                    sMat,
-                    spell.getEffectiveTier()
-            );
-            if (!ddraig.net.entropica.spell.mutation.element.ApexEschatonSingularityHelper.isPedestalOrNullCaster(caster)) {
+            boolean isPedestalCaster = ddraig.net.entropica.spell.mutation.element.ApexEschatonSingularityHelper.isPedestalOrNullCaster(caster);
+            int circleCasterId = isPedestalCaster ? -1 : caster.getId();
+            boolean dimFpCircle = !isPedestalCaster && shouldDimFirstPersonCastCircle(spell, fallbackMateria);
+            if (trigger != SpellTriggerType.DELAYED_LAUNCH) {
+                ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnCastMuzzleBurst(
+                        level,
+                        caster.getEyePosition().subtract(0.0D, 0.18D, 0.0D),
+                        caster.getLookAngle(),
+                        vPrimary,
+                        sMat,
+                        spell.getEffectiveTier(),
+                        circleCasterId,
+                        dimFpCircle
+                );
+            }
+            if (!isPedestalCaster) {
                 ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCasterFootCircle(
                         level,
                         caster.position(),
                         vPrimary,
                         sMat,
-                        spell.getEffectiveTier()
+                        spell.getEffectiveTier(),
+                        circleCasterId,
+                        dimFpCircle
                 );
             }
         }
@@ -3072,7 +3284,7 @@ public final class SpellExecutionEngine {
 
         // 0. Touch / Melee Strike Priming (Guide Section 4.4):
         // Touch/Strike ALWAYS primes the player's weapon/hand for their next hit rather than firing as a spell payload!
-        if (caster instanceof Player player && spell.hasTouchStrikeForm()) {
+        if (caster instanceof Player player && trigger != SpellTriggerType.DELAYED_LAUNCH && spell.hasTouchStrikeForm()) {
             List<SubSpellSlot> touchSlots = new ArrayList<>();
             List<SubSpellSlot> remainingSlots = new ArrayList<>();
             for (SubSpellSlot s : slots) {
@@ -3171,6 +3383,169 @@ public final class SpellExecutionEngine {
                                 executeSelfMultiCast(srv, owner, contingencySpell, fallbackMateria, apparatusPotency, apparatusRange, silentCast);
                             }
                         }
+                        return false;
+                    }
+            ));
+            return;
+        }
+
+        // 2a. Delayed Launch Trigger (0.5s..15.0s world-anchored poised launch seal locking exact cast position & aim direction!):
+        if (trigger == SpellTriggerType.DELAYED_LAUNCH) {
+            final Vec3 lockedFootPos = caster.position();
+            final Vec3 lockedEyePos = caster.getEyePosition();
+            final Vec3 lockedLookDir = caster.getLookAngle().lengthSqr() > 1.0E-4D
+                    ? caster.getLookAngle().normalize()
+                    : new Vec3(0.0D, 0.0D, 1.0D);
+            final float lockedYaw = caster.getYRot();
+            final float lockedPitch = caster.getXRot();
+            final boolean wasPedestalProxy = ddraig.net.entropica.spell.mutation.element.ApexEschatonSingularityHelper.isPedestalOrNullCaster(caster);
+            final UUID lockedCasterUuid = caster.getUUID();
+            final boolean dimFp = !wasPedestalProxy && shouldDimFirstPersonCastCircle(spell, fallbackMateria);
+            final int casterEntId = wasPedestalProxy ? -1 : caster.getId();
+
+            float delaySec = SpellTriggerType.clampTacticalDelaySeconds(flowBinding.delaySeconds());
+            int delayTicks = SpellTriggerType.resolveTacticalDelayTicks(delaySec);
+            final Vec3 lockedMuzzle = lockedEyePos.subtract(0.0D, 0.18D, 0.0D).add(lockedLookDir.scale(0.55D));
+            final int clampedTier = Math.clamp(spell.getEffectiveTier(), 1, 10);
+
+            SubSpellSlot first = slots.getFirst();
+            EssenceType pMat = first.primaryEffect().resolveEffectiveMateria(materiaSpecific, fallbackMateria);
+            EssenceType formMat = first.formPart().resolveEffectiveMateria(materiaSpecific, fallbackMateria);
+            final EssenceType vPrimary = formMat != EssenceType.REGULAR ? formMat : pMat;
+            final EssenceType vSecondary = first.secondaryEffect()
+                    .map(sec -> sec.resolveEffectiveMateria(materiaSpecific, fallbackMateria))
+                    .orElse(pMat != vPrimary ? pMat : null);
+
+            if (!silentCast) {
+                ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
+                        level,
+                        lockedMuzzle,
+                        lockedLookDir,
+                        vPrimary,
+                        vSecondary,
+                        0.50F + clampedTier * 0.045F,
+                        Math.min(20, delayTicks + 4),
+                        clampedTier,
+                        casterEntId,
+                        dimFp
+                );
+                level.playSound(null, BlockPos.containing(lockedMuzzle), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.85F, 1.45F);
+            }
+            if (caster instanceof Player player) {
+                player.displayClientMessage(
+                        Component.literal("§b✦ Delayed Launch Armed §7— §f" + spell.customName()
+                                + " §7launches in §e" + String.format(Locale.ROOT, "%.1fs", delaySec) + "§7!"),
+                        true
+                );
+            }
+
+            final SpellAssembly armedSpell = spell;
+            SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
+                    caster,
+                    lockedMuzzle,
+                    0.75D,
+                    delayTicks,
+                    level.getGameTime(),
+                    null,
+                    null,
+                    vPrimary,
+                    apparatusPotency,
+                    (srv, zone, elapsed) -> {
+                        if (elapsed < zone.maxDurationTicks) {
+                            if (!wasPedestalProxy && zone.resolveCaster(srv) == null) {
+                                return false;
+                            }
+                            if (!silentCast && elapsed > 0 && elapsed % 12 == 0) {
+                                ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastCastCircle(
+                                        srv,
+                                        lockedMuzzle,
+                                        lockedLookDir,
+                                        vPrimary,
+                                        vSecondary,
+                                        0.50F + clampedTier * 0.045F,
+                                        Math.min(16, (zone.maxDurationTicks - elapsed) + 4),
+                                        clampedTier,
+                                        casterEntId,
+                                        dimFp
+                                );
+                                srv.sendParticles(ParticleTypes.END_ROD, lockedMuzzle.x, lockedMuzzle.y, lockedMuzzle.z,
+                                        3, 0.14D, 0.14D, 0.14D, 0.015D);
+                                srv.sendParticles(ParticleTypes.ENCHANT, lockedMuzzle.x, lockedMuzzle.y, lockedMuzzle.z,
+                                        3, 0.18D, 0.18D, 0.18D, 0.025D);
+                            }
+                            return true;
+                        }
+
+                        LivingEntity launchOwner;
+                        if (wasPedestalProxy) {
+                            ArmorStand proxy = new ArmorStand(EntityType.ARMOR_STAND, srv);
+                            proxy.setUUID(lockedCasterUuid);
+                            EntityHelper.getPersistentData(proxy).putBoolean(
+                                    ddraig.net.entropica.spell.mutation.element.ApexEschatonSingularityHelper.TAG_PEDESTAL_PROXY, true
+                            );
+                            proxy.setYRot(lockedYaw);
+                            proxy.yRotO = lockedYaw;
+                            proxy.setYHeadRot(lockedYaw);
+                            proxy.yHeadRotO = lockedYaw;
+                            proxy.setXRot(lockedPitch);
+                            proxy.xRotO = lockedPitch;
+                            proxy.setPos(lockedFootPos.x, lockedFootPos.y, lockedFootPos.z);
+                            launchOwner = proxy;
+                        } else {
+                            launchOwner = zone.resolveCaster(srv);
+                            if (launchOwner == null || !launchOwner.isAlive()) {
+                                return false;
+                            }
+                        }
+
+                        if (!consumeDynamicTriggerFeeForPayload(srv, launchOwner, armedSpell, fallbackMateria)) {
+                            srv.sendParticles(ParticleTypes.SMOKE, lockedMuzzle.x, lockedMuzzle.y, lockedMuzzle.z,
+                                    8, 0.2D, 0.2D, 0.2D, 0.03D);
+                            return false;
+                        }
+
+                        SpellAssembly launchedSpell = new SpellAssembly(
+                                armedSpell.customName(),
+                                armedSpell.customLore(),
+                                armedSpell.materiaSpecific(),
+                                armedSpell.prefix(),
+                                armedSpell.potencyTier(),
+                                armedSpell.flowPart().withTrigger(SpellTriggerType.ON_ENTITY_HIT),
+                                armedSpell.subSpells(),
+                                armedSpell.flawProfile(),
+                                armedSpell.resoniteCritFragments()
+                        );
+
+                        if (!silentCast) {
+                            srv.playSound(null, BlockPos.containing(lockedMuzzle), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.85F, 1.25F);
+                            ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnCastMuzzleBurst(
+                                    srv,
+                                    lockedEyePos.subtract(0.0D, 0.18D, 0.0D),
+                                    lockedLookDir,
+                                    vPrimary,
+                                    vSecondary,
+                                    clampedTier,
+                                    casterEntId,
+                                    dimFp
+                            );
+                        }
+
+                        launchFlowCarrierPayloadsFromOrigin(
+                                srv,
+                                launchOwner,
+                                lockedFootPos,
+                                lockedEyePos,
+                                lockedLookDir,
+                                lockedYaw,
+                                lockedPitch,
+                                true,
+                                flow,
+                                flowHandler,
+                                launchedSpell,
+                                fallbackMateria,
+                                apparatusPotency,
+                                apparatusRange
+                        );
                         return false;
                     }
             ));
@@ -3506,8 +3881,7 @@ public final class SpellExecutionEngine {
         }
 
         if (trigger == SpellTriggerType.ON_TIMER) {
-            float sec = spell.flowPart().delaySeconds() >= 0.5F ? spell.flowPart().delaySeconds() : 1.5F;
-            int fuseTicks = Math.clamp(Math.round(sec * 20.0F), 10, 80);
+            int fuseTicks = SpellTriggerType.resolveTacticalDelayTicks(spell.flowPart().delaySeconds());
             EssenceType pMat = slots.getFirst().primaryEffect().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
             LivingEntity lockedEnt = hitEntity;
             SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
@@ -3681,8 +4055,7 @@ public final class SpellExecutionEngine {
         }
 
         if (trigger == SpellTriggerType.ON_TIMER) {
-            float sec = spell.flowPart().delaySeconds() >= 0.5F ? spell.flowPart().delaySeconds() : 1.5F;
-            int fuseTicks = Math.clamp(Math.round(sec * 20.0F), 10, 80);
+            int fuseTicks = SpellTriggerType.resolveTacticalDelayTicks(spell.flowPart().delaySeconds());
             LivingEntity lockedEnt = bestEntity;
             SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
                     caster, contactPos, 1.2D, fuseTicks, level.getGameTime(), null, null, riftMat, apparatusPotency,
@@ -3834,17 +4207,56 @@ public final class SpellExecutionEngine {
             float apparatusPotency,
             float apparatusRange
     ) {
+        Vec3 rawLook = caster.getLookAngle();
+        Vec3 lookDir = rawLook.lengthSqr() > 1.0E-4D ? rawLook.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+        launchFlowCarrierPayloadsFromOrigin(
+                level,
+                caster,
+                caster.position(),
+                caster.getEyePosition(),
+                lookDir,
+                caster.getYRot(),
+                caster.getXRot(),
+                false,
+                flow,
+                flowHandler,
+                spell,
+                fallbackMateria,
+                apparatusPotency,
+                apparatusRange
+        );
+    }
+
+    public static List<SpellProjectileEntity> launchFlowCarrierPayloadsFromOrigin(
+            ServerLevel level,
+            LivingEntity caster,
+            Vec3 originFootPos,
+            Vec3 originEyePos,
+            Vec3 originLookDir,
+            float originYaw,
+            float originPitch,
+            boolean explicitOrigin,
+            SpellFlowModifier flow,
+            @Nullable MateriaPartMutationHandler flowHandler,
+            SpellAssembly spell,
+            @Nullable EssenceType fallbackMateria,
+            float apparatusPotency,
+            float apparatusRange
+    ) {
         List<SubSpellSlot> slots = spell.subSpells();
         SubSpellSlot visualSlot = slots.getFirst();
         EssenceType formMateria = visualSlot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
         SpellMutationProfile formMutation = visualSlot.formPart().resolveMutation(spell.materiaSpecific(), fallbackMateria);
         MateriaPartMutationHandler formHandler = SpellMutationHandlerRegistry.resolveActive(formMateria, visualSlot.formPart().mutationEnabled());
         SpellMutationProfile flowMutation = spell.flowPart().resolveMutation(spell.materiaSpecific(), fallbackMateria);
+        Vec3 safeLookDir = originLookDir.lengthSqr() > 1.0E-4D
+                ? originLookDir.normalize()
+                : Vec3.directionFromRotation(originPitch, originYaw);
 
         // Grant caster wings on launch if any slotted sub-spell includes FLIGHT!
         for (SubSpellSlot s : slots) {
             if (slotHasEffect(s, SpellCoreEffect.FLIGHT)) {
-                deliverFlightOnlyToCaster(level, caster, caster.getLookAngle().normalize(), spell, s, fallbackMateria, apparatusPotency);
+                deliverFlightOnlyToCaster(level, caster, safeLookDir, spell, s, fallbackMateria, apparatusPotency);
                 break;
             }
         }
@@ -3855,14 +4267,14 @@ public final class SpellExecutionEngine {
                         || flow == SpellFlowModifier.TRIPLE_TRIFURCATE
                         || flow == SpellFlowModifier.OCTUPLE_DOME);
 
-        float baseYaw = caster.getYRot();
-        float basePitch = caster.getXRot();
+        float baseYaw = originYaw;
+        float basePitch = originPitch;
         List<Vec3> launchDirs = new ArrayList<>();
         List<UUID> assignedTargets = new ArrayList<>();
 
         if (timedMidAirForkShell) {
             // Guide Section 3.5: Combining Timed Fuse with Fork/Scatter launches 1 primary fuse shell that splits mid-air!
-            launchDirs.add(caster.getLookAngle().normalize());
+            launchDirs.add(safeLookDir);
             assignedTargets.add(null);
         } else {
             switch (flow) {
@@ -3870,7 +4282,9 @@ public final class SpellExecutionEngine {
                     launchDirs.add(Vec3.directionFromRotation(basePitch, baseYaw - 12.0F));
                     launchDirs.add(Vec3.directionFromRotation(basePitch, baseYaw + 12.0F));
                     double lockDist = Math.max(8.0D, spell.flowPart().travelDistanceMeters()) * apparatusRange;
-                    List<LivingEntity> hostiles = findForwardHostileTargets(level, caster, lockDist, spell);
+                    List<LivingEntity> hostiles = findForwardHostileTargetsFromOrigin(
+                            level, caster, originEyePos, safeLookDir, lockDist, spell
+                    );
                     for (int i = 0; i < 2; i++) {
                         assignedTargets.add(hostiles.isEmpty() ? null : hostiles.get(i % hostiles.size()).getUUID());
                     }
@@ -3880,7 +4294,9 @@ public final class SpellExecutionEngine {
                     launchDirs.add(Vec3.directionFromRotation(basePitch, baseYaw));
                     launchDirs.add(Vec3.directionFromRotation(basePitch, baseYaw + 18.0F));
                     double lockDist = Math.max(8.0D, spell.flowPart().travelDistanceMeters()) * apparatusRange;
-                    List<LivingEntity> hostiles = findForwardHostileTargets(level, caster, lockDist, spell);
+                    List<LivingEntity> hostiles = findForwardHostileTargetsFromOrigin(
+                            level, caster, originEyePos, safeLookDir, lockDist, spell
+                    );
                     for (int i = 0; i < 3; i++) {
                         assignedTargets.add(hostiles.isEmpty() ? null : hostiles.get(i % hostiles.size()).getUUID());
                     }
@@ -3901,16 +4317,33 @@ public final class SpellExecutionEngine {
                     }
                 }
                 default -> {
-                    launchDirs.add(caster.getLookAngle().normalize());
+                    launchDirs.add(safeLookDir);
                     assignedTargets.add(null);
                 }
             }
         }
 
+        EssenceType effFlowMateria = spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
         if (launchDirs.size() > 1 && flowHandler != null
-                && ddraig.net.entropica.spell.mutation.SpellMutationRegistry.isHandlerFlowMutationApplicable(
-                        spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria), flow)) {
-            flowHandler.onFlowMultiCastOrigin(level, caster, flow, launchDirs.size(), spell);
+                && ddraig.net.entropica.spell.mutation.SpellMutationRegistry.isHandlerFlowMutationApplicable(effFlowMateria, flow)) {
+            if (explicitOrigin && effFlowMateria == EssenceType.MAGMA
+                    && (flow == SpellFlowModifier.DOUBLE_BIFURCATE
+                            || flow == SpellFlowModifier.TRIPLE_TRIFURCATE
+                            || flow == SpellFlowModifier.OCTUPLE_DOME)) {
+                Vec3 splitPopOrigin = originEyePos.subtract(0.0D, 0.20D, 0.0D).add(safeLookDir.scale(0.55D));
+                ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler
+                        .eruptVolcanicSplitPop(level, caster, splitPopOrigin, spell);
+            } else if (explicitOrigin && effFlowMateria == EssenceType.VOID) {
+                Vec3 riftOrigin = originEyePos.subtract(0.0D, 0.20D, 0.0D).add(safeLookDir.scale(0.65D));
+                ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVacuumSphere(
+                        level, riftOrigin.subtract(0.0D, 0.65D, 0.0D), 1.35D, true, EssenceType.VOID, null, 18, spell.getEffectiveTier()
+                );
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, riftOrigin.x, riftOrigin.y, riftOrigin.z,
+                        18, 0.25D, 0.25D, 0.25D, 0.06D);
+                level.playSound(null, BlockPos.containing(riftOrigin), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.72F, 1.28F);
+            } else {
+                flowHandler.onFlowMultiCastOrigin(level, caster, flow, launchDirs.size(), spell);
+            }
         }
 
         float baseSpeed = trigger == SpellTriggerType.ON_PROXIMITY
@@ -3925,12 +4358,24 @@ public final class SpellExecutionEngine {
                 * (flowMutation.mutated() ? flowMutation.velocityMultiplier() : 1.0F)
                 * (visualSlot.formPart().form() == SpellDeliveryForm.PROJECTILE && formMutation.mutated() ? formMutation.velocityMultiplier() : 1.0F);
 
+        List<SpellProjectileEntity> spawnedProjectiles = new ArrayList<>(launchDirs.size());
         for (int i = 0; i < launchDirs.size(); i++) {
             Vec3 dir = launchDirs.get(i);
             SpellProjectileEntity proj = new SpellProjectileEntity(level, caster);
-            proj.setPos(caster.getX() + dir.x * 0.6D, caster.getEyeY() - 0.15D + dir.y * 0.6D, caster.getZ() + dir.z * 0.6D);
+            double spawnX = originFootPos.x + dir.x * 0.6D;
+            double spawnY = originEyePos.y - 0.15D + dir.y * 0.6D;
+            double spawnZ = originFootPos.z + dir.z * 0.6D;
+            proj.setPos(spawnX, spawnY, spawnZ);
+            if (explicitOrigin) {
+                proj.xo = spawnX;
+                proj.yo = spawnY;
+                proj.zo = spawnZ;
+            }
             proj.configurePayload(spell, 0, fallbackMateria, apparatusPotency);
             proj.configureCarrierPayload(assignedTargets.get(i), apparatusRange);
+            if (explicitOrigin) {
+                proj.setExplicitLaunchOrigin(originEyePos);
+            }
             if (flow == SpellFlowModifier.ORBIT_SATELLITE) {
                 proj.setOrbitPhaseRadians((float) (i * (Math.PI * 0.5D)));
             }
@@ -3939,7 +4384,9 @@ public final class SpellExecutionEngine {
             if (visualSlot.formPart().form() == SpellDeliveryForm.PROJECTILE && formHandler != null) {
                 formHandler.onProjectileSpawnedFromForm(level, proj, caster, spell, visualSlot);
             }
+            spawnedProjectiles.add(proj);
         }
+        return spawnedProjectiles;
     }
 
     /**
@@ -4003,6 +4450,15 @@ public final class SpellExecutionEngine {
         nearbyHostiles.sort(Comparator.comparingDouble(e -> e.distanceToSqr(origin)));
 
         level.sendParticles(ParticleTypes.FIREWORK, origin.x, origin.y, origin.z, 18, 0.25D, 0.25D, 0.25D, 0.08D);
+        if (childDirs.size() >= 2
+                && spell.flowPart().mutationEnabled()
+                && spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.MAGMA
+                && (flow == SpellFlowModifier.DOUBLE_BIFURCATE
+                        || flow == SpellFlowModifier.TRIPLE_TRIFURCATE
+                        || flow == SpellFlowModifier.OCTUPLE_DOME)) {
+            ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler
+                    .eruptVolcanicSplitPop(level, caster, origin, spell);
+        }
         SubSpellSlot splitVisualSlot = childSpell.subSpells().getFirst();
         EssenceType splitFormMat = splitVisualSlot.formPart().resolveEffectiveMateria(childSpell.materiaSpecific(), fallbackMateria);
         MateriaPartMutationHandler splitFormHandler = SpellMutationHandlerRegistry.resolveActive(
@@ -4056,18 +4512,46 @@ public final class SpellExecutionEngine {
             double range,
             SpellAssembly spell
     ) {
-        Vec3 eye = caster.getEyePosition();
-        Vec3 look = caster.getLookAngle().normalize();
+        Vec3 rawLook = caster.getLookAngle();
+        Vec3 lookDir = rawLook.lengthSqr() > 1.0E-4D ? rawLook.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+        return findForwardHostileTargetsFromOrigin(
+                level,
+                caster,
+                caster.getEyePosition(),
+                lookDir,
+                range,
+                spell
+        );
+    }
+
+    private static List<LivingEntity> findForwardHostileTargetsFromOrigin(
+            ServerLevel level,
+            LivingEntity caster,
+            Vec3 originEyePos,
+            Vec3 originLookDir,
+            double range,
+            SpellAssembly spell
+    ) {
+        Vec3 unitLook = originLookDir.lengthSqr() > 1.0E-4D ? originLookDir.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+        AABB searchBox = new AABB(originEyePos, originEyePos).inflate(range);
         List<LivingEntity> found = level.getEntitiesOfClass(
                 LivingEntity.class,
-                caster.getBoundingBox().inflate(range),
-                e -> e.isAlive()
-                        && e != caster
-                        && (e instanceof net.minecraft.world.entity.monster.Enemy || e == caster.getLastHurtMob())
-                        && !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())
-                        && e.getEyePosition().subtract(eye).normalize().dot(look) >= 0.35D
+                searchBox,
+                e -> {
+                    if (!e.isAlive() || e == caster) {
+                        return false;
+                    }
+                    if (!(e instanceof net.minecraft.world.entity.monster.Enemy || e == caster.getLastHurtMob())) {
+                        return false;
+                    }
+                    if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())) {
+                        return false;
+                    }
+                    Vec3 toTarget = e.getEyePosition().subtract(originEyePos);
+                    return toTarget.lengthSqr() > 1.0E-4D && toTarget.normalize().dot(unitLook) >= 0.35D;
+                }
         );
-        found.sort(Comparator.comparingDouble(caster::distanceToSqr));
+        found.sort(Comparator.comparingDouble(e -> e.distanceToSqr(originEyePos)));
         return found;
     }
 
@@ -4166,8 +4650,11 @@ public final class SpellExecutionEngine {
                     double maxReach = spell.flowPart().distanceStep().resolveBaseBeamReachBlocks(
                             tier, spell.prefix() == SpellPrefix.COMBAT, earthReachBonus
                     ) * beamReachMult;
-                    Vec3 beamOrigin = caster != null ? computeCasterMuzzleOrigin(caster, InteractionHand.MAIN_HAND) : contactPos;
-                    Vec3 beamDir = caster != null && contactPos.distanceToSqr(beamOrigin) > 0.09D
+                    boolean useExplicitOrigin = carrierProj != null && carrierProj.hasExplicitLaunchOrigin();
+                    Vec3 beamOrigin = useExplicitOrigin
+                            ? carrierProj.getExplicitLaunchOrigin()
+                            : (caster != null ? computeCasterMuzzleOrigin(caster, InteractionHand.MAIN_HAND) : contactPos);
+                    Vec3 beamDir = (useExplicitOrigin || caster != null) && contactPos.distanceToSqr(beamOrigin) > 0.09D
                             ? contactPos.subtract(beamOrigin).normalize()
                             : resolveContactOutwardDirection(level, caster, contactPos, directHit, unitDir, surfaceNormal, maxReach, spell);
                     Vec3 beamEnd = beamOrigin.add(beamDir.scale(maxReach));
@@ -4238,9 +4725,10 @@ public final class SpellExecutionEngine {
                     if (formHandler != null && caster != null) {
                         formHandler.onBeamFormCast(level, caster, beamDir, maxReach, struck, bHit, spell, slot, fallbackMateria, apparatusPotency);
                     }
+                    applyPermafrostCreepRayWakeIfActive(level, beamOrigin, effectiveEnd, spell, fallbackMateria);
                 }
                 case TOUCH_STRIKE -> {
-                    if (caster instanceof Player player) {
+                    if (caster instanceof Player player && (carrierProj == null || !carrierProj.hasExplicitLaunchOrigin())) {
                         primeCasterTouchStrike(level, player, spell, List.of(slot), fallbackMateria, apparatusPotency, apparatusRange, null);
                         break;
                     }
@@ -4256,22 +4744,34 @@ public final class SpellExecutionEngine {
                     boolean radiantPurifyCarrier = slot.formPart().mutationEnabled()
                             && vPrimary == EssenceType.RADIANT
                             && !spell.prefix().enforcesZeroEntityHarm();
+                    boolean netherSmeltCarrier = slot.formPart().mutationEnabled()
+                            && (formMateria == EssenceType.NETHER || formMateria == EssenceType.MAGMA);
                     long radiantPurifyCarrierUntil = level.getGameTime() + 2L;
+                    long netherSmeltCarrierUntil = level.getGameTime() + 100L;
                     List<LivingEntity> struck = new ArrayList<>();
                     if (directHit instanceof LivingEntity directLiv && directLiv.isAlive()) {
                         if (radiantPurifyCarrier) {
                             EntityHelper.getPersistentData(directLiv).putLong(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL, radiantPurifyCarrierUntil);
                         }
+                        if (netherSmeltCarrier) {
+                            EntityHelper.getPersistentData(directLiv).putLong(SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, netherSmeltCarrierUntil);
+                        }
                         struck.add(directLiv);
                         deliverSubSpellOnEntity(level, caster, directLiv, slashDir, spell, slot, fallbackMateria, touchPotency);
                     }
-                    for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(contactPos, contactPos).inflate(Math.max(2.5D, reach)), LivingEntity::isAlive)) {
+                    List<LivingEntity> nearCandidates = new ArrayList<>(level.getEntitiesOfClass(
+                            LivingEntity.class, new AABB(contactPos, contactPos).inflate(Math.max(2.5D, reach)), LivingEntity::isAlive));
+                    nearCandidates.sort(Comparator.comparingDouble(e -> e.distanceToSqr(contactPos)));
+                    for (LivingEntity near : nearCandidates) {
                         if (near == caster || near == directHit) continue;
                         if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(near, caster, spell.hasWardFriendlyFireSafeguard())) continue;
                         if (radiantPurifyCarrier) {
                             EntityHelper.getPersistentData(near).putLong(SpellLingeringZoneManager.TAG_RADIANT_PURIFY_DROPS_UNTIL, radiantPurifyCarrierUntil);
                         }
-                        float mult = struck.isEmpty() ? 1.0F : 0.50F;
+                        if (netherSmeltCarrier) {
+                            EntityHelper.getPersistentData(near).putLong(SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, netherSmeltCarrierUntil);
+                        }
+                        float mult = (struck.isEmpty() || (slot.formPart().mutationEnabled() && formMateria == EssenceType.MAGMA)) ? 1.0F : 0.50F;
                         struck.add(near);
                         deliverSubSpellOnEntity(level, caster, near, slashDir, spell, slot, fallbackMateria, touchPotency * mult);
                     }
@@ -4280,6 +4780,23 @@ public final class SpellExecutionEngine {
                     }
                     if (formHandler != null && caster != null && (!struck.isEmpty() || directHit == null)) {
                         formHandler.onTouchStrikeFormCast(level, caster, slashDir, struck, spell, slot, fallbackMateria, touchPotency);
+                    } else if (caster == null && slot.formPart().mutationEnabled() && formMateria == EssenceType.GLACIAL
+                            && !spell.prefix().enforcesZeroEntityHarm()) {
+                        for (int idx = 0; idx < struck.size(); idx++) {
+                            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.applyBrittleFrostStrikeToTarget(
+                                    level, null, struck.get(idx), idx == 0 ? 1.0F : 0.50F, false
+                            );
+                        }
+                    } else if (caster == null && slot.formPart().mutationEnabled() && formMateria == EssenceType.OVERGROWTH
+                            && !spell.prefix().enforcesZeroEntityHarm()) {
+                        for (int idx = 0; idx < struck.size(); idx++) {
+                            ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.applyBotanicalGroundSlamToTarget(
+                                    level, null, struck.get(idx), idx == 0 ? 1.0F : 0.50F, tier
+                            );
+                        }
+                    }
+                    if (hasGlacialPermafrostCreepStrict(spell, fallbackMateria)) {
+                        ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, contactPos);
                     }
                     if (radiantPurifyCarrier) {
                         for (LivingEntity struckEnt : struck) {
@@ -4311,6 +4828,7 @@ public final class SpellExecutionEngine {
                     if (formHandler != null && caster != null) {
                         formHandler.onRadialBurstFormCast(level, caster, contactPos, radius, unitDir, spell, slot, fallbackMateria, apparatusPotency);
                     }
+                    applyPermafrostCreepRadialWakeIfActive(level, contactPos, radius, spell, fallbackMateria);
                 }
                 case AURA -> {
                     double radius = SpellDeliveryForm.getCombatRadiusBlocks(SpellDeliveryForm.AURA, tier) * formRangeMult;
@@ -4367,6 +4885,13 @@ public final class SpellExecutionEngine {
                     boolean radiantCleansingCone = formMutation.mutated() && formMateria == EssenceType.RADIANT;
                     boolean vitaeRejuvenationCone = formMutation.mutated() && (formMateria == EssenceType.VITAE || formMateria == EssenceType.SPRING || formMateria == EssenceType.GENESIS || formMateria == EssenceType.CELESTIAL);
                     boolean auraGaleDelugeCone = formMutation.mutated() && formMateria == EssenceType.AURA;
+                    boolean sixtyDegreeCone = formMutation.mutated()
+                            && (formMateria == EssenceType.LIGHTNING
+                                || formMateria == EssenceType.MAGMA
+                                || formMateria == EssenceType.STORM
+                                || formMateria == EssenceType.GLACIAL
+                                || formMateria == EssenceType.OVERGROWTH);
+                    double minContactConeDot = sixtyDegreeCone ? Math.cos(Math.toRadians(30.0D)) : 0.50D;
                     if (slotHasMutatedVoidKinetic(spell, slot, fallbackMateria)) {
                         Vec3 coneEpicenter = directHit != null
                                 ? directHit.position().add(0.0D, 0.35D, 0.0D)
@@ -4386,7 +4911,12 @@ public final class SpellExecutionEngine {
                     for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
                         if (target == caster || target == directHit) continue;
                         Vec3 toTarget = target.getEyePosition().subtract(contactPos);
-                        if (toTarget.lengthSqr() < 0.25D || toTarget.normalize().dot(coneDir) >= 0.50D) {
+                        boolean inCone = sixtyDegreeCone
+                                ? (toTarget.lengthSqr() > 1.0E-6D
+                                    && toTarget.lengthSqr() <= (coneRange + 0.5D) * (coneRange + 0.5D)
+                                    && toTarget.normalize().dot(coneDir) >= minContactConeDot)
+                                : (toTarget.lengthSqr() < 0.25D || toTarget.normalize().dot(coneDir) >= minContactConeDot);
+                        if (inCone) {
                             hitTargets.add(target);
                             boolean protectConeAlly = (radiantCleansingCone && caster != null
                                     && ddraig.net.entropica.spell.mutation.element.RadiantSpellMutationHandler.isFriendlyRecipientPublic(caster, target))
@@ -4397,9 +4927,15 @@ public final class SpellExecutionEngine {
                         }
                     }
                     if (hasItemTargetingVerb(slot)) {
+                        double minContactItemDot = sixtyDegreeCone ? Math.cos(Math.toRadians(30.0D)) : 0.45D;
                         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box, ItemEntity::isAlive)) {
                             Vec3 toItem = item.position().subtract(contactPos);
-                            if (toItem.lengthSqr() < 0.25D || toItem.normalize().dot(coneDir) >= 0.45D) {
+                            boolean itemInCone = sixtyDegreeCone
+                                    ? (toItem.lengthSqr() > 1.0E-6D
+                                        && toItem.lengthSqr() <= (coneRange + 0.5D) * (coneRange + 0.5D)
+                                        && toItem.normalize().dot(coneDir) >= minContactItemDot)
+                                    : (toItem.lengthSqr() < 0.25D || toItem.normalize().dot(coneDir) >= minContactItemDot);
+                            if (itemInCone) {
                                 deliverSubSpellOnEntity(level, caster, item, coneDir, spell, slot, fallbackMateria, apparatusPotency);
                             }
                         }
@@ -4411,6 +4947,7 @@ public final class SpellExecutionEngine {
                     if (formHandler != null && caster != null) {
                         formHandler.onConeFormCast(level, caster, coneDir, coneRange, hitTargets, spell, slot, fallbackMateria, apparatusPotency);
                     }
+                    applyPermafrostCreepConeWakeIfActive(level, contactPos, coneDir, coneRange, spell, fallbackMateria);
                 }
                 case SKYFALL -> {
                     Vec3 skyImpact = directHit != null ? directHit.position() : contactPos;
@@ -4536,13 +5073,24 @@ public final class SpellExecutionEngine {
             float apparatusPotency
     ) {
         if (slotHasVoxelSweepBlockVerb(slot)) {
+            EssenceType coneFormMat = slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
+            boolean sixtyDegreeCone = slot.formPart().mutationEnabled()
+                    && (coneFormMat == EssenceType.LIGHTNING
+                        || coneFormMat == EssenceType.MAGMA
+                        || coneFormMat == EssenceType.STORM
+                        || coneFormMat == EssenceType.GLACIAL
+                        || coneFormMat == EssenceType.OVERGROWTH);
+            double minBlockDot = sixtyDegreeCone ? Math.cos(Math.toRadians(30.0D)) : 0.55D;
             int maxDist = Math.min(slotHasEffect(slot, SpellCoreEffect.CONSTRUCT) ? 3 : 6, (int) Math.ceil(coneRange));
             BlockPos base = BlockPos.containing(origin);
             for (BlockPos p : BlockPos.betweenClosed(base.offset(-maxDist, -2, -maxDist), base.offset(maxDist, 2, maxDist))) {
                 Vec3 center = Vec3.atCenterOf(p);
                 double dSq = center.distanceToSqr(origin);
                 if (dSq > (double) (maxDist * maxDist)) continue;
-                if (dSq < 1.0D || center.subtract(origin).normalize().dot(direction) >= 0.55D) {
+                boolean blockInCone = sixtyDegreeCone
+                        ? (dSq >= 1.0E-4D && center.subtract(origin).normalize().dot(direction) >= minBlockDot)
+                        : (dSq < 1.0D || center.subtract(origin).normalize().dot(direction) >= minBlockDot);
+                if (blockInCone) {
                     deliverSubSpellOnBlock(level, caster, p.immutable(), Direction.UP, spell, slot, fallbackMateria, apparatusPotency);
                 }
             }
@@ -4550,6 +5098,10 @@ public final class SpellExecutionEngine {
             BlockPos apex = BlockPos.containing(origin.add(direction.scale(Math.min(4.0D, coneRange * 0.5D))));
             deliverSubSpellOnBlock(level, caster, apex, Direction.UP, spell, slot, fallbackMateria, apparatusPotency);
         }
+    }
+
+    public static double resolveStormChainMaxJumpRangeBlocks(boolean isRainingOrThundering) {
+        return isRainingOrThundering ? 18.0D : 12.0D;
     }
 
     /**
@@ -4595,19 +5147,35 @@ public final class SpellExecutionEngine {
             float hopPotencyMult = entropicQuintupleChain ? 0.70F : (trinityQuadChain ? 0.60F : 0.85F);
 
             for (LivingEntity anchor : frontier) {
-                boolean stormRainBoost = flowMutated && flowMateria == EssenceType.STORM && level.isRaining();
-                double jumpRad = (flowMutated && (flowMateria == EssenceType.MIASMA || flowMateria == EssenceType.OBLIVION)) ? 6.0D
-                        : (entropicQuintupleChain ? 8.0D
-                        : (((lightningBranching && SpellLingeringZoneManager.isEntityWetOrSoaked(anchor)) || stormRainBoost)
-                        ? 18.0D : 12.0D));
+                boolean stormRainBoost = flowMutated && flowMateria == EssenceType.STORM
+                        && spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP
+                        && (level.isRaining() || level.isThundering());
+                boolean anchorWet = SpellLingeringZoneManager.isEntityWetOrSoaked(anchor);
+                double baseJumpRad = (flowMutated && (flowMateria == EssenceType.MIASMA || flowMateria == EssenceType.OBLIVION)) ? 6.0D
+                        : (entropicQuintupleChain ? 8.0D : 12.0D);
+                double jumpRad = lightningBranching ? (baseJumpRad * 1.50D)
+                        : (stormRainBoost ? resolveStormChainMaxJumpRangeBlocks(true) : baseJumpRad);
+                double baseJumpSq = baseJumpRad * baseJumpRad;
+                double maxJumpSq = jumpRad * jumpRad;
+                Vec3 anchorCenter = anchor.getBoundingBox().getCenter();
                 List<LivingEntity> candidates = level.getEntitiesOfClass(
                         LivingEntity.class,
                         anchor.getBoundingBox().inflate(jumpRad),
-                        e -> e.isAlive()
-                                && e != caster
-                                && !visited.contains(e.getUUID())
-                                && (voidIgnoreWalls || anchor.hasLineOfSight(e))
-                                && !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())
+                        e -> {
+                            if (!e.isAlive() || e == caster || visited.contains(e.getUUID())) return false;
+                            if (!voidIgnoreWalls && !anchor.hasLineOfSight(e)) return false;
+                            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())) {
+                                return false;
+                            }
+                            double distSq = anchor.distanceToSqr(e);
+                            if (distSq <= (stormRainBoost ? maxJumpSq : baseJumpSq)) return true;
+                            return lightningBranching
+                                    && distSq <= maxJumpSq
+                                    && (anchorWet
+                                    || SpellLingeringZoneManager.isEntityWetOrSoaked(e)
+                                    || ddraig.net.entropica.spell.mutation.element.LightningSpellMutationHandler
+                                            .hasWaterAlongArc(level, anchorCenter, e.getBoundingBox().getCenter()));
+                        }
                 );
                 candidates.sort(Comparator.comparingDouble(anchor::distanceToSqr));
 
@@ -4636,11 +5204,21 @@ public final class SpellExecutionEngine {
                         List<LivingEntity> bounceCandidates = level.getEntitiesOfClass(
                                 LivingEntity.class,
                                 anchor.getBoundingBox().inflate(jumpRad),
-                                e -> e.isAlive()
-                                        && e != caster
-                                        && e != anchor
-                                        && (voidIgnoreWalls || anchor.hasLineOfSight(e))
-                                        && !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())
+                                e -> {
+                                    if (!e.isAlive() || e == caster || e == anchor) return false;
+                                    if (!voidIgnoreWalls && !anchor.hasLineOfSight(e)) return false;
+                                    if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())) {
+                                        return false;
+                                    }
+                                    double distSq = anchor.distanceToSqr(e);
+                                    if (distSq <= (stormRainBoost ? maxJumpSq : baseJumpSq)) return true;
+                                    return lightningBranching
+                                            && distSq <= maxJumpSq
+                                            && (anchorWet
+                                            || SpellLingeringZoneManager.isEntityWetOrSoaked(e)
+                                            || ddraig.net.entropica.spell.mutation.element.LightningSpellMutationHandler
+                                                    .hasWaterAlongArc(level, anchorCenter, e.getBoundingBox().getCenter()));
+                                }
                         );
                         bounceCandidates.sort(Comparator.comparingDouble(anchor::distanceToSqr));
                         candidates = bounceCandidates;
@@ -4819,6 +5397,9 @@ public final class SpellExecutionEngine {
                 if (formHandler != null && form == SpellDeliveryForm.RADIAL_BURST) {
                     formHandler.onRadialBurstFormCast(level, caster, center, radius, direction, spell, slot, fallbackMateria, apparatusPotency);
                 }
+                if (form == SpellDeliveryForm.RADIAL_BURST) {
+                    applyPermafrostCreepRadialWakeIfActive(level, center, radius, spell, fallbackMateria);
+                }
             }
             case CONE -> {
                 double coneRange = SpellDeliveryForm.getCombatRadiusBlocks(SpellDeliveryForm.CONE, tier) * formRangeMult;
@@ -4834,10 +5415,16 @@ public final class SpellExecutionEngine {
                         .orElse(effPrimary != vPrimary ? effPrimary : null);
 
                 boolean silentCone = isSilentStealthSpell(spell, fallbackMateria);
+                boolean activeChanneledHoldCone = !spell.hasChanneledBeamForm()
+                        && spell.isChanneledHoldCone()
+                        && caster instanceof Player pCaster
+                        && pCaster.isUsingItem();
                 if (!silentCone) {
-                    ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVortexCone(
-                            level, caster.getEyePosition().subtract(0.0D, 0.2D, 0.0D), direction, coneRange, vPrimary, vSecondary, tier
-                    );
+                    if (!activeChanneledHoldCone) {
+                        ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastVortexCone(
+                                level, caster.getEyePosition().subtract(0.0D, 0.2D, 0.0D), direction, coneRange, vPrimary, vSecondary, tier
+                        );
+                    }
                     ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnImpactBurst(
                             level, caster.getEyePosition().add(direction.scale(coneRange * 0.45D)), vPrimary, vSecondary, coneRange * 0.45D, tier
                     );
@@ -4846,14 +5433,25 @@ public final class SpellExecutionEngine {
                 boolean radiantCleansingCone = formMutation.mutated() && formMateria == EssenceType.RADIANT;
                 boolean vitaeRejuvenationCone = formMutation.mutated() && (formMateria == EssenceType.VITAE || formMateria == EssenceType.SPRING || formMateria == EssenceType.GENESIS || formMateria == EssenceType.CELESTIAL);
                 boolean auraGaleDelugeCone = formMutation.mutated() && formMateria == EssenceType.AURA;
+                boolean sixtyDegreeCone = formMutation.mutated()
+                        && (formMateria == EssenceType.LIGHTNING
+                            || formMateria == EssenceType.MAGMA
+                            || formMateria == EssenceType.STORM
+                            || formMateria == EssenceType.GLACIAL
+                            || formMateria == EssenceType.OVERGROWTH);
+                double minConeDot = sixtyDegreeCone ? Math.cos(Math.toRadians(30.0D)) : 0.55D;
+                double maxConeDistSq = (coneRange + 0.5D) * (coneRange + 0.5D);
                 AABB box = caster.getBoundingBox().expandTowards(direction.scale(coneRange)).inflate(coneRange * 0.55D);
                 List<LivingEntity> hitTargets = new ArrayList<>();
                 enterVoidGravityWellScope();
                 try {
                     for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box)) {
                         if (target == caster || !target.isAlive()) continue;
-                        Vec3 toTarget = target.getEyePosition().subtract(caster.getEyePosition()).normalize();
-                        if (toTarget.dot(direction) >= 0.55D) {
+                        Vec3 diff = target.getEyePosition().subtract(caster.getEyePosition());
+                        if (diff.lengthSqr() < 1.0E-6D) continue;
+                        if (sixtyDegreeCone && diff.lengthSqr() > maxConeDistSq) continue;
+                        Vec3 toTarget = diff.normalize();
+                        if (toTarget.dot(direction) >= minConeDot) {
                             hitTargets.add(target);
                         }
                     }
@@ -4883,10 +5481,14 @@ public final class SpellExecutionEngine {
                         deliverSubSpellOnEntity(level, caster, caster, direction, spell, slot, fallbackMateria, apparatusPotency);
                     }
                     if (hasItemTargetingVerb(slot)) {
+                        double minItemDot = sixtyDegreeCone ? Math.cos(Math.toRadians(30.0D)) : 0.50D;
                         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
                             if (!item.isAlive()) continue;
-                            Vec3 toItem = item.position().subtract(caster.getEyePosition()).normalize();
-                            if (toItem.dot(direction) >= 0.50D) {
+                            Vec3 itemDiff = item.position().subtract(caster.getEyePosition());
+                            if (itemDiff.lengthSqr() < 1.0E-6D) continue;
+                            if (sixtyDegreeCone && itemDiff.lengthSqr() > maxConeDistSq) continue;
+                            Vec3 toItem = itemDiff.normalize();
+                            if (toItem.dot(direction) >= minItemDot) {
                                 deliverSubSpellOnEntity(level, caster, item, direction, spell, slot, fallbackMateria, apparatusPotency);
                             }
                         }
@@ -4901,6 +5503,7 @@ public final class SpellExecutionEngine {
                 if (formHandler != null) {
                     formHandler.onConeFormCast(level, caster, direction, coneRange, hitTargets, spell, slot, fallbackMateria, apparatusPotency);
                 }
+                applyPermafrostCreepConeWakeIfActive(level, caster.getEyePosition(), direction, coneRange, spell, fallbackMateria);
             }
             case SKYFALL -> {
                 double skyfallReach = Math.max(1.5D, spell.flowPart().travelDistanceMeters()) * apparatusRange * flawRangeMult;
@@ -5005,7 +5608,7 @@ public final class SpellExecutionEngine {
             return baseRadius;
         }
         return switch (mat) {
-            case NATURE, FROZEN, NETHER, RADIANT, UMBRAL, UNDEAD, DUST, SPORE, TAIGA, OASIS,
+            case NATURE, FROZEN, NETHER, RADIANT, UMBRAL, UNDEAD, LIGHTNING, MAGMA, STORM, GLACIAL, OVERGROWTH, DUST, SPORE, TAIGA, OASIS,
                     VITAE, BLOOD, AURA, AMBER, ECLIPSE, BLIGHT, ASTRAL, SOULFIRE, VAPOR,
                     NULL_R, NULL_U, DAWN, ABYSS, AEGIS, AURORA, MIRAGE, WRAITH, BARROW,
                     PYRE, PENUMBRA, RIME, SPRING, STATIC, SYLVAN, MIASMA, GENESIS, OBLIVION,
@@ -5083,6 +5686,9 @@ public final class SpellExecutionEngine {
                 ? (360 + tier * 40)
                 : (160 + tier * 30);
 
+        if (formMutation.mutated() && formMateria == EssenceType.MAGMA) {
+            radius = Math.max(4.0D, radius);
+        }
         if (caster != null) {
             SpellLingeringZoneManager.enforceFourAuraCap(level, caster.getUUID());
         }
@@ -5096,9 +5702,18 @@ public final class SpellExecutionEngine {
             );
         }
 
-        // Section 6.10 Necrotic Shroud, Section 6.11 Zero-G Levitation Aura & Section 6.12 Sandstorm Veil:
-        // activating an Undead, Void, or Arid Aura grants the shroud without firing an unintended one-shot radial burst!
-        if (!(formMutation.mutated() && (formMateria == EssenceType.UNDEAD || formMateria == EssenceType.VOID || formMateria == EssenceType.ARID))) {
+        // Section 6.10 Necrotic Shroud, Section 6.11 Zero-G Levitation Aura, Section 6.12 Sandstorm Veil,
+        // Section 6.13 Static Shroud, Section 6.14 Igneous Armor Mantle, Section 6.15 Squall-Rider Shroud,
+        // Section 6.16 Permafrost Cryo-Shroud & Section 6.17 Earth-Root Bastion:
+        // activating an Undead, Void, Arid, Lightning, Magma, Storm, Glacial, or Overgrowth Aura grants the shroud without firing an unintended one-shot radial burst!
+        if (!(formMutation.mutated() && (formMateria == EssenceType.UNDEAD
+                || formMateria == EssenceType.VOID
+                || formMateria == EssenceType.ARID
+                || formMateria == EssenceType.LIGHTNING
+                || formMateria == EssenceType.MAGMA
+                || formMateria == EssenceType.STORM
+                || formMateria == EssenceType.GLACIAL
+                || formMateria == EssenceType.OVERGROWTH))) {
             deliverRadialArea(level, caster, origin, radius, direction, spell, slot, fallbackMateria, apparatusPotency);
         }
 
@@ -5141,6 +5756,10 @@ public final class SpellExecutionEngine {
 
         // Sneak-Anchored Stationary Aura: apply tick-0 zone shroud pulse, then pulse every 10 ticks (2x/sec) in-world!
         applyAnchoredAuraShroudPulse(level, caster, origin, radius, tier, formMateria, formMutation.mutated(), spell, 0);
+        if (formMutation.mutated() && formMateria == EssenceType.MAGMA) {
+            ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler
+                    .radiateIgneousMantleHeat(level, origin);
+        }
         SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
                 caster,
                 origin,
@@ -5157,16 +5776,28 @@ public final class SpellExecutionEngine {
                     if (formMutation.mutated() && (formMateria == EssenceType.RADIANT || formMateria == EssenceType.RADIANT_FIRE)) {
                         SpellLingeringZoneManager.pacifyRadiantSanctuaryField(srv, owner, zone.center, zone.radius);
                     }
+                    if (formMutation.mutated() && formMateria == EssenceType.MAGMA && elapsed > 0 && elapsed % 2 == 0) {
+                        ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler
+                                .radiateIgneousMantleHeat(srv, zone.center);
+                    }
                     if (elapsed > 0 && elapsed % 10 == 0) {
                         if (!silent && elapsed % 20 == 0) {
                             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastArcaneSeal(
                                     srv, zone.center, zone.radius, vPrimary, vSecondary, 22, tier
                             );
                         }
-                        deliverRadialArea(
-                                srv, owner, zone.center, zone.radius, new Vec3(0.0D, 1.0D, 0.0D),
-                                zone.spell, zone.slot, zone.fallbackMateria, zone.apparatusPotency * 0.25F
-                        );
+                        if (!(formMutation.mutated()
+                                && (formMateria == EssenceType.LIGHTNING
+                                    || formMateria == EssenceType.MAGMA
+                                    || formMateria == EssenceType.STORM
+                                    || formMateria == EssenceType.GLACIAL
+                                    || formMateria == EssenceType.OVERGROWTH)
+                                && !isCasterBeneficialVerb(zone.slot.primaryEffect().effect()))) {
+                            deliverRadialArea(
+                                    srv, owner, zone.center, zone.radius, new Vec3(0.0D, 1.0D, 0.0D),
+                                    zone.spell, zone.slot, zone.fallbackMateria, zone.apparatusPotency * 0.25F
+                            );
+                        }
                         applyAnchoredAuraShroudPulse(
                                 srv, owner, zone.center, zone.radius, tier,
                                 formMateria, formMutation.mutated(), zone.spell, elapsed
@@ -5211,7 +5842,9 @@ public final class SpellExecutionEngine {
             if (formMateria == EssenceType.NATURE || formMateria == EssenceType.EARTH
                     || formMateria == EssenceType.RADIANT || formMateria == EssenceType.UMBRAL
                     || formMateria == EssenceType.UNDEAD || formMateria == EssenceType.VOID
-                    || formMateria == EssenceType.ARID) {
+                    || formMateria == EssenceType.ARID || formMateria == EssenceType.LIGHTNING
+                    || formMateria == EssenceType.MAGMA || formMateria == EssenceType.STORM
+                    || formMateria == EssenceType.GLACIAL || formMateria == EssenceType.OVERGROWTH) {
                 double dx = ent.getX() - center.x;
                 double dz = ent.getZ() - center.z;
                 if (dx * dx + dz * dz > radius * radius) {
@@ -5222,6 +5855,13 @@ public final class SpellExecutionEngine {
                     || ent == owner
                     || (owner != null && ent.isAlliedTo(owner))
                     || isFriendlyAllyForOasis(owner, ent)
+                    || ((formMateria == EssenceType.LIGHTNING
+                            || formMateria == EssenceType.MAGMA
+                            || formMateria == EssenceType.STORM
+                            || formMateria == EssenceType.GLACIAL
+                            || formMateria == EssenceType.OVERGROWTH)
+                            && owner != null
+                            && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(ent, owner, true))
                     || (formMateria == EssenceType.NATURE
                             && ddraig.net.entropica.spell.mutation.element.NatureSpellMutationHandler.isFriendlyOrWoodlandAlly(ent, owner));
             CompoundTag aTag = EntityHelper.getPersistentData(ent);
@@ -5314,11 +5954,59 @@ public final class SpellExecutionEngine {
                         aTag.putInt("SpellWardTier", tier);
                         SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.55F, null);
                     }
-                    case LIGHTNING -> aTag.putLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL).orElse(0L)));
-                    case MAGMA -> aTag.putLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)));
-                    case STORM -> aTag.putLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L)));
-                    case GLACIAL -> aTag.putLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)));
-                    case OVERGROWTH -> aTag.putLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)));
+                    case LIGHTNING -> {
+                        aTag.putLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL).orElse(0L)));
+                        aTag.putInt("SpellWardTier", tier);
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.55F, null);
+                    }
+                    case MAGMA -> {
+                        ent.clearFire();
+                        ent.setTicksFrozen(0);
+                        aTag.putLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)));
+                        aTag.putInt("SpellWardTier", tier);
+                        SpellCombatReactionEngine.applyTimedArmorAndToughnessBuff(ent, srv, 4.0D, 0.0D, 0.50D, -0.10D, 25L);
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.85F, null);
+                    }
+                    case STORM -> {
+                        if (zNow > aTag.getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                            ent.clearFire();
+                        }
+                        ent.resetFallDistance();
+                        aTag.putLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L)));
+                        aTag.putInt("SpellWardTier", tier);
+                        ent.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 25, 0, true, false));
+                        SpellCombatReactionEngine.applyTimedArmorAndToughnessBuff(
+                                ent, srv, 0.0D, 0.0D, 0.0D, (srv.isRaining() || srv.isThundering()) ? 0.40D : 0.20D, 25L
+                        );
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.78F, null);
+                    }
+                    case GLACIAL -> {
+                        if (zNow > aTag.getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                            ent.clearFire();
+                        }
+                        ent.setTicksFrozen(0);
+                        ent.setIsInPowderSnow(false);
+                        aTag.putLong(
+                                SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL,
+                                Math.max(zNow + 36L, aTag.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L))
+                        );
+                        aTag.putBoolean("SpellGlacialShroudPermafrost", spell != null && hasGlacialPermafrostCreepStrict(spell, null));
+                        aTag.putInt("SpellWardTier", tier);
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.78F, null);
+                    }
+                    case OVERGROWTH -> {
+                        boolean freshBastion = aTag.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L) <= zNow;
+                        aTag.putLong(
+                                SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL,
+                                Math.max(zNow + 36L, aTag.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L))
+                        );
+                        if (freshBastion) {
+                            aTag.putDouble(SpellLingeringZoneManager.TAG_OVERGROWTH_LAST_X, ent.getX());
+                            aTag.putDouble(SpellLingeringZoneManager.TAG_OVERGROWTH_LAST_Z, ent.getZ());
+                        }
+                        aTag.putInt("SpellWardTier", tier);
+                        SpellCombatReactionEngine.syncEntityBarrierState(srv, ent, 0.78F, null);
+                    }
                     case DUST -> {
                         ent.clearFire();
                         aTag.putLong(SpellLingeringZoneManager.TAG_DUST_VEIL_UNTIL, Math.max(refreshUntil, aTag.getLong(SpellLingeringZoneManager.TAG_DUST_VEIL_UNTIL).orElse(0L)));
@@ -5668,6 +6356,45 @@ public final class SpellExecutionEngine {
                     new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
                     center.x, center.y + 0.75D, center.z, 10, radius * 0.45D, 0.55D, radius * 0.45D, 0.03D
             );
+        } else if (formMateria == EssenceType.LIGHTNING) {
+            srv.sendParticles(
+                    ParticleTypes.ELECTRIC_SPARK,
+                    center.x, center.y + 0.75D, center.z, 8, radius * 0.45D, 0.55D, radius * 0.45D, 0.06D
+            );
+        } else if (formMateria == EssenceType.MAGMA) {
+            srv.sendParticles(
+                    ParticleTypes.DRIPPING_LAVA,
+                    center.x, center.y + 0.75D, center.z, 6, radius * 0.45D, 0.55D, radius * 0.45D, 0.01D
+            );
+        } else if (formMateria == EssenceType.STORM) {
+            srv.sendParticles(
+                    ParticleTypes.SPLASH,
+                    center.x, center.y + 0.75D, center.z, 8, radius * 0.45D, 0.55D, radius * 0.45D, 0.06D
+            );
+            srv.sendParticles(
+                    ParticleTypes.GUST,
+                    center.x, center.y + 0.85D, center.z, 2, radius * 0.35D, 0.40D, radius * 0.35D, 0.02D
+            );
+        } else if (formMateria == EssenceType.GLACIAL) {
+            srv.sendParticles(
+                    ddraig.net.entropica.client.particle.TimedTintableParticleOption.linear(
+                            ddraig.net.entropica.registry.ModParticles.TINTABLE_MIST.get(), 0x98DCF2, 22, 1.05F, 0.10F),
+                    center.x, center.y + 0.65D, center.z, 6, radius * 0.42D, 0.45D, radius * 0.42D, 0.015D
+            );
+            srv.sendParticles(
+                    ParticleTypes.SNOWFLAKE,
+                    center.x, center.y + 0.75D, center.z, 8, radius * 0.45D, 0.50D, radius * 0.45D, 0.02D
+            );
+        } else if (formMateria == EssenceType.OVERGROWTH) {
+            srv.sendParticles(
+                    ddraig.net.entropica.client.particle.TimedTintableParticleOption.linear(
+                            ddraig.net.entropica.registry.ModParticles.TINTABLE_LEAF.get(), 0x1A5923, 24, 1.0F, 0.06F),
+                    center.x, center.y + 0.55D, center.z, 6, radius * 0.42D, 0.40D, radius * 0.42D, 0.015D
+            );
+            srv.sendParticles(
+                    ParticleTypes.SPORE_BLOSSOM_AIR,
+                    center.x, center.y + 0.75D, center.z, 6, radius * 0.45D, 0.45D, radius * 0.45D, 0.02D
+            );
         } else if (formMateria == EssenceType.UMBRAL) {
             srv.sendParticles(ParticleTypes.SMOKE, center.x, center.y + 0.65D, center.z,
                     8, 1.45D, 0.55D, 1.45D, 0.012D);
@@ -5915,7 +6642,7 @@ public final class SpellExecutionEngine {
                 && !spell.prefix().enforcesZeroEntityHarm();
         boolean netherRayTouchSmelt = slot.formPart().form() == SpellDeliveryForm.TOUCH_STRIKE
                 && slot.formPart().mutationEnabled()
-                && slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.NETHER;
+                && (formMat == EssenceType.NETHER || formMat == EssenceType.MAGMA);
         boolean aridRayTouchMummify = slot.formPart().form() == SpellDeliveryForm.TOUCH_STRIKE
                 && slot.formPart().mutationEnabled()
                 && slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.ARID
@@ -5978,16 +6705,17 @@ public final class SpellExecutionEngine {
                         if (netherRayTouchSmelt) {
                             EntityHelper.getPersistentData(cleaveTarget).putLong(SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, level.getGameTime() + 70L);
                         }
+                        float cleaveMult = (slot.formPart().mutationEnabled() && formMat == EssenceType.MAGMA) ? 1.0F : 0.50F;
                         if (slot.primaryEffect().effect() == SpellCoreEffect.BLINK) {
                             slot.secondaryEffect().ifPresent(sec -> {
                                 if (sec.effect() != SpellCoreEffect.BLINK) {
                                     executeSingleEffectOnEntity(level, caster, cleaveTarget, direction, spell, slot, sec,
-                                            SpellPartSlotType.SECONDARY_EFFECT, fallbackMateria, apparatusPotency * 0.50F);
+                                            SpellPartSlotType.SECONDARY_EFFECT, fallbackMateria, apparatusPotency * cleaveMult);
                                 }
                             });
                             continue;
                         }
-                        deliverSubSpellOnEntity(level, caster, cleaveTarget, direction, spell, slot, fallbackMateria, apparatusPotency * 0.50F);
+                        deliverSubSpellOnEntity(level, caster, cleaveTarget, direction, spell, slot, fallbackMateria, apparatusPotency * cleaveMult);
                     }
                 }
             } else if (caster instanceof Player primeOwner
@@ -6024,6 +6752,7 @@ public final class SpellExecutionEngine {
                 formHandler.onTouchStrikeFormCast(level, caster, direction, allRayTouchStruck, spell, slot, fallbackMateria, apparatusPotency);
             }
         }
+        applyPermafrostCreepRayWakeIfActive(level, start, effectiveEnd, spell, fallbackMateria);
         if (radiantRayTouchPurify) {
             for (LivingEntity struckEnt : allRayTouchStruck) {
                 if (struckEnt.isAlive() && !struckEnt.isDeadOrDying()) {
@@ -6256,11 +6985,16 @@ public final class SpellExecutionEngine {
             float hopPotencyMult = entropicQuintupleChain ? 0.70F : (trinityQuadChain ? 0.60F : 0.85F);
 
             for (LivingEntity anchor : frontier) {
-                boolean stormRainBoost = flowMutated && flowMateria == EssenceType.STORM && level.isRaining();
+                boolean stormRainBoost = flowMutated && flowMateria == EssenceType.STORM
+                        && spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP
+                        && (level.isRaining() || level.isThundering());
                 boolean anchorWet = SpellLingeringZoneManager.isEntityWetOrSoaked(anchor);
-                // Section 3.2.1 & 6.13 Chain Leap: 12-block search radius (+50% = 18m across wet mobs or water surfaces)
+                double stormMaxJump = resolveStormChainMaxJumpRangeBlocks(stormRainBoost);
+                double stormMaxJumpSq = stormMaxJump * stormMaxJump;
+                // Section 3.2.1, 6.13 & 6.15 Chain Leap: 12-block search radius (+50% = 18m across wet mobs/water or during rain for Storm)
                 double jumpRad = entropicQuintupleChain ? 8.0D
                         : ((lightningBranching || stormRainBoost) ? 18.0D : 12.0D);
+                Vec3 anchorCenter = anchor.getBoundingBox().getCenter();
                 List<LivingEntity> candidates = level.getEntitiesOfClass(
                         LivingEntity.class,
                         anchor.getBoundingBox().inflate(jumpRad),
@@ -6271,13 +7005,13 @@ public final class SpellExecutionEngine {
                                 return false;
                             }
                             double distSq = anchor.distanceToSqr(e);
-                            if (distSq <= 144.0D || stormRainBoost) return true;
+                            if (distSq <= (stormRainBoost ? stormMaxJumpSq : 144.0D)) return true;
                             return lightningBranching
                                     && distSq <= 324.0D
                                     && (anchorWet
                                     || SpellLingeringZoneManager.isEntityWetOrSoaked(e)
                                     || ddraig.net.entropica.spell.mutation.element.LightningSpellMutationHandler
-                                            .hasWaterAlongArc(level, anchor.position(), e.position()));
+                                            .hasWaterAlongArc(level, anchorCenter, e.getBoundingBox().getCenter()));
                         }
                 );
                 candidates.sort(Comparator.comparingDouble(anchor::distanceToSqr));
@@ -6310,11 +7044,21 @@ public final class SpellExecutionEngine {
                         List<LivingEntity> bounceCandidates = level.getEntitiesOfClass(
                                 LivingEntity.class,
                                 anchor.getBoundingBox().inflate(jumpRad),
-                                e -> e.isAlive()
-                                        && e != caster
-                                        && e != anchor
-                                        && (voidIgnoreWalls || anchor.hasLineOfSight(e))
-                                        && !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())
+                                e -> {
+                                    if (!e.isAlive() || e == caster || e == anchor) return false;
+                                    if (!voidIgnoreWalls && !anchor.hasLineOfSight(e)) return false;
+                                    if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, caster, spell.hasWardFriendlyFireSafeguard())) {
+                                        return false;
+                                    }
+                                    double distSq = anchor.distanceToSqr(e);
+                                    if (distSq <= (stormRainBoost ? stormMaxJumpSq : 144.0D)) return true;
+                                    return lightningBranching
+                                            && distSq <= 324.0D
+                                            && (anchorWet
+                                            || SpellLingeringZoneManager.isEntityWetOrSoaked(e)
+                                            || ddraig.net.entropica.spell.mutation.element.LightningSpellMutationHandler
+                                                    .hasWaterAlongArc(level, anchorCenter, e.getBoundingBox().getCenter()));
+                                }
                         );
                         bounceCandidates.sort(Comparator.comparingDouble(anchor::distanceToSqr));
                         candidates = bounceCandidates;
@@ -6412,6 +7156,14 @@ public final class SpellExecutionEngine {
         boolean beneficialNoFalloff = slot.primaryEffect().effect() == SpellCoreEffect.WARD
                 || slot.primaryEffect().effect() == SpellCoreEffect.RESTORATION
                 || slot.primaryEffect().effect() == SpellCoreEffect.FLIGHT;
+        boolean glacialBlizzardBurst = slot.formPart().form() == SpellDeliveryForm.RADIAL_BURST
+                && slot.formPart().mutationEnabled()
+                && slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.GLACIAL;
+        boolean overgrowthRampartBurst = slot.formPart().form() == SpellDeliveryForm.RADIAL_BURST
+                && slot.formPart().mutationEnabled()
+                && slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria) == EssenceType.OVERGROWTH;
+        boolean anyBeneficialInSlot = isCasterBeneficialVerb(slot.primaryEffect().effect())
+                || slot.secondaryEffect().map(sec -> isCasterBeneficialVerb(sec.effect())).orElse(false);
         boolean casterHitInEntityLoop = false;
 
         enterVoidGravityWellScope();
@@ -6425,6 +7177,20 @@ public final class SpellExecutionEngine {
             double distSq = entity.position().distanceToSqr(center);
             if (distSq > radius * radius) continue;
             if (entity == caster && !includeCaster) continue;
+            if (glacialBlizzardBurst
+                    && entity != caster
+                    && !anyBeneficialInSlot
+                    && !ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.isValidBlizzardHostileTarget(
+                            entity, caster, spell.hasWardFriendlyFireSafeguard())) {
+                continue;
+            }
+            if (overgrowthRampartBurst
+                    && entity != caster
+                    && !anyBeneficialInSlot
+                    && !ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.isValidOvergrowthHostileTarget(
+                            entity, caster, spell.hasWardFriendlyFireSafeguard())) {
+                continue;
+            }
             if (entity == caster) {
                 casterHitInEntityLoop = true;
             }
@@ -6576,6 +7342,27 @@ public final class SpellExecutionEngine {
             return;
         }
 
+        // Section 6.16 Hoarfrost Blizzard Shockwave & Section 6.17 Bramble Rampart Bloom:
+        // spare peaceful farm animals & villagers from offensive radial effects!
+        if (activeSlot != null
+                && activeSlot.formPart().form() == SpellDeliveryForm.RADIAL_BURST
+                && activeSlot.formPart().mutationEnabled()
+                && hitEntity instanceof LivingEntity radLiving
+                && radLiving != caster
+                && !isCasterBeneficialVerb(effect)) {
+            EssenceType radFormMat = activeSlot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
+            if (radFormMat == EssenceType.GLACIAL
+                    && !ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.isValidBlizzardHostileTarget(
+                            radLiving, caster, spell.hasWardFriendlyFireSafeguard())) {
+                return;
+            }
+            if (radFormMat == EssenceType.OVERGROWTH
+                    && !ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.isValidOvergrowthHostileTarget(
+                            radLiving, caster, spell.hasWardFriendlyFireSafeguard())) {
+                return;
+            }
+        }
+
         // Enforce strict Zero-Entity-Harm safeguard for UTILITY / MISC spells (Section 3.0 & 4.0)
         // while allowing every Utility & Miscellaneous verb to function reliably!
         if (spell.prefix().enforcesZeroEntityHarm()) {
@@ -6643,7 +7430,10 @@ public final class SpellExecutionEngine {
                     case BLINK -> {
                         if (caster != null) {
                             boolean prevSlowBlink = ACTIVE_BLINK_SLOW_FLOW.get();
+                            boolean prevGlacialSlowBlink = ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get();
                             ACTIVE_BLINK_SLOW_FLOW.set(spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY);
+                            ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(hasGlacialPermafrostCreepStrict(spell, fallbackMateria));
+                            EntityHelper.getPersistentData(caster).putBoolean("SpellBlinkZeroHarm", spell.prefix().enforcesZeroEntityHarm());
                             try {
                                 EntityHelper.getPersistentData(caster).putBoolean(
                                         SpellLingeringZoneManager.TAG_AIR_BLINK_WARD_SAFE, spell.hasWardFriendlyFireSafeguard());
@@ -6678,7 +7468,9 @@ public final class SpellExecutionEngine {
                                     performSafeBlink(level, caster, living.position().add(stepDir.scale(1.6D)), tier, effectMateria, effectMutation.mutated(), rangeScale);
                                 }
                             } finally {
+                                EntityHelper.getPersistentData(caster).remove("SpellBlinkZeroHarm");
                                 ACTIVE_BLINK_SLOW_FLOW.set(prevSlowBlink);
+                                ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(prevGlacialSlowBlink);
                             }
                         }
                     }
@@ -6699,7 +7491,11 @@ public final class SpellExecutionEngine {
                 }
                 if (effHandler != null
                         && !(effect == SpellCoreEffect.RESTORATION && (usesUndeadMetabolicTransfusionReplacement(effectMateria, effectMutation.mutated())
-                                || usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())))
+                                || usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())
+                                || (effectMateria == EssenceType.GLACIAL && effectMutation.mutated()
+                                        && !ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.canApplyCryoCocoonToTarget(caster, living))
+                                || (effectMateria == EssenceType.OVERGROWTH && effectMutation.mutated()
+                                        && !ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.canApplyPhotosynthesisToTarget(caster, living))))
                         && !((effect == SpellCoreEffect.KINETIC || effect == SpellCoreEffect.GRAVITY)
                                 && effectMutation.mutated() && effectMateria == EssenceType.VOID)) {
                     effHandler.onEffectAppliedToEntity(level, caster, living, direction, effect, tier, spell);
@@ -6839,7 +7635,10 @@ public final class SpellExecutionEngine {
             case BLINK -> {
                 if (caster != null) {
                     boolean prevSlowBlink = ACTIVE_BLINK_SLOW_FLOW.get();
+                    boolean prevGlacialSlowBlink = ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get();
                     ACTIVE_BLINK_SLOW_FLOW.set(spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY);
+                    ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(hasGlacialPermafrostCreepStrict(spell, fallbackMateria));
+                    EntityHelper.getPersistentData(caster).putBoolean("SpellBlinkZeroHarm", spell.prefix().enforcesZeroEntityHarm());
                     try {
                         EntityHelper.getPersistentData(caster).putBoolean(
                                 SpellLingeringZoneManager.TAG_AIR_BLINK_WARD_SAFE, spell.hasWardFriendlyFireSafeguard());
@@ -6874,7 +7673,9 @@ public final class SpellExecutionEngine {
                             performSafeBlink(level, caster, living.position().add(stepDir.scale(1.6D)), tier, effectMateria, effectMutation.mutated(), rangeScale);
                         }
                     } finally {
+                        EntityHelper.getPersistentData(caster).remove("SpellBlinkZeroHarm");
                         ACTIVE_BLINK_SLOW_FLOW.set(prevSlowBlink);
+                        ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(prevGlacialSlowBlink);
                     }
                 }
             }
@@ -6911,7 +7712,11 @@ public final class SpellExecutionEngine {
 
         if (effHandler != null
                 && !(effect == SpellCoreEffect.RESTORATION && (usesUndeadMetabolicTransfusionReplacement(effectMateria, effectMutation.mutated())
-                        || usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())))
+                        || usesAridMineralCauterizationReplacement(effectMateria, effectMutation.mutated())
+                        || (effectMateria == EssenceType.GLACIAL && effectMutation.mutated()
+                                && !ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.canApplyCryoCocoonToTarget(caster, living))
+                        || (effectMateria == EssenceType.OVERGROWTH && effectMutation.mutated()
+                                && !ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.canApplyPhotosynthesisToTarget(caster, living))))
                 && !((effect == SpellCoreEffect.KINETIC || effect == SpellCoreEffect.GRAVITY)
                         && effectMutation.mutated() && effectMateria == EssenceType.VOID)) {
             effHandler.onEffectAppliedToEntity(level, caster, living, direction, effect, tier, spell);
@@ -7000,12 +7805,6 @@ public final class SpellExecutionEngine {
                     spawnSingleVoidGravityWell(level, caster, wellPos, tier, spell);
                     break;
                 }
-                // Section 6.13 Magnetic Railgun: casting a Lightning-mutated Kinetic spell into open space / ground launches caster horizontally forward!
-                if (effectMutation.mutated() && effectMateria == EssenceType.LIGHTNING && caster != null) {
-                    ddraig.net.entropica.spell.mutation.element.LightningSpellMutationHandler
-                            .fireMagneticRailgunCasterLaunch(level, caster, caster.getLookAngle(), tier);
-                    break;
-                }
                 // Section 6.14 Volcanic Eruption Blast: aiming a Magma-mutated Kinetic spell at terrain erupts an upward volcanic blast launching mobs 12m airborne!
                 if (effectMutation.mutated() && effectMateria == EssenceType.MAGMA) {
                     ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler
@@ -7056,9 +7855,19 @@ public final class SpellExecutionEngine {
                         || effectMateria == EssenceType.CELESTIAL
                         || effectMateria == EssenceType.EMPYREAN
                         || effectMateria == EssenceType.APOTHEOSIS;
-                // Section 6.10 Necrotic Fossilization & Section 6.12 Petrofaction & Desiccation apply strictly to TRANSMUTE;
-                // BREAK with UNDEAD or ARID mines blocks normally!
-                if (effHandler != null && effectMateria != EssenceType.UNDEAD && effectMateria != EssenceType.ARID
+                // Section 6.10 Necrotic Fossilization, Section 6.11 Abyssal Disintegration, Section 6.12 Petrofaction & Desiccation,
+                // Section 6.13 Galvanic Electrolysis & Smelting, Section 6.14 Igneous Forging, Section 6.15 Aero-Hydraulic Erosion,
+                // Section 6.16 Cryo-Solidification & Silk Touch, & Section 6.17 Botanical Synthesis apply strictly to TRANSMUTE;
+                // BREAK with UNDEAD, VOID, ARID, LIGHTNING, MAGMA, STORM, GLACIAL, or OVERGROWTH mines blocks normally!
+                if (effHandler != null
+                        && effectMateria != EssenceType.UNDEAD
+                        && effectMateria != EssenceType.VOID
+                        && effectMateria != EssenceType.ARID
+                        && effectMateria != EssenceType.LIGHTNING
+                        && effectMateria != EssenceType.MAGMA
+                        && effectMateria != EssenceType.STORM
+                        && effectMateria != EssenceType.GLACIAL
+                        && effectMateria != EssenceType.OVERGROWTH
                         && effHandler.onBreakBlock(level, caster, pos, state, tier)) {
                     if (radiantLineageExcavate) {
                         ddraig.net.entropica.spell.mutation.element.RadiantSpellMutationHandler
@@ -7066,9 +7875,10 @@ public final class SpellExecutionEngine {
                     }
                     return;
                 }
-                // Section 2.2 / 2.3 / 6.6 Frozen & Glacial Lineage OR inherited Silk Touch Excavation:
+                // Section 2.2 / 2.3 / 6.6 Frozen Lineage OR inherited Silk Touch Excavation:
                 // guaranteed Silk Touch drops AND automatic freezing of exposed adjacent water/lava leaks!
-                if (MateriaFamilyTier.isFrozenLineage(effectMateria) || effectMutation.silkTouchInherited()) {
+                if ((MateriaFamilyTier.isFrozenLineage(effectMateria) && effectMateria != EssenceType.GLACIAL)
+                        || effectMutation.silkTouchInherited()) {
                     if (ddraig.net.entropica.spell.mutation.element.FrozenSpellMutationHandler
                             .harvestBlockWithSilkTouchAndSealLiquids(
                                     level, caster, pos, state, maxHardness,
@@ -7078,7 +7888,8 @@ public final class SpellExecutionEngine {
                 }
                 // Section 2.2 / 2.3 / 6.7 Nether & Pyre Lineage OR inherited Auto-Smelt Excavation:
                 // in-world auto-smelting of broken blocks, batch fuel discount, AND water pocket vaporization!
-                if (MateriaFamilyTier.isNetherLineage(effectMateria) || effectMutation.autoSmeltInherited()) {
+                if ((MateriaFamilyTier.isNetherLineage(effectMateria) && effectMateria != EssenceType.MAGMA)
+                        || effectMutation.autoSmeltInherited()) {
                     if (ddraig.net.entropica.spell.mutation.element.NetherSpellMutationHandler
                             .harvestBlockWithAutoSmeltAndVaporizeWater(
                                     level, caster, pos, state, maxHardness, tier, effectMateria)) {
@@ -7142,7 +7953,7 @@ public final class SpellExecutionEngine {
                                 .tryMachineRecharging(level, pos, effectMateria, tier)) {
                     return;
                 }
-                if (!state.isAir() && isProtectedBlockOrContainer(level, pos, state)) return;
+                if (isUnbreakableOrBlockEntity(level, pos, state)) return;
                 if (effHandler != null) {
                     // Magma (#13) Igneous Forging: when a ray/bolt passes through a water pool to hit the floor/wall behind it,
                     // solidify the adjacent water block directly into Obsidian / Magma Block!
@@ -7257,7 +8068,8 @@ public final class SpellExecutionEngine {
             }
             case CONSTRUCT -> {
                 BlockPos targetPos = state.canBeReplaced() ? pos : pos.relative(hitFace);
-                if (!level.getBlockState(targetPos).canBeReplaced()) return;
+                BlockState targetState = level.getBlockState(targetPos);
+                if (!targetState.canBeReplaced() || isUnbreakableOrBlockEntity(level, targetPos, targetState)) return;
                 if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(targetPos)).isEmpty()) return;
                 if (caster instanceof Player player && !player.getOffhandItem().isEmpty()
                         && player.getOffhandItem().getItem() instanceof BlockItem offhandBlock) {
@@ -7290,7 +8102,10 @@ public final class SpellExecutionEngine {
                         break;
                     }
                     boolean prevSlowBlink = ACTIVE_BLINK_SLOW_FLOW.get();
+                    boolean prevGlacialSlowBlink = ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get();
                     ACTIVE_BLINK_SLOW_FLOW.set(spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY);
+                    ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(hasGlacialPermafrostCreepStrict(spell, fallbackMateria));
+                    EntityHelper.getPersistentData(caster).putBoolean("SpellBlinkZeroHarm", spell.prefix().enforcesZeroEntityHarm());
                     try {
                         BlockPos safeDest = state.isAir() ? pos : pos.relative(hitFace);
                         performSafeBlink(
@@ -7303,7 +8118,9 @@ public final class SpellExecutionEngine {
                                 spell.flawProfile().getRangeAndRadiusMultiplier()
                         );
                     } finally {
+                        EntityHelper.getPersistentData(caster).remove("SpellBlinkZeroHarm");
                         ACTIVE_BLINK_SLOW_FLOW.set(prevSlowBlink);
+                        ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(prevGlacialSlowBlink);
                     }
                 }
             }
@@ -7365,6 +8182,25 @@ public final class SpellExecutionEngine {
                         10, 0.3D, 0.4D, 0.3D, 0.06D);
             }
             return;
+        }
+
+        // Section 6.16 Cryo-Cocoon Mending: never heal or cocoon hostile mobs or hostile Undead (even on Utility/Misc casts)!
+        if (effectMateria == EssenceType.GLACIAL
+                && effectMutation.mutated()
+                && !ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.canApplyCryoCocoonToTarget(caster, living)) {
+            return;
+        }
+
+        // Section 6.17 Photosynthesis Mending: never heal or tag hostile mobs or non-allied Undead (even on Utility/Misc casts),
+        // and cleanly double upfront Restoration healing (2.0x) under direct clear sunlight!
+        if (effectMateria == EssenceType.OVERGROWTH && effectMutation.mutated()) {
+            if (!ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.canApplyPhotosynthesisToTarget(caster, living)) {
+                return;
+            }
+            if (ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.isInDirectClearSunlight(
+                    level, living.blockPosition().above())) {
+                healAmt *= 2.0F;
+            }
         }
 
         boolean alreadyFullHp = living.getHealth() >= living.getMaxHealth() - 0.1F;
@@ -7695,6 +8531,16 @@ public final class SpellExecutionEngine {
     }
 
     /**
+     * Dedicated block-placement &amp; materialization safeguard: returns {@code false} for {@code null} or {@code AIR}
+     * so block-placement sites never reject empty air cells, while still protecting unbreakable blocks and all
+     * BlockEntities/containers.
+     */
+    public static boolean isUnbreakableOrBlockEntity(ServerLevel level, BlockPos pos, BlockState state) {
+        if (state == null || state.isAir()) return false;
+        return isProtectedBlockOrContainer(level, pos, state);
+    }
+
+    /**
      * Direct Blink / Step & Position Swap dispatcher for {@link #dispatchSingleSubSpellForm} (Guide Section 5.4).
      * Ensures {@code Self-Blink} executes an instant eye-origin raycast step without waiting for a slow projectile
      * or multi-blinking onto nearby mobs, while {@code Position Swap} swaps spatial coordinates cleanly.
@@ -7736,7 +8582,10 @@ public final class SpellExecutionEngine {
                 : formRangeMult * spell.flowPart().distanceStep().getDistanceScaleFromStandard();
 
         boolean prevSlowBlink = ACTIVE_BLINK_SLOW_FLOW.get();
+        boolean prevGlacialSlowBlink = ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get();
         ACTIVE_BLINK_SLOW_FLOW.set(spell.flowPart().flow() == SpellFlowModifier.SLOW_HEAVY);
+        ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(hasGlacialPermafrostCreepStrict(spell, fallbackMateria));
+        EntityHelper.getPersistentData(caster).putBoolean("SpellBlinkZeroHarm", spell.prefix().enforcesZeroEntityHarm());
         try {
         if (isSwap) {
             double swapReach = zeroStep
@@ -7811,7 +8660,9 @@ public final class SpellExecutionEngine {
             return true;
         }
         } finally {
+            EntityHelper.getPersistentData(caster).remove("SpellBlinkZeroHarm");
             ACTIVE_BLINK_SLOW_FLOW.set(prevSlowBlink);
+            ACTIVE_BLINK_GLACIAL_SLOW_FLOW.set(prevGlacialSlowBlink);
         }
 
         Vec3 arrivalCenter = caster.position();
@@ -7824,6 +8675,13 @@ public final class SpellExecutionEngine {
                         tier
                 ) * formRangeMult
         );
+        if (form == SpellDeliveryForm.RADIAL_BURST) {
+            arrivalRad = resolveEffectiveRadialBurstRadius(
+                    arrivalRad, formRangeMult,
+                    slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria),
+                    formMutation.mutated()
+            );
+        }
 
         // Hybridized Dual-Verb arrival payload (e.g., Blink + Harm = Telefrag Strike, Blink + Ward, Blink + Kinetic)
         if (slot.secondaryEffect().isPresent()) {
@@ -7881,12 +8739,26 @@ public final class SpellExecutionEngine {
             boolean mutated
     ) {
         Vec3 start = caster.getEyePosition();
-        Vec3 end = start.add(direction.normalize().scale(maxReach));
+        Vec3 normDir = direction.normalize();
+        Vec3 end = start.add(normDir.scale(maxReach));
         boolean phaseWalls = canBlinkPhaseWalls(level, caster.position(), BlockPos.containing(end), tier, materia, mutated);
+        boolean treePhase = mutated && (materia == EssenceType.NATURE || materia == EssenceType.OVERGROWTH);
         if (!phaseWalls) {
             BlockHitResult blockHit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
             if (blockHit.getType() == HitResult.Type.BLOCK) {
-                end = blockHit.getLocation();
+                if (treePhase && isTreeSteppingPassableBlock(level.getBlockState(blockHit.getBlockPos()))) {
+                    for (double d = 0.5D; d <= maxReach; d += 0.45D) {
+                        Vec3 probePt = start.add(normDir.scale(d));
+                        BlockPos bp = BlockPos.containing(probePt);
+                        BlockState bs = level.getBlockState(bp);
+                        if (!bs.getCollisionShape(level, bp).isEmpty() && !isTreeSteppingPassableBlock(bs)) {
+                            end = probePt;
+                            break;
+                        }
+                    }
+                } else {
+                    end = blockHit.getLocation();
+                }
             }
         }
 
@@ -7951,11 +8823,21 @@ public final class SpellExecutionEngine {
 
         if (mutated && materia != EssenceType.AIR
                 && materia != EssenceType.WATER
+                && materia != EssenceType.STORM
+                && materia != EssenceType.NATURE
+                && materia != EssenceType.OVERGROWTH
+                && materia != EssenceType.FROZEN
+                && materia != EssenceType.GLACIAL
                 && materia != EssenceType.UMBRAL
                 && materia != EssenceType.ABYSS
                 && materia != EssenceType.NULL_U) {
             ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastBlinkRift(level, departurePos, arrivalPos, materia, tier);
             ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnImpactBurst(level, arrivalPos, materia, null, 1.0D, tier);
+        }
+
+        if (ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get()) {
+            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, departurePos);
+            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, arrivalPos);
         }
 
         MateriaPartMutationHandler effHandler = SpellMutationHandlerRegistry.resolveActive(materia, mutated);
@@ -7998,6 +8880,7 @@ public final class SpellExecutionEngine {
         boolean suppressGenericRift = !mutated
                 || materia == EssenceType.AIR
                 || materia == EssenceType.WATER
+                || materia == EssenceType.STORM
                 || materia == EssenceType.NATURE
                 || materia == EssenceType.OVERGROWTH
                 || materia == EssenceType.EARTH
@@ -8018,6 +8901,10 @@ public final class SpellExecutionEngine {
                 || materia == EssenceType.ENTROPICA;
         if (!suppressGenericRift) {
             ddraig.net.entropica.spell.vfx.SpellParticleHelper.spawnImpactBurst(level, origin, materia, null, 1.0D, tier);
+        }
+
+        if (ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get()) {
+            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, origin);
         }
 
         MateriaPartMutationHandler effHandler = SpellMutationHandlerRegistry.resolveActive(materia, mutated);
@@ -8096,8 +8983,8 @@ public final class SpellExecutionEngine {
                     || barrier.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock);
             if (thinBarrier) {
                 desiredPos = rayEnd.subtract(0.0D, 0.8D, 0.0D);
-            } else if (!phaseWalls && treePhase && (barrier.is(BlockTags.LOGS) || barrier.is(BlockTags.LEAVES))) {
-                // Section 6.4 Tree-Stepping (A4): phase cleanly through living tree trunks & leaf canopies at Tiers 1–3 without phasing stone walls!
+            } else if (!phaseWalls && treePhase && isTreeSteppingPassableBlock(barrier)) {
+                // Section 6.4 & 6.17 Tree-Stepping (A14): phase cleanly through living tree trunks, roots & leaf canopies across Tiers 1–10 without phasing stone walls!
                 desiredPos = rayEnd.subtract(0.0D, 0.8D, 0.0D);
                 Vec3 marchSpan = rayEnd.subtract(eye);
                 double marchLen = marchSpan.length();
@@ -8108,14 +8995,13 @@ public final class SpellExecutionEngine {
                         BlockPos bp = BlockPos.containing(probePt);
                         BlockState bs = level.getBlockState(bp);
                         if (!bs.getCollisionShape(level, bp).isEmpty()
-                                && !bs.is(BlockTags.LOGS)
-                                && !bs.is(BlockTags.LEAVES)) {
+                                && !isTreeSteppingPassableBlock(bs)) {
                             desiredPos = eye.add(marchDir.scale(Math.max(0.0D, d - 0.55D))).subtract(0.0D, 0.8D, 0.0D);
                             break;
                         }
                     }
                 }
-            } else if (phaseWalls && treePhase && (barrier.is(BlockTags.LOGS) || barrier.is(BlockTags.LEAVES))) {
+            } else if (phaseWalls && treePhase && isTreeSteppingPassableBlock(barrier)) {
                 desiredPos = rayEnd.subtract(0.0D, 0.8D, 0.0D);
             } else if (!phaseWalls || (losHit.getDirection() == Direction.UP && dir.y > -0.55D)) {
                 // Visible floor surface ahead (or Tiers 1–3 line-of-sight block): snap onto the visible surface!
@@ -8191,8 +9077,8 @@ public final class SpellExecutionEngine {
                         || barrier.is(BlockTags.FENCE_GATES)
                         || barrier.is(Blocks.IRON_BARS)
                         || barrier.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock);
-                if (treePhase && (barrier.is(BlockTags.LOGS) || barrier.is(BlockTags.LEAVES))) {
-                    // Section 6.4 Tree-Stepping: phase cleanly through living tree trunks & leaf canopies without phasing stone walls!
+                if (treePhase && isTreeSteppingPassableBlock(barrier)) {
+                    // Section 6.4 & 6.17 Tree-Stepping (A14): phase cleanly through living tree trunks, roots & leaf canopies across Tiers 1–10 without phasing stone walls!
                     Vec3 marchSpan = clipEnd.subtract(eye);
                     double marchLen = marchSpan.length();
                     if (marchLen > 0.25D) {
@@ -8202,8 +9088,7 @@ public final class SpellExecutionEngine {
                             BlockPos bp = BlockPos.containing(probePt);
                             BlockState bs = level.getBlockState(bp);
                             if (!bs.getCollisionShape(level, bp).isEmpty()
-                                    && !bs.is(BlockTags.LOGS)
-                                    && !bs.is(BlockTags.LEAVES)) {
+                                    && !isTreeSteppingPassableBlock(bs)) {
                                 desiredPos = eye.add(marchDir.scale(Math.max(0.0D, d - 0.55D))).subtract(0.0D, 0.8D, 0.0D);
                                 break;
                             }
@@ -8297,8 +9182,7 @@ public final class SpellExecutionEngine {
                 || materia == EssenceType.SPRING
                 || materia == EssenceType.STATIC
                 || materia == EssenceType.MIASMA);
-        boolean twelveBlockStep = mutated && (materia == EssenceType.MAGMA
-                || materia == EssenceType.SOULFIRE
+        boolean twelveBlockStep = mutated && (materia == EssenceType.SOULFIRE
                 || materia == EssenceType.AEGIS
                 || materia == EssenceType.WRAITH);
 
@@ -8381,6 +9265,11 @@ public final class SpellExecutionEngine {
             EssenceType materia,
             boolean mutated
     ) {
+        // Section 6.4 & 6.17 Tree-Stepping (A14): Nature & Overgrowth Blink NEVER phases solid stone/brick/rock walls
+        // across any tier (Tiers 1–10); instead it phases strictly through tree trunks, roots, and foliage!
+        if (mutated && (materia == EssenceType.OVERGROWTH || materia == EssenceType.NATURE)) {
+            return false;
+        }
         boolean sporeNetworkLinked = mutated && materia == EssenceType.SPORE
                 && level != null
                 && (isNearMyceliumOrMushrooms(level, BlockPos.containing(departurePos))
@@ -8390,10 +9279,35 @@ public final class SpellExecutionEngine {
                 || (mutated && (MateriaFamilyTier.classify(materia).hasInnateWallPhasing()
                         || MateriaFamilyTier.isVoidLineage(materia)
                         || ddraig.net.entropica.spell.mutation.MateriaFamilyTier.isVoidPhasingLineage(materia)
-                        || MateriaFamilyTier.isEarthLineage(materia)
+                        || (MateriaFamilyTier.isEarthLineage(materia)
+                                && materia != EssenceType.MAGMA
+                                && materia != EssenceType.OVERGROWTH)
                         || materia == EssenceType.VAPOR
                         || materia == EssenceType.AETHER
                         || materia == EssenceType.PRISMATIC));
+    }
+
+    /**
+     * Returns {@code true} when {@code bs} is a living tree, root, vine, azalea, or leaf block that
+     * {@code #3 Nature} / {@code #16 Overgrowth} <i>Tree-Stepping</i> ({@code A14}) can phase through across Tiers 1–10,
+     * while rejecting solid stone, deepslate, brick, and metallic walls.
+     */
+    public static boolean isTreeSteppingPassableBlock(BlockState bs) {
+        if (bs == null || bs.isAir()) {
+            return false;
+        }
+        return bs.is(BlockTags.LOGS)
+                || bs.is(BlockTags.LEAVES)
+                || bs.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                || bs.is(Blocks.MANGROVE_ROOTS)
+                || bs.is(Blocks.MUDDY_MANGROVE_ROOTS)
+                || bs.is(Blocks.VINE)
+                || bs.is(Blocks.AZALEA)
+                || bs.is(Blocks.FLOWERING_AZALEA);
+    }
+
+    public static boolean isTreeSteppingPassableBlock(Block block) {
+        return block != null && isTreeSteppingPassableBlock(block.defaultBlockState());
     }
 
     private static boolean performSafeBlinkInternal(
@@ -8538,6 +9452,7 @@ public final class SpellExecutionEngine {
         boolean suppressGenericRift = !mutated
                 || materia == EssenceType.AIR
                 || materia == EssenceType.WATER
+                || materia == EssenceType.STORM
                 || materia == EssenceType.NATURE
                 || materia == EssenceType.OVERGROWTH
                 || materia == EssenceType.EARTH
@@ -8582,6 +9497,11 @@ public final class SpellExecutionEngine {
             Vec3 forwardDir = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : look.normalize();
             Vec3 converted = forwardDir.scale(Math.min(1.85D, freefallSpeed * 0.90D));
             applySyncedMotion(caster, new Vec3(converted.x, Math.max(0.08D, caster.getDeltaMovement().y), converted.z));
+        }
+
+        if (ACTIVE_BLINK_GLACIAL_SLOW_FLOW.get()) {
+            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, departurePos);
+            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.freezePermafrostCreepWakeAt(level, caster.position());
         }
 
         MateriaPartMutationHandler effHandler = SpellMutationHandlerRegistry.resolveActive(materia, mutated);
@@ -8710,7 +9630,13 @@ public final class SpellExecutionEngine {
         boolean foundLog = false;
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-3, -2, -3), center.offset(3, 4, 3))) {
             BlockState bs = level.getBlockState(p);
-            if (bs.is(BlockTags.LEAVES)) {
+            if (bs.is(BlockTags.LEAVES)
+                    || bs.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                    || bs.is(Blocks.MANGROVE_ROOTS)
+                    || bs.is(Blocks.MUDDY_MANGROVE_ROOTS)
+                    || bs.is(Blocks.VINE)
+                    || bs.is(Blocks.AZALEA)
+                    || bs.is(Blocks.FLOWERING_AZALEA)) {
                 return true;
             }
             if (bs.is(BlockTags.LOGS)) {
@@ -8720,9 +9646,13 @@ public final class SpellExecutionEngine {
         if (!foundLog) {
             return false;
         }
-        // Require logs to be accompanied by actual leaf foliage within canopy scan range so lone indoor floor/wall logs don't count!
+        // Require logs to be accompanied by actual leaf or mangrove-root foliage within canopy scan range so lone indoor floor/wall logs don't count!
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-4, -1, -4), center.offset(4, 10, 4))) {
-            if (level.getBlockState(p).is(BlockTags.LEAVES)) {
+            BlockState canopyState = level.getBlockState(p);
+            if (canopyState.is(BlockTags.LEAVES)
+                    || canopyState.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                    || canopyState.is(Blocks.MANGROVE_ROOTS)
+                    || canopyState.is(Blocks.MUDDY_MANGROVE_ROOTS)) {
                 return true;
             }
         }
@@ -9075,6 +10005,14 @@ public final class SpellExecutionEngine {
             float apparatusPotency
     ) {
         if (slotHasVoxelSweepBlockVerb(slot)) {
+            EssenceType coneFormMat = slot.formPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
+            boolean sixtyDegreeCone = slot.formPart().mutationEnabled()
+                    && (coneFormMat == EssenceType.LIGHTNING
+                        || coneFormMat == EssenceType.MAGMA
+                        || coneFormMat == EssenceType.STORM
+                        || coneFormMat == EssenceType.GLACIAL
+                        || coneFormMat == EssenceType.OVERGROWTH);
+            double minBlockDot = sixtyDegreeCone ? Math.cos(Math.toRadians(30.0D)) : 0.60D;
             int maxDist = Math.min(slotHasEffect(slot, SpellCoreEffect.CONSTRUCT) ? 3 : 6, (int) Math.ceil(coneRange));
             Vec3 origin = caster.getEyePosition();
             BlockPos base = BlockPos.containing(origin);
@@ -9084,7 +10022,7 @@ public final class SpellExecutionEngine {
                 Vec3 center = Vec3.atCenterOf(p);
                 double dSq = center.distanceToSqr(origin);
                 if (dSq < 1.0D || dSq > (double) (maxDist * maxDist)) continue;
-                if (center.subtract(origin).normalize().dot(direction) >= 0.60D) {
+                if (center.subtract(origin).normalize().dot(direction) >= minBlockDot) {
                     deliverSubSpellOnBlock(level, caster, p.immutable(), Direction.UP, spell, slot, fallbackMateria, apparatusPotency);
                 }
             }

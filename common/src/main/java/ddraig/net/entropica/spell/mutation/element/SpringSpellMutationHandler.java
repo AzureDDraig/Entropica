@@ -1134,7 +1134,7 @@ public final class SpringSpellMutationHandler implements MateriaPartMutationHand
             if (cur.isAir()
                     && (below.is(BlockTags.DIRT) || below.is(Blocks.MOSS_BLOCK))
                     && level.random.nextFloat() < 0.55F
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, cur)) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, cur)) {
                 Block flora = VERNAL_FLORA_BLOCKS[level.random.nextInt(VERNAL_FLORA_BLOCKS.length)];
                 BlockState floraState = flora.defaultBlockState();
                 if (floraState.canSurvive(level, p)) {

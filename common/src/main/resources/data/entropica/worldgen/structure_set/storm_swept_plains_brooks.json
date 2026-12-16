@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:storm_swept_plains_brook",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 12,
+    "separation": 4,
+    "salt": 44054405
+  }
+}

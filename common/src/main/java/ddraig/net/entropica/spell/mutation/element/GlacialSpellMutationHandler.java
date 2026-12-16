@@ -35,7 +35,16 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -57,8 +66,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Complete per-part Signature Mutation implementation for <b>Glacial Materia (Tier 1 Elemental Fusion #15: Water + Frozen)</b>
@@ -67,7 +79,7 @@ import java.util.Map;
  * <p>Canonical Advantage: <b>Strong against NETHER (+1), ARID (+1), and NATURE (+1)</b> |
  * <b>Weak against NATURE (-1), NETHER (-1), and UNDEAD (-1)</b>
  * (Dominance: {@code glacial_water_dom} -&gt; Strong against Arid, Weak against Nature &amp; Undead; Nether neutralized,
- * computed automatically by {@code VisInteractionManager};
+ * computed automatically by the Materia interaction manager;
  * Tier 1 Elemental Fusion: {@code 10%} base physical armor bypass &amp; {@code 1} base armor shred point).</p>
  */
 public final class GlacialSpellMutationHandler implements MateriaPartMutationHandler {
@@ -89,20 +101,19 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
     // =========================================================================
 
     @Override
-    public String resolveFlowTitle(SpellFlowModifier flow) {
+    public @Nullable String resolveFlowTitle(SpellFlowModifier flow) {
         return switch (flow) {
             case SLOW_HEAVY -> "Permafrost Creep";
-            default -> "Permafrost " + flow.getDisplayName();
+            default -> null;
         };
     }
 
     @Override
-    public String resolveFlowDescription(SpellFlowModifier flow) {
+    public @Nullable String resolveFlowDescription(SpellFlowModifier flow) {
         return switch (flow) {
             case SLOW_HEAVY ->
-                    "Permafrost Creep: The spell travels slowly as a creeping wave of sub-zero cryo-mass, adding +0.4 Materia Advantage score and permanently freezing water beneath its wake into solid blue ice.";
-            default ->
-                    "Propels the spell along pale cryo-blue (#98DCF2) glacial currents with a chilling wake that slows nearby enemy projectiles.";
+                    "Permafrost Creep: The spell travels slowly as a creeping wave of sub-zero cryo-mass, applying the single +0.4 Slow Flow Materia Advantage bonus and permanently freezing water and ice beneath its wake into solid blue ice (and cooling lava to obsidian) across projectile and non-projectile forms.";
+            default -> null;
         };
     }
 
@@ -126,35 +137,36 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
     public String resolveFormDescription(SpellDeliveryForm form) {
         return switch (form) {
             case PROJECTILE ->
-                    "Fires a heavy, aerodynamic spear of blue ice (#98DCF2); pierces through up to 2 mobs, inflicts 60% Slowness for 3 seconds, and flash-freezes hit water blocks into packed ice.";
+                    "Fires a heavy, aerodynamic spear of blue ice (#98DCF2) dealing innate Glacial Materia damage; pierces through 2 mobs to strike up to 3 in line, inflicts an exact 60% slow for 3 seconds, and flash-freezes water into packed ice (or blue ice with Permafrost Creep).";
             case BEAM ->
-                    "Channels a sustained stream of sub-zero liquid frost and ice slurry (#98DCF2); stacks progressive Slowness up to a 2-second solid freeze-stasis if sustained for 3 seconds, while freezing water surfaces into packed ice bridges and cooling lava into obsidian.";
+                    "Channels a piercing stream of sub-zero liquid frost and ice slurry (#98DCF2, up to 8 pierces); stacks progressive slow up to a 2-second solid freeze-stasis after 3 seconds on dry foes (1 second on wet or soaked foes), while snuffing fires, cooling lava into obsidian, and freezing water into packed ice bridges (or blue ice with Permafrost Creep).";
             case RADIAL_BURST ->
-                    "Releases an expanding cryogenic fog burst in a 6-block radius that inflicts Blindness and 80% Slowness on nearby hostiles for 4 seconds while snuffing out all open fires.";
+                    "Releases an expanding cryogenic fog burst (tier-scaled 6-block+ radius) that inflicts Blindness and an exact 80% slow on nearby hostiles for 4 seconds (sparing peaceful villagers and farm animals) while freezing surface water and snuffing out open fires.";
             case TOUCH_STRIKE ->
-                    "Strikes the victim with extreme sub-zero impact, reducing their armor toughness by 30% for 5 seconds and inflicting Slowness IV.";
+                    "Strikes with sub-zero impact across direct and primed swings; shreds the primary target's armor toughness by 30%, shreds 2 flat armor points, and inflicts an exact 60% slow for 5 seconds, with 50% cleave splash on nearby secondary foes.";
             case AURA ->
-                    "Surrounds caster in a freezing mist (#98DCF2); grants Frost Walker ice-stepping, total immunity to frostbite and powder snow, and inflicts 40% Slowness and a 0.5s freeze stutter on any mob that strikes the caster in melee.";
+                    "Cloaks the caster (or allies inside a Sneak-Anchored cryo sanctuary) in freezing mist (#98DCF2); grants Frost Walker ice-stepping (frosted ice, or blue ice with Permafrost Creep), total immunity to frostbite and powder snow, extinguishes normal fire, and inflicts a 0.5s solid freeze stutter followed by an exact 40% slow on melee attackers.";
             case GLYPH ->
-                    "Turns a 3x3 floor area into powdered snow that enemies sink helplessly into when stepped on, plunging them downward and causing rapid freezing and frostbite (disarmable via Sneak-Right-Click).";
+                    "Surface-snapped disarmable trap (1.0s arming, Single or Repeating mode, 50% Sneak-Right-Click disarm refund) that leaves the floor solid until tripped, then opens a 3x3x2 powder snow pitfall for 6 seconds—plunging enemies downward into rapid freezing and frostbite before restoring the original floor.";
             case CONE ->
-                    "Blasts a fan of razor-sharp icicles in a 60-degree cone that shreds enemy armor toughness by 30% and knocks mobs flat for 1.5 seconds.";
+                    "Blasts razor-sharp icicles across an exact 60-degree cone that shred enemy armor toughness by 30% for 5 seconds, knock mobs flat in solid ice stasis for an exact 1.5 seconds, freeze exposed water, and snuff out fires.";
             case SKYFALL ->
-                    "Calls down a colossal blue ice spire after a 2-second telegraph; crushes the impact epicenter, detonates a frost shockwave encasing grounded mobs in ice for 2 seconds, and leaves permanent solid ice and blue ice blocks as a lasting geological monument.";
+                    "Calls down a cave-ready colossal ice spire after a 2-second telegraph; deals innate Glacial crush damage at the impact zone, encases grounded mobs in solid ice for 2 seconds, freezes nearby liquids, snuffs fires, and leaves a permanent monument of blue ice, packed ice, and solid ice across all tiers.";
             case SUMMON_AGENT ->
-                    "Summons a pale cryo-blue (#98DCF2) Glacial-Bruiser Agent with frost vapor particles whose chilling melee strikes freeze enemies solid after 3 consecutive hits.";
+                    "Summons a pale cryo-blue (#98DCF2) Glacial-Bruiser Agent that freezes water underfoot into frosted ice as it walks and delivers chilling melee strikes that freeze enemies solid after 3 consecutive hits (with no death nova).";
             case SUMMON_SENTRY ->
-                    "Anchors a Cryo-Pylon Sentry (#98DCF2) radiating chilling frost vapor and firing rapid zero-drop icicle darts with heavy 60% Slowness.";
+                    "Anchors a Cryo-Pylon Sentry (#98DCF2) pulsing a 4-block chilling frost-vapor aura and firing rapid zero-drop icicle darts that inflict an exact 60% slow (with no death nova).";
             case SUMMON_DECOY ->
-                    "Conjures a Crystalline Freeze-Nova Effigy (#98DCF2) that taunts mobs and shatters into a 4-block freeze-nova upon destruction.";
+                    "Conjures a Crystalline Freeze-Nova Effigy (#98DCF2) that taunts mobs, chills melee attackers by 40% on non-lethal hits, and shatters into a 4-block freeze-nova strictly upon combat destruction.";
         };
     }
 
     @Override
-    public String resolveEffectTitle(SpellCoreEffect effect) {
+    public @Nullable String resolveEffectTitle(SpellCoreEffect effect) {
         return switch (effect) {
             case BLINK -> "Ice Statue Blink";
-            case TRANSMUTE, BREAK -> "Cryo-Solidification & Silk Touch";
+            case TRANSMUTE -> "Cryo-Solidification & Silk Touch";
+            case BREAK -> null;
             case AFFLICTION -> "Absolute-Zero Cryo-Hex";
             case RESTORATION -> "Cryo-Cocoon Mending";
             default -> "Glacial " + effect.getDisplayName();
@@ -162,39 +174,132 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
     }
 
     @Override
-    public String resolveEffectDescription(SpellCoreEffect effect) {
+    public @Nullable String resolveEffectDescription(SpellCoreEffect effect) {
         return switch (effect) {
             case BLINK ->
-                    "Teleports the caster forward safely, leaving a lifelike frozen ice statue decoy at the departure point that taunts hostiles and shatters into a frost pop when struck.";
-            case TRANSMUTE, BREAK ->
-                    "Turns water into packed/blue ice, cools lava to obsidian, and grants guaranteed Silk Touch harvesting on all frozen/brittle blocks.";
+                    "Teleports the caster forward safely while freezing water underfoot at departure and arrival into packed ice (or blue ice with Permafrost Creep) and leaving a lifelike frozen ice statue decoy at departure that taunts hostiles and shatters into a frost pop strictly when struck.";
+            case TRANSMUTE ->
+                    "Freezes water into packed or blue ice, cools lava to obsidian and magma blocks to basalt, solidifies snow and mud into packed ice, upgrades ice into blue ice, and harvests glass, ice, amethyst, corals, leaves, sculk, bookshelves, ender chests, turf, and standard ores with Silk Touch.";
+            case BREAK -> null;
             case AFFLICTION ->
-                    "Persistent milk-immune cryogenic curse (thawed via Nether/Fire reactions, Restoration magic, or caster defeat): permanently inflicts deep Freezing, cuts movement speed by 50%, shreds 40% armor toughness, and freezes the target solid in ice for 2s on any sprint or jump attempt.";
+                    "Persistent milk-immune cryogenic curse with instant setup (30s boss cap; thawed via Fire/Heat reactions, Restoration magic, or caster defeat): inflicts deep freezing, cuts movement speed by an exact 50%, shreds 40% armor toughness, and immediately freezes the target solid in ice for 2s on any sprint or jump attempt—including immediately after thawing.";
             case RESTORATION ->
-                    "Encases the target in an invulnerable ice cocoon that prevents all incoming damage for 2 seconds while rapidly regenerating health points.";
+                    "Encases the caster or friendly non-hostile allies in an invulnerable ice cocoon that blocks incoming combat damage for 2 seconds while combining upfront Restoration mending with rapid cocoon healing pulses (never cocoons or heals hostile mobs or hostile undead).";
             default ->
                     "Infuses the spell effect with Tier 1 Fusion Glacial Materia (Strong vs Arid, Weak vs Nature & Undead, 10% armor bypass).";
         };
     }
 
     // =========================================================================
-    // PART 1: FLOW MUTATION — PERMAFROST CREEP (SLOW FLOW MODIFIER)
+    // SHARED PUBLIC STATIC GLACIAL HELPERS (A3, A4, A8, A12, A16)
     // =========================================================================
 
-    @Override
-    public float getFlowBonusAdvantageScore(SpellFlowModifier flow, LivingEntity target) {
-        // Section 6.16 Permafrost Creep: adds +0.4 Materia Advantage score!
-        return flow == SpellFlowModifier.SLOW_HEAVY ? 0.4F : 0.0F;
+    /**
+     * Evaluates whether {@code target} is eligible for {@code Hoarfrost Blizzard Shockwave}'s offensive
+     * {@code Blindness}, {@code 80%} movement slow, freeze ticks, and slotted offensive Radial Burst effects ({@code A3}),
+     * sparing peaceful villagers/NPCs, peaceful golems, allays, ambient/water creatures, and non-hostile animals
+     * unless actively targeting or angry at {@code caster}.
+     */
+    public static boolean isValidBlizzardHostileTarget(
+            LivingEntity target,
+            @Nullable LivingEntity caster,
+            boolean wardSafe
+    ) {
+        if (target == null || !target.isAlive() || target == caster) {
+            return false;
+        }
+        if (target instanceof SpellEidolonEntity eid && caster != null && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster))) {
+            return false;
+        }
+        if (caster != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(target, caster, wardSafe)) {
+            return false;
+        }
+        boolean activelyHostileToCaster = (target instanceof Mob m && caster != null && m.getTarget() == caster)
+                || (target instanceof NeutralMob nm && caster != null && target.level() instanceof ServerLevel sl && nm.isAngryAt(caster, sl));
+        if (!activelyHostileToCaster) {
+            if (target instanceof Npc
+                    || (target instanceof AbstractGolem && !(target instanceof Enemy))
+                    || target instanceof Allay
+                    || target instanceof AmbientCreature
+                    || target instanceof WaterAnimal
+                    || (target instanceof Animal && !(target instanceof Enemy))) {
+                return false;
+            }
+        }
+        return true;
     }
 
-    @Override
-    public void onProjectileTickFromFlow(ServerLevel level, SpellProjectileEntity projectile, SpellFlowModifier flow) {
-        if (flow != SpellFlowModifier.SLOW_HEAVY) return;
+    /**
+     * Shared {@code Brittle Frost Strike} rider ({@code A4}) invoked across direct Touch casts and primed melee swings:
+     * clears normal fire, applies {@code -30% * splashScale} Armor Toughness shred, {@code -2.0 * splashScale} flat Armor shred,
+     * exact {@code 60% * splashScale} movement slow (no potion-effect compounding), and
+     * {@code +75 * splashScale} freeze ticks ({@code 1.0F} = {@code 5.0s} primary, {@code 0.50F} = {@code 2.5s} cleave splash),
+     * with {@code 0} extra non-{@code Harm} HP damage.
+     */
+    public static void applyBrittleFrostStrikeToTarget(
+            ServerLevel level,
+            @Nullable LivingEntity caster,
+            LivingEntity target,
+            float splashScale,
+            boolean allowHarm
+    ) {
+        if (level == null || target == null || !target.isAlive() || target == caster || isFriendlySummon(target, caster)) {
+            return;
+        }
+        clearNormalFireOnly(target, level.getGameTime());
+        float clampedScale = Math.clamp(splashScale, 0.15F, 1.0F);
+        int debuffTicks = Math.max(15, Math.round(100.0F * clampedScale));
+        SpellCombatReactionEngine.applyPercentageArmorShred(target, level, 0.0D, 0.30D * clampedScale, debuffTicks);
+        SpellCombatReactionEngine.applyTimedAttributeShred(target, level, 2.0D * clampedScale, 0.0D, debuffTicks);
+        SpellCombatReactionEngine.applyTimedMovementSpeedSap(target, level, 0.60D * clampedScale, debuffTicks);
+        int addFreeze = Math.round(75.0F * clampedScale);
+        target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 70, target.getTicksFrozen() + addFreeze));
 
-        // Permafrost Creep: creeping wave of sub-zero cryo-mass permanently freezing water beneath its wake into solid Blue Ice!
-        BlockPos bp = projectile.blockPosition();
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()),
+                target.getX(), target.getY(0.65D), target.getZ(),
+                Math.max(6, Math.round(14 * clampedScale)), 0.28D, 0.30D, 0.28D, 0.12D);
+        level.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.70D), target.getZ(),
+                Math.max(5, Math.round(10 * clampedScale)), 0.28D, 0.30D, 0.28D, 0.04D);
+        level.playSound(null, target.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS,
+                0.85F * Math.max(0.65F, clampedScale), 1.35F);
+    }
+
+    /**
+     * Evaluates whether {@code target} may receive {@code Cryo-Cocoon Mending} ({@code A16}):
+     * strictly blocks cocooning or healing hostile mobs (including hostile Undead even on {@code Utility}/{@code Misc} casts).
+     */
+    public static boolean canApplyCryoCocoonToTarget(@Nullable LivingEntity caster, LivingEntity target) {
+        if (target == null || !target.isAlive()) {
+            return false;
+        }
+        boolean ownedSummon = target instanceof SpellEidolonEntity eid
+                && caster != null
+                && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster));
+        boolean explicitAlly = target == caster || ownedSummon || (caster != null && target.isAlliedTo(caster));
+        if (target.getType().is(EntityTypeTags.UNDEAD) && !explicitAlly) {
+            return false;
+        }
+        if (!explicitAlly
+                && (target instanceof Enemy
+                        || (target instanceof Mob m && caster != null && m.getTarget() == caster)
+                        || (target instanceof NeutralMob nm && caster != null && target.level() instanceof ServerLevel sl && nm.isAngryAt(caster, sl)))) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Shared {@code Permafrost Creep} wake solidifier ({@code A12}) invoked by both projectile flight and non-projectile
+     * Slow Flow spells: freezes {@code WATER}, {@code ICE}, {@code FROSTED_ICE}, and {@code PACKED_ICE} into permanent
+     * {@code BLUE_ICE} (and {@code LAVA} into {@code OBSIDIAN}) in a 1-block horizontal cross ({@code dy = 0..-2}).
+     */
+    public static void freezePermafrostCreepWakeAt(ServerLevel level, Vec3 pos) {
+        if (level == null || pos == null) {
+            return;
+        }
+        BlockPos bp = BlockPos.containing(pos);
         boolean frozeWake = false;
-        for (int dy = -1; dy >= -2; dy--) {
+        for (int dy = 0; dy >= -2; dy--) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     if (dx * dx + dz * dz > 1) continue;
@@ -210,7 +315,28 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                 }
             }
         }
-        if (frozeWake || projectile.tickCount % 3 == 0) {
+        if (frozeWake) {
+            level.sendParticles(ParticleTypes.SNOWFLAKE, pos.x, pos.y + 0.05D, pos.z, 2, 0.20D, 0.08D, 0.20D, 0.01D);
+        }
+    }
+
+    // =========================================================================
+    // PART 1: FLOW MUTATION — PERMAFROST CREEP (SLOW FLOW MODIFIER)
+    // =========================================================================
+
+    @Override
+    public float getFlowBonusAdvantageScore(SpellFlowModifier flow, LivingEntity target) {
+        // Section 6.16 Permafrost Creep (A12): SpellFlowModifier.SLOW_HEAVY already supplies the single +0.40F Advantage score!
+        return 0.0F;
+    }
+
+    @Override
+    public void onProjectileTickFromFlow(ServerLevel level, SpellProjectileEntity projectile, SpellFlowModifier flow) {
+        if (flow != SpellFlowModifier.SLOW_HEAVY) return;
+
+        // Permafrost Creep (A12): creeping wave of sub-zero cryo-mass permanently freezing water beneath its wake into solid Blue Ice!
+        freezePermafrostCreepWakeAt(level, projectile.position());
+        if (projectile.tickCount % 3 == 0) {
             level.sendParticles(
                     TimedTintableParticleOption.linear(ModParticles.TINTABLE_CRYSTAL.get(), PERMAFROST_BLUE_HEX_COLOR, 22, 1.05F, 0.05F),
                     projectile.getX(), projectile.getY() - 0.10D, projectile.getZ(), 2, 0.16D, 0.10D, 0.16D, 0.015D
@@ -262,27 +388,30 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             SpellAssembly spell,
             SubSpellSlot slot
     ) {
-        // Section 6.16 Glacial Ice-Lance:
-        // Heavy aerodynamic spear of blue ice (#98DCF2); pierces through up to 2 mobs (via SpellMutationRegistry),
-        // inflicts 60% Slowness for 3 seconds (60t), and flash-freezes hit water blocks into packed ice!
+        // Section 6.16 Glacial Ice-Lance (A1):
+        // Heavy aerodynamic spear of blue ice (#98DCF2); pierces through 2 mobs to hit up to 3 in line,
+        // deals innate Glacial Materia damage, inflicts exact 60% slow for 3 seconds (60t), and freezes water into packed/blue ice!
         int tier = spell.getEffectiveTier();
         boolean permafrost = hasGlacialPermafrostCreep(spell, projectile.getVisualEssenceType());
         BlockState iceState = permafrost ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState();
 
         if (hitEntity instanceof LivingEntity living
+                && living != caster
+                && !isFriendlySummon(living, caster)
                 && (caster == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(
                         living, caster, spell.hasWardFriendlyFireSafeguard()))) {
-            living.clearFire();
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                float lanceDmg = (3.4F + tier * 0.95F) * spell.flawProfile().getPotencyMultiplier();
-                SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(level, living, caster, lanceDmg, permafrost, false, true);
+            clearNormalFireOnly(living, level.getGameTime());
+            if (!spell.prefix().enforcesZeroEntityHarm()) {
+                if (!slot.hasHarmVerb()) {
+                    float lanceDmg = (3.4F + tier * 0.95F) * spell.flawProfile().getPotencyMultiplier();
+                    SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(level, living, caster, lanceDmg, permafrost, false, true);
+                }
+                // Exact 60% slow for 3.0 seconds (60 ticks) — strictly via applyTimedMovementSpeedSap (no potion-effect compounding)!
+                SpellCombatReactionEngine.applyTimedMovementSpeedSap(living, level, 0.60D, 60L);
+                boolean wetBonus = SpellLingeringZoneManager.isEntityWetOrSoaked(living);
+                int addFreeze = wetBonus ? 180 : 75;
+                living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze() + 75, living.getTicksFrozen() + addFreeze));
             }
-            // Exact 60% Slowness for 3.0 seconds (60 ticks) + deep frostbite!
-            SpellCombatReactionEngine.applyTimedMovementSpeedSap(living, level, 0.60D, 60L);
-            living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 3));
-            boolean wetBonus = SpellLingeringZoneManager.isEntityWetOrSoaked(living);
-            int addFreeze = wetBonus ? 180 : 75;
-            living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze() + 75, living.getTicksFrozen() + addFreeze));
         }
 
         freezeWaterAndSnuffFires(level, BlockPos.containing(projectile.position()), 2, iceState, false);
@@ -336,13 +465,13 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.16 Absolute-Zero Cryo-Torrent Beam:
-        // Channels a sustained stream of sub-zero liquid frost and ice slurry (#98DCF2);
-        // stacks progressive Slowness up to a 2-second (40t) solid freeze-stasis if sustained for 3 seconds (15 x 4t = 60t),
-        // while freezing water surfaces into walkable packed ice bridges and cooling lava into obsidian!
-        int tier = spell.getEffectiveTier();
+        // Section 6.16 Absolute-Zero Cryo-Torrent Beam (A2):
+        // Piercing stream (up to 8 pierces) of sub-zero liquid frost and ice slurry (#98DCF2);
+        // stacks progressive non-compounded slow up to a 2-second (40t) solid freeze-stasis after 3.0s dry (1.0s wet),
+        // while snuffing fires, freezing water into walkable packed/blue ice bridges, and cooling lava into obsidian!
         long now = level.getGameTime();
         boolean permafrost = hasGlacialPermafrostCreep(spell, fallbackMateria);
+        boolean allowHarm = !spell.prefix().enforcesZeroEntityHarm();
         BlockState bridgeIce = permafrost ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState();
 
         Vec3 eye = caster.getEyePosition();
@@ -408,15 +537,15 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             level.playSound(null, caster.blockPosition(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 0.45F, 1.42F);
         }
 
-        // Progressive Slowness stacking over 15 consecutive 4-tick pulses (= exact 3.0s) -> 2.0s (40t) solid freeze-stasis!
+        // Progressive slow stacking over 15 stacks (3.0s dry / 1.0s wet) -> 2.0s (40t) solid freeze-stasis (Harm-gated HP damage)!
         for (LivingEntity hit : hitEntities) {
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (hit == caster || isFriendlySummon(hit, caster)
+                    || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
                 continue;
             }
-            hit.clearFire();
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                float rayDmg = (1.25F + tier * 0.38F) * Math.max(0.35F, apparatusPotency) * spell.flawProfile().getPotencyMultiplier();
-                SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(level, hit, caster, rayDmg, permafrost, false, true);
+            clearNormalFireOnly(hit, now);
+            if (!allowHarm) {
+                continue;
             }
 
             CompoundTag data = EntityHelper.getPersistentData(hit);
@@ -428,10 +557,8 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             int stacks = prevStacks + (wetFast ? 3 : 1);
             data.putLong(TAG_GLACIAL_BEAM_LAST_TICK, now);
 
-            double progressiveSap = Mth.clamp(0.20D + (stacks * 0.048D), 0.20D, 0.88D);
-            int slowAmp = Math.min(5, stacks / 3);
+            double progressiveSap = Mth.clamp(0.20D + (stacks * 0.048D), 0.20D, 0.80D);
             SpellCombatReactionEngine.applyTimedMovementSpeedSap(hit, level, progressiveSap, 26L);
-            hit.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 26, slowAmp));
             hit.setTicksFrozen(Math.min(hit.getTicksRequiredToFreeze() + 55, hit.getTicksFrozen() + (wetFast ? 48 : 20)));
 
             level.sendParticles(
@@ -465,16 +592,17 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.16 Hoarfrost Blizzard Shockwave:
-        // Expanding cryogenic fog burst in a 6-block radius that inflicts Blindness and 80% Slowness
-        // on nearby hostiles for 4 seconds (80t) while snuffing out all open fires!
+        // Section 6.16 Hoarfrost Blizzard Shockwave (A3):
+        // Expanding cryogenic fog burst (6-block+ radius) that inflicts Blindness and exact 80% slow
+        // strictly on nearby hostiles for 4 seconds (80t) while freezing surface water and snuffing open fires!
         int tier = spell.getEffectiveTier();
+        long now = level.getGameTime();
         double r = Math.max(6.0D, radius);
         boolean permafrost = hasGlacialPermafrostCreep(spell, fallbackMateria);
         boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
-        float novaDmg = MateriaStageTable.getBaseCombatDamageHp(tier)
-                * Math.max(0.45F, apparatusPotency) * 0.58F * spell.flawProfile().getPotencyMultiplier();
+        boolean allowHarm = !spell.prefix().enforcesZeroEntityHarm();
 
+        clearNormalFireOnly(caster, now);
         SpellWorldVfxManager.broadcastRadialNova(level, center, r, EssenceType.GLACIAL, EssenceType.FROZEN, tier);
 
         AABB box = new AABB(center.x - r, center.y - 2.0D, center.z - r, center.x + r, center.y + 3.0D, center.z + r);
@@ -482,18 +610,14 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             double dx = entity.getX() - center.x;
             double dz = entity.getZ() - center.z;
             if (dx * dx + dz * dz > (r + 0.5D) * (r + 0.5D)) continue;
-            entity.clearFire();
-            if (entity == caster || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(entity, caster, wardSafe)) {
+            clearNormalFireOnly(entity, now);
+            if (!allowHarm || !isValidBlizzardHostileTarget(entity, caster, wardSafe)) {
                 continue;
             }
 
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(level, entity, caster, novaDmg, permafrost, false, true);
-            }
-            // Exact Blindness + 80% Slowness for 4.0 seconds (80 ticks)!
+            // Hostiles-only Blindness + exact 80% slow for 4.0 seconds (80 ticks) — no potion-effect slow compounding, Harm-gated HP damage!
             entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0));
             SpellCombatReactionEngine.applyTimedMovementSpeedSap(entity, level, 0.80D, 80L);
-            entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 4));
             entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze() + 70, entity.getTicksFrozen() + 90));
         }
 
@@ -524,44 +648,38 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.16 Brittle Frost Strike:
-        // Strikes the victim with extreme sub-zero impact, reducing their armor toughness by 30% for 5 seconds (100t)
-        // and inflicting Slowness IV!
+        // Section 6.16 Brittle Frost Strike (A4):
+        // Primary target suffers -30% Armor Toughness, -2 flat Armor, and exact 60% slow for 5.0s (100t);
+        // secondary cleave targets receive 50% splash scale (2.5s / -15% Toughness / -1 Armor / 30% slow); 0 extra non-Harm HP damage!
         int tier = spell.getEffectiveTier();
-        boolean permafrost = hasGlacialPermafrostCreep(spell, fallbackMateria);
-        boolean cleaveSplash = apparatusPotency < 0.75F;
-        int debuffTicks = cleaveSplash ? 50 : 100;
-        double toughnessShredPct = cleaveSplash ? 0.15D : 0.30D;
+        boolean wardSafe = spell.hasWardFriendlyFireSafeguard();
+        boolean allowHarm = !spell.prefix().enforcesZeroEntityHarm();
+        boolean singleCleaveCall = apparatusPotency < 0.75F;
         Vec3 dir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
 
-        if (!cleaveSplash) {
+        if (!singleCleaveCall) {
             SpellWorldVfxManager.broadcastCrescentSlash(
                     level, caster.getEyePosition().subtract(0.0D, 0.22D, 0.0D),
                     dir, 2.15D, EssenceType.GLACIAL, EssenceType.FROZEN, tier
             );
         }
 
+        int idx = 0;
+        Set<UUID> seen = new HashSet<>();
         for (LivingEntity hit : hitEntities) {
-            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
+            if (hit == null || !hit.isAlive() || hit == caster || isFriendlySummon(hit, caster) || !seen.add(hit.getUUID())) {
                 continue;
             }
-            hit.clearFire();
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                float strikeDmg = (3.2F + tier * 0.90F) * apparatusPotency * spell.flawProfile().getPotencyMultiplier();
-                SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(level, hit, caster, strikeDmg, permafrost, true, true);
+            if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, wardSafe)) {
+                continue;
             }
-            // -30% Armor Toughness for 5.0s (100t) + 2 armor-shred vulnerability points + Slowness IV!
-            SpellCombatReactionEngine.applyPercentageArmorShred(hit, level, 0.0D, toughnessShredPct, debuffTicks);
-            SpellCombatReactionEngine.applyTimedAttributeShred(hit, level, 2.0D, 0.0D, debuffTicks);
-            SpellCombatReactionEngine.applyTimedMovementSpeedSap(hit, level, 0.60D, debuffTicks);
-            hit.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, debuffTicks, 3));
-            hit.setTicksFrozen(Math.min(hit.getTicksRequiredToFreeze() + 70, hit.getTicksFrozen() + 75));
-
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()),
-                    hit.getX(), hit.getY(0.65D), hit.getZ(), 14, 0.28D, 0.30D, 0.28D, 0.12D);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, hit.getX(), hit.getY(0.70D), hit.getZ(),
-                    10, 0.28D, 0.30D, 0.28D, 0.04D);
-            level.playSound(null, hit.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.85F, 1.35F);
+            if (!allowHarm) {
+                clearNormalFireOnly(hit, level.getGameTime());
+                continue;
+            }
+            float splashScale = singleCleaveCall ? 0.50F : (idx == 0 ? 1.0F : 0.50F);
+            applyBrittleFrostStrikeToTarget(level, caster, hit, splashScale, allowHarm);
+            idx++;
         }
     }
 
@@ -579,10 +697,10 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.16 Permafrost Cryo-Shroud:
-        // Surrounds caster in a freezing mist (#98DCF2); grants Frost Walker ice-stepping,
+        // Section 6.16 Permafrost Cryo-Shroud (A5):
+        // Cloaks caster in freezing mist (#98DCF2); grants Frost Walker ice-stepping,
         // total immunity to frostbite and powder snow (enforced every tick in SpellLingeringZoneManager),
-        // and inflicts 40% Slowness + 0.5s freeze stutter on any mob that strikes the caster in melee!
+        // extinguishes normal fire, and inflicts 0.5s freeze stutter + exact 40% slow on melee attackers!
         int tier = spell.getEffectiveTier();
         int dur = 200 + tier * 40;
         long now = level.getGameTime();
@@ -595,7 +713,7 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
 
         caster.setTicksFrozen(0);
         caster.isInPowderSnow = false;
-        caster.clearFire();
+        clearNormalFireOnly(caster, now);
 
         BlockPos below = caster.blockPosition().below();
         BlockState walkIce = permafrost ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.FROSTED_ICE.defaultBlockState();
@@ -642,7 +760,7 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
         BlockPos surfaceFloor = findGroundSurfaceNear(level, BlockPos.containing(glyphCenter));
         Vec3 snappedCenter = new Vec3(surfaceFloor.getX() + 0.5D, surfaceFloor.getY() + 1.02D, surfaceFloor.getZ() + 0.5D);
 
-        String subMode = slot.primaryEffect().subMode();
+        String subMode = slot.formPart().subMode();
         boolean repeating = subMode != null && (subMode.contains("repeat") || subMode.contains("sentry"));
         int maxCharges = repeating ? 3 : 1;
         int[] chargesUsed = {0};
@@ -671,6 +789,7 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
 
                     LivingEntity owner = zone.resolveCaster(srv);
                     boolean wardSafe = zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard();
+                    boolean zeroHarm = zone.spell != null && zone.spell.prefix().enforcesZeroEntityHarm();
                     AABB triggerBox = new AABB(
                             zone.center.x - 1.75D, zone.center.y - 0.8D, zone.center.z - 1.75D,
                             zone.center.x + 1.75D, zone.center.y + 2.2D, zone.center.z + 1.75D
@@ -678,12 +797,12 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                     List<LivingEntity> stepped = srv.getEntitiesOfClass(LivingEntity.class, triggerBox, e ->
                             e.isAlive()
                                     && e != owner
+                                    && !(e instanceof SpellEidolonEntity eid && owner != null && (eid.isOwnedBy(owner) || eid.isFriendlyTo(owner)))
                                     && (owner == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(e, owner, wardSafe))
                     );
                     if (stepped.isEmpty()) return true;
 
                     float chargeScale = repeating ? 0.60F : 1.0F;
-                    boolean permafrost = zone.spell != null && hasGlacialPermafrostCreep(zone.spell, zone.fallbackMateria);
 
                     // Convert 3x3x2 floor beneath into Powder Snow so victims plunge helplessly downward!
                     Map<BlockPos, BlockState> batchSaved = new HashMap<>();
@@ -704,22 +823,20 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                         }
                     }
 
+                    long triggerNow = srv.getGameTime();
                     for (LivingEntity v : stepped) {
-                        v.clearFire();
-                        v.setTicksFrozen(v.getTicksRequiredToFreeze() + 100);
-                        v.isInPowderSnow = true;
-                        if (!SpellCombatReactionEngine.isBossEntity(srv, v)) {
-                            SpellExecutionEngine.applySyncedMotion(v, new Vec3(0.0D, -0.58D, 0.0D));
+                        clearNormalFireOnly(v, triggerNow);
+                        if (!zeroHarm) {
+                            v.setTicksFrozen(v.getTicksRequiredToFreeze() + 100);
+                            v.isInPowderSnow = true;
+                            if (!SpellCombatReactionEngine.isBossEntity(srv, v)) {
+                                SpellExecutionEngine.applySyncedMotion(v, new Vec3(0.0D, -0.58D, 0.0D));
+                            }
                         }
                         if (zone.spell != null && zone.slot != null) {
                             SpellExecutionEngine.deliverSubSpellOnEntity(
                                     srv, owner, v, new Vec3(0.0D, -1.0D, 0.0D),
                                     zone.spell, zone.slot, zone.fallbackMateria, zone.apparatusPotency * chargeScale
-                            );
-                        }
-                        if (zone.slot == null || !zone.slot.hasHarmVerb()) {
-                            SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(
-                                    srv, v, owner, (3.2F + tier * 0.90F) * chargeScale, permafrost, false, true
                             );
                         }
                     }
@@ -736,17 +853,21 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                             surfaceFloor.getX() + 2.2D, surfaceFloor.getY() + 1.8D, surfaceFloor.getZ() + 2.2D
                     );
                     SpellLingeringZoneManager.registerZone(srv, new SpellLingeringZoneManager.ActiveSpellZone(
-                            owner, zone.center, 2.2D, pitDuration, srv.getGameTime(), null, null, EssenceType.GLACIAL, chargeScale,
+                            owner, zone.center, 2.2D, pitDuration, srv.getGameTime(), zone.spell, null, EssenceType.GLACIAL, chargeScale,
                             (psrv, pzone, pelapsed) -> {
                                 LivingEntity pOwner = pzone.resolveCaster(psrv);
                                 if (pelapsed < pzone.maxDurationTicks) {
-                                    if (pelapsed % 15 == 0) {
+                                    if (pelapsed % 15 == 0
+                                            && (pzone.spell == null || !pzone.spell.prefix().enforcesZeroEntityHarm())
+                                            && !zeroHarm) {
                                         for (LivingEntity sunk : psrv.getEntitiesOfClass(LivingEntity.class, pitBox, LivingEntity::isAlive)) {
-                                            if (sunk == pOwner || (pOwner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(sunk, pOwner, wardSafe))) {
+                                            if (sunk == pOwner
+                                                    || (sunk instanceof SpellEidolonEntity eid && pOwner != null && (eid.isOwnedBy(pOwner) || eid.isFriendlyTo(pOwner)))
+                                                    || (pOwner != null && SpellCombatReactionEngine.isProtectedFromOffensiveSpell(sunk, pOwner, wardSafe))) {
                                                 continue;
                                             }
                                             sunk.setTicksFrozen(sunk.getTicksRequiredToFreeze() + 90);
-                                            sunk.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 3));
+                                            SpellCombatReactionEngine.applyTimedMovementSpeedSap(sunk, psrv, 0.60D, 30L);
                                             sunk.hurtServer(psrv, psrv.damageSources().freeze(), (1.6F + tier * 0.45F) * chargeScale);
                                         }
                                     }
@@ -801,11 +922,13 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.16 Blizzard Shrapnel Fan:
-        // Blasts a fan of razor-sharp icicles in a 60-degree cone that shreds enemy armor toughness by 30%
-        // and knocks mobs flat for 1.5 seconds (30t)!
+        // Section 6.16 Blizzard Shrapnel Fan (A7):
+        // Blasts razor-sharp icicles in an exact 60-degree cone that shred enemy armor toughness by 30% for 5.0s (100t)
+        // and knock mobs flat in solid ice stasis for an exact 1.5 seconds (30t, skidTicks = 0)!
         int tier = spell.getEffectiveTier();
+        long now = level.getGameTime();
         boolean permafrost = hasGlacialPermafrostCreep(spell, fallbackMateria);
+        boolean allowHarm = !spell.prefix().enforcesZeroEntityHarm();
         Vec3 dir = direction.lengthSqr() > 1.0E-4D ? direction.normalize() : caster.getLookAngle().normalize();
         double reach = Math.max(7.0D, coneRange);
 
@@ -815,7 +938,7 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                 dir, EssenceType.GLACIAL, EssenceType.FROZEN, (float) reach, 26, tier
         );
 
-        // Freeze exposed water & snuff fires inside the 60-degree cone
+        // Freeze exposed water & snuff fires inside the exact 60-degree cone
         BlockState coneIce = permafrost ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState();
         Vec3 origin = caster.position();
         int rSteps = (int) Math.ceil(reach);
@@ -825,7 +948,7 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             Vec3 toBlock = Vec3.atCenterOf(p).subtract(caster.getEyePosition());
             double d = toBlock.length();
             if (d < 0.8D || d > reach) continue;
-            if (toBlock.scale(1.0D / d).dot(dir) < 0.866D) continue; // cos(30 deg) = 60-degree cone!
+            if (toBlock.scale(1.0D / d).dot(dir) < 0.8660254D) continue; // cos(30 deg) = exact 60-degree cone!
             BlockState bs = level.getBlockState(p);
             if (bs.is(Blocks.WATER)) {
                 level.setBlockAndUpdate(p, coneIce);
@@ -834,23 +957,29 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             }
         }
 
-        float shrapnelDmg = (3.0F + tier * 0.85F) * Math.max(0.40F, apparatusPotency) * spell.flawProfile().getPotencyMultiplier();
         for (LivingEntity hit : hitTargets) {
+            if (hit == null || !hit.isAlive() || hit == caster || isFriendlySummon(hit, caster)) {
+                continue;
+            }
+            Vec3 to = hit.getBoundingBox().getCenter().subtract(caster.getEyePosition());
+            double dist = to.length();
+            if (dist > reach + 0.75D || (dist > 1.0E-4D && to.scale(1.0D / dist).dot(dir) < 0.8660254D)) {
+                continue;
+            }
             if (SpellCombatReactionEngine.isProtectedFromOffensiveSpell(hit, caster, spell.hasWardFriendlyFireSafeguard())) {
                 continue;
             }
-            hit.clearFire();
-            if (!spell.prefix().enforcesZeroEntityHarm() && !slot.hasHarmVerb()) {
-                SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(level, hit, caster, shrapnelDmg, permafrost, false, true);
+            clearNormalFireOnly(hit, now);
+            if (!allowHarm) {
+                continue;
             }
-            // Shred Armor Toughness by 30% for 5.0s (100t) + knock mobs flat onto the ground for 1.5s (30t)!
+            // Shred Armor Toughness by 30% for 5.0s (100t) + knock mobs flat in solid ice for exact 1.5s (30t, skidTicks = 0)!
             SpellCombatReactionEngine.applyPercentageArmorShred(hit, level, 0.0D, 0.30D, 100L);
-            SpellCombatReactionEngine.applyTimedAttributeShred(hit, level, 2.0D, 0.0D, 100L);
             if (!SpellCombatReactionEngine.isBossEntity(level, hit)) {
-                EntityHelper.getPersistentData(hit).putLong(SpellLingeringZoneManager.TAG_NO_JUMP_UNTIL, level.getGameTime() + 34L);
+                EntityHelper.getPersistentData(hit).putLong(SpellLingeringZoneManager.TAG_NO_JUMP_UNTIL, now + 30L);
                 SpellExecutionEngine.applySyncedMotion(hit, new Vec3(dir.x * 0.72D, -0.65D, dir.z * 0.72D));
             }
-            FrozenSpellMutationHandler.applyIceStasis(level, caster, hit, 30, 4, spell, slot);
+            FrozenSpellMutationHandler.applyIceStasis(level, caster, hit, 30, 0, spell, slot);
         }
 
         level.sendParticles(ParticleTypes.SNOWFLAKE,
@@ -875,10 +1004,10 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             @Nullable EssenceType fallbackMateria,
             float apparatusPotency
     ) {
-        // Section 6.16 Glacial Monolith Cataclysm:
-        // Calls down a colossal blue ice spire after a 2-second (40t) telegraph; crushes the impact epicenter,
+        // Section 6.16 Glacial Monolith Cataclysm (A8):
+        // Calls down a colossal ice spire after a 2-second (40t) telegraph; crushes the impact epicenter,
         // detonates a frost shockwave encasing grounded mobs in ice for 2 seconds (40t), and leaves permanent
-        // solid ice and blue ice blocks in the world as a lasting geological monument (100% cave-viable)!
+        // Blue Ice, Packed Ice, and solid Ice blocks in the world across all tiers (100% cave-viable)!
         int tier = spell.getEffectiveTier();
         double r = Math.max(6.0D, radius);
         BlockPos groundSurface = findGroundSurfaceNear(level, BlockPos.containing(impactCenter));
@@ -939,8 +1068,10 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                     if (!crashed[0]) {
                         crashed[0] = true;
                         LivingEntity owner = zone.resolveCaster(srv);
+                        long crashNow = srv.getGameTime();
                         boolean permafrost = zone.spell != null && hasGlacialPermafrostCreep(zone.spell, zone.fallbackMateria);
                         boolean wardSafe = zone.spell != null && zone.spell.hasWardFriendlyFireSafeguard();
+                        boolean allowHarm = zone.spell == null || !zone.spell.prefix().enforcesZeroEntityHarm();
 
                         // Freeze surrounding liquids & snuff fires across the cataclysm impact crater
                         freezeWaterAndSnuffFires(srv, baseAir, (int) Math.ceil(zone.radius),
@@ -956,7 +1087,7 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                                 zone.center.x - zone.radius, zone.center.y - 2.0D, zone.center.z - zone.radius,
                                 zone.center.x + zone.radius, zone.center.y + Math.max(5.0D, spireHeight + 1.5D), zone.center.z + zone.radius
                         );
-                        for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e != owner)) {
+                        for (LivingEntity v : srv.getEntitiesOfClass(LivingEntity.class, area, e -> e.isAlive() && e != owner && !isFriendlySummon(e, owner))) {
                             double dx = v.getX() - zone.center.x;
                             double dz = v.getZ() - zone.center.z;
                             double hDistSq = dx * dx + dz * dz;
@@ -965,16 +1096,17 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                                 continue;
                             }
 
-                            v.clearFire();
+                            clearNormalFireOnly(v, crashNow);
                             boolean inEpicenter = hDistSq <= epicenterSq;
                             float potencyScale = zone.apparatusPotency * (inEpicenter ? 1.35F : 1.05F);
 
-                            // Grounded mobs across the frost shockwave are encased solid in 3D ice for 2.0 seconds (40 ticks)!
-                            if (isEntityGrounded(srv, v)) {
-                                FrozenSpellMutationHandler.applyIceStasis(srv, owner, v, 40, 0, zone.spell, zone.slot);
-                            } else {
-                                SpellCombatReactionEngine.applyTimedMovementSpeedSap(v, srv, 0.60D, 60L);
-                                v.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 3));
+                            if (allowHarm) {
+                                // Grounded mobs across the frost shockwave are encased solid in 3D ice for 2.0 seconds (40 ticks)!
+                                if (isEntityGrounded(srv, v)) {
+                                    FrozenSpellMutationHandler.applyIceStasis(srv, owner, v, 40, 0, zone.spell, zone.slot);
+                                } else {
+                                    SpellCombatReactionEngine.applyTimedMovementSpeedSap(v, srv, 0.60D, 60L);
+                                }
                             }
 
                             if (zone.spell != null && zone.slot != null) {
@@ -983,7 +1115,8 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                                         zone.spell, zone.slot, zone.fallbackMateria, potencyScale
                                 );
                             }
-                            if (zone.slot == null || !zone.slot.hasHarmVerb()) {
+                            if ((zone.spell == null || !zone.spell.prefix().enforcesZeroEntityHarm())
+                                    && (zone.slot == null || !zone.slot.hasHarmVerb())) {
                                 float crushDmg = (5.5F + tier * 1.45F) * potencyScale;
                                 SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(srv, v, owner, crushDmg, permafrost, false, true);
                             }
@@ -1046,23 +1179,24 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
     }
 
     // =========================================================================
-    // PART 3: CORE EFFECT SYNERGIES (BLINK, TRANSMUTE/BREAK, HEX, RESTORATION)
+    // PART 3: CORE EFFECT SYNERGIES (BLINK, TRANSMUTE, HEX, RESTORATION)
     // =========================================================================
 
     @Override
     public void onBlinkCast(ServerLevel level, LivingEntity caster, Vec3 departurePos, Vec3 arrivalPos, int potencyTier) {
-        // Section 6.16 Ice Statue Blink:
+        // Section 6.16 Ice Statue Blink (A13):
         // Teleports the caster forward safely, leaving a lifelike frozen ice statue decoy at the departure point
-        // that taunts hostiles and shatters into a frost pop when struck!
+        // that taunts hostiles and shatters into a frost pop strictly when struck (peaceful expiry dissolves harmlessly)!
         boolean permafrost = SpellExecutionEngine.hasPrimedGlacialPermafrostCreep(caster);
+        boolean zeroHarm = caster != null && EntityHelper.getPersistentData(caster).getBoolean("SpellBlinkZeroHarm").orElse(false);
         BlockState padIce = permafrost ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState();
 
         // Freeze water underfoot at both departure & arrival so blinking onto water forms a solid ice pad!
         freezeWaterAndSnuffFires(level, BlockPos.containing(departurePos).below(), 1, padIce, false);
         freezeWaterAndSnuffFires(level, BlockPos.containing(arrivalPos).below(), 1, padIce, false);
-        caster.clearFire();
+        clearNormalFireOnly(caster, level.getGameTime());
 
-        // Spawn lifelike 3D Frozen Ice Statue Decoy mirroring the caster's armor & held gear that shatters immediately when struck!
+        // Spawn lifelike 3D Frozen Ice Statue Decoy mirroring the caster's armor & held gear that shatters strictly when struck!
         SpellEidolonEntity statue = SpellEidolonEntity.spawnShortLivedDecoy(
                 level,
                 caster,
@@ -1073,7 +1207,9 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
                 "§bFrozen Ice Statue",
                 null
         );
-        EntityHelper.getPersistentData(statue).putBoolean("SpellGlacialStatuePopOnStrike", true);
+        CompoundTag statueData = EntityHelper.getPersistentData(statue);
+        statueData.putBoolean("SpellGlacialStatuePopOnStrike", true);
+        statueData.putBoolean("SpellBlinkZeroHarm", zeroHarm);
 
         SpellWorldVfxManager.broadcastArcaneSeal(
                 level, departurePos.add(0.0D, 0.03D, 0.0D), 1.85D, EssenceType.GLACIAL, EssenceType.FROZEN, 52, potencyTier
@@ -1188,20 +1324,18 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
 
     @Override
     public boolean onPersistentHexTick(ServerLevel level, LivingEntity target, int potencyTier) {
-        // Section 6.16 Absolute-Zero Cryo-Hex:
-        // Persistent milk-immune cryogenic curse until thawed via Nether/Fire reactions, Restoration magic, or caster defeat:
-        // - Permanently inflicts deep Freezing
-        // - Permanently cuts movement speed by 50% (also enforced every 5 ticks in SpellCombatReactionEngine)
-        // - Permanently shreds 40% Armor Toughness
-        // - Any sprint or jump attempt freezes the target solid in 3D ice for 2.0s (enforced every tick in SpellLingeringZoneManager)!
+        // Section 6.16 Absolute-Zero Cryo-Hex (A15):
+        // Persistent milk-immune cryogenic curse with 0s setup (30s boss cap; thawed via Fire/Heat reactions, Restoration magic, or caster defeat):
+        // - Continuously inflicts deep Freezing
+        // - Cuts movement speed by exact 50% strictly via applyTimedMovementSpeedSap (no potion-effect slow compounding!)
+        // - Shreds 40% Armor Toughness (0 extra flat Armor shred!)
+        // - Any sprint or jump attempt immediately freezes the target solid in 3D ice for 2.0s (enforced every tick in SpellLingeringZoneManager)!
         float mult = SpellCombatReactionEngine.getHexStackMultiplier(target);
         target.setSprinting(false);
         target.setTicksFrozen(target.getTicksRequiredToFreeze() + 55);
 
         SpellCombatReactionEngine.applyTimedMovementSpeedSap(target, level, Math.min(0.85D, 0.50D * mult), 45L);
-        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, 2, true, false));
         SpellCombatReactionEngine.applyPercentageArmorShred(target, level, 0.0D, Math.min(0.80D, 0.40D * mult), 45L);
-        SpellCombatReactionEngine.applyTimedAttributeShred(target, level, 3.0D * mult, 0.0D, 45L);
 
         SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(
                 level, target, null, (1.45F + potencyTier * 0.52F) * mult, false, false, true
@@ -1233,25 +1367,22 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
         if (effect != SpellCoreEffect.RESTORATION) {
             return;
         }
-        // Guard against encasing hostile Undead when combat Restoration inverts into Undead smite damage!
-        boolean ownedSummon = target instanceof SpellEidolonEntity eid && caster != null && eid.isOwnedBy(caster);
-        boolean alliedTarget = target == caster || ownedSummon || (caster != null && target.isAlliedTo(caster));
-        if (!spell.prefix().enforcesZeroEntityHarm() && !alliedTarget && target.getType().is(EntityTypeTags.UNDEAD)) {
+        // A16: Strictly allies-only — never cocoon or heal hostile mobs or hostile Undead (even on Utility/Misc casts)!
+        if (!canApplyCryoCocoonToTarget(caster, target)) {
             return;
         }
 
-        // Section 6.16 Cryo-Cocoon Mending:
-        // Encases the target in an invulnerable 3D ice cocoon that prevents 100% of incoming damage for 2.0 seconds (40t)
-        // while rapidly regenerating health points!
+        // Section 6.16 Cryo-Cocoon Mending (A16):
+        // Encases friendly targets in an invulnerable 3D ice cocoon blocking combat damage for 2.0 seconds (40t)
+        // while combining upfront Restoration mending with rapid 40t TAG_CRYO_COCOON_UNTIL healing pulses!
         long now = level.getGameTime();
         CompoundTag data = EntityHelper.getPersistentData(target);
         data.putLong(SpellLingeringZoneManager.TAG_CRYO_COCOON_UNTIL, now + 40L);
         data.putInt("SpellCryoCocoonTier", potencyTier);
         data.putInt("SpellWardTier", potencyTier);
 
-        target.clearFire();
+        clearNormalFireOnly(target, now);
         target.setTicksFrozen(0);
-        target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 50, 3, false, true));
         SpellCombatReactionEngine.syncEntityBarrierState(level, target, 0.90F, null);
 
         SpellWorldVfxManager.broadcastArcaneSeal(
@@ -1272,11 +1403,26 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
     // =========================================================================
 
     public static boolean hasGlacialPermafrostCreep(SpellAssembly spell, @Nullable EssenceType fallbackMateria) {
-        if (spell.flowPart().flow() != SpellFlowModifier.SLOW_HEAVY || !spell.flowPart().mutationEnabled()) {
+        if (spell == null || spell.flowPart().flow() != SpellFlowModifier.SLOW_HEAVY || !spell.flowPart().mutationEnabled()) {
             return false;
         }
         EssenceType flowMat = spell.flowPart().resolveEffectiveMateria(spell.materiaSpecific(), fallbackMateria);
-        return flowMat == EssenceType.GLACIAL || flowMat == EssenceType.FROZEN;
+        return flowMat == EssenceType.GLACIAL;
+    }
+
+    private static void clearNormalFireOnly(@Nullable LivingEntity entity, long now) {
+        if (entity == null) {
+            return;
+        }
+        if (now > EntityHelper.getPersistentData(entity).getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+            entity.clearFire();
+        }
+    }
+
+    private static boolean isFriendlySummon(@Nullable Entity entity, @Nullable LivingEntity owner) {
+        return entity instanceof SpellEidolonEntity eid
+                && owner != null
+                && (eid.isOwnedBy(owner) || eid.isFriendlyTo(owner));
     }
 
     private static void emitCryoTransmuteFx(ServerLevel level, @Nullable LivingEntity caster, BlockPos pos, int tier) {
@@ -1389,22 +1535,12 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
         return start.below();
     }
 
-    private static double probeOverheadClearance(ServerLevel level, BlockPos groundAir, int maxScan) {
-        for (int dy = 3; dy <= maxScan; dy++) {
-            BlockPos p = groundAir.above(dy);
-            BlockState bs = level.getBlockState(p);
-            if (!bs.isAir() && !bs.getCollisionShape(level, p).isEmpty()) {
-                return Math.max(3.5D, dy - 0.35D);
-            }
-        }
-        return maxScan;
-    }
-
     /**
      * Builds a tier-scaled Glacial Cataclysm monolith blueprint {@code [dx, dz, height, materialKind]}
-     * ({@code 2 = BLUE_ICE, 1 = PACKED_ICE, 0 = ICE}), scaling from 3x3 at Tier 1–3 up to a colossal 7x7 spire at Tier 8–10!
+     * ({@code 2 = BLUE_ICE, 1 = PACKED_ICE, 0 = ICE}), guaranteeing {@code Blue Ice}, {@code Packed Ice}, AND
+     * outer solid {@code Ice} spurs across every Potency Tier {@code 1–10} ({@code A8}).
      */
-    private static List<int[]> buildTierScaledGlacialCataclysmColumns(int tier, int spireHeight) {
+    public static List<int[]> buildTierScaledGlacialCataclysmColumns(int tier, int spireHeight) {
         List<int[]> cols = new ArrayList<>();
         int h = Math.max(3, spireHeight);
         cols.add(new int[]{0, 0, h, 2});
@@ -1421,31 +1557,41 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
             cols.add(new int[]{d[0], d[1], diagH, 1});
         }
 
-        if (tier >= 4) {
-            int outerCardH = Math.max(2, (int) Math.round(h * 0.38D));
-            cols.add(new int[]{2, 0, outerCardH, 1});
-            cols.add(new int[]{-2, 0, outerCardH, 1});
-            cols.add(new int[]{0, 2, outerCardH, 1});
-            cols.add(new int[]{0, -2, outerCardH, 1});
-            if (tier >= 6) {
-                int knightH = Math.max(1, (int) Math.round(h * 0.25D));
-                int[][] knights = {{2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2}};
-                for (int[] k : knights) {
-                    cols.add(new int[]{k[0], k[1], knightH, 1});
-                }
+        if (tier < 4) {
+            int iceSpurH = Math.clamp((int) Math.round(h * 0.30D), 1, 2);
+            cols.add(new int[]{2, 0, iceSpurH, 0});
+            cols.add(new int[]{-2, 0, iceSpurH, 0});
+            cols.add(new int[]{0, 2, iceSpurH, 0});
+            cols.add(new int[]{0, -2, iceSpurH, 0});
+            return cols;
+        }
+
+        int outerCardH = Math.max(2, (int) Math.round(h * 0.38D));
+        cols.add(new int[]{2, 0, outerCardH, 1});
+        cols.add(new int[]{-2, 0, outerCardH, 1});
+        cols.add(new int[]{0, 2, outerCardH, 1});
+        cols.add(new int[]{0, -2, outerCardH, 1});
+
+        if (tier >= 6) {
+            int knightH = Math.max(1, (int) Math.round(h * 0.25D));
+            int[][] knights = {{2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2}};
+            for (int[] k : knights) {
+                cols.add(new int[]{k[0], k[1], knightH, 1});
             }
         }
+
+        int spurH = Math.max(1, (int) Math.round(h * 0.26D));
         if (tier >= 8) {
-            int spurH = Math.max(1, (int) Math.round(h * 0.26D));
             cols.add(new int[]{3, 0, spurH, 0});
             cols.add(new int[]{-3, 0, spurH, 0});
             cols.add(new int[]{0, 3, spurH, 0});
             cols.add(new int[]{0, -3, spurH, 0});
-            cols.add(new int[]{2, 2, Math.max(1, spurH - 1), 0});
-            cols.add(new int[]{-2, 2, Math.max(1, spurH - 1), 0});
-            cols.add(new int[]{2, -2, Math.max(1, spurH - 1), 0});
-            cols.add(new int[]{-2, -2, Math.max(1, spurH - 1), 0});
         }
+        int cornerSpurH = tier >= 8 ? Math.max(1, spurH - 1) : Math.max(1, outerCardH - 1);
+        cols.add(new int[]{2, 2, cornerSpurH, 0});
+        cols.add(new int[]{-2, 2, cornerSpurH, 0});
+        cols.add(new int[]{2, -2, cornerSpurH, 0});
+        cols.add(new int[]{-2, -2, cornerSpurH, 0});
         return cols;
     }
 
@@ -1470,15 +1616,10 @@ public final class GlacialSpellMutationHandler implements MateriaPartMutationHan
 
     private static boolean canPlaceMonumentIceAt(ServerLevel level, BlockPos pos) {
         BlockState cur = level.getBlockState(pos);
-        if (SpellExecutionEngine.isProtectedBlockOrContainer(level, pos, cur)) {
+        if (SpellWorldVfxManager.isUnbreakableOrBlockEntity(level, pos, cur)) {
             return false;
         }
-        return cur.isAir()
-                || cur.canBeReplaced()
-                || cur.is(Blocks.WATER)
-                || cur.is(Blocks.SNOW)
-                || cur.is(Blocks.PACKED_ICE)
-                || cur.is(Blocks.ICE)
-                || cur.is(Blocks.FROSTED_ICE);
+        return SpellWorldVfxManager.canReplaceForSkyfallMaterialization(level, pos, cur, false)
+                || cur.is(Blocks.OBSIDIAN);
     }
 }

@@ -6,11 +6,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.TallFlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-public class StardustBellBlock extends TallFlowerBlock {
+public class StardustBellBlock extends EntropicaTallFlowerBlock {
     public StardustBellBlock(Properties properties) {
         super(properties);
     }

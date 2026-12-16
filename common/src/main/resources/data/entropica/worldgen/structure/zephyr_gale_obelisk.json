@@ -1,0 +1,7 @@
+{
+  "type": "entropica:zephyr_gale_obelisk",
+  "biomes": "entropica:storm_swept_plains",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

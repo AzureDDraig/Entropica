@@ -79,6 +79,18 @@ public class AethericSynthesizerBlockEntity extends BlockEntity {
             if (!inventory.getItem(i).isEmpty()) return false;
         }
 
+        ItemStack dynamicRing = ddraig.net.entropica.recipe.SpaceRingCraftingRecipe.assembleFromSynthesizerGrid(this.inventory);
+        if (!dynamicRing.isEmpty()) {
+            isCrafting = true;
+            craftingProgress = 0;
+            maxCraftingProgress = 80;
+            craftingResults.clear();
+            craftingResults.add(dynamicRing);
+            setChanged();
+            if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            return true;
+        }
+
         AethericSynthesizerRecipe matchedRecipe = getMatchedRecipe();
 
         if (matchedRecipe != null) {
@@ -107,22 +119,26 @@ public class AethericSynthesizerBlockEntity extends BlockEntity {
         int maxAllowed = bulk ? 64 : 1;
 
         while (craftsPerformed < maxAllowed) {
-            AethericSynthesizerRecipe recipe = getMatchedRecipe();
-            if (recipe == null) break;
+            ItemStack dynamicRing = ddraig.net.entropica.recipe.SpaceRingCraftingRecipe.assembleFromSynthesizerGrid(this.inventory);
+            List<ItemStack> results;
+            boolean isDynamic = !dynamicRing.isEmpty();
+            if (isDynamic) {
+                results = List.of(dynamicRing);
+            } else {
+                AethericSynthesizerRecipe recipe = getMatchedRecipe();
+                if (recipe == null) break;
+                results = recipe.getResults();
+            }
 
-            List<ItemStack> results = recipe.getResults();
             if (!canInsertResults(results)) break;
 
-            // 1. Consume 1 of every item actively on the 5x5 grid
-            for (int i = 0; i < 25; i++) {
-                if (!inventory.getItem(i).isEmpty()) {
-                    inventory.getItem(i).shrink(1);
-                }
-            }
+            // 1. Consume 1 of every item actively on the 5x5 grid (returning drained empty cells/ampoules for dynamic Space Ring crafts)
+            consumeSynthesizerInputsWithRemainders(isDynamic);
 
             // 2. Insert the output items safely
             insertResults(results);
             craftsPerformed++;
+            if (isDynamic) break; // Prevent accidentally re-infusing or breaking single ring craft
         }
 
         if (craftsPerformed > 0) {
@@ -201,10 +217,31 @@ public class AethericSynthesizerBlockEntity extends BlockEntity {
         }
     }
 
-    private void finishCrafting() {
+    private void consumeSynthesizerInputsWithRemainders(boolean returnDrainedCells) {
         for (int i = 0; i < 25; i++) {
-            inventory.getItem(i).shrink(1);
+            ItemStack st = inventory.getItem(i);
+            if (st.isEmpty()) continue;
+            ItemStack drained = returnDrainedCells
+                    ? ddraig.net.entropica.recipe.SpaceRingCraftingRecipe.getDrainedRemainder(st)
+                    : ItemStack.EMPTY;
+            st.shrink(1);
+            if (!drained.isEmpty()) {
+                if (st.isEmpty()) {
+                    inventory.setItem(i, drained);
+                } else if (this.level != null && !this.level.isClientSide()) {
+                    Containers.dropItemStack(this.level,
+                            this.worldPosition.getX() + 0.5D,
+                            this.worldPosition.getY() + 1.1D,
+                            this.worldPosition.getZ() + 0.5D,
+                            drained);
+                }
+            }
         }
+    }
+
+    private void finishCrafting() {
+        boolean isDynamicRingCraft = !ddraig.net.entropica.recipe.SpaceRingCraftingRecipe.assembleFromSynthesizerGrid(this.inventory).isEmpty();
+        consumeSynthesizerInputsWithRemainders(isDynamicRingCraft);
 
         for (int i = 0; i < craftingResults.size() && i < 4; i++) {
             inventory.setItem(25 + i, craftingResults.get(i).copy());

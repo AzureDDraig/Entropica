@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * wide chandelier candelabra limbs without unexpected decay and gently drift soft starlight
  * periwinkle and deep indigo needle motes below.
  */
-public class AstralPineLeavesBlock extends Block {
+public class AstralPineLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<AstralPineLeavesBlock> CODEC = simpleCodec(AstralPineLeavesBlock::new);
 
     public AstralPineLeavesBlock(Properties properties) {

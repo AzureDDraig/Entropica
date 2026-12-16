@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:zephyr_gale_obelisk",
+      "weight": 2
+    },
+    {
+      "structure": "entropica:storm_vane_weather_mill",
+      "weight": 3
+    },
+    {
+      "structure": "entropica:storm_plains_windbreak_cellar",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 7,
+    "salt": 44014401
+  }
+}

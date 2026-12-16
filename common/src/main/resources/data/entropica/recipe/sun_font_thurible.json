@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "GPG",
+    "CLC"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "entropica:golden_pollen_ampoule",
+    "C": "entropica:aureate_calcite",
+    "L": "entropica:sun_chalice_lily"
+  },
+  "result": {
+    "id": "entropica:sun_font_thurible",
+    "count": 1
+  }
+}

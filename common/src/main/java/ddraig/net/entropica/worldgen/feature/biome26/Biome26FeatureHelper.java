@@ -220,6 +220,12 @@ public final class Biome26FeatureHelper {
         return st;
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static int placeHangingVineStrand(
             WorldGenLevel level,
             ChunkPos centerChunk,
@@ -230,8 +236,48 @@ public final class Biome26FeatureHelper {
             int maxLen,
             @Nullable Direction wallFace
     ) {
-        if (!isWithinWriteWindow(centerChunk, x, z) || maxLen <= 0) {
+        if (!sparseGarnishPass(x, startBelowY, z)) {
             return 0;
+        }
+        return placeHangingVineStrandDirect(level, centerChunk, cursor, x, startBelowY, z, maxLen, wallFace);
+    }
+
+    public static int placeHangingVineStrandDirect(
+            WorldGenLevel level,
+            ChunkPos centerChunk,
+            BlockPos.MutableBlockPos cursor,
+            int x,
+            int startBelowY,
+            int z,
+            int maxLen,
+            @Nullable Direction wallFace
+    ) {
+        if (!isWithinWriteWindow(centerChunk, x, z) || maxLen <= 0 || startBelowY + 1 >= level.getMaxY()) {
+            return 0;
+        }
+        BlockState firstSeg = voidWeaverVineSegment(true, wallFace);
+        BlockPos topPos = new BlockPos(x, startBelowY, z);
+        if (firstSeg.getBlock() instanceof VineBlock && wallFace != null && wallFace.getAxis().isHorizontal()) {
+            BlockPos wallPos = topPos.relative(wallFace);
+            BlockState wallState = level.getBlockState(wallPos);
+            if (wallState.isAir() || !wallState.getFluidState().isEmpty() || wallState.canBeReplaced()) {
+                return 0;
+            }
+        } else {
+            cursor.set(x, startBelowY + 1, z);
+            BlockState anchor = level.getBlockState(cursor);
+            if (anchor.isAir() || !anchor.getFluidState().isEmpty() || anchor.canBeReplaced()) {
+                return 0;
+            }
+            boolean canHang;
+            try {
+                canHang = firstSeg.canSurvive(level, topPos);
+            } catch (IllegalStateException | LinkageError ignored) {
+                canHang = anchor.isFaceSturdy(level, topPos.above(), Direction.DOWN);
+            }
+            if (!canHang) {
+                return 0;
+            }
         }
         int actualLen = 0;
         for (int i = 0; i < maxLen; i++) {
@@ -448,6 +494,16 @@ public final class Biome26FeatureHelper {
     }
 
     public static boolean tryPlaceRiftFlora(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, BlockState flora, boolean forcePlaceOnVoidStone
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceRiftFloraDirect(level, centerChunk, cursor, x, y, z, flora, forcePlaceOnVoidStone);
+    }
+
+    public static boolean tryPlaceRiftFloraDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, BlockState flora, boolean forcePlaceOnVoidStone
     ) {

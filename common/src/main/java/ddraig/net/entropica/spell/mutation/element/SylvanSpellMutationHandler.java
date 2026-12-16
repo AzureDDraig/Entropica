@@ -927,7 +927,7 @@ public final class SylvanSpellMutationHandler implements MateriaPartMutationHand
         if (state.is(Blocks.NETHERRACK) || state.is(Blocks.SOUL_SAND) || state.is(Blocks.SOUL_SOIL)) {
             level.setBlockAndUpdate(pos, Blocks.MOSS_BLOCK.defaultBlockState());
             if (level.getBlockState(pos.above()).isAir()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, pos.above(), level.getBlockState(pos.above()))) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pos.above(), level.getBlockState(pos.above()))) {
                 level.setBlockAndUpdate(pos.above(), Blocks.FERN.defaultBlockState());
             }
             refundBatchDiscount(level, caster, potencyTier);

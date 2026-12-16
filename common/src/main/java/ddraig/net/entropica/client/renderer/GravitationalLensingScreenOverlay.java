@@ -23,7 +23,7 @@ import java.util.List;
 public class GravitationalLensingScreenOverlay {
 
     public static void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        render(guiGraphics, deltaTracker != null ? deltaTracker.getGameTimeDeltaTicks() : 0.0F);
+        render(guiGraphics, deltaTracker != null ? deltaTracker.getGameTimeDeltaPartialTick(false) : 0.0F);
     }
 
     public static void render(GuiGraphics guiGraphics, float partialTick) {

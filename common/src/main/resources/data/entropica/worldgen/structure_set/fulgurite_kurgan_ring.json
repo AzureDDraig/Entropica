@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:fulgurite_kurgan_ring",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 11,
+    "salt": 39043904
+  }
+}

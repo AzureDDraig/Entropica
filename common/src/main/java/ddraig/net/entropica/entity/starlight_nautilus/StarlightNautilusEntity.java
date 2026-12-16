@@ -58,12 +58,14 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -364,33 +366,45 @@ public class StarlightNautilusEntity extends TamableAnimal implements PlayerRide
                 || spawnReason == EntitySpawnReason.COMMAND) {
             return true;
         }
-        if (level.getBlockState(pos).blocksMotion()) {
+        if (level.getBlockState(pos).blocksMotion() || !level.canSeeSky(pos)) {
             return false;
         }
+        boolean validSurface = false;
         if (level.getFluidState(pos).is(FluidTags.WATER) || level.getFluidState(pos.below()).is(FluidTags.WATER)) {
-            return true;
-        }
-        for (int dy = 1; dy <= 8; dy++) {
-            BlockPos belowPos = pos.below(dy);
-            BlockState below = level.getBlockState(belowPos);
-            if (below.isAir() || below.is(Blocks.SNOW) || below.getBlock() instanceof SnowLayerBlock) {
-                continue;
+            validSurface = true;
+        } else {
+            for (int dy = 1; dy <= 8; dy++) {
+                BlockPos belowPos = pos.below(dy);
+                BlockState below = level.getBlockState(belowPos);
+                if (below.isAir() || below.is(Blocks.SNOW) || below.getBlock() instanceof SnowLayerBlock) {
+                    continue;
+                }
+                if (below.getBlock() instanceof LeavesBlock || below.is(BlockTags.LEAVES) || below.is(BlockTags.LOGS)) {
+                    return false;
+                }
+                if (below.getFluidState().is(FluidTags.WATER)) {
+                    validSurface = true;
+                    break;
+                }
+                String path = BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath();
+                validSurface = "starlight_ice".equals(path)
+                        || "astral_impactite".equals(path)
+                        || below.is(Blocks.BLUE_ICE)
+                        || below.is(Blocks.PACKED_ICE)
+                        || below.is(Blocks.ICE)
+                        || below.is(BlockTags.ICE)
+                        || "coarse_gravel".equals(path)
+                        || ModEntityEvents.isColdOrSkerriesSpawnSurface(level, belowPos, below);
+                break;
             }
-            if (below.getFluidState().is(FluidTags.WATER)) {
-                return true;
-            }
-            String path = BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath();
-            return "starlight_ice".equals(path)
-                    || "astral_impactite".equals(path)
-                    || below.is(Blocks.BLUE_ICE)
-                    || below.is(Blocks.PACKED_ICE)
-                    || below.is(Blocks.ICE)
-                    || below.is(BlockTags.ICE)
-                    || below.is(Blocks.STONE)
-                    || "coarse_gravel".equals(path)
-                    || ModEntityEvents.isColdOrSkerriesSpawnSurface(level, belowPos, below);
         }
-        return false;
+        if (!validSurface) {
+            return false;
+        }
+        // Strict local wild population cap (max 2 within 48 blocks) so Starlight Nautiluses remain rare coastal mounts
+        AABB densityBox = AABB.ofSize(Vec3.atCenterOf(pos), 96.0D, 32.0D, 96.0D);
+        List<StarlightNautilusEntity> nearby = level.getEntitiesOfClass(StarlightNautilusEntity.class, densityBox, Entity::isAlive);
+        return nearby.size() < 2;
     }
 
     @Override

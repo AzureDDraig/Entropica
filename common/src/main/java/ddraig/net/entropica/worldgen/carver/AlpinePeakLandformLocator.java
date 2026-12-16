@@ -2,11 +2,14 @@ package ddraig.net.entropica.worldgen.carver;
 
 import ddraig.net.entropica.Entropica;
 import ddraig.net.entropica.config.EntropicaConfig;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.levelgen.RandomState;
 import org.jetbrains.annotations.Nullable;
@@ -16,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReferenceArray;
+import java.util.function.Function;
 
 /**
  * Deterministic, lock-free multi-chunk alpine geomorphology solver for Entropica's two sharp-peak
@@ -60,6 +64,35 @@ public final class AlpinePeakLandformLocator {
     private static final AtomicReferenceArray<ColCacheEntry> COL_CACHE =
             new AtomicReferenceArray<>(CACHE_MASK + 1);
 
+    /** Sentinel returned when an entire chunk and its outer feather margin match the target alpine biome(s). */
+    public static final double[][] FULL_BIOME_WEIGHT_SENTINEL = new double[0][0];
+    private static final double[][] NO_BIOME_MATCH_SENTINEL = new double[0][0];
+    private static final String NON_ENTROPICA_BIOME_SENTINEL = "";
+
+    private static final int QUART_CACHE_MASK = 4095;
+    private static final AtomicReferenceArray<QuartBiomeCacheEntry> QUART_BIOME_CACHE =
+            new AtomicReferenceArray<>(QUART_CACHE_MASK + 1);
+
+    private static final int FEATHER_CACHE_MASK = 511;
+    private static final AtomicReferenceArray<FeatherGridCacheEntry> FEATHER_GRID_CACHE =
+            new AtomicReferenceArray<>(FEATHER_CACHE_MASK + 1);
+
+    // Precomputed 7x7 radial C^2 smoothstep kernel for zero-hypot border feather convolution
+    private static final double[][] FEATHER_KERNEL_7X7 = new double[7][7];
+    private static final double FEATHER_KERNEL_SUM;
+
+    // 12 outer quart offsets around a 4x4 chunk for fast non-alpine early exit & interior full-weight shortcut
+    private static final int[][] OUTER_NEAR_PROBE_OFFSETS = {
+            {-1, 0}, {-1, 3}, {4, 0}, {4, 3},
+            {0, -1}, {3, -1}, {0, 4}, {3, 4},
+            {-2, -2}, {5, -2}, {-2, 5}, {5, 5}
+    };
+    private static final int[][] OUTER_FULL_PROBE_OFFSETS = {
+            {-3, -3}, {1, -3}, {6, -3}, {-3, 1},
+            {6, 1}, {-3, 6}, {2, 6}, {6, 6},
+            {-2, 3}, {5, 3}, {3, -2}, {3, 5}
+    };
+
     // 16 evenly spaced 2D unit gradient vectors for fast allocation-free quintic gradient noise
     private static final double[] GRAD_X = new double[16];
     private static final double[] GRAD_Z = new double[16];
@@ -70,6 +103,20 @@ public final class AlpinePeakLandformLocator {
             GRAD_X[i] = Math.cos(ang);
             GRAD_Z[i] = Math.sin(ang);
         }
+        double kSum = 0.0D;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                double distNorm = Math.hypot(dx, dz) / 3.6D;
+                if (distNorm < 1.0D) {
+                    double c = Mth.clamp(distNorm, 0.0D, 1.0D);
+                    double s = 1.0D - (c * c * (3.0D - 2.0D * c));
+                    double w = s * s;
+                    FEATHER_KERNEL_7X7[dx + 3][dz + 3] = w;
+                    kSum += w;
+                }
+            }
+        }
+        FEATHER_KERNEL_SUM = kSum;
     }
 
     private record MassifCacheEntry(
@@ -87,6 +134,27 @@ public final class AlpinePeakLandformLocator {
             int cellZ,
             int probKey,
             @Nullable CirqueColSpec spec
+    ) {
+    }
+
+    private record QuartBiomeCacheEntry(
+            long worldSeed,
+            int contextId,
+            int qx,
+            int qy,
+            int qz,
+            String entropicaPathOrEmpty
+    ) {
+    }
+
+    private record FeatherGridCacheEntry(
+            long worldSeed,
+            int contextId,
+            int chunkX,
+            int chunkZ,
+            int targetHash,
+            int probeQuartY,
+            double[][] grid
     ) {
     }
 
@@ -271,13 +339,21 @@ public final class AlpinePeakLandformLocator {
 
             double cosYaw = Math.cos(this.primaryYawRad);
             double sinYaw = Math.sin(this.primaryYawRad);
+            double sf1 = 0.029D + ((this.massifSeed & 0xFFL) / 255.0D) * 0.013D;
+            double sf2 = 0.067D + (((this.massifSeed >>> 8) & 0xFFL) / 255.0D) * 0.019D;
+            double sp1 = (((this.massifSeed >>> 16) & 0xFFL) / 255.0D) * (Math.PI * 2.0D);
+            double sp2 = (((this.massifSeed >>> 24) & 0xFFL) / 255.0D) * (Math.PI * 2.0D);
+            double samp1 = 6.8D + (((this.massifSeed >>> 32) & 0xFFL) / 255.0D) * 4.4D;
+            double samp2 = 2.1D + (((this.massifSeed >>> 40) & 0xFFL) / 255.0D) * 1.7D;
+            double sinSp1 = Math.sin(sp1);
+            double sinSp2 = Math.sin(sp2);
 
             // 2-step Newton closest-point projection onto the curved primary arete spine [-halfLength, +halfLength]
             double s = Mth.clamp((wxw - this.centerX) * cosYaw + (wzw - this.centerZ) * sinYaw,
                     -this.halfLength, this.halfLength);
             for (int iter = 0; iter < 2; iter++) {
-                double bend = spineBend(s);
-                double dBend = spineBendDerivative(s);
+                double bend = (Math.sin(s * sf1 + sp1) - sinSp1) * samp1 + (Math.sin(s * sf2 + sp2) - sinSp2) * samp2;
+                double dBend = Math.cos(s * sf1 + sp1) * sf1 * samp1 + Math.cos(s * sf2 + sp2) * sf2 * samp2;
                 double px = this.centerX + s * cosYaw - bend * sinYaw;
                 double pz = this.centerZ + s * sinYaw + bend * cosYaw;
                 double tx = cosYaw - dBend * sinYaw;
@@ -287,8 +363,8 @@ public final class AlpinePeakLandformLocator {
                 s = Mth.clamp(s + (ex * tx + ez * tz) / (tx * tx + tz * tz), -this.halfLength, this.halfLength);
             }
 
-            double bendAtS = spineBend(s);
-            double dBendAtS = spineBendDerivative(s);
+            double bendAtS = (Math.sin(s * sf1 + sp1) - sinSp1) * samp1 + (Math.sin(s * sf2 + sp2) - sinSp2) * samp2;
+            double dBendAtS = Math.cos(s * sf1 + sp1) * sf1 * samp1 + Math.cos(s * sf2 + sp2) * sf2 * samp2;
             double spinePx = this.centerX + s * cosYaw - bendAtS * sinYaw;
             double spinePz = this.centerZ + s * sinYaw + bendAtS * cosYaw;
             double exPrimary = wxw - spinePx;
@@ -313,7 +389,8 @@ public final class AlpinePeakLandformLocator {
             double crestHeightNorm = evaluatePrimaryCrestFraction(s, summitS);
 
             // Widen summit crag slightly right at the main horn apex so summit tops are weathered 3-4.5m crags
-            double hornProximity = Math.exp(-Math.pow(Math.abs(s - summitS) / 7.5D, 2.0D));
+            double hornDistScaled = (s - summitS) / 7.5D;
+            double hornProximity = Math.exp(-(hornDistScaled * hornDistScaled));
             double effCrestHalf = this.crestHalfWidth + 0.55D * hornProximity;
 
             double primaryCross = evaluateConcaveHornCrossProfile(
@@ -323,8 +400,10 @@ public final class AlpinePeakLandformLocator {
             double minActiveRibDist = crestHeightNorm > 0.08D ? dPrimary : 999.0D;
 
             // 1 or 2 asymmetric curved subsidiary arete spurs meeting at the summit horn (3 or 4 total ribs)
-            double summitBend = spineBend(summitS);
-            double summitSlope = spineBendDerivative(summitS);
+            double summitBend = (Math.sin(summitS * sf1 + sp1) - sinSp1) * samp1
+                    + (Math.sin(summitS * sf2 + sp2) - sinSp2) * samp2;
+            double summitSlope = Math.cos(summitS * sf1 + sp1) * sf1 * samp1
+                    + Math.cos(summitS * sf2 + sp2) * sf2 * samp2;
             double sx0 = this.centerX + summitS * cosYaw - summitBend * sinYaw;
             double sz0 = this.centerZ + summitS * sinYaw + summitBend * cosYaw;
             double summitTangentYaw = this.primaryYawRad + Math.atan2(summitSlope, 1.0D);
@@ -356,7 +435,8 @@ public final class AlpinePeakLandformLocator {
 
                 double tFrac = t / Math.max(1.0D, spurLen);
                 // Spur crest tapers smoothly from 0.92 * peakGain at horn apex with optional shoulder gendarme
-                double spurSubCrag = 0.14D * Math.exp(-Math.pow((tFrac - 0.44D) / 0.17D, 2.0D));
+                double subCragScaled = (tFrac - 0.44D) / 0.17D;
+                double spurSubCrag = 0.14D * Math.exp(-(subCragScaled * subCragScaled));
                 double spurAxial = (0.92D * Math.pow(1.0D - tFrac, 1.18D) + spurSubCrag) * c2WindowFade(tFrac, 0.52D);
 
                 if (spurAxial > 0.002D && dSpur < spurFlankRad) {
@@ -1055,6 +1135,313 @@ public final class AlpinePeakLandformLocator {
         }
         ResourceLocation loc = keyOpt.get().location();
         return Entropica.MODID.equals(loc.getNamespace()) ? loc.getPath() : null;
+    }
+
+    /**
+     * Fast in-chunk pre-filter reading {@code chunk.getNoiseBiome} directly ({@code O(1)} section array reads,
+     * zero noise evaluations) across the chunk's {@code 4x4} quarts at the given quart Y elevations.
+     */
+    public static boolean hasAnyChunkNoiseBiomeMatch(
+            ChunkAccess chunk,
+            Set<String> targetBiomes,
+            int quartYPrimary,
+            int quartYSecondary
+    ) {
+        ChunkPos cpos = chunk.getPos();
+        int baseQuartX = cpos.getMinBlockX() >> 2;
+        int baseQuartZ = cpos.getMinBlockZ() >> 2;
+        try {
+            for (int qx = 0; qx < 4; qx++) {
+                int gqx = baseQuartX + qx;
+                for (int qz = 0; qz < 4; qz++) {
+                    int gqz = baseQuartZ + qz;
+                    String p1 = extractEntropicaBiomePath(chunk.getNoiseBiome(gqx, quartYPrimary, gqz));
+                    if (p1 != null && targetBiomes.contains(p1)) {
+                        return true;
+                    }
+                    if (quartYSecondary != quartYPrimary) {
+                        String p2 = extractEntropicaBiomePath(chunk.getNoiseBiome(gqx, quartYSecondary, gqz));
+                        if (p2 != null && targetBiomes.contains(p2)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Lock-free global quart biome lookup for coordinates outside {@code chunk}. Queries {@code biomeGetter}
+     * strictly with an immutable {@link BlockPos} on cache misses and caches the resolved Entropica biome path.
+     */
+    @Nullable
+    public static String sampleCachedEntropicaBiomePath(
+            long worldSeed,
+            int contextId,
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            int qx,
+            int qy,
+            int qz
+    ) {
+        if (biomeGetter == null) {
+            return null;
+        }
+        int slot = ((qx * 73856093) ^ (qz * 19349663) ^ (qy * 83492791) ^ contextId) & QUART_CACHE_MASK;
+        QuartBiomeCacheEntry cached = QUART_BIOME_CACHE.get(slot);
+        if (cached != null
+                && cached.worldSeed == worldSeed
+                && cached.contextId == contextId
+                && cached.qx == qx
+                && cached.qy == qy
+                && cached.qz == qz) {
+            return NON_ENTROPICA_BIOME_SENTINEL.equals(cached.entropicaPathOrEmpty)
+                    ? null
+                    : cached.entropicaPathOrEmpty;
+        }
+
+        String resolved = null;
+        try {
+            Holder<Biome> holder = biomeGetter.apply(new BlockPos((qx << 2) + 2, (qy << 2) + 2, (qz << 2) + 2));
+            resolved = extractEntropicaBiomePath(holder);
+        } catch (Throwable ignored) {
+        }
+
+        QUART_BIOME_CACHE.set(slot, new QuartBiomeCacheEntry(
+                worldSeed,
+                contextId,
+                qx,
+                qy,
+                qz,
+                resolved != null ? resolved : NON_ENTROPICA_BIOME_SENTINEL
+        ));
+        return resolved;
+    }
+
+    /**
+     * Builds (or retrieves from lock-free cache) a world-aligned {@code 6x6} quart-lattice feather table for
+     * {@code chunk}. In live worldgen ({@code hasLiveChunkBiomes == true}), reads the chunk's own {@code 4x4}
+     * {@code getNoiseBiome} array first ({@code ~120 ns}) to fast-reject distant non-alpine chunks and fast-accept
+     * deep interior alpine chunks without evaluating full {@code 12x12} multi-noise neighborhoods.
+     */
+    @Nullable
+    public static double[][] getOrBuildChunkBiomeFeatherGrid(
+            long worldSeed,
+            int contextId,
+            ChunkAccess chunk,
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            boolean hasLiveChunkBiomes,
+            Set<String> targetBiomes,
+            int probeY
+    ) {
+        ChunkPos cpos = chunk.getPos();
+        int baseX = cpos.getMinBlockX();
+        int baseZ = cpos.getMinBlockZ();
+        int baseQuartX = baseX >> 2;
+        int baseQuartZ = baseZ >> 2;
+        int probeQuartY = probeY >> 2;
+        int targetHash = targetBiomes.hashCode();
+
+        if (hasLiveChunkBiomes) {
+            int fSlot = ((cpos.x * 73856093) ^ (cpos.z * 19349663) ^ contextId ^ targetHash ^ probeQuartY) & FEATHER_CACHE_MASK;
+            FeatherGridCacheEntry fCached = FEATHER_GRID_CACHE.get(fSlot);
+            if (fCached != null
+                    && fCached.worldSeed == worldSeed
+                    && fCached.contextId == contextId
+                    && fCached.chunkX == cpos.x
+                    && fCached.chunkZ == cpos.z
+                    && fCached.targetHash == targetHash
+                    && fCached.probeQuartY == probeQuartY) {
+                return fCached.grid == NO_BIOME_MATCH_SENTINEL ? null : fCached.grid;
+            }
+
+            boolean[][] mask = new boolean[12][12];
+            int inChunkMatches = 0;
+            for (int qx = 0; qx < 4; qx++) {
+                int gqx = baseQuartX + qx;
+                for (int qz = 0; qz < 4; qz++) {
+                    int gqz = baseQuartZ + qz;
+                    String p = null;
+                    try {
+                        p = extractEntropicaBiomePath(chunk.getNoiseBiome(gqx, probeQuartY, gqz));
+                    } catch (Throwable ignored) {
+                    }
+                    boolean m = (p != null && targetBiomes.contains(p));
+                    mask[4 + qx][4 + qz] = m;
+                    if (m) {
+                        inChunkMatches++;
+                    }
+                }
+            }
+
+            // Fast Exit 1: 0 matching quarts inside chunk -> check 12 immediate outer perimeter quarts
+            if (inChunkMatches == 0) {
+                boolean nearHit = false;
+                for (int i = 0; i < OUTER_NEAR_PROBE_OFFSETS.length; i++) {
+                    int oqx = baseQuartX + OUTER_NEAR_PROBE_OFFSETS[i][0];
+                    int oqz = baseQuartZ + OUTER_NEAR_PROBE_OFFSETS[i][1];
+                    String op = sampleCachedEntropicaBiomePath(worldSeed, contextId, biomeGetter, oqx, probeQuartY, oqz);
+                    if (op != null && targetBiomes.contains(op)) {
+                        nearHit = true;
+                        break;
+                    }
+                }
+                if (!nearHit) {
+                    FEATHER_GRID_CACHE.set(fSlot, new FeatherGridCacheEntry(
+                            worldSeed, contextId, cpos.x, cpos.z, targetHash, probeQuartY, NO_BIOME_MATCH_SENTINEL));
+                    return null;
+                }
+            } else if (inChunkMatches == 16) {
+                // Fast Exit 2: all 16 in-chunk quarts match -> check 12 outer margin quarts for full interior weight
+                boolean allOuterMatch = true;
+                for (int i = 0; i < OUTER_FULL_PROBE_OFFSETS.length; i++) {
+                    int oqx = baseQuartX + OUTER_FULL_PROBE_OFFSETS[i][0];
+                    int oqz = baseQuartZ + OUTER_FULL_PROBE_OFFSETS[i][1];
+                    String op = sampleCachedEntropicaBiomePath(worldSeed, contextId, biomeGetter, oqx, probeQuartY, oqz);
+                    if (op == null || !targetBiomes.contains(op)) {
+                        allOuterMatch = false;
+                        break;
+                    }
+                }
+                if (allOuterMatch) {
+                    FEATHER_GRID_CACHE.set(fSlot, new FeatherGridCacheEntry(
+                            worldSeed, contextId, cpos.x, cpos.z, targetHash, probeQuartY, FULL_BIOME_WEIGHT_SENTINEL));
+                    return FULL_BIOME_WEIGHT_SENTINEL;
+                }
+            }
+
+            boolean anyMatch = inChunkMatches > 0;
+            boolean allMatch = inChunkMatches == 16;
+            for (int gx = 0; gx < 12; gx++) {
+                int gqx = baseQuartX + gx - 4;
+                for (int gz = 0; gz < 12; gz++) {
+                    if (gx >= 4 && gx <= 7 && gz >= 4 && gz <= 7) {
+                        continue;
+                    }
+                    int gqz = baseQuartZ + gz - 4;
+                    String p = sampleCachedEntropicaBiomePath(worldSeed, contextId, biomeGetter, gqx, probeQuartY, gqz);
+                    boolean m = (p != null && targetBiomes.contains(p));
+                    mask[gx][gz] = m;
+                    if (m) {
+                        anyMatch = true;
+                    } else {
+                        allMatch = false;
+                    }
+                }
+            }
+
+            if (!anyMatch) {
+                FEATHER_GRID_CACHE.set(fSlot, new FeatherGridCacheEntry(
+                        worldSeed, contextId, cpos.x, cpos.z, targetHash, probeQuartY, NO_BIOME_MATCH_SENTINEL));
+                return null;
+            }
+            if (allMatch) {
+                FEATHER_GRID_CACHE.set(fSlot, new FeatherGridCacheEntry(
+                        worldSeed, contextId, cpos.x, cpos.z, targetHash, probeQuartY, FULL_BIOME_WEIGHT_SENTINEL));
+                return FULL_BIOME_WEIGHT_SENTINEL;
+            }
+
+            double[][] smoothed = convolveFeatherMask(mask);
+            FEATHER_GRID_CACHE.set(fSlot, new FeatherGridCacheEntry(
+                    worldSeed, contextId, cpos.x, cpos.z, targetHash, probeQuartY, smoothed));
+            return smoothed;
+        }
+
+        // Headless unit-test path (hasLiveChunkBiomes == false): never touch cross-test caches, never pass MutableBlockPos
+        boolean[][] mask = new boolean[12][12];
+        boolean anyMatch = false;
+        boolean allMatch = true;
+        for (int gx = 0; gx < 12; gx++) {
+            int qx = baseQuartX + gx - 4;
+            int sampleX = (qx << 2) + 2;
+            for (int gz = 0; gz < 12; gz++) {
+                int qz = baseQuartZ + gz - 4;
+                int sampleZ = (qz << 2) + 2;
+                boolean match = matchesTargetBiomeHeadless(biomeGetter, chunk, targetBiomes, sampleX, probeY, sampleZ);
+                mask[gx][gz] = match;
+                if (match) {
+                    anyMatch = true;
+                } else {
+                    allMatch = false;
+                }
+            }
+        }
+        if (!anyMatch) {
+            return null;
+        }
+        if (allMatch) {
+            return FULL_BIOME_WEIGHT_SENTINEL;
+        }
+        return convolveFeatherMask(mask);
+    }
+
+    private static double[][] convolveFeatherMask(boolean[][] mask) {
+        double[][] smoothed = new double[6][6];
+        double invTotal = FEATHER_KERNEL_SUM > 0.0D ? (1.0D / FEATHER_KERNEL_SUM) : 0.0D;
+        for (int ix = 0; ix < 6; ix++) {
+            int centerGx = ix + 3;
+            for (int iz = 0; iz < 6; iz++) {
+                int centerGz = iz + 3;
+                double weightedSum = 0.0D;
+                for (int dx = -3; dx <= 3; dx++) {
+                    double[] kRow = FEATHER_KERNEL_7X7[dx + 3];
+                    boolean[] mRow = mask[centerGx + dx];
+                    for (int dz = -3; dz <= 3; dz++) {
+                        if (mRow[centerGz + dz]) {
+                            weightedSum += kRow[dz + 3];
+                        }
+                    }
+                }
+                smoothed[ix][iz] = weightedSum * invTotal;
+            }
+        }
+        return smoothed;
+    }
+
+    /**
+     * Evaluates the world-aligned {@code C^2}-smooth feather weight in {@code [0, 1]} at chunk-local {@code (lx, lz)}.
+     */
+    public static double sampleBiomeFeatherWeight(double[][] cornerWeights, int lx, int lz) {
+        double gx = (lx + 2) * 0.25D;
+        double gz = (lz + 2) * 0.25D;
+        int ix = Mth.clamp((int) gx, 0, 4);
+        int iz = Mth.clamp((int) gz, 0, 4);
+        double fx = smoothstep01(gx - ix);
+        double fz = smoothstep01(gz - iz);
+
+        double w0 = Mth.lerp(fx, cornerWeights[ix][iz], cornerWeights[ix + 1][iz]);
+        double w1 = Mth.lerp(fx, cornerWeights[ix][iz + 1], cornerWeights[ix + 1][iz + 1]);
+        return c2Smoothstep(Mth.lerp(fz, w0, w1));
+    }
+
+    private static boolean matchesTargetBiomeHeadless(
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            ChunkAccess chunk,
+            Set<String> targetBiomes,
+            int wx,
+            int wy,
+            int wz
+    ) {
+        Holder<Biome> h = null;
+        if (biomeGetter != null) {
+            try {
+                h = biomeGetter.apply(new BlockPos(wx, wy, wz));
+            } catch (Throwable ignored) {
+            }
+        }
+        if (h == null) {
+            try {
+                h = chunk.getNoiseBiome(wx >> 2, wy >> 2, wz >> 2);
+            } catch (Throwable ignored) {
+            }
+        }
+        String path = extractEntropicaBiomePath(h);
+        if (path != null && targetBiomes.contains(path)) {
+            return true;
+        }
+        return biomeGetter == null && path == null;
     }
 
     /**

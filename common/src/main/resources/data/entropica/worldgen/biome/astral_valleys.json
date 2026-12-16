@@ -131,12 +131,6 @@
         "maxCount": 4
       },
       {
-        "type": "entropica:starlight_nautilus",
-        "weight": 5,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
         "type": "minecraft:fox",
         "weight": 6,
         "minCount": 1,
@@ -147,10 +141,28 @@
         "weight": 8,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "entropica:aurora_jelly",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:mossy_log_owl",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 2
       }
     ],
     "misc": [],
     "monster": [
+      {
+        "type": "entropica:astral_mirage_stalker",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 2
+      },
       {
         "type": "entropica:grot",
         "weight": 28,

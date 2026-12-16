@@ -148,15 +148,22 @@ public class VoidRiftShadeEntity extends PathfinderMob implements Enemy {
         this.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, 0.0F);
     }
 
+    public static final double BASE_MAX_HEALTH = 225.0D;
+    public static final double BASE_ATTACK_DAMAGE = 8.0D;
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 225.0D)
+                .add(Attributes.MAX_HEALTH, BASE_MAX_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, 0.28D)
-                .add(Attributes.ATTACK_DAMAGE, 8.0D)
+                .add(Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE)
                 .add(Attributes.ARMOR, 6.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.4D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
                 .add(Attributes.STEP_HEIGHT, 1.0D);
+    }
+
+    protected void resetBlinkCooldown() {
+        this.blinkCooldown = 0;
     }
 
     private static boolean matchesBlock(BlockState state, ResourceLocation id) {
@@ -167,7 +174,7 @@ public class VoidRiftShadeEntity extends PathfinderMob implements Enemy {
         return opt.isPresent() && state.is(opt.get());
     }
 
-    private static boolean isThinNullFringeCover(BlockState state) {
+    protected static boolean isThinNullFringeCover(BlockState state) {
         if (state.is(Blocks.SNOW)) {
             return true;
         }
@@ -177,18 +184,27 @@ public class VoidRiftShadeEntity extends PathfinderMob implements Enemy {
         String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
         return "null_fringe_tussock".equals(path)
                 || "blue_frozen_moss_carpet".equals(path)
-                || "grave_moss".equals(path);
+                || "grave_moss".equals(path)
+                || "rift_plume_grass".equals(path)
+                || "phase_snap_bellflower".equals(path)
+                || "pocket_glade_moss_pad".equals(path)
+                || "zephyr_blossom".equals(path);
     }
 
     public static boolean isVoidRiftShadeSpawnSurface(BlockGetter level, BlockPos belowPos, BlockState belowState) {
         if (belowState.isAir()) {
             return false;
         }
+        String path = BuiltInRegistries.BLOCK.getKey(belowState.getBlock()).getPath();
         return matchesBlock(belowState, VOID_SAND_ID)
                 || matchesBlock(belowState, VOID_SAND_TURF_ID)
                 || matchesBlock(belowState, VOID_STONE_ID)
                 || matchesBlock(belowState, OBSIDIAN_BRICKS_ID)
                 || matchesBlock(belowState, VOID_CRYSTAL_BLOCK_ID)
+                || "null_clover_turf".equals(path)
+                || "fissured_void_rock".equals(path)
+                || "chiseled_void_stone".equals(path)
+                || "aegis_plated_stone".equals(path)
                 || belowState.is(Blocks.OBSIDIAN)
                 || belowState.is(Blocks.CRYING_OBSIDIAN)
                 || belowState.is(Blocks.BLUE_ICE)

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:blight_fungal_cap_block"
+  ],
+  "result": {
+    "id": "entropica:blight_fungal_cap",
+    "count": 4
+  }
+}

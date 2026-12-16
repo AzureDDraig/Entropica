@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/stardust_aloe"
-  }
+  "parent": "entropica:block/stardust_aloe"
 }

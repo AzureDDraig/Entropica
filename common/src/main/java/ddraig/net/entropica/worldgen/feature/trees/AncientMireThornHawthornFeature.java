@@ -1,13 +1,15 @@
 package ddraig.net.entropica.worldgen.feature.trees;
 
 import com.mojang.serialization.Codec;
-import ddraig.net.entropica.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -31,9 +33,10 @@ public class AncientMireThornHawthornFeature extends Feature<NoneFeatureConfigur
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        if (!ModBlocks.BLIGHT_THORN_LOG.isBound()
-                || !ModBlocks.BLIGHT_THORN_WOOD.isBound()
-                || !ModBlocks.BLIGHT_THORN_LEAVES.isBound()) {
+        var logOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "blight_thorn_log"));
+        var woodOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "blight_thorn_wood"));
+        var leavesOpt = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("entropica", "blight_thorn_leaves"));
+        if (logOpt.isEmpty() || woodOpt.isEmpty() || leavesOpt.isEmpty()) {
             return false;
         }
 
@@ -54,13 +57,18 @@ public class AncientMireThornHawthornFeature extends Feature<NoneFeatureConfigur
             }
         }
 
+        int trunkSpan = this.mega ? 2 : 1;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int groundY;
         if (isSaplingGrowth) {
             groundY = origin.getY() - 1;
+            if (!PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, trunkSpan, true)) {
+                return false;
+            }
         } else {
-            groundY = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-            if (groundY == Integer.MIN_VALUE) {
+            groundY = PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz);
+            if (groundY == Integer.MIN_VALUE
+                    || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, trunkSpan, true)) {
                 return false;
             }
         }
@@ -70,7 +78,6 @@ public class AncientMireThornHawthornFeature extends Feature<NoneFeatureConfigur
             return false;
         }
 
-        int trunkSpan = this.mega ? 2 : 1;
         for (int dy = 1; dy <= height; dy++) {
             for (int dx = 0; dx < trunkSpan; dx++) {
                 for (int dz = 0; dz < trunkSpan; dz++) {
@@ -82,9 +89,15 @@ public class AncientMireThornHawthornFeature extends Feature<NoneFeatureConfigur
             }
         }
 
-        BlockState logY = ModBlocks.BLIGHT_THORN_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState woodY = ModBlocks.BLIGHT_THORN_WOOD.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        BlockState leaves = ModBlocks.BLIGHT_THORN_LEAVES.get().defaultBlockState();
+        Block logBlock = logOpt.get();
+        Block woodBlock = woodOpt.get();
+        BlockState logY = logBlock.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? logBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
+                : logBlock.defaultBlockState();
+        BlockState woodY = woodBlock.defaultBlockState().hasProperty(RotatedPillarBlock.AXIS)
+                ? woodBlock.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)
+                : woodBlock.defaultBlockState();
+        BlockState leaves = leavesOpt.get().defaultBlockState();
 
         // 1. Full-Cube Arched Mire Root Legs around the base (exact Option B silhouette!)
         for (Direction dir : Direction.Plane.HORIZONTAL) {
@@ -150,6 +163,10 @@ public class AncientMireThornHawthornFeature extends Feature<NoneFeatureConfigur
         placeFlatThornPad(level, center, cursor, topX, groundY + height, topZ, this.mega ? 3 : 2, leaves);
         placeFlatThornPad(level, center, cursor, topX, groundY + height + 1, topZ, this.mega ? 2 : 1, leaves);
 
+        // Very rare worldgen Materia-Echo Fruit hanging beneath an open Blight-Thorn canopy pad
+        ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper.tryPlaceRareWorldgenEchoFruit(
+                level, new BlockPos(topX, groundY + height, topZ), random, this.mega ? 14 : 22);
+
         return true;
     }
 
@@ -196,8 +213,10 @@ public class AncientMireThornHawthornFeature extends Feature<NoneFeatureConfigur
     }
 
     private static boolean isReplaceable(BlockState state) {
-        return PonderosaSpireAmberPineFeature.isReplaceableForTree(state)
-                || (ModBlocks.BLIGHT_THORN_SAPLING.isBound() && state.is(ModBlocks.BLIGHT_THORN_SAPLING.get()));
+        if (PonderosaSpireAmberPineFeature.isReplaceableForTree(state)) {
+            return true;
+        }
+        return "blight_thorn_sapling".equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath());
     }
 
     private static void setBlockSafe(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,

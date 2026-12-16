@@ -68,12 +68,12 @@ public class BloodStoneFloraMosaicFeature extends Feature<NoneFeatureConfigurati
                 BloodStoneFeatureHelper.fillFoundationDown(level, center, cursor, x, gy, z, sStone, cap, 3);
                 cells++;
 
-                if (random.nextFloat() < 0.42F) {
+                if (random.nextFloat() < 0.08F) {
                     if (random.nextFloat() < 0.14F) {
-                        BloodStoneFeatureHelper.tryPlaceTallFlora(level, center, cursor, x, gy + 1, z, "tall_aegis_rose");
+                        BloodStoneFeatureHelper.tryPlaceTallFloraDirect(level, center, cursor, x, gy + 1, z, "tall_aegis_rose");
                     } else {
                         String fl = SINGLE_FLORA[random.nextInt(SINGLE_FLORA.length)];
-                        BloodStoneFeatureHelper.tryPlaceFlora(level, center, cursor, x, gy + 1, z, fl);
+                        BloodStoneFeatureHelper.tryPlaceFloraDirect(level, center, cursor, x, gy + 1, z, fl);
                     }
                 }
             }

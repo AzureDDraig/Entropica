@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:item/static_fungal_shelf_cap"
-  }
+  "parent": "entropica:block/static_fungal_shelf_cap"
 }

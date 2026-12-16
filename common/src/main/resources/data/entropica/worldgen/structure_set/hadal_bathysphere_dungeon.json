@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:hadal_bathysphere_dungeon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 36033601,
+    "spacing": 34,
+    "separation": 14
+  }
+}

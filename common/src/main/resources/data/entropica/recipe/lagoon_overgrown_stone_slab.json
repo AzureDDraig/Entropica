@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "entropica:lagoon_overgrown_stone"
+  },
+  "result": {
+    "id": "entropica:lagoon_overgrown_stone_slab",
+    "count": 6
+  }
+}

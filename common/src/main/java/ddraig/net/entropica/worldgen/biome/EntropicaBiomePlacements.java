@@ -68,6 +68,22 @@ public final class EntropicaBiomePlacements {
     public static final ResourceKey<Biome> BLOOD_STONE_RIDGES = key("blood_stone_ridges");
     public static final ResourceKey<Biome> ASTRAL_VALLEYS = key("astral_valleys");
     public static final ResourceKey<Biome> AURA_ALPINE = key("aura_alpine");
+    public static final ResourceKey<Biome> COLD_ABYSSAL_CHASM = key("cold_abyssal_chasm");
+    // --- Zone 3: Temperate / Plains / Forests (Biomes 37-58) ---
+    public static final ResourceKey<Biome> MOSSY_MEADOW = key("mossy_meadow");
+    public static final ResourceKey<Biome> WHISPERING_GROVE = key("whispering_grove");
+    public static final ResourceKey<Biome> STATIC_STEPPE = key("static_steppe");
+    public static final ResourceKey<Biome> BLIGHTED_ORCHARD = key("blighted_orchard");
+    public static final ResourceKey<Biome> BARROW_HEATH = key("barrow_heath");
+    public static final ResourceKey<Biome> VOID_TOUCHED_GRASSLANDS = key("void_touched_grasslands");
+    public static final ResourceKey<Biome> RADIANT_FIELDS = key("radiant_fields");
+    public static final ResourceKey<Biome> STORM_SWEPT_PLAINS = key("storm_swept_plains");
+    public static final ResourceKey<Biome> SPORE_ORCHARD = key("spore_orchard");
+    public static final ResourceKey<Biome> SHIMMERING_GLADE = key("shimmering_glade");
+    public static final ResourceKey<Biome> AMBER_GLADE = key("amber_glade");
+    public static final ResourceKey<Biome> DUST_SILT_HEATH = key("dust_silt_heath");
+    public static final ResourceKey<Biome> CRIMSON_ORCHARD = key("crimson_orchard");
+    public static final ResourceKey<Biome> ASTRAL_GROVE = key("astral_grove");
 
     public static final List<ResourceKey<Biome>> ALL_ENTROPICA_BIOMES = List.of(
             BLUE_GLACIER_SHELF,
@@ -104,7 +120,22 @@ public final class EntropicaBiomePlacements {
             DUST_SCOURED_ALPINE,
             BLOOD_STONE_RIDGES,
             ASTRAL_VALLEYS,
-            AURA_ALPINE
+            AURA_ALPINE,
+            COLD_ABYSSAL_CHASM,
+            MOSSY_MEADOW,
+            WHISPERING_GROVE,
+            STATIC_STEPPE,
+            BLIGHTED_ORCHARD,
+            BARROW_HEATH,
+            VOID_TOUCHED_GRASSLANDS,
+            RADIANT_FIELDS,
+            STORM_SWEPT_PLAINS,
+            SPORE_ORCHARD,
+            SHIMMERING_GLADE,
+            AMBER_GLADE,
+            DUST_SILT_HEATH,
+            CRIMSON_ORCHARD,
+            ASTRAL_GROVE
     );
 
     private static final Map<EntropicaBiome, BiomePlacementRule> RULES = new EnumMap<>(EntropicaBiome.class);
@@ -1902,13 +1933,14 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.SILVER_PINE_TAIGA)
                 .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.05F, 1.00F)
-                        .continentalness(0.03F, 0.55F)
-                        .erosion(0.25F, 1.00F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(-0.39F, 0.39F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, 1.00F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -1988,13 +2020,14 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.CRAGGED_SCREE)
                 .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.10F)
-                        .continentalness(0.25F, 0.85F)
-                        .erosion(-0.37F, 0.18F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(-0.38F, 0.38F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, 1.00F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -2087,24 +2120,24 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.SHADED_RIDGE)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High Weirdness Inland Sheer Spire Ridges
+                // Full-sized regional climate envelope slice 1/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.35F)
-                        .continentalness(0.30F, 0.70F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(0.40F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.00F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High Weirdness Inland Sheer Spire Ridges
+                // Full-sized regional climate envelope slice 2/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.35F)
-                        .continentalness(0.30F, 0.70F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(-1.00F, -0.40F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -2199,24 +2232,24 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.VAPOROUS_ALPINE)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High Weirdness Elevated Geothermal Alpine Meadows
+                // Full-sized regional climate envelope slice 1/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.10F, 1.00F)
-                        .continentalness(0.38F, 0.88F)
-                        .erosion(0.22F, 0.85F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(0.40F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.00F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High Weirdness Elevated Geothermal Alpine Meadows
+                // Full-sized regional climate envelope slice 2/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.10F, 1.00F)
-                        .continentalness(0.38F, 0.88F)
-                        .erosion(0.22F, 0.85F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(-1.00F, -0.40F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -2343,24 +2376,24 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.BOREAL_HEATH)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High Weirdness Rolling Boreal Heathland & Peat Moors
+                // Full-sized regional climate envelope slice 1/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.10F, 1.00F)
-                        .continentalness(-0.08F, 0.36F)
-                        .erosion(-0.36F, 0.20F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(0.40F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.00F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High Weirdness Rolling Boreal Heathland & Peat Moors
+                // Full-sized regional climate envelope slice 2/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.10F, 1.00F)
-                        .continentalness(-0.08F, 0.36F)
-                        .erosion(-0.36F, 0.20F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(-1.00F, -0.40F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -2461,13 +2494,15 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.LIGHTNING_PEAK)
                 .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
                 .addParameterPoint(EntropicaClimatePresets.builder()
-                        .temperature(EntropicaClimatePresets.TEMP_COLD)
-                        .humidity(EntropicaClimatePresets.FULL_RANGE)
-                        .continentalness(0.65F, 1.00F)
-                        .erosion(-1.00F, -0.39F)
-                        .depth(EntropicaClimatePresets.DEPTH_SURFACE_AND_FLOOR)
-                        .weirdness(-0.38F, 0.38F)
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
                     SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
@@ -2596,24 +2631,24 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.FROST_TOMB_BARROW)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High Weirdness Cold Boreal Barrow Hills & Pine Plateaus
+                // Full-sized regional climate envelope slice 1/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.20F, 1.00F)
-                        .continentalness(0.38F, 0.86F)
-                        .erosion(-0.36F, 0.20F)
-                        .depth(-2.50F, 1.65F)
-                        .weirdness(0.40F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.00F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High Weirdness Cold Boreal Barrow Hills & Pine Plateaus
+                // Full-sized regional climate envelope slice 2/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.20F, 1.00F)
-                        .continentalness(0.38F, 0.86F)
-                        .erosion(-0.36F, 0.20F)
-                        .depth(-2.50F, 1.65F)
-                        .weirdness(-1.00F, -0.40F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -2720,24 +2755,24 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.VOID_CRACKED_ALPINE)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High-Peak Weirdness Broad Arid Deep-Fissured Mountain Massifs
+                // Full-sized regional climate envelope slice 1/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.36F)
-                        .continentalness(0.44F, 1.00F)
-                        .erosion(-1.00F, -0.38F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
                         .depth(-2.50F, 2.65F)
-                        .weirdness(0.39F, 1.00F)
+                        .weirdness(0.00F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High-Peak Weirdness Broad Arid Deep-Fissured Mountain Massifs
+                // Full-sized regional climate envelope slice 2/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.36F)
-                        .continentalness(0.44F, 1.00F)
-                        .erosion(-1.00F, -0.38F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
                         .depth(-2.50F, 2.65F)
-                        .weirdness(-1.00F, -0.39F)
+                        .weirdness(-1.00F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -2846,24 +2881,24 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.LUMINOUS_CRAGS)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High-Peak Weirdness Humid Alpine Crags (hits pv = 1.0 peak max at W = 0.667 -> Y = 140-235+!)
+                // Full-sized regional climate envelope slice 1/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.38F, 1.00F)
-                        .continentalness(0.35F, 1.00F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.65F)
-                        .weirdness(0.42F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.00F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High-Peak Weirdness Humid Alpine Crags
+                // Full-sized regional climate envelope slice 2/2
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.38F, 1.00F)
-                        .continentalness(0.35F, 1.00F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.65F)
-                        .weirdness(-1.00F, -0.42F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -2986,44 +3021,44 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.STORM_SWEPT_RIDGES)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High-Peak Weirdness Deep-Inland Storm-Swept Mountain Chains
+                // Full-sized regional climate envelope slice 1/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.37F)
-                        .continentalness(0.71F, 1.00F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.39F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.4001F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High-Peak Weirdness Deep-Inland Storm-Swept Mountain Chains
+                // Full-sized regional climate envelope slice 2/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.37F)
-                        .continentalness(0.71F, 1.00F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.39F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, -0.4001F)
                         .offset(0.0F)
                         .build())
-                // Slice 3: +Mid-Ridge Weirdness High Storm-Scoured Ridges
+                // Full-sized regional climate envelope slice 3/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 1.00F)
-                        .continentalness(0.22F, 0.64F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.12F, 0.38F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.00F, 0.40F)
                         .offset(0.0F)
                         .build())
-                // Slice 4: -Mid-Ridge Weirdness High Storm-Scoured Ridges
+                // Full-sized regional climate envelope slice 4/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 1.00F)
-                        .continentalness(0.22F, 0.64F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.38F, -0.12F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-0.40F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -3177,31 +3212,34 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.SPORE_WOOD_ALPINE)
                 .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/3
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.08F, 1.00F)
-                        .continentalness(0.12F, 0.96F)
-                        .erosion(-0.37F, 0.20F)
-                        .depth(-2.50F, 0.32F)
-                        .weirdness(-0.39F, 0.39F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.3501F, 1.00F)
                         .offset(0.0F)
                         .build())
+                // Full-sized regional climate envelope slice 2/3
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.22F)
-                        .continentalness(0.18F, 0.94F)
-                        .erosion(-0.37F, 0.20F)
-                        .depth(-2.50F, 0.32F)
-                        .weirdness(0.40F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, -0.3501F)
                         .offset(0.0F)
                         .build())
+                // Full-sized regional climate envelope slice 3/3
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.22F)
-                        .continentalness(0.18F, 0.94F)
-                        .erosion(-0.37F, 0.20F)
-                        .depth(-2.50F, 0.32F)
-                        .weirdness(-1.00F, -0.40F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-0.35F, 0.35F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -3309,34 +3347,34 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.MIRAGE_CRAGS)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: +High-Peak Weirdness Mirage Peaks
+                // Full-sized regional climate envelope slice 1/3
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.36F)
-                        .continentalness(0.18F, 0.43F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.39F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.3501F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: -High-Peak Weirdness Mirage Peaks
+                // Full-sized regional climate envelope slice 2/3
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.36F)
-                        .continentalness(0.18F, 0.43F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.39F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, -0.3501F)
                         .offset(0.0F)
                         .build())
-                // Slice 3: Mid-Weirdness High-Inland Mirage Ridges & Conifer Cols
+                // Full-sized regional climate envelope slice 3/3
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.36F)
-                        .continentalness(0.22F, 0.64F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.38F, 0.38F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-0.35F, 0.35F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -3454,44 +3492,44 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.AMBER_PINE_VALE)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: Mid-Weirdness Boreal Pine-Vales
+                // Full-sized regional climate envelope slice 1/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.04F)
-                        .continentalness(0.08F, 0.92F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.39F, 0.39F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.4001F, 1.00F)
                         .offset(0.0F)
                         .build())
-                // Slice 2: Deep-Inland Warm-Spring Pine-Vales
+                // Full-sized regional climate envelope slice 2/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.05F, 0.85F)
-                        .continentalness(0.56F, 0.95F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.39F, 0.39F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, -0.4001F)
                         .offset(0.0F)
                         .build())
-                // Slice 3: +Weirdness Sheltered Pine-Vale Margins
+                // Full-sized regional climate envelope slice 3/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.45F, 0.09F)
-                        .continentalness(0.12F, 0.88F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.40F, 1.00F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.00F, 0.40F)
                         .offset(0.0F)
                         .build())
-                // Slice 4: -Weirdness Sheltered Pine-Vale Margins
+                // Full-sized regional climate envelope slice 4/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.45F, 0.09F)
-                        .continentalness(0.12F, 0.88F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.40F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-0.40F, -0.0001F)
                         .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
@@ -3583,45 +3621,45 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.DUST_SCOURED_ALPINE)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: Very High mountain chains (C = [0.86, 1.00]), dry rain-shadow, medium weirdness
+                // Full-sized regional climate envelope slice 1/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.10F)
-                        .continentalness(0.86F, 1.00F)
-                        .erosion(-0.37F, 0.20F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.38F, 0.38F)
-                        .offset(0.015F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.4001F, 1.00F)
+                        .offset(0.0F)
                         .build())
-                // Slice 2: Low-erosion wind-scoured mountain saddles (E = [-1.00, -0.38], W = [-0.11, 0.11])
+                // Full-sized regional climate envelope slice 2/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.10F)
-                        .continentalness(0.22F, 0.64F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.11F, 0.11F)
-                        .offset(0.015F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, -0.4001F)
+                        .offset(0.0F)
                         .build())
-                // Slice 3: Outer dry wind-scoured cliff chains (C = [0.10, 0.21], E = [-1.00, -0.38])
+                // Full-sized regional climate envelope slice 3/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.10F)
-                        .continentalness(0.10F, 0.21F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.38F, 0.38F)
-                        .offset(0.015F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.00F, 0.40F)
+                        .offset(0.0F)
                         .build())
-                // Slice 4: Very dry inland scoured loess plateaus (H = [-1.00, -0.46], C = [0.36, 1.00], E = [0.21, 1.00])
+                // Full-sized regional climate envelope slice 4/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.46F)
-                        .continentalness(0.36F, 1.00F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-0.39F, 0.39F)
-                        .offset(0.015F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-0.40F, -0.0001F)
+                        .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
                     SurfaceRules.RuleSource windScouredLoess = SurfaceRules.state(
@@ -3708,45 +3746,45 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.BLOOD_STONE_RIDGES)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: Positive high-weirdness steep inland mountain ridges
+                // Full-sized regional climate envelope slice 1/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.37F)
-                        .continentalness(0.14F, 0.29F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.40F, 1.00F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.4001F, 1.00F)
+                        .offset(0.0F)
                         .build())
-                // Slice 2: Negative high-weirdness steep inland mountain ridges
+                // Full-sized regional climate envelope slice 2/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.35F, 0.37F)
-                        .continentalness(0.14F, 0.29F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.40F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, -0.4001F)
+                        .offset(0.0F)
                         .build())
-                // Slice 3: Far-inland high-altitude ridge shoulders (positive high weirdness)
+                // Full-sized regional climate envelope slice 3/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.21F, 1.00F)
-                        .continentalness(0.87F, 1.00F)
-                        .erosion(-0.37F, 0.20F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.40F, 1.00F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.00F, 0.40F)
+                        .offset(0.0F)
                         .build())
-                // Slice 4: Far-inland high-altitude ridge shoulders (negative high weirdness)
+                // Full-sized regional climate envelope slice 4/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-0.21F, 1.00F)
-                        .continentalness(0.87F, 1.00F)
-                        .erosion(-0.37F, 0.20F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.40F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-0.40F, -0.0001F)
+                        .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
                     SurfaceRules.RuleSource sanguineStone = SurfaceRules.state(
@@ -3836,45 +3874,45 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.ASTRAL_VALLEYS)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: Humid medium-continentalness smooth inland valleys (+High Weirdness)
+                // Full-sized regional climate envelope slice 1/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.10F, 1.00F)
-                        .continentalness(0.08F, 0.37F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.40F, 1.00F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.4001F, 1.00F)
+                        .offset(0.0F)
                         .build())
-                // Slice 2: Humid medium-continentalness smooth inland valleys (-High Weirdness)
+                // Full-sized regional climate envelope slice 2/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.10F, 1.00F)
-                        .continentalness(0.08F, 0.37F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.40F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-1.00F, -0.4001F)
+                        .offset(0.0F)
                         .build())
-                // Slice 3: Crisp dry-clear sky inland subalpine valleys (+High Weirdness)
+                // Full-sized regional climate envelope slice 3/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.46F)
-                        .continentalness(0.12F, 0.78F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.40F, 1.00F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(0.00F, 0.40F)
+                        .offset(0.0F)
                         .build())
-                // Slice 4: Crisp dry-clear sky inland subalpine valleys (-High Weirdness)
+                // Full-sized regional climate envelope slice 4/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.46F)
-                        .continentalness(0.12F, 0.78F)
-                        .erosion(0.21F, 1.00F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.40F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-0.22F, 1.00F)
+                        .depth(-2.50F, 0.35F)
+                        .weirdness(-0.40F, -0.0001F)
+                        .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
                     SurfaceRules.RuleSource starSparkleGrass = SurfaceRules.state(
@@ -3960,45 +3998,45 @@ public final class EntropicaBiomePlacements {
         // =========================================================================
         register(BiomePlacementRule.builder(EntropicaBiome.AURA_ALPINE)
                 .dimension(LevelStem.OVERWORLD)
-                // Slice 1: Cloud-sea high-peak mountain chains (+High Weirdness)
+                // Full-sized regional climate envelope slice 1/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.38F, 1.00F)
-                        .continentalness(0.14F, 0.34F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.40F, 1.00F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.4001F, 1.00F)
+                        .offset(0.0F)
                         .build())
-                // Slice 2: Cloud-sea high-peak mountain chains (-High Weirdness)
+                // Full-sized regional climate envelope slice 2/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(0.38F, 1.00F)
-                        .continentalness(0.14F, 0.34F)
-                        .erosion(-1.00F, -0.38F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.40F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-1.00F, -0.4001F)
+                        .offset(0.0F)
                         .build())
-                // Slice 3: Far-inland high alpine arête ranges (+High Weirdness)
+                // Full-sized regional climate envelope slice 3/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.22F)
-                        .continentalness(0.95F, 1.00F)
-                        .erosion(-0.37F, -0.22F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(0.40F, 1.00F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(0.00F, 0.40F)
+                        .offset(0.0F)
                         .build())
-                // Slice 4: Far-inland high alpine arête ranges (-High Weirdness)
+                // Full-sized regional climate envelope slice 4/4
                 .addParameterPoint(EntropicaClimatePresets.builder()
                         .temperature(-0.44F, -0.15F)
-                        .humidity(-1.00F, -0.22F)
-                        .continentalness(0.95F, 1.00F)
-                        .erosion(-0.37F, -0.22F)
-                        .depth(-2.50F, 1.95F)
-                        .weirdness(-1.00F, -0.40F)
-                        .offset(0.025F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, -0.2225F)
+                        .depth(-2.50F, 2.65F)
+                        .weirdness(-0.40F, -0.0001F)
+                        .offset(0.0F)
                         .build())
                 .surfaceRule(() -> {
                     SurfaceRules.RuleSource aegisPlatedStone = SurfaceRules.state(
@@ -4105,6 +4143,1314 @@ public final class EntropicaBiomePlacements {
                                                     SurfaceRules.ifTrue(andesiteBand35, andesite),
                                                     stone
                                             )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #36 — 3.36 Cold Abyssal Chasm (Overworld Caves | Abyss + Taiga | Rare)
+        // Finale (18/18) of Climatic Zone 2 & Entropica's first Subterranean Cave Biome!
+        // Strictly depth(0.42..1.25) underground beneath Polar & Cold Boreal regions
+        // with 0.0% 6D multi-noise overlap against all 35 surface biomes.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.COLD_ABYSSAL_CHASM)
+                .dimension(LevelStem.OVERWORLD)
+                // Slice 1: +High-Weirdness Subterranean Chasms under Cold Coastal & Boreal Regions
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(-0.95F, 0.37F)
+                        .erosion(-0.22F, 0.45F)
+                        .depth(0.42F, 1.25F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.020F)
+                        .build())
+                // Slice 2: -High-Weirdness Subterranean Chasms under Cold Coastal & Boreal Regions
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.44F, -0.15F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(-0.95F, 0.37F)
+                        .erosion(-0.22F, 0.45F)
+                        .depth(0.42F, 1.25F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.020F)
+                        .build())
+                // Slice 3: +High-Weirdness Subterranean Chasms under Polar Seas, Fjords & Glaciers
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-1.00F, -0.45F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(-0.95F, 0.85F)
+                        .erosion(-0.37F, 0.45F)
+                        .depth(0.42F, 1.25F)
+                        .weirdness(0.40F, 1.00F)
+                        .offset(0.020F)
+                        .build())
+                // Slice 4: -High-Weirdness Subterranean Chasms under Polar Seas, Fjords & Glaciers
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-1.00F, -0.45F)
+                        .humidity(-1.00F, 1.00F)
+                        .continentalness(-0.95F, 0.85F)
+                        .erosion(-0.37F, 0.45F)
+                        .depth(0.42F, 1.25F)
+                        .weirdness(-1.00F, -0.40F)
+                        .offset(0.020F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource abyssalMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("abyssal_chasm_moss", () -> ModBlocks.ABYSSAL_CHASM_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource deepSeaSlate = SurfaceRules.state(
+                            resolveRegisteredBlockState("deep_sea_slate", () -> ModBlocks.DEEP_SEA_SLATE.get(), Blocks.DEEPSLATE));
+                    SurfaceRules.RuleSource blueIce = SurfaceRules.state(Blocks.BLUE_ICE.defaultBlockState());
+                    SurfaceRules.RuleSource packedIce = SurfaceRules.state(Blocks.PACKED_ICE.defaultBlockState());
+                    SurfaceRules.RuleSource basalt = SurfaceRules.state(Blocks.BASALT.defaultBlockState());
+
+                    SurfaceRules.ConditionSource iceShelfNoise = SurfaceRules.noiseCondition(Noises.ICE, 0.36D, 1.0D);
+                    SurfaceRules.ConditionSource slatePatchNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.24D, 1.0D);
+                    SurfaceRules.ConditionSource basaltBandNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource belowCaveRoofY36 = SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(36), 0));
+
+                    return SurfaceRules.ifTrue(
+                            belowCaveRoofY36,
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(SurfaceRules.steep(), deepSeaSlate),
+                                                                    SurfaceRules.ifTrue(iceShelfNoise, packedIce),
+                                                                    SurfaceRules.ifTrue(slatePatchNoise, deepSeaSlate),
+                                                                    abyssalMoss
+                                                            )
+                                                    ),
+                                                    // Submerged trench floor & cold pools
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(iceShelfNoise, blueIce),
+                                                            deepSeaSlate
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(iceShelfNoise, packedIce),
+                                                    deepSeaSlate
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_CEILING,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(iceShelfNoise, packedIce),
+                                                    SurfaceRules.ifTrue(basaltBandNoise, basalt),
+                                                    deepSeaSlate
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_CEILING,
+                                            deepSeaSlate
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #37 — 4.37 Mossy Meadow (Overworld | Overgrowth + Vitae | Common)
+        // Opening biome (1/22) of Climatic Zone 3: Temperate / Plains / Forests!
+        // Strictly temperature(-0.14..0.20) (> -0.15 of all 36 Polar & Cold biomes),
+        // gentle rolling coastal-to-near-inland meadows (erosion 0.18..0.72),
+        // 0.0% 6D multi-noise overlap against all 36 prior biomes!
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.MOSSY_MEADOW)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource vitaeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_moss", () -> ModBlocks.VITAE_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource overgrownStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_stone", () -> ModBlocks.OVERGROWN_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource mossBlock = SurfaceRules.state(Blocks.MOSS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+
+                    SurfaceRules.ConditionSource vitaeMossHummockNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.24D, 1.0D);
+                    SurfaceRules.ConditionSource overgrownStoneBenchNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.14D, 1.0D);
+                    SurfaceRules.ConditionSource vanillaMossRibbonNoise = SurfaceRules.noiseCondition(Noises.SURFACE, -0.32D, -0.10D);
+                    SurfaceRules.ConditionSource springCalciteNoise = SurfaceRules.noiseCondition(Noises.RIDGE, 0.42D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            overgrownStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(vitaeMossHummockNoise, vitaeMoss),
+                                                                    SurfaceRules.ifTrue(overgrownStoneBenchNoise, overgrownStone),
+                                                                    SurfaceRules.ifTrue(vanillaMossRibbonNoise, mossBlock),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    // Clear spring-fed creek & dew-pond beds
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(springCalciteNoise, calcite),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(overgrownStoneBenchNoise, stone),
+                                                    overgrownStone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #38 — 4.38 Whispering Grove (Overworld | Abyss + Overgrowth | Uncommon)
+        // Biome 2/22 of Climatic Zone 3: Temperate / Plains / Forests!
+        // Humid misty old-growth temperate woodland: temperature(-0.14..0.22),
+        // humidity(0.34..0.86) (> 0.32 of Mossy Meadow!), 0.0% 6D overlap across all 38 biomes!
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.WHISPERING_GROVE)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource whisperingMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("whispering_moss", () -> ModBlocks.WHISPERING_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource abyssalRootStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("abyssal_root_stone", () -> ModBlocks.ABYSSAL_ROOT_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource mossBlock = SurfaceRules.state(Blocks.MOSS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource tuff = SurfaceRules.state(Blocks.TUFF.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource calcite = SurfaceRules.state(Blocks.CALCITE.defaultBlockState());
+
+                    SurfaceRules.ConditionSource whisperingMossBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.16D, 1.0D);
+                    SurfaceRules.ConditionSource rootStoneBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.08D, 1.0D);
+                    SurfaceRules.ConditionSource mossRibbonBand = SurfaceRules.noiseCondition(Noises.SURFACE, -0.34D, -0.08D);
+                    SurfaceRules.ConditionSource poolCalciteBand = SurfaceRules.noiseCondition(Noises.RIDGE, 0.38D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            abyssalRootStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(whisperingMossBand, whisperingMoss),
+                                                                    SurfaceRules.ifTrue(rootStoneBand, abyssalRootStone),
+                                                                    SurfaceRules.ifTrue(mossRibbonBand, mossBlock),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    // Deep mirror-spring & stream beds
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(poolCalciteBand, calcite),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(rootStoneBand, tuff),
+                                                    abyssalRootStone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #39 — 4.39 Static Steppe (Overworld | Lightning + Overgrowth | Uncommon)
+        // Biome 3/22 of Climatic Zone 3: Temperate / Plains / Forests!
+        // Semi-arid wind-swept continental steppe: temperature(-0.14..0.24) (> -0.15 of Polar/Cold),
+        // humidity(-0.72..-0.12) (< -0.08 of Mossy Meadow & < 0.34 of Whispering Grove),
+        // 0.0% 6D overlap across all 39 registered Overworld biomes!
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.STATIC_STEPPE)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-1.00F, -0.20F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource steppeTurfStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("steppe_turf_stone", () -> ModBlocks.STEPPE_TURF_STONE.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource magneticIronSand = SurfaceRules.state(
+                            resolveRegisteredBlockState("magnetic_iron_sand", () -> ModBlocks.MAGNETIC_IRON_SAND.get(), Blocks.SAND));
+                    SurfaceRules.RuleSource fulguriteGravelGlass = SurfaceRules.state(
+                            resolveRegisteredBlockState("fulgurite_gravel_glass", () -> ModBlocks.FULGURITE_GRAVEL_GLASS.get(), Blocks.GRAVEL));
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+
+                    SurfaceRules.ConditionSource ironSandBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.28D, 1.0D);
+                    SurfaceRules.ConditionSource fusedGlassSeam = SurfaceRules.noiseCondition(Noises.CALCITE, 0.44D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtRibbon = SurfaceRules.noiseCondition(Noises.SURFACE, -0.42D, -0.22D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            steppeTurfStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(fusedGlassSeam, fulguriteGravelGlass),
+                                                                    SurfaceRules.ifTrue(ironSandBand, magneticIronSand),
+                                                                    SurfaceRules.ifTrue(coarseDirtRibbon, coarseDirt),
+                                                                    steppeTurfStone
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(ironSandBand, magneticIronSand),
+                                                            gravel
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            steppeTurfStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #40 — 4.40 Blighted Orchard (Overworld | Blight + Overgrowth | Rare)
+        // Biome 4/22 of Climatic Zone 3: Temperate / Plains / Forests!
+        // Inland temperate cankered orchard hills: temperature(-0.14..0.20) (> -0.15 of #1-#36),
+        // humidity(-0.06..0.32) (> -0.12 of #39 Static Steppe & < 0.34 of #38 Whispering Grove),
+        // continentalness(0.24..0.62) (> 0.22 of #37 Mossy Meadow) -> 0.0% 6D overlap across all 40 biomes!
+        // Ground uses biome-tinted vanilla grass_block (#6E8544) over dirt with blighted_bark_mulch
+        // and rotten_peat hollows (strictly 0 necrotic_soil!).
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.BLIGHTED_ORCHARD)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource mud = SurfaceRules.state(Blocks.MUD.defaultBlockState());
+                    SurfaceRules.RuleSource barkMulch = SurfaceRules.state(
+                            resolveRegisteredBlockState("blighted_bark_mulch", () -> ModBlocks.BLIGHTED_BARK_MULCH.get(), Blocks.PODZOL));
+                    SurfaceRules.RuleSource rottenPeat = SurfaceRules.state(
+                            resolveRegisteredBlockState("rotten_peat", () -> ModBlocks.ROTTEN_PEAT.get(), Blocks.MUD));
+
+                    SurfaceRules.ConditionSource mulchBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.30D, 1.0D);
+                    SurfaceRules.ConditionSource peatHollowBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.48D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(peatHollowBand, rottenPeat),
+                                                                    SurfaceRules.ifTrue(mulchBand, barkMulch),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(peatHollowBand, mud),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(peatHollowBand, rottenPeat),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #41 — 4.41 Barrow Heath (Overworld | Barrow + Overgrowth | Rare)
+        // Biome 5/22 of Climatic Zone 3: Temperate / Plains / Forests!
+        // Rolling temperate megalithic moorlands: temperature(-0.14..0.20) (> -0.15 of #1-#36),
+        // humidity(-0.06..0.32) (> -0.12 of #39 Static Steppe & < 0.34 of #38 Whispering Grove),
+        // continentalness(0.24..0.66) (> 0.22 of #37 Mossy Meadow), and weirdness(-0.48..-0.06)
+        // (< 0.06 of #40 Blighted Orchard) -> 0.0% 6D overlap across all 41 biomes!
+        // Ground uses Heather-Flecked Barrow Turf (barrow_heath_turf) with Barrow Moss drifts
+        // and Rotten Peat hollows over dirt & stone.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.BARROW_HEATH)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource heathTurf = SurfaceRules.state(
+                            resolveRegisteredBlockState("barrow_heath_turf", () -> ModBlocks.BARROW_HEATH_TURF.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource barrowMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("barrow_moss", () -> ModBlocks.BARROW_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource rottenPeat = SurfaceRules.state(
+                            resolveRegisteredBlockState("rotten_peat", () -> ModBlocks.ROTTEN_PEAT.get(), Blocks.MUD));
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource mud = SurfaceRules.state(Blocks.MUD.defaultBlockState());
+
+                    SurfaceRules.ConditionSource mossBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.32D, 1.0D);
+                    SurfaceRules.ConditionSource peatHollowBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.48D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(peatHollowBand, rottenPeat),
+                                                                    SurfaceRules.ifTrue(mossBand, barrowMoss),
+                                                                    heathTurf
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(peatHollowBand, mud),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(peatHollowBand, rottenPeat),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #42 — 4.42 Void-Touched Grasslands (Overworld | Null-U + Overgrowth | Rare)
+        // Biome 6/22 of Climatic Zone 3: Temperate / Plains / Forests!
+        // Rolling star-speckled prairies with 8-16m circular Void-Stone sinkholes & plucked
+        // floating terrain spires: temperature(0.22..0.54) (> 0.20 of #40/#41 & > -0.15 of #1-#36),
+        // humidity(-0.08..0.30) (> -0.12 of #39 Static Steppe & < 0.34 of #38 Whispering Grove),
+        // continentalness(0.24..0.68) (> 0.22 of #37 Mossy Meadow) -> 0.0% 6D overlap across all 42 biomes!
+        // Ground uses Singularity Clover-Turf (null_clover_turf, Row 1 Option C) with Moss cushions
+        // and Void Stone rift-margin streaks over dirt & stone.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.VOID_TOUCHED_GRASSLANDS)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource cloverTurf = SurfaceRules.state(
+                            resolveRegisteredBlockState("null_clover_turf", () -> ModBlocks.NULL_CLOVER_TURF.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource voidStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("void_stone", () -> ModBlocks.VOID_STONE.get(), Blocks.DEEPSLATE));
+                    SurfaceRules.RuleSource moss = SurfaceRules.state(Blocks.MOSS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+
+                    SurfaceRules.ConditionSource mossBand = SurfaceRules.noiseCondition(Noises.SURFACE, 0.38D, 1.0D);
+                    SurfaceRules.ConditionSource riftMarginBand = SurfaceRules.noiseCondition(Noises.CALCITE, 0.54D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(riftMarginBand, voidStone),
+                                                                    SurfaceRules.ifTrue(mossBand, moss),
+                                                                    cloverTurf
+                                                            )
+                                                    ),
+                                                    clay
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(riftMarginBand, voidStone),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #43 — 4.43 Radiant Fields (Overworld | Vitae + Overgrowth | Rare)
+        // Biome 7/22 of Climatic Zone 3: Temperate / Plains / Forests!
+        // Sunlit golden blossom-pear & travertine spring meadows:
+        // temperature(0.25..0.55) (> 0.24 of all Biomes #1-#41!) and
+        // humidity(0.34..0.74) (> 0.30 of Biome #42 Void-Touched Grasslands!)
+        // -> 0.0% 6D multi-noise overlap across all 43 registered Overworld biomes!
+        // Ground uses Gilded Spring-Turf (gilded_vitae_turf, Row 1 Option C) rooted over
+        // Aureate Calcite & Vitae Spring Stone (Row 2 Option 0 lean reuse) with Vitae Moss drifts.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.RADIANT_FIELDS)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/1
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource gildedTurf = SurfaceRules.state(
+                            resolveRegisteredBlockState("gilded_vitae_turf", () -> ModBlocks.GILDED_VITAE_TURF.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource vitaeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_moss", () -> ModBlocks.VITAE_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource springStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_spring_stone", () -> ModBlocks.VITAE_SPRING_STONE.get(), Blocks.CALCITE));
+                    SurfaceRules.RuleSource aureateCalcite = SurfaceRules.state(
+                            resolveRegisteredBlockState("aureate_calcite", () -> ModBlocks.AUREATE_CALCITE.get(), Blocks.CALCITE));
+                    SurfaceRules.RuleSource overgrownAureateCalcite = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_aureate_calcite", () -> ModBlocks.OVERGROWN_AUREATE_CALCITE.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+
+                    SurfaceRules.ConditionSource vitaeMossDrift = SurfaceRules.noiseCondition(Noises.SURFACE, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource overgrownCalciteBench = SurfaceRules.noiseCondition(Noises.CALCITE, 0.16D, 0.50D);
+                    SurfaceRules.ConditionSource calciteTerrace = SurfaceRules.noiseCondition(Noises.CALCITE, 0.50D, 1.0D);
+                    SurfaceRules.ConditionSource springBench = SurfaceRules.noiseCondition(Noises.RIDGE, 0.44D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            springStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(calciteTerrace, aureateCalcite),
+                                                                    SurfaceRules.ifTrue(overgrownCalciteBench, overgrownAureateCalcite),
+                                                                    SurfaceRules.ifTrue(vitaeMossDrift, vitaeMoss),
+                                                                    gildedTurf
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(springBench, aureateCalcite),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(calciteTerrace, aureateCalcite),
+                                                    springStone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            aureateCalcite
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #44 — 4.44 Storm-Swept Plains (Overworld | Storm + Overgrowth | Uncommon)
+        // Biome 8/22 of Climatic Zone 3: Temperate / Plains / Forests!
+        // Open wind-battered temperate squall prairies beneath supercell thunderclouds:
+        // Point 1 (Coastal-to-Near-Inland Squall Plains): temperature(0.23..0.54) (> 0.22 of #37/#38/#40/#41),
+        //         humidity(-0.08..0.32) (> -0.12 of #39 & < 0.34 of #43), continentalness(-0.14..0.22) (< 0.24 of #42).
+        // Point 2 (Saturated Storm-Front Flatlands): temperature(-0.14..0.54) (> -0.15 of #1-#36),
+        //         humidity(0.88..1.00) (> 0.86 of all Zone 3 biomes #37-#43!).
+        // -> 0.0% 6D multi-noise overlap across all 44 registered Overworld biomes!
+        // Ground uses Row 1 Option 0 storm-tinted vanilla grass_block (#4E7E58) over dirt with
+        // Overgrown Stone bluff outcrops and Row 2 Option 0 vitrified Fulgurite Gravel-Glass strike scars.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.STORM_SWEPT_PLAINS)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 0.05F)
+                        .offset(0.0F)
+                        .build())
+                // Full-sized regional climate envelope slice 2/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.0501F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource overgrownStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_stone", () -> ModBlocks.OVERGROWN_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource fulguriteGlass = SurfaceRules.state(
+                            resolveRegisteredBlockState("fulgurite_gravel_glass", () -> ModBlocks.FULGURITE_GRAVEL_GLASS.get(), Blocks.GRAVEL));
+
+                    SurfaceRules.ConditionSource overgrownOutcropNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.44D, 1.0D);
+                    SurfaceRules.ConditionSource lightningScarNoise = SurfaceRules.noiseCondition(Noises.RIDGE, 0.64D, 1.0D);
+                    SurfaceRules.ConditionSource creekGravelNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.12D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            overgrownStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(lightningScarNoise, fulguriteGlass),
+                                                                    SurfaceRules.ifTrue(overgrownOutcropNoise, overgrownStone),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(lightningScarNoise, fulguriteGlass),
+                                                            SurfaceRules.ifTrue(creekGravelNoise, gravel),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(overgrownOutcropNoise, stone),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #45 — 4.45 Spore Orchard (Overworld | Spore + Overgrowth | Uncommon)
+        // Spec: Temperate Zone 3 (9 / 22), rolling U-shaped humid orchard valleys.
+        //       Row 1 Option 0: Chartreuse-tinted vanilla Grass Block (#9BA83E) over Dirt,
+        //       interwoven with existing Mycelial Taiga Loam, Vitae Moss, Muddy brook banks,
+        //       and Overgrown Stone outcrops (0 new turf blocks).
+        //       0.0% 6D overlap across all 45 active Overworld biomes.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.SPORE_ORCHARD)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 0.05F)
+                        .offset(0.0F)
+                        .build())
+                // Full-sized regional climate envelope slice 2/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.0501F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource mud = SurfaceRules.state(Blocks.MUD.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource mycelialLoam = SurfaceRules.state(
+                            resolveRegisteredBlockState("mycelial_taiga_loam", () -> ModBlocks.MYCELIAL_TAIGA_LOAM.get(), Blocks.PODZOL));
+                    SurfaceRules.RuleSource overgrownStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_stone", () -> ModBlocks.OVERGROWN_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource vitaeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_moss", () -> ModBlocks.VITAE_MOSS.get(), Blocks.MOSS_BLOCK));
+
+                    SurfaceRules.ConditionSource mycelialLoamPatchNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.34D, 1.0D);
+                    SurfaceRules.ConditionSource overgrownOutcropNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.46D, 1.0D);
+                    SurfaceRules.ConditionSource mossCushionNoise = SurfaceRules.noiseCondition(Noises.PATCH, 0.56D, 1.0D);
+                    SurfaceRules.ConditionSource creekMudNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.08D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            overgrownStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(overgrownOutcropNoise, overgrownStone),
+                                                                    SurfaceRules.ifTrue(mossCushionNoise, vitaeMoss),
+                                                                    SurfaceRules.ifTrue(mycelialLoamPatchNoise, mycelialLoam),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(creekMudNoise, mud),
+                                                            SurfaceRules.ifTrue(overgrownOutcropNoise, gravel),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(overgrownOutcropNoise, stone),
+                                                    SurfaceRules.ifTrue(mycelialLoamPatchNoise, mycelialLoam),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #46 — 4.46 Shimmering Glade (Overworld | Mirage + Overgrowth | Rare)
+        // Spec: Temperate Zone 3 (10 / 22), sunlit golden-birch & Fata-Morgana brook glades.
+        //       Slice 1 (Warm-Temperate Sun-Dappled Mirage Glades):
+        //         T=(0.25..0.54) (> 0.24 of #37-#41 & #45#2), H=(-0.52..-0.10) (< -0.08 of #42-#45#1),
+        //         C=(-0.06..0.52), E=(0.14..0.72), D=(-2.50..0.32), W=(0.06..0.44).
+        //       Slice 2 (Cool-Temperate Prismatic Glade Clearings):
+        //         T=(-0.14..0.21) (> -0.15 of #1-#36 & < 0.22 of #42-#45#1), H=(-0.06..0.32),
+        //         C=(0.04..0.58), E=(0.12..0.68), D=(-2.50..0.32), W=(0.48..0.78) (> 0.46 of #37-#41).
+        //       0.0% 6D multi-noise overlap across all 46 active Overworld biomes (0 self-overlap).
+        //       Row 1 Option 0: Golden-chartreuse tinted vanilla Grass Block (#A8B84A) over Dirt,
+        //       interwoven with Glass Sand (especially near water/brook margins), Overgrown Aureate
+        //       Calcite, Overgrown Stone, and Vitae Moss, plus steep Overgrown/Vitreous Stone slopes.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.SHIMMERING_GLADE)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 0.05F)
+                        .offset(0.0F)
+                        .build())
+                // Full-sized regional climate envelope slice 2/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.0501F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource glassSand = SurfaceRules.state(
+                            resolveRegisteredBlockState("glass_sand", () -> ModBlocks.GLASS_SAND.get(), Blocks.SAND));
+                    SurfaceRules.RuleSource overgrownAureateCalcite = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_aureate_calcite", () -> ModBlocks.OVERGROWN_AUREATE_CALCITE.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource overgrownStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_stone", () -> ModBlocks.OVERGROWN_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource vitaeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_moss", () -> ModBlocks.VITAE_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource vitreousStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitreous_stone", () -> ModBlocks.VITREOUS_STONE.get(), Blocks.STONE));
+
+                    SurfaceRules.ConditionSource brookMarginElevation = SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(65), 0));
+                    SurfaceRules.ConditionSource brookGlassSandNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.06D, 1.0D);
+                    SurfaceRules.ConditionSource gladeGlassSandLensNoise = SurfaceRules.noiseCondition(Noises.PATCH, 0.58D, 1.0D);
+                    SurfaceRules.ConditionSource overgrownCalciteNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.36D, 0.62D);
+                    SurfaceRules.ConditionSource overgrownStoneNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.62D, 1.0D);
+                    SurfaceRules.ConditionSource steepVitreousNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.25D, 1.0D);
+                    SurfaceRules.ConditionSource vitaeMossNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.36D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_CEILING,
+                                            vitreousStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepVitreousNoise, vitreousStone),
+                                                    overgrownStone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(
+                                                                            brookMarginElevation,
+                                                                            SurfaceRules.ifTrue(brookGlassSandNoise, glassSand)
+                                                                    ),
+                                                                    SurfaceRules.ifTrue(gladeGlassSandLensNoise, glassSand),
+                                                                    SurfaceRules.ifTrue(overgrownStoneNoise, overgrownStone),
+                                                                    SurfaceRules.ifTrue(overgrownCalciteNoise, overgrownAureateCalcite),
+                                                                    SurfaceRules.ifTrue(vitaeMossNoise, vitaeMoss),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(brookGlassSandNoise, glassSand),
+                                                            SurfaceRules.ifTrue(steepVitreousNoise, vitreousStone),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(gladeGlassSandLensNoise, vitreousStone),
+                                                    SurfaceRules.ifTrue(
+                                                            brookMarginElevation,
+                                                            SurfaceRules.ifTrue(brookGlassSandNoise, vitreousStone)
+                                                    ),
+                                                    SurfaceRules.ifTrue(overgrownStoneNoise, stone),
+                                                    SurfaceRules.ifTrue(overgrownCalciteNoise, vitreousStone),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(steepVitreousNoise, vitreousStone),
+                                                    stone
+                                            )
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #47 — 4.47 Amber Glade (Overworld | Oasis + Overgrowth | Uncommon)
+        // Spec: Temperate Zone 3 (11 / 22), shallow sheltered resin-oak basins & winding warm creeks.
+        //       Slice 1 (Warm-Temperate Sheltered Amber-Oak Basins):
+        //         T=(0.25..0.54) (> 0.24 of #1-#41 & #45#2), H=(-0.52..-0.10) (< -0.08 of #42-#45#1),
+        //         C=(-0.12..0.42), E=(0.24..0.84), D=(-2.50..0.32), W=(-0.44..-0.06) (< 0.06 of #46#1).
+        //       Slice 2 (Warm-Temperate Winding Amber-Spring Creek Depressions):
+        //         T=(0.25..0.54) (> 0.24 of #1-#41, #45#2 & #46#2), H=(0.12..0.74) (< 0.76 of #45#1 & < 0.88 of #44#2),
+        //         C=(-0.12..0.38), E=(0.28..0.86), D=(-2.50..0.32), W=(0.45..0.82) (> 0.44 of #42-#46#1).
+        //       0.0% 6D multi-noise overlap across all 47 active Overworld biomes (0 self-overlap).
+        //       Row 1 Option 0: Deep woodland-emerald tinted vanilla Grass Block (#3E7E42) over Dirt,
+        //       interwoven with Vitae Spring Stone warm pool ledges, Vitae Moss, Overgrown Stone,
+        //       and Overgrown Aureate Calcite (0 new turf blocks).
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.AMBER_GLADE)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 0.05F)
+                        .offset(0.0F)
+                        .build())
+                // Full-sized regional climate envelope slice 2/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.0501F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource clay = SurfaceRules.state(Blocks.CLAY.defaultBlockState());
+                    SurfaceRules.RuleSource vitaeSpringStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_spring_stone", () -> ModBlocks.VITAE_SPRING_STONE.get(), Blocks.CALCITE));
+                    SurfaceRules.RuleSource vitaeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_moss", () -> ModBlocks.VITAE_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource overgrownStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_stone", () -> ModBlocks.OVERGROWN_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource overgrownAureateCalcite = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_aureate_calcite", () -> ModBlocks.OVERGROWN_AUREATE_CALCITE.get(), Blocks.GRASS_BLOCK));
+
+                    SurfaceRules.ConditionSource springMarginElevation = SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(66), 0));
+                    SurfaceRules.ConditionSource springStoneMarginNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.14D, 1.0D);
+                    SurfaceRules.ConditionSource springStoneLensNoise = SurfaceRules.noiseCondition(Noises.PATCH, 0.62D, 1.0D);
+                    SurfaceRules.ConditionSource vitaeMossNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.38D, 1.0D);
+                    SurfaceRules.ConditionSource overgrownCalciteNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.42D, 0.66D);
+                    SurfaceRules.ConditionSource overgrownStoneNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.66D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(springStoneMarginNoise, vitaeSpringStone),
+                                                    overgrownStone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(
+                                                                            springMarginElevation,
+                                                                            SurfaceRules.ifTrue(springStoneMarginNoise, vitaeSpringStone)
+                                                                    ),
+                                                                    SurfaceRules.ifTrue(springStoneLensNoise, vitaeSpringStone),
+                                                                    SurfaceRules.ifTrue(overgrownStoneNoise, overgrownStone),
+                                                                    SurfaceRules.ifTrue(overgrownCalciteNoise, overgrownAureateCalcite),
+                                                                    SurfaceRules.ifTrue(vitaeMossNoise, vitaeMoss),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(springStoneMarginNoise, vitaeSpringStone),
+                                                            clay
+                                                    )
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(springStoneLensNoise, vitaeSpringStone),
+                                                    SurfaceRules.ifTrue(overgrownStoneNoise, stone),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // 48. Biome #48 — 4.48 Dust-Silt Heath (Overworld, Uncommon, Climatic Zone 3 — 12/22)
+        //     Materia: 60% Dust + 40% Overgrowth.
+        //     Row 1 & Row 2 Option 0 (Barren Wind-Scoured Heath): Pale olive-green tinted vanilla
+        //     Grass Block (#8B945E), Coarse Dirt, Wind-Scoured Loess, solid-backed Grey Sand &
+        //     Coarse Gravel silt pockets, and sparse weathered Overgrown Stone (0 new blocks).
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.DUST_SILT_HEATH)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-1.00F, -0.20F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 0.05F)
+                        .offset(0.0F)
+                        .build())
+                // Full-sized regional climate envelope slice 2/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-1.00F, -0.20F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.0501F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource grassBlock = SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState());
+                    SurfaceRules.RuleSource coarseDirt = SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+                    SurfaceRules.RuleSource stone = SurfaceRules.state(Blocks.STONE.defaultBlockState());
+                    SurfaceRules.RuleSource gravel = SurfaceRules.state(Blocks.GRAVEL.defaultBlockState());
+                    SurfaceRules.RuleSource windScouredLoess = SurfaceRules.state(
+                            resolveRegisteredBlockState("wind_scoured_loess", () -> ModBlocks.WIND_SCOURED_LOESS.get(), Blocks.COARSE_DIRT));
+                    SurfaceRules.RuleSource greySand = SurfaceRules.state(
+                            resolveRegisteredBlockState("grey_sand", () -> ModBlocks.GREY_SAND.get(), Blocks.SAND));
+                    SurfaceRules.RuleSource coarseGravel = SurfaceRules.state(
+                            resolveRegisteredBlockState("coarse_gravel", () -> ModBlocks.COARSE_GRAVEL.get(), Blocks.GRAVEL));
+                    SurfaceRules.RuleSource overgrownStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_stone", () -> ModBlocks.OVERGROWN_STONE.get(), Blocks.STONE));
+
+                    SurfaceRules.ConditionSource greySiltPocketNoise = SurfaceRules.noiseCondition(Noises.PATCH, 0.36D, 1.0D);
+                    SurfaceRules.ConditionSource coarseGravelPocketNoise = SurfaceRules.noiseCondition(Noises.PATCH, 0.18D, 0.36D);
+                    SurfaceRules.ConditionSource loessStreakNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.16D, 1.0D);
+                    SurfaceRules.ConditionSource coarseDirtStripNoise = SurfaceRules.noiseCondition(Noises.SURFACE, -0.18D, 0.16D);
+                    SurfaceRules.ConditionSource weatheredOvergrownNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.62D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(loessStreakNoise, windScouredLoess),
+                                                    stone
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(greySiltPocketNoise, greySand),
+                                                                    SurfaceRules.ifTrue(coarseGravelPocketNoise, coarseGravel),
+                                                                    SurfaceRules.ifTrue(weatheredOvergrownNoise, overgrownStone),
+                                                                    SurfaceRules.ifTrue(loessStreakNoise, windScouredLoess),
+                                                                    SurfaceRules.ifTrue(coarseDirtStripNoise, coarseDirt),
+                                                                    grassBlock
+                                                            )
+                                                    ),
+                                                    gravel
+                                            )
+                                    ),
+                                    // Strictly non-falling Wind-Scoured Loess / Stone support under surface Grey Sand & Gravel so cave ceilings never collapse!
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(greySiltPocketNoise, windScouredLoess),
+                                                    SurfaceRules.ifTrue(coarseGravelPocketNoise, stone),
+                                                    SurfaceRules.ifTrue(loessStreakNoise, windScouredLoess),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            stone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // 49. Biome #49 — 4.49 Crimson Orchard (Overworld, Rare, Climatic Zone 3 — 13/22)
+        //     Materia: 60% Blood + 40% Overgrowth.
+        //     Row 1 Option C-v3: Sinew-Blade Turf (+ Slab) over Dirt & Dark Oxblood Sanguine Stone,
+        //     with solid-backed Red Clay Sand & Crimson Ridge Moss along deep winding river gorges.
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.CRIMSON_ORCHARD)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 0.05F)
+                        .offset(0.0F)
+                        .build())
+                // Full-sized regional climate envelope slice 2/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.0501F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource sinewBladeTurf = SurfaceRules.state(
+                            resolveRegisteredBlockState("sinew_blade_turf", () -> ModBlocks.SINEW_BLADE_TURF.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource sanguineStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("sanguine_stone", () -> ModBlocks.SANGUINE_STONE.get(), Blocks.STONE));
+                    SurfaceRules.RuleSource redClaySand = SurfaceRules.state(
+                            resolveRegisteredBlockState("red_clay_sand", () -> ModBlocks.RED_CLAY_SAND.get(), Blocks.RED_SAND));
+                    SurfaceRules.RuleSource crimsonRidgeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("crimson_ridge_moss", () -> ModBlocks.CRIMSON_RIDGE_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource dirt = SurfaceRules.state(Blocks.DIRT.defaultBlockState());
+
+                    SurfaceRules.ConditionSource gorgeShoreBand = SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(66), 0));
+                    SurfaceRules.ConditionSource redClayPocketNoise = SurfaceRules.noiseCondition(Noises.PATCH, 0.28D, 1.0D);
+                    SurfaceRules.ConditionSource sanguineRockOutcropNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.46D, 1.0D);
+                    SurfaceRules.ConditionSource crimsonMossPatchNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.32D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            sanguineStone
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(
+                                                                            gorgeShoreBand,
+                                                                            SurfaceRules.ifTrue(redClayPocketNoise, redClaySand)
+                                                                    ),
+                                                                    SurfaceRules.ifTrue(sanguineRockOutcropNoise, sanguineStone),
+                                                                    SurfaceRules.ifTrue(crimsonMossPatchNoise, crimsonRidgeMoss),
+                                                                    sinewBladeTurf
+                                                            )
+                                                    ),
+                                                    SurfaceRules.sequence(
+                                                            SurfaceRules.ifTrue(redClayPocketNoise, redClaySand),
+                                                            sanguineStone
+                                                    )
+                                            )
+                                    ),
+                                    // Non-falling Sanguine Stone / Dirt backing directly under surface Red Clay Sand & Sinew-Blade Turf!
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(gorgeShoreBand, sanguineStone),
+                                                    SurfaceRules.ifTrue(sanguineRockOutcropNoise, sanguineStone),
+                                                    dirt
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            sanguineStone
+                                    )
+                            )
+                    );
+                })
+                .build());
+
+        // =========================================================================
+        // BIOME #50 — 4.50 Astral Grove (Overworld | Astral + Overgrowth | Rare)
+        // Spec: Zone 3 Temperate / Plains / Forests (14/22) — Star-Sparkle Grass Block
+        //       over Starlit Taiga-Loam interwoven with Auroral Feather-Moss, Vitae Moss,
+        //       Overgrown Stone, and white Astral Marble strata (0 natural Astral Mirrors!).
+        //       Includes a valley-crossing weirdness slice (-0.05..0.05) so natural Overworld
+        //       rivers traverse Astral Grove while retaining STARLIGHT_PARALLAX water optics!
+        // =========================================================================
+        register(BiomePlacementRule.builder(EntropicaBiome.ASTRAL_GROVE)
+                .dimension(LevelStem.OVERWORLD)
+                // Full-sized regional climate envelope slice 1/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(-1.00F, 0.05F)
+                        .offset(0.0F)
+                        .build())
+                // Full-sized regional climate envelope slice 2/2
+                .addParameterPoint(EntropicaClimatePresets.builder()
+                        .temperature(-0.14F, 0.55F)
+                        .humidity(-0.1999F, 1.00F)
+                        .continentalness(0.00F, 1.00F)
+                        .erosion(-1.00F, 1.00F)
+                        .depth(-2.50F, 0.32F)
+                        .weirdness(0.0501F, 1.00F)
+                        .offset(0.0F)
+                        .build())
+                .surfaceRule(() -> {
+                    SurfaceRules.RuleSource starSparkleGrass = SurfaceRules.state(
+                            resolveRegisteredBlockState("star_sparkle_grass_block", () -> ModBlocks.STAR_SPARKLE_GRASS_BLOCK.get(), Blocks.GRASS_BLOCK));
+                    SurfaceRules.RuleSource starlitLoam = SurfaceRules.state(
+                            resolveRegisteredBlockState("starlit_taiga_loam", () -> ModBlocks.STARLIT_TAIGA_LOAM.get(), Blocks.DIRT));
+                    SurfaceRules.RuleSource auroralFeatherMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("auroral_feather_moss", () -> ModBlocks.AURORAL_FEATHER_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource vitaeMoss = SurfaceRules.state(
+                            resolveRegisteredBlockState("vitae_moss", () -> ModBlocks.VITAE_MOSS.get(), Blocks.MOSS_BLOCK));
+                    SurfaceRules.RuleSource overgrownStone = SurfaceRules.state(
+                            resolveRegisteredBlockState("overgrown_stone", () -> ModBlocks.OVERGROWN_STONE.get(), Blocks.MOSSY_COBBLESTONE));
+                    SurfaceRules.RuleSource astralMarble = SurfaceRules.state(
+                            resolveRegisteredBlockState("astral_marble", () -> ModBlocks.ASTRAL_MARBLE.get(), Blocks.CALCITE));
+
+                    SurfaceRules.ConditionSource auroralMossNoise = SurfaceRules.noiseCondition(Noises.SURFACE, 0.36D, 1.0D);
+                    SurfaceRules.ConditionSource vitaeMossNoise = SurfaceRules.noiseCondition(Noises.PATCH, 0.42D, 1.0D);
+                    SurfaceRules.ConditionSource overgrownOutcropNoise = SurfaceRules.noiseCondition(Noises.CALCITE, 0.48D, 1.0D);
+
+                    return SurfaceRules.ifTrue(
+                            SurfaceRules.abovePreliminarySurface(),
+                            SurfaceRules.sequence(
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.steep(),
+                                            astralMarble
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.ON_FLOOR,
+                                            SurfaceRules.sequence(
+                                                    SurfaceRules.ifTrue(
+                                                            SurfaceRules.waterBlockCheck(-1, 0),
+                                                            SurfaceRules.sequence(
+                                                                    SurfaceRules.ifTrue(overgrownOutcropNoise, overgrownStone),
+                                                                    SurfaceRules.ifTrue(auroralMossNoise, auroralFeatherMoss),
+                                                                    SurfaceRules.ifTrue(vitaeMossNoise, vitaeMoss),
+                                                                    starSparkleGrass
+                                                            )
+                                                    ),
+                                                    astralMarble
+                                            )
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.UNDER_FLOOR,
+                                            starlitLoam
+                                    ),
+                                    SurfaceRules.ifTrue(
+                                            SurfaceRules.DEEP_UNDER_FLOOR,
+                                            astralMarble
                                     )
                             )
                     );

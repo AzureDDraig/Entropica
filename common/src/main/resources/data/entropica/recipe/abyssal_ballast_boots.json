@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "T T",
+    "S S",
+    "P P"
+  ],
+  "key": {
+    "T": "entropica:abyssal_tendril",
+    "S": "entropica:deep_sea_slate",
+    "P": "entropica:barrow_pine_planks"
+  },
+  "result": {
+    "id": "entropica:abyssal_ballast_boots",
+    "count": 1
+  }
+}

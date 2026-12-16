@@ -1708,13 +1708,19 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
         private int howlTimer = 0;
         private int currentMelodyId = -1;
         private int noteIndex = 0;
-        private int noteDelay = 10;
+        private float noteDelay = 5.0F;
+        private float nextNoteTick = 0.0F;
         private int songTick = 0;
         private int cooldown = 0;
         private List<VaporMistWolfEntity> participants;
 
         MistHarmonicHowlingGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
         }
 
         @Override
@@ -1789,6 +1795,7 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
 
             noteIndex = 0;
             songTick = 0;
+            nextNoteTick = 0.0F;
 
             boolean forced = VaporMistWolfEntity.this.forcedPackGame.equals("howling");
             currentMelodyId = PackChorusMelodies.selectMelody(
@@ -1811,8 +1818,8 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
                 noteDelay = def.stepTicks();
                 howlTimer = def.totalDurationTicks();
             } else {
-                noteDelay = 32;
-                howlTimer = 160;
+                noteDelay = 16.0F;
+                howlTimer = 100;
             }
 
             VaporMistWolfEntity.this.startSocialPose(POSE_HOWLING, howlTimer + 10);
@@ -1829,7 +1836,8 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
 
         @Override
         public boolean canContinueToUse() {
-            return howlTimer > 0 && !VaporMistWolfEntity.this.isAngry()
+            return howlTimer > 0 && VaporMistWolfEntity.this.forcedPackGame.isEmpty()
+                    && !VaporMistWolfEntity.this.isAngry()
                     && VaporMistWolfEntity.this.getTarget() == null && !VaporMistWolfEntity.this.isSleeping();
         }
 
@@ -1837,7 +1845,8 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
         public void tick() {
             howlTimer--;
 
-            if (songTick % noteDelay == 0) {
+            while (songTick >= nextNoteTick && howlTimer > 0) {
+                nextNoteTick += Math.max(1.0F, noteDelay);
                 float pitch = 0.85F;
                 boolean play = false;
 
@@ -1845,7 +1854,7 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
                 if (def == null) {
                     pitch = 0.52F + (VaporMistWolfEntity.this.random.nextFloat() * 0.65F);
                     play = true;
-                    if (songTick > 110) howlTimer = 0;
+                    if (songTick > 85) howlTimer = 0;
                 } else if (noteIndex < def.notes().length) {
                     int semitone = def.notes()[noteIndex];
                     if (semitone != PackChorusMelodies.REST) {
@@ -1855,6 +1864,7 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
                     noteIndex++;
                 } else {
                     howlTimer = 0;
+                    break;
                 }
 
                 if (play) {
@@ -1893,7 +1903,7 @@ public class VaporMistWolfEntity extends TamableAnimal implements NeutralMob {
         public void stop() {
             VaporMistWolfEntity.this.isPlayingPackGame = false;
             VaporMistWolfEntity.this.clearSocialPose();
-            cooldown = 220;
+            cooldown = VaporMistWolfEntity.this.forcedPackGame.isEmpty() ? 220 : 0;
             if (participants != null) {
                 for (VaporMistWolfEntity w : participants) {
                     w.isPlayingPackGame = false;

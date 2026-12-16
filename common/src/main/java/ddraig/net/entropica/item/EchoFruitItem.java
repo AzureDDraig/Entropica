@@ -100,6 +100,16 @@ public class EchoFruitItem extends Item {
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 600, 0));
                 player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 600, 1));
             }
+            case BLIGHT -> {
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 0));
+                player.removeEffect(MobEffects.POISON);
+                player.removeEffect(MobEffects.WITHER);
+            }
+            case OVERGROWTH -> {
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 1));
+                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 0));
+            }
             case RADIANT -> {
                 player.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 1200, 1));
                 player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 1));
@@ -141,6 +151,14 @@ public class EchoFruitItem extends Item {
             case UNDEAD -> {
                 player.addEffect(new MobEffectInstance(MobEffects.WITHER, 300, 2));
                 player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 400, 2));
+            }
+            case BLIGHT -> {
+                player.addEffect(new MobEffectInstance(MobEffects.POISON, 300, 1));
+                player.addEffect(new MobEffectInstance(MobEffects.WITHER, 160, 0));
+            }
+            case OVERGROWTH -> {
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 300, 2));
+                player.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 1));
             }
             case RADIANT -> {
                 player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 300, 1));

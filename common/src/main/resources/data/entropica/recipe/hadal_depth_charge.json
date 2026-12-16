@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "TRT",
+    " S "
+  ],
+  "key": {
+    "S": "entropica:deep_sea_slate",
+    "T": "entropica:abyssal_tendril",
+    "R": "entropica:rime_cap_mushroom"
+  },
+  "result": {
+    "id": "entropica:hadal_depth_charge",
+    "count": 4
+  }
+}

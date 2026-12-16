@@ -1,0 +1,32 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:mossy_meadow_buttercup_brook/dew_pond_end",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 12,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:mossy_meadow_buttercup_brook/mossy_seep_end",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:mossy_meadow_buttercup_brook/seal_cap",
+        "processors": "entropica:watertight_brook",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}

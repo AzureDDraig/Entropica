@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "moss_type=normal": {
+      "model": "entropica:block/deep_moss_mushroom_normal"
+    },
+    "moss_type=teal": {
+      "model": "entropica:block/deep_moss_mushroom_teal"
+    },
+    "moss_type=yellow": {
+      "model": "entropica:block/deep_moss_mushroom_yellow"
+    },
+    "moss_type=red": {
+      "model": "entropica:block/deep_moss_mushroom_red"
+    },
+    "moss_type=blue": {
+      "model": "entropica:block/deep_moss_mushroom_blue"
+    },
+    "moss_type=purple": {
+      "model": "entropica:block/deep_moss_mushroom_purple"
+    },
+    "moss_type=glowing_orange": {
+      "model": "entropica:block/deep_moss_mushroom_glowing_orange"
+    },
+    "moss_type=glowing_lime": {
+      "model": "entropica:block/deep_moss_mushroom_glowing_lime"
+    },
+    "moss_type=glowing_blue": {
+      "model": "entropica:block/deep_moss_mushroom_glowing_blue"
+    },
+    "moss_type=glowing_neon": {
+      "model": "entropica:block/deep_moss_mushroom_glowing_neon"
+    },
+    "moss_type=glowing_argon": {
+      "model": "entropica:block/deep_moss_mushroom_glowing_argon"
+    }
+  }
+}

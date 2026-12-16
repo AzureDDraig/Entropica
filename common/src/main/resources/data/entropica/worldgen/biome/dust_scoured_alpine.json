@@ -138,6 +138,12 @@
         "weight": 10,
         "minCount": 2,
         "maxCount": 3
+      },
+      {
+        "type": "entropica:sandstone_golem",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "misc": [],
@@ -147,12 +153,6 @@
         "weight": 28,
         "minCount": 2,
         "maxCount": 4
-      },
-      {
-        "type": "entropica:sandstone_golem",
-        "weight": 5,
-        "minCount": 1,
-        "maxCount": 1
       },
       {
         "type": "minecraft:skeleton",

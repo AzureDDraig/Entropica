@@ -1,0 +1,7 @@
+{
+  "type": "entropica:crimson_orchard_sap_press_lodge",
+  "biomes": "#entropica:has_structure/crimson_orchard_sap_press_lodge",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

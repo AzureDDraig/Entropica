@@ -160,38 +160,15 @@ public class EntropicaJEIPlugin implements IModPlugin {
     private static final java.util.Set<Item> CURRENTLY_HIDDEN_ITEMS = new java.util.HashSet<>();
 
     public static void updateResearchVisibility() {
-        if (jeiRuntime == null) return;
+        if (jeiRuntime == null || CURRENTLY_HIDDEN_ITEMS.isEmpty()) return;
 
-        boolean requireResearch = Boolean.TRUE.equals(ddraig.net.entropica.config.EntropicaConfig.REQUIRE_RESEARCH_TO_CRAFT.get());
+        // Research progression applies strictly to Spellcrafting; ensure normal items are never hidden in JEI.
         var ingredientManager = jeiRuntime.getIngredientManager();
-
-        List<ItemStack> toHide = new ArrayList<>();
-        List<ItemStack> toUnhide = new ArrayList<>();
-
-        for (Item item : BuiltInRegistries.ITEM) {
-            ItemStack stack = new ItemStack(item);
-            var node = ddraig.net.entropica.event.CodexCraftingLockHandler.getRequiredNodeForStack(stack);
-            if (node != null) {
-                boolean isLocked = ddraig.net.entropica.data.CodexPlayerData.CLIENT_DATA.isNodeLocked(node.id)
-                        || node.requiredTier > ddraig.net.entropica.data.CodexPlayerData.CLIENT_DATA.getResearchTierLevel()
-                        || (node.prerequisiteId != null && ddraig.net.entropica.data.CodexPlayerData.CLIENT_DATA.isNodeLocked(node.prerequisiteId));
-
-                boolean shouldHide = requireResearch && isLocked;
-                boolean isHidden = CURRENTLY_HIDDEN_ITEMS.contains(item);
-
-                if (shouldHide && !isHidden) {
-                    toHide.add(stack);
-                    CURRENTLY_HIDDEN_ITEMS.add(item);
-                } else if (!shouldHide && isHidden) {
-                    toUnhide.add(stack);
-                    CURRENTLY_HIDDEN_ITEMS.remove(item);
-                }
-            }
+        List<ItemStack> toUnhide = new ArrayList<>(CURRENTLY_HIDDEN_ITEMS.size());
+        for (Item item : CURRENTLY_HIDDEN_ITEMS) {
+            toUnhide.add(new ItemStack(item));
         }
-
-        if (!toHide.isEmpty()) {
-            ingredientManager.removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, toHide);
-        }
+        CURRENTLY_HIDDEN_ITEMS.clear();
         if (!toUnhide.isEmpty()) {
             ingredientManager.addIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, toUnhide);
         }
@@ -299,5 +276,20 @@ public class EntropicaJEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModItems.ASTRAL_LINKING_WAND.get()), AstralAltarRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ASTRAL_INFUSION_PEDESTAL.get()), AstralOpticalRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.ASTRAL_LINKING_WAND.get()), AstralOpticalRecipeCategory.TYPE);
+    }
+
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(
+                ddraig.net.entropica.client.gui.SpaceRingScreen.class,
+                new mezz.jei.api.gui.handlers.IGuiContainerHandler<>() {
+                    @Override
+                    public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(
+                            ddraig.net.entropica.client.gui.SpaceRingScreen containerScreen
+                    ) {
+                        return containerScreen.getExtraScreenBounds();
+                    }
+                }
+        );
     }
 }

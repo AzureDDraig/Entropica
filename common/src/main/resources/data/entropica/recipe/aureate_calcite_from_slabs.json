@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:aureate_calcite_slab",
+    "entropica:aureate_calcite_slab"
+  ],
+  "result": {
+    "id": "entropica:aureate_calcite",
+    "count": 1
+  }
+}

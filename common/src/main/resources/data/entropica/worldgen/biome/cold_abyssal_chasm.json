@@ -1,0 +1,184 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.1,
+  "downfall": 0.85,
+  "creature_spawn_probability": 0.12,
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:canyon",
+    "entropica:cold_abyssal_trench"
+  ],
+  "effects": {
+    "sky_color": 0,
+    "fog_color": 527912,
+    "water_color": 729666,
+    "water_fog_color": 397606,
+    "grass_color": 1986624,
+    "foliage_color": 2250826,
+    "dry_foliage_color": 2838604,
+    "particle": {
+      "options": {
+        "type": "minecraft:dripping_water"
+      },
+      "probability": 0.0025
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "music_volume": 1.0
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground"
+    ],
+    [
+      "minecraft:amethyst_geode",
+      "entropica:cold_abyssal_chasm_bioluminescent_hadal_trench",
+      "entropica:cold_abyssal_chasm_glacial_ice_bismuth_seam",
+      "entropica:cold_abyssal_chasm_deep_sea_slate_chasm_arch"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [
+      "entropica:cold_abyssal_chasm_frozen_chasm_rim_pool",
+      "entropica:cold_abyssal_chasm_cold_seep_bubble_chimney",
+      "entropica:cold_abyssal_chasm_dripping_frost_slate_stalactite",
+      "entropica:cold_abyssal_chasm_spelunker_slate_gill_cairn"
+    ],
+    [],
+    [
+      "minecraft:ore_gravel",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:ore_copper_large",
+      "entropica:ore_bismuth_pack_ice",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "entropica:cold_abyssal_chasm_petrified_stone_pine_stand",
+      "entropica:cold_abyssal_chasm_subterranean_barrow_pine_copse",
+      "entropica:cold_abyssal_chasm_subterranean_lantern_cap_dome",
+      "entropica:cold_abyssal_chasm_fallen_petrified_nurse_log",
+      "entropica:cold_abyssal_chasm_flora_mosaic"
+    ],
+    []
+  ],
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "minecraft:bat",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "axolotls": [],
+    "creature": [
+      {
+        "type": "entropica:mud_lurker_salamander",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:mycelial_spore_weaver",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:barrow_crypt_glow_owl",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "misc": [],
+    "monster": [
+      {
+        "type": "entropica:grot",
+        "weight": 30,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "entropica:cryo_stalker",
+        "weight": 18,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minecraft:drowned",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:stray",
+        "weight": 18,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:skeleton",
+        "weight": 20,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:zombie",
+        "weight": 20,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "minecraft:spider",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "entropica:void_sea_serpent",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "underground_water_creature": [
+      {
+        "type": "minecraft:glow_squid",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "water_ambient": [],
+    "water_creature": []
+  }
+}

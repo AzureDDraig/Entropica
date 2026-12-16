@@ -560,7 +560,7 @@ public final class EmpyreanSpellMutationHandler implements MateriaPartMutationHa
             BlockPos cPos = BlockPos.containing(epicenter);
             for (BlockPos p : BlockPos.betweenClosed(cPos.offset(-5, -2, -5), cPos.offset(5, 2, 5))) {
                 if (cPos.distSqr(p) > 25.0D) continue;
-                if (!level.getBlockState(p).isAir() || SpellExecutionEngine.isProtectedBlockOrContainer(level, p, level.getBlockState(p))) continue;
+                if (!level.getBlockState(p).isAir() || SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, level.getBlockState(p))) continue;
                 if (Blocks.FLOWERING_AZALEA.defaultBlockState().canSurvive(level, p) && level.random.nextFloat() < 0.22F) {
                     level.setBlockAndUpdate(p, Blocks.FLOWERING_AZALEA.defaultBlockState());
                 }
@@ -880,7 +880,7 @@ public final class EmpyreanSpellMutationHandler implements MateriaPartMutationHa
                             BlockState cur = srv.getBlockState(rp);
                             if ((cur.isAir() || cur.canBeReplaced())
                                     && !savedRootBlocks.containsKey(rp)
-                                    && !SpellExecutionEngine.isProtectedBlockOrContainer(srv, rp, cur)) {
+                                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(srv, rp, cur)) {
                                 savedRootBlocks.put(rp.immutable(), cur);
                                 srv.setBlockAndUpdate(rp, rootWood);
                             }

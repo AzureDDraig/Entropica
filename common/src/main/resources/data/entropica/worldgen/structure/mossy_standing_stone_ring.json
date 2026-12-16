@@ -1,0 +1,7 @@
+{
+  "type": "entropica:mossy_standing_stone_ring",
+  "biomes": "#entropica:has_structure/mossy_standing_stone_ring",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

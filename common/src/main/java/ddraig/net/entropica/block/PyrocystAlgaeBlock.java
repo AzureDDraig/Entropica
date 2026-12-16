@@ -38,6 +38,19 @@ public class PyrocystAlgaeBlock extends CarpetBlock {
     }
 
     @Override
+    protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        BlockState below = level.getBlockState(belowPos);
+        if (below.isAir()
+                || !below.getFluidState().isEmpty()
+                || EntropicaFloraGroundHelper.isLeavesBlock(below)
+                || EntropicaFloraGroundHelper.isIceOrSnowLayer(below)) {
+            return false;
+        }
+        return below.isFaceSturdy(level, belowPos, net.minecraft.core.Direction.UP);
+    }
+
+    @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         super.stepOn(level, pos, state, entity);
         entity.clearFire();

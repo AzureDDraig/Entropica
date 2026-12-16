@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "entropica:block/vitae_core"
+    },
+    "lit=false": {
+      "model": "entropica:block/vitae_core_dormant"
+    }
+  }
+}

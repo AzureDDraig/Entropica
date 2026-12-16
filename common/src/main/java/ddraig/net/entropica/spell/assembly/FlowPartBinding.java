@@ -135,6 +135,10 @@ public record FlowPartBinding(
         return new FlowPartBinding(this.flow, this.trigger, this.materiaType, this.mutationEnabled, count, this.delaySeconds, this.travelDistanceMeters);
     }
 
+    public FlowPartBinding withDelaySeconds(float newDelaySeconds) {
+        return new FlowPartBinding(this.flow, this.trigger, this.materiaType, this.mutationEnabled, this.subSpellCount, newDelaySeconds, this.travelDistanceMeters);
+    }
+
     public EssenceType resolveEffectiveMateria(boolean materiaSpecificLock, EssenceType fallbackCellType) {
         if (!materiaSpecificLock && this.materiaType == EssenceType.REGULAR && fallbackCellType != null) {
             return fallbackCellType;

@@ -282,6 +282,10 @@ public final class SpellParticleHelper {
     /**
      * Resolves a vivid, high-contrast primary RGB color for emissive 3D spell meshes and custom particles.
      */
+    public static int resolveVibrantPrimaryRgb(@Nullable EssenceType type) {
+        return resolveVibrantPrimaryRgb(type, 0.0D);
+    }
+
     public static int resolveVibrantPrimaryRgb(@Nullable EssenceType type, double timeTicks) {
         if (type == null || type == EssenceType.REGULAR) {
             return 0x62E8FF; // Arcane starlight cyan-magenta blend
@@ -318,7 +322,8 @@ public final class SpellParticleHelper {
             case CATACLYSM -> 0xB83C08; // Canonical Nether Blazing Rust Crimson (#B83C08) + Void Deep Indigo (#41304E) + Umbral Shadow Charcoal (#211A21)
             case TERMINUS -> 0x98DCF2; // Canonical Frozen Cyan/Frost (#98DCF2) + Air Golden-Buff (#A88654) + Water Deep Azure (#225C7C)
             case BLOOD -> 0xB80614; // Canonical Deep Venous Crimson (#8A0303 family)
-            case NATURE, OVERGROWTH, GROWTH, PRIMAL -> 0x2CE668;
+            case NATURE, GROWTH, PRIMAL -> 0x2CE668;
+            case OVERGROWTH -> 0x1A5923; // Canonical Dense Jungle Verdant (#1A5923)
             case SPORE -> 0x248F34; // Canonical Symbiotic Fungal Nature Green (#1A5923 family)
             case TAIGA -> 0x1F6E2B; // Canonical Boreal Evergreen Conifer Green (#1A5923 family)
             case OASIS -> 0x227830; // Canonical Lush Oasis Succulent Green (#1A5923 family)
@@ -362,6 +367,10 @@ public final class SpellParticleHelper {
     /**
      * Resolves a complementary harmonic accent RGB for inner rings, dual-helix ribbons, and secondary particle bursts.
      */
+    public static int resolveVibrantAccentRgb(@Nullable EssenceType primary) {
+        return resolveVibrantAccentRgb(primary, null, 0.0D);
+    }
+
     public static int resolveVibrantAccentRgb(@Nullable EssenceType primary, @Nullable EssenceType secondary, double timeTicks) {
         if (secondary != null && secondary != primary && secondary != EssenceType.REGULAR) {
             return resolveVibrantPrimaryRgb(secondary, timeTicks + 12.0D);
@@ -408,7 +417,8 @@ public final class SpellParticleHelper {
             case LIGHTNING -> 0xB8F4FF;
             case STATIC -> 0x878DA2; // Canonical Galvanized Slate Gray (#878DA2)
             case STORM -> 0xD8FAFF; // Crisp Seafoam Gale-Slipstream Ivory (#D8FAFF)
-            case NATURE, OVERGROWTH -> 0xB4FF78;
+            case NATURE -> 0xB4FF78;
+            case OVERGROWTH -> 0x773214; // Canonical Earthen-Root Granite Brown (#773214)
             case SYLVAN -> 0xFFEA78; // Canonical Canopy Solar Gold (#FFEA78)
             case MIASMA -> 0x1A5923; // Canonical Sickly Virulent Green (#1A5923)
             case GENESIS -> 0xFF6B9D; // Canonical Vitae Blossom Pink (#FF6B9D)
@@ -1560,6 +1570,19 @@ public final class SpellParticleHelper {
             @Nullable EssenceType secondary,
             int tier
     ) {
+        spawnCastMuzzleBurst(level, muzzlePos, lookDir, primary, secondary, tier, -1, false);
+    }
+
+    public static void spawnCastMuzzleBurst(
+            ServerLevel level,
+            Vec3 muzzlePos,
+            Vec3 lookDir,
+            EssenceType primary,
+            @Nullable EssenceType secondary,
+            int tier,
+            int casterEntityId,
+            boolean firstPersonLowOpacity
+    ) {
         long gameTime = level.getGameTime();
         int pRgb = resolveVibrantPrimaryRgb(primary, gameTime);
         int aRgb = resolveVibrantAccentRgb(primary, secondary, gameTime);
@@ -1601,7 +1624,9 @@ public final class SpellParticleHelper {
                 secondary,
                 muzzleRadius,
                 muzzleDuration,
-                clampedTier
+                clampedTier,
+                casterEntityId,
+                firstPersonLowOpacity
         );
     }
 

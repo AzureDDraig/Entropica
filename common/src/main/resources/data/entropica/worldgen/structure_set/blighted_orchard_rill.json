@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:blighted_orchard_rill",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 12,
+    "separation": 4,
+    "salt": 40054005
+  }
+}

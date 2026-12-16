@@ -89,6 +89,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public final class ModStructures {
@@ -97,6 +98,9 @@ public final class ModStructures {
 
     public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES =
             DeferredRegister.create(Entropica.MODID, Registries.STRUCTURE_PIECE);
+
+    public static final DeferredRegister<StructureProcessorType<?>> STRUCTURE_PROCESSORS =
+            DeferredRegister.create(Entropica.MODID, Registries.STRUCTURE_PROCESSOR);
 
     public static final ResourceKey<Structure> FROST_VEILED_GLACIAL_RUNIC_SPIRE_KEY =
             ResourceKey.create(Registries.STRUCTURE,
@@ -974,10 +978,665 @@ public final class ModStructures {
             STRUCTURE_PIECES.register("zephyr_ash_wind_ring_pavilion_piece",
                     () -> ddraig.net.entropica.worldgen.structure.biome35.ZephyrAshWindRingPavilionPiece::new);
 
+    // --- BIOME 36: 3.36 COLD ABYSSAL CHASM (LANDMARKS A, C, D + EXPANDED A+B+C DUNGEON) ---
+    public static final ResourceKey<Structure> BARROW_PINE_DIVING_BELL_LODGE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "barrow_pine_diving_bell_lodge"));
+
+    public static final ResourceKey<LootTable> BARROW_PINE_DIVING_BELL_LODGE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/barrow_pine_diving_bell_lodge"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome36.BarrowPineDivingBellLodgeStructure>> BARROW_PINE_DIVING_BELL_LODGE =
+            STRUCTURE_TYPES.register("barrow_pine_diving_bell_lodge",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome36.BarrowPineDivingBellLodgeStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> BARROW_PINE_DIVING_BELL_LODGE_PIECE =
+            STRUCTURE_PIECES.register("barrow_pine_diving_bell_lodge_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome36.BarrowPineDivingBellLodgePiece::new);
+
+    public static final ResourceKey<Structure> CHASM_SPANNING_WATCH_BRIDGE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chasm_spanning_watch_bridge"));
+
+    public static final ResourceKey<LootTable> CHASM_SPANNING_WATCH_BRIDGE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/chasm_spanning_watch_bridge"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome36.ChasmSpanningWatchBridgeStructure>> CHASM_SPANNING_WATCH_BRIDGE =
+            STRUCTURE_TYPES.register("chasm_spanning_watch_bridge",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome36.ChasmSpanningWatchBridgeStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> CHASM_SPANNING_WATCH_BRIDGE_PIECE =
+            STRUCTURE_PIECES.register("chasm_spanning_watch_bridge_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome36.ChasmSpanningWatchBridgePiece::new);
+
+    public static final ResourceKey<Structure> SUNKEN_PETRIFIED_MONOLITH_VAULT_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "sunken_petrified_monolith_vault"));
+
+    public static final ResourceKey<LootTable> SUNKEN_PETRIFIED_MONOLITH_VAULT_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/sunken_petrified_monolith_vault"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome36.SunkenPetrifiedMonolithVaultStructure>> SUNKEN_PETRIFIED_MONOLITH_VAULT =
+            STRUCTURE_TYPES.register("sunken_petrified_monolith_vault",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome36.SunkenPetrifiedMonolithVaultStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> SUNKEN_PETRIFIED_MONOLITH_VAULT_PIECE =
+            STRUCTURE_PIECES.register("sunken_petrified_monolith_vault_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome36.SunkenPetrifiedMonolithVaultPiece::new);
+
+    public static final ResourceKey<Structure> HADAL_BATHYSPHERE_DUNGEON_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "hadal_bathysphere_dungeon"));
+
+    public static final ResourceKey<LootTable> HADAL_BATHYSPHERE_DUNGEON_CACHE_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/hadal_bathysphere_dungeon_cache"));
+
+    public static final ResourceKey<LootTable> HADAL_BATHYSPHERE_DUNGEON_SANCTUM_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/hadal_bathysphere_dungeon_sanctum"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome36.HadalBathysphereDungeonStructure>> HADAL_BATHYSPHERE_DUNGEON =
+            STRUCTURE_TYPES.register("hadal_bathysphere_dungeon",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome36.HadalBathysphereDungeonStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> HADAL_BATHYSPHERE_DUNGEON_PIECE =
+            STRUCTURE_PIECES.register("hadal_bathysphere_dungeon_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome36.HadalBathysphereDungeonPiece::new);
+
+    // ==========================================
+    // BIOME 37: 4.37 MOSSY MEADOW ALL 4 APPROVED PASTORAL LANDMARKS (0 OUTDOOR LANTERNS)
+    // ==========================================
+    public static final ResourceKey<Structure> MOSS_WEAVE_CANOPY_SHRINE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "moss_weave_canopy_shrine"));
+
+    public static final ResourceKey<LootTable> MOSS_WEAVE_CANOPY_SHRINE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/moss_weave_canopy_shrine"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome37.MossWeaveCanopyShrineStructure>> MOSS_WEAVE_CANOPY_SHRINE =
+            STRUCTURE_TYPES.register("moss_weave_canopy_shrine",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome37.MossWeaveCanopyShrineStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> MOSS_WEAVE_CANOPY_SHRINE_PIECE =
+            STRUCTURE_PIECES.register("moss_weave_canopy_shrine_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome37.MossWeaveCanopyShrinePiece::new);
+
+    public static final ResourceKey<Structure> MOSSY_MEADOW_SHEPHERD_COTE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "mossy_meadow_shepherd_cote"));
+
+    public static final ResourceKey<LootTable> MOSSY_MEADOW_SHEPHERD_COTE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/mossy_meadow_shepherd_cote"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome37.MossyMeadowShepherdCoteStructure>> MOSSY_MEADOW_SHEPHERD_COTE =
+            STRUCTURE_TYPES.register("mossy_meadow_shepherd_cote",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome37.MossyMeadowShepherdCoteStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> MOSSY_MEADOW_SHEPHERD_COTE_PIECE =
+            STRUCTURE_PIECES.register("mossy_meadow_shepherd_cote_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome37.MossyMeadowShepherdCotePiece::new);
+
+    public static final ResourceKey<Structure> VITAE_MEADOW_SPRING_WELL_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "vitae_meadow_spring_well"));
+
+    public static final ResourceKey<LootTable> VITAE_MEADOW_SPRING_WELL_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/vitae_meadow_spring_well"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome37.VitaeMeadowSpringWellStructure>> VITAE_MEADOW_SPRING_WELL =
+            STRUCTURE_TYPES.register("vitae_meadow_spring_well",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome37.VitaeMeadowSpringWellStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> VITAE_MEADOW_SPRING_WELL_PIECE =
+            STRUCTURE_PIECES.register("vitae_meadow_spring_well_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome37.VitaeMeadowSpringWellPiece::new);
+
+    public static final ResourceKey<Structure> MOSSY_STANDING_STONE_RING_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "mossy_standing_stone_ring"));
+
+    public static final ResourceKey<LootTable> MOSSY_STANDING_STONE_RING_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/mossy_standing_stone_ring"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome37.MossyStandingStoneRingStructure>> MOSSY_STANDING_STONE_RING =
+            STRUCTURE_TYPES.register("mossy_standing_stone_ring",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome37.MossyStandingStoneRingStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> MOSSY_STANDING_STONE_RING_PIECE =
+            STRUCTURE_PIECES.register("mossy_standing_stone_ring_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome37.MossyStandingStoneRingPiece::new);
+
+    // ==========================================
+    // BIOME 38: 4.38 WHISPERING GROVE APPROVED LANDMARKS (B & C ONLY — 0 OUTDOOR LANTERNS)
+    // ==========================================
+    public static final ResourceKey<Structure> WHISPERING_CYPRESS_POOL_HOUSE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "whispering_cypress_pool_house"));
+
+    public static final ResourceKey<LootTable> WHISPERING_CYPRESS_POOL_HOUSE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/whispering_cypress_pool_house"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome38.WhisperingCypressPoolHouseStructure>> WHISPERING_CYPRESS_POOL_HOUSE =
+            STRUCTURE_TYPES.register("whispering_cypress_pool_house",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome38.WhisperingCypressPoolHouseStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> WHISPERING_CYPRESS_POOL_HOUSE_PIECE =
+            STRUCTURE_PIECES.register("whispering_cypress_pool_house_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome38.WhisperingCypressPoolHousePiece::new);
+
+    public static final ResourceKey<Structure> WHISPERING_MOSS_ARCH_BRIDGE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "whispering_moss_arch_bridge"));
+
+    public static final ResourceKey<LootTable> WHISPERING_MOSS_ARCH_BRIDGE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/whispering_moss_arch_bridge"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome38.WhisperingMossArchBridgeStructure>> WHISPERING_MOSS_ARCH_BRIDGE =
+            STRUCTURE_TYPES.register("whispering_moss_arch_bridge",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome38.WhisperingMossArchBridgeStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> WHISPERING_MOSS_ARCH_BRIDGE_PIECE =
+            STRUCTURE_PIECES.register("whispering_moss_arch_bridge_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome38.WhisperingMossArchBridgePiece::new);
+
+    // ==========================================
+    // JIGSAW BROOK NETWORKS & WATERTIGHT TERRAIN PROCESSOR
+    // ==========================================
+    public static final RegistrySupplier<StructureProcessorType<ddraig.net.entropica.worldgen.structure.jigsaw.WatertightBrookProcessor>> WATERTIGHT_BROOK_PROCESSOR =
+            STRUCTURE_PROCESSORS.register("watertight_brook",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.jigsaw.WatertightBrookProcessor.CODEC);
+
+    public static final ResourceKey<Structure> MOSSY_MEADOW_BUTTERCUP_BROOK_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "mossy_meadow_buttercup_brook"));
+
+    public static final ResourceKey<Structure> WHISPERING_GROVE_HUSH_RILL_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "whispering_grove_hush_rill"));
+
+    // ==========================================
+    // BIOME 39: 4.39 STATIC STEPPE APPROVED LANDMARKS & GALVANIC BROOK (0 OUTDOOR LANTERNS)
+    // ==========================================
+    public static final ResourceKey<Structure> STATIC_STEPPE_GALVANIC_BROOK_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "static_steppe_galvanic_brook"));
+
+    public static final ResourceKey<Structure> GALVANIC_STEPPE_TOWER_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "galvanic_steppe_tower"));
+
+    public static final ResourceKey<LootTable> GALVANIC_STEPPE_TOWER_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/galvanic_steppe_tower"));
+
+    public static final ResourceKey<Structure> STEPPE_NOMAD_YURT_CORRAL_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "steppe_nomad_yurt_corral"));
+
+    public static final ResourceKey<LootTable> STEPPE_NOMAD_YURT_CORRAL_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/steppe_nomad_yurt_corral"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome39.SteppeNomadYurtCorralStructure>> STEPPE_NOMAD_YURT_CORRAL =
+            STRUCTURE_TYPES.register("steppe_nomad_yurt_corral",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome39.SteppeNomadYurtCorralStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> STEPPE_NOMAD_YURT_CORRAL_PIECE =
+            STRUCTURE_PIECES.register("steppe_nomad_yurt_corral_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome39.SteppeNomadYurtCorralPiece::new);
+
+    public static final ResourceKey<Structure> FARADAY_SPRING_CISTERN_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "faraday_spring_cistern"));
+
+    public static final ResourceKey<LootTable> FARADAY_SPRING_CISTERN_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/faraday_spring_cistern"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome39.FaradaySpringCisternStructure>> FARADAY_SPRING_CISTERN =
+            STRUCTURE_TYPES.register("faraday_spring_cistern",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome39.FaradaySpringCisternStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> FARADAY_SPRING_CISTERN_PIECE =
+            STRUCTURE_PIECES.register("faraday_spring_cistern_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome39.FaradaySpringCisternPiece::new);
+
+    public static final ResourceKey<Structure> FULGURITE_KURGAN_RING_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "fulgurite_kurgan_ring"));
+
+    public static final ResourceKey<LootTable> FULGURITE_KURGAN_RING_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/fulgurite_kurgan_ring"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome39.FulguriteKurganRingStructure>> FULGURITE_KURGAN_RING =
+            STRUCTURE_TYPES.register("fulgurite_kurgan_ring",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome39.FulguriteKurganRingStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> FULGURITE_KURGAN_RING_PIECE =
+            STRUCTURE_PIECES.register("fulgurite_kurgan_ring_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome39.FulguriteKurganRingPiece::new);
+
+    // ==========================================
+    // BIOME 40: 4.40 BLIGHTED ORCHARD STRUCTURES B, C, AND D (0 STRUCTURE A, 0 MATERIA-ECHO WOOD, 0 NECROTIC SOIL)
+    // ==========================================
+    public static final ResourceKey<Structure> BLIGHTED_ORCHARD_COTTAGE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "blighted_orchard_cottage"));
+
+    public static final ResourceKey<LootTable> BLIGHTED_ORCHARD_COTTAGE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/blighted_orchard_cottage"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardCottageStructure>> BLIGHTED_ORCHARD_COTTAGE =
+            STRUCTURE_TYPES.register("blighted_orchard_cottage",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardCottageStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> BLIGHTED_ORCHARD_COTTAGE_PIECE =
+            STRUCTURE_PIECES.register("blighted_orchard_cottage_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardCottagePiece::new);
+
+    public static final ResourceKey<Structure> BLIGHTED_ORCHARD_GLASSHOUSE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "blighted_orchard_glasshouse"));
+
+    public static final ResourceKey<LootTable> BLIGHTED_ORCHARD_GLASSHOUSE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/blighted_orchard_glasshouse"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardGlasshouseStructure>> BLIGHTED_ORCHARD_GLASSHOUSE =
+            STRUCTURE_TYPES.register("blighted_orchard_glasshouse",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardGlasshouseStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> BLIGHTED_ORCHARD_GLASSHOUSE_PIECE =
+            STRUCTURE_PIECES.register("blighted_orchard_glasshouse_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardGlasshousePiece::new);
+
+    public static final ResourceKey<Structure> BLIGHTED_ORCHARD_WELL_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "blighted_orchard_well"));
+
+    public static final ResourceKey<LootTable> BLIGHTED_ORCHARD_WELL_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/blighted_orchard_well"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardWellStructure>> BLIGHTED_ORCHARD_WELL =
+            STRUCTURE_TYPES.register("blighted_orchard_well",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardWellStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> BLIGHTED_ORCHARD_WELL_PIECE =
+            STRUCTURE_PIECES.register("blighted_orchard_well_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome40.BlightedOrchardWellPiece::new);
+
+    // ==========================================
+    // BIOME 41: 4.41 BARROW HEATH STRUCTURES A (TWISTING JIGSAW LONG-BARROW) & C (DOLMEN RING) — 0 B/D, 0 CHECKERBOARDS
+    // ==========================================
+    public static final ResourceKey<Structure> BARROW_HEATH_LONG_BARROW_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "barrow_heath_long_barrow"));
+
+    public static final ResourceKey<LootTable> BARROW_HEATH_LONG_BARROW_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/barrow_heath_long_barrow"));
+
+    public static final ResourceKey<Structure> BARROW_HEATH_DOLMEN_RING_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "barrow_heath_dolmen_ring"));
+
+    public static final ResourceKey<LootTable> BARROW_HEATH_DOLMEN_RING_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/barrow_heath_dolmen_ring"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome41.BarrowHeathDolmenRingStructure>> BARROW_HEATH_DOLMEN_RING =
+            STRUCTURE_TYPES.register("barrow_heath_dolmen_ring",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome41.BarrowHeathDolmenRingStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> BARROW_HEATH_DOLMEN_RING_PIECE =
+            STRUCTURE_PIECES.register("barrow_heath_dolmen_ring_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome41.BarrowHeathDolmenRingPiece::new);
+
+    // ==========================================
+    // BIOME 42: 4.42 VOID-TOUCHED GRASSLANDS STRUCTURES A (SUB-POOL TWISTING JIGSAW), B (SOD-ISLAND HOMESTEAD) & C (TWIN WAYSTATION)
+    // ==========================================
+    public static final ResourceKey<Structure> VOID_GRASSLANDS_NULL_OBSERVATORY_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "void_grasslands_null_observatory"));
+
+    public static final ResourceKey<LootTable> VOID_GRASSLANDS_NULL_OBSERVATORY_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/void_grasslands_null_observatory"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome42.VoidGrasslandsNullObservatoryStructure>> VOID_GRASSLANDS_NULL_OBSERVATORY =
+            STRUCTURE_TYPES.register("void_grasslands_null_observatory",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome42.VoidGrasslandsNullObservatoryStructure.CODEC);
+
+    public static final ResourceKey<Structure> VOID_SOD_ISLAND_HOMESTEAD_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "void_sod_island_homestead"));
+
+    public static final ResourceKey<LootTable> VOID_SOD_ISLAND_HOMESTEAD_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/void_sod_island_homestead"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome42.VoidSodIslandHomesteadStructure>> VOID_SOD_ISLAND_HOMESTEAD =
+            STRUCTURE_TYPES.register("void_sod_island_homestead",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome42.VoidSodIslandHomesteadStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> VOID_SOD_ISLAND_HOMESTEAD_PIECE =
+            STRUCTURE_PIECES.register("void_sod_island_homestead_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome42.VoidSodIslandHomesteadPiece::new);
+
+    public static final ResourceKey<Structure> VOID_TWIN_PHASE_WAYSTATION_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "void_twin_phase_waystation"));
+
+    public static final ResourceKey<LootTable> VOID_TWIN_PHASE_WAYSTATION_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/void_twin_phase_waystation"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome42.VoidTwinPhaseWaystationStructure>> VOID_TWIN_PHASE_WAYSTATION =
+            STRUCTURE_TYPES.register("void_twin_phase_waystation",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome42.VoidTwinPhaseWaystationStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> VOID_TWIN_PHASE_WAYSTATION_PIECE =
+            STRUCTURE_PIECES.register("void_twin_phase_waystation_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome42.VoidTwinPhaseWaystationPiece::new);
+
+    // ==========================================
+    // BIOME 43: 4.43 RADIANT FIELDS STRUCTURES (RANDOMIZED DRY JIGSAW SUN-CISTERN + STRUCTURES B, C, D)
+    // ==========================================
+    public static final ResourceKey<Structure> RADIANT_FIELDS_SUN_CISTERN_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "radiant_fields_sun_cistern"));
+
+    public static final ResourceKey<LootTable> RADIANT_FIELDS_SUN_CISTERN_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/radiant_fields_sun_cistern"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome43.RadiantSunCisternStructure>> RADIANT_FIELDS_SUN_CISTERN =
+            STRUCTURE_TYPES.register("radiant_fields_sun_cistern",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome43.RadiantSunCisternStructure.CODEC);
+
+    public static final ResourceKey<Structure> RADIANT_PEAR_PAVILION_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "radiant_pear_pavilion"));
+
+    public static final ResourceKey<LootTable> RADIANT_PEAR_PAVILION_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/radiant_pear_pavilion"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome43.RadiantPearPavilionStructure>> RADIANT_PEAR_PAVILION =
+            STRUCTURE_TYPES.register("radiant_pear_pavilion",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome43.RadiantPearPavilionStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> RADIANT_PEAR_PAVILION_PIECE =
+            STRUCTURE_PIECES.register("radiant_pear_pavilion_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome43.RadiantPearPavilionPiece::new);
+
+    public static final ResourceKey<Structure> RADIANT_SUN_GEODE_FANE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "radiant_sun_geode_fane"));
+
+    public static final ResourceKey<LootTable> RADIANT_SUN_GEODE_FANE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/radiant_sun_geode_fane"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome43.RadiantSunGeodeFaneStructure>> RADIANT_SUN_GEODE_FANE =
+            STRUCTURE_TYPES.register("radiant_sun_geode_fane",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome43.RadiantSunGeodeFaneStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> RADIANT_SUN_GEODE_FANE_PIECE =
+            STRUCTURE_PIECES.register("radiant_sun_geode_fane_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome43.RadiantSunGeodeFanePiece::new);
+
+    public static final ResourceKey<Structure> RADIANT_WAYSIDE_SUN_WELL_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "radiant_wayside_sun_well"));
+
+    public static final ResourceKey<LootTable> RADIANT_WAYSIDE_SUN_WELL_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/radiant_wayside_sun_well"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome43.RadiantWaysideSunWellStructure>> RADIANT_WAYSIDE_SUN_WELL =
+            STRUCTURE_TYPES.register("radiant_wayside_sun_well",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome43.RadiantWaysideSunWellStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> RADIANT_WAYSIDE_SUN_WELL_PIECE =
+            STRUCTURE_PIECES.register("radiant_wayside_sun_well_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome43.RadiantWaysideSunWellPiece::new);
+
+    // ==========================================
+    // BIOME 44: 4.44 STORM-SWEPT PLAINS STRUCTURES (CANONICAL STRUCTURE 11 ZEPHYR GALE OBELISK + STRUCTURES B & C)
+    // ==========================================
+    public static final ResourceKey<Structure> ZEPHYR_GALE_OBELISK_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "zephyr_gale_obelisk"));
+
+    public static final ResourceKey<LootTable> ZEPHYR_GALE_OBELISK_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/zephyr_gale_obelisk"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome44.ZephyrGaleObeliskStructure>> ZEPHYR_GALE_OBELISK =
+            STRUCTURE_TYPES.register("zephyr_gale_obelisk",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome44.ZephyrGaleObeliskStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> ZEPHYR_GALE_OBELISK_PIECE =
+            STRUCTURE_PIECES.register("zephyr_gale_obelisk_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome44.ZephyrGaleObeliskPiece::new);
+
+    public static final ResourceKey<Structure> STORM_VANE_WEATHER_MILL_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "storm_vane_weather_mill"));
+
+    public static final ResourceKey<LootTable> STORM_VANE_WEATHER_MILL_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/storm_vane_weather_mill"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome44.StormVaneWeatherMillStructure>> STORM_VANE_WEATHER_MILL =
+            STRUCTURE_TYPES.register("storm_vane_weather_mill",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome44.StormVaneWeatherMillStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> STORM_VANE_WEATHER_MILL_PIECE =
+            STRUCTURE_PIECES.register("storm_vane_weather_mill_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome44.StormVaneWeatherMillPiece::new);
+
+    public static final ResourceKey<Structure> STORM_PLAINS_WINDBREAK_CELLAR_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "storm_plains_windbreak_cellar"));
+
+    public static final ResourceKey<LootTable> STORM_PLAINS_WINDBREAK_CELLAR_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/storm_plains_windbreak_cellar"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome44.StormPlainsWindbreakCellarStructure>> STORM_PLAINS_WINDBREAK_CELLAR =
+            STRUCTURE_TYPES.register("storm_plains_windbreak_cellar",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome44.StormPlainsWindbreakCellarStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> STORM_PLAINS_WINDBREAK_CELLAR_PIECE =
+            STRUCTURE_PIECES.register("storm_plains_windbreak_cellar_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome44.StormPlainsWindbreakCellarPiece::new);
+
+    // --- Biome #45: 4.45 Spore Orchard (Approved Structures B & C) ---
+    public static final ResourceKey<Structure> SPORE_ORCHARD_PARASOL_STILL_HOUSE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "spore_orchard_parasol_still_house"));
+
+    public static final ResourceKey<LootTable> SPORE_ORCHARD_PARASOL_STILL_HOUSE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/spore_orchard_parasol_still_house"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome45.SporeOrchardParasolStillHouseStructure>> SPORE_ORCHARD_PARASOL_STILL_HOUSE =
+            STRUCTURE_TYPES.register("spore_orchard_parasol_still_house",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome45.SporeOrchardParasolStillHouseStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> SPORE_ORCHARD_PARASOL_STILL_HOUSE_PIECE =
+            STRUCTURE_PIECES.register("spore_orchard_parasol_still_house_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome45.SporeOrchardParasolStillHousePiece::new);
+
+    public static final ResourceKey<Structure> SPORE_ORCHARD_GIANT_STUMP_CELLAR_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "spore_orchard_giant_stump_cellar"));
+
+    public static final ResourceKey<LootTable> SPORE_ORCHARD_GIANT_STUMP_CELLAR_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/spore_orchard_giant_stump_cellar"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome45.SporeOrchardGiantStumpCellarStructure>> SPORE_ORCHARD_GIANT_STUMP_CELLAR =
+            STRUCTURE_TYPES.register("spore_orchard_giant_stump_cellar",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome45.SporeOrchardGiantStumpCellarStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> SPORE_ORCHARD_GIANT_STUMP_CELLAR_PIECE =
+            STRUCTURE_PIECES.register("spore_orchard_giant_stump_cellar_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome45.SporeOrchardGiantStumpCellarPiece::new);
+
+    // --- Biome #46: 4.46 Shimmering Glade (Approved Structures B+C Cellar & D) ---
+    public static final ResourceKey<Structure> SHIMMERING_GLADE_GLASSBLOWER_PAVILION_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "shimmering_glade_glassblower_pavilion"));
+
+    public static final ResourceKey<LootTable> SHIMMERING_GLADE_GLASSBLOWER_PAVILION_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/shimmering_glade_glassblower_pavilion"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome46.ShimmeringGladeGlassblowerPavilionStructure>> SHIMMERING_GLADE_GLASSBLOWER_PAVILION =
+            STRUCTURE_TYPES.register("shimmering_glade_glassblower_pavilion",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome46.ShimmeringGladeGlassblowerPavilionStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> SHIMMERING_GLADE_GLASSBLOWER_PAVILION_PIECE =
+            STRUCTURE_PIECES.register("shimmering_glade_glassblower_pavilion_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome46.ShimmeringGladeGlassblowerPavilionPiece::new);
+
+    public static final ResourceKey<Structure> SHIMMERING_GLADE_MIRROR_SPRING_WELL_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "shimmering_glade_mirror_spring_well"));
+
+    public static final ResourceKey<LootTable> SHIMMERING_GLADE_MIRROR_SPRING_WELL_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/shimmering_glade_mirror_spring_well"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome46.ShimmeringGladeMirrorSpringWellStructure>> SHIMMERING_GLADE_MIRROR_SPRING_WELL =
+            STRUCTURE_TYPES.register("shimmering_glade_mirror_spring_well",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome46.ShimmeringGladeMirrorSpringWellStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> SHIMMERING_GLADE_MIRROR_SPRING_WELL_PIECE =
+            STRUCTURE_PIECES.register("shimmering_glade_mirror_spring_well_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome46.ShimmeringGladeMirrorSpringWellPiece::new);
+
+    // --- Biome #47: 4.47 Amber Glade (Approved Structures B & D Without Dew-Well) ---
+    public static final ResourceKey<Structure> AMBER_GLADE_RESIN_TAPPER_PAVILION_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "amber_glade_resin_tapper_pavilion"));
+
+    public static final ResourceKey<LootTable> AMBER_GLADE_RESIN_TAPPER_PAVILION_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/amber_glade_resin_tapper_pavilion"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome47.AmberGladeResinTapperPavilionStructure>> AMBER_GLADE_RESIN_TAPPER_PAVILION =
+            STRUCTURE_TYPES.register("amber_glade_resin_tapper_pavilion",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome47.AmberGladeResinTapperPavilionStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> AMBER_GLADE_RESIN_TAPPER_PAVILION_PIECE =
+            STRUCTURE_PIECES.register("amber_glade_resin_tapper_pavilion_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome47.AmberGladeResinTapperPavilionPiece::new);
+
+    public static final ResourceKey<Structure> AMBER_GLADE_WAYSIDE_FOOTBRIDGE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "amber_glade_wayside_footbridge"));
+
+    public static final ResourceKey<LootTable> AMBER_GLADE_WAYSIDE_FOOTBRIDGE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/amber_glade_wayside_footbridge"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome47.AmberGladeWaysideFootbridgeStructure>> AMBER_GLADE_WAYSIDE_FOOTBRIDGE =
+            STRUCTURE_TYPES.register("amber_glade_wayside_footbridge",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome47.AmberGladeWaysideFootbridgeStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> AMBER_GLADE_WAYSIDE_FOOTBRIDGE_PIECE =
+            STRUCTURE_PIECES.register("amber_glade_wayside_footbridge_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome47.AmberGladeWaysideFootbridgePiece::new);
+
+    // --- Biome #48: 4.48 Dust-Silt Heath (Approved Rare Landmark Structure D ONLY — Barren Land) ---
+    public static final ResourceKey<Structure> DUST_SILT_HEATH_WIND_SHELTER_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "dust_silt_heath_wind_shelter"));
+
+    public static final ResourceKey<LootTable> DUST_SILT_HEATH_WIND_SHELTER_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/dust_silt_heath_wind_shelter"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome48.DustSiltHeathWindShelterStructure>> DUST_SILT_HEATH_WIND_SHELTER =
+            STRUCTURE_TYPES.register("dust_silt_heath_wind_shelter",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome48.DustSiltHeathWindShelterStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> DUST_SILT_HEATH_WIND_SHELTER_PIECE =
+            STRUCTURE_PIECES.register("dust_silt_heath_wind_shelter_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome48.DustSiltHeathWindShelterPiece::new);
+
+    // --- Biome #49: 4.49 Crimson Orchard (Approved Landmark Structure A ONLY — Crimson Cider & Sap-Press Lodge) ---
+    public static final ResourceKey<Structure> CRIMSON_ORCHARD_SAP_PRESS_LODGE_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "crimson_orchard_sap_press_lodge"));
+
+    public static final ResourceKey<LootTable> CRIMSON_ORCHARD_SAP_PRESS_LODGE_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/crimson_orchard_sap_press_lodge"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome49.CrimsonOrchardSapPressLodgeStructure>> CRIMSON_ORCHARD_SAP_PRESS_LODGE =
+            STRUCTURE_TYPES.register("crimson_orchard_sap_press_lodge",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome49.CrimsonOrchardSapPressLodgeStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> CRIMSON_ORCHARD_SAP_PRESS_LODGE_PIECE =
+            STRUCTURE_PIECES.register("crimson_orchard_sap_press_lodge_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome49.CrimsonOrchardSapPressLodgePiece::new);
+
+    // --- Biome #50: 4.50 Astral Grove (Approved Structures A & C ONLY — Astrolabe Rotunda & Geode Root-Sanctum) ---
+    public static final ResourceKey<Structure> ASTRAL_GROVE_ASTROLABE_ROTUNDA_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "astral_grove_astrolabe_rotunda"));
+
+    public static final ResourceKey<LootTable> ASTRAL_GROVE_ASTROLABE_ROTUNDA_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/astral_grove_astrolabe_rotunda"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome50.AstralGroveAstrolabeRotundaStructure>> ASTRAL_GROVE_ASTROLABE_ROTUNDA =
+            STRUCTURE_TYPES.register("astral_grove_astrolabe_rotunda",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome50.AstralGroveAstrolabeRotundaStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> ASTRAL_GROVE_ASTROLABE_ROTUNDA_PIECE =
+            STRUCTURE_PIECES.register("astral_grove_astrolabe_rotunda_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome50.AstralGroveAstrolabeRotundaPiece::new);
+
+    public static final ResourceKey<Structure> ASTRAL_GROVE_GEODE_ROOT_SANCTUM_KEY =
+            ResourceKey.create(Registries.STRUCTURE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "astral_grove_geode_root_sanctum"));
+
+    public static final ResourceKey<LootTable> ASTRAL_GROVE_GEODE_ROOT_SANCTUM_CHEST_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "chests/astral_grove_geode_root_sanctum"));
+
+    public static final RegistrySupplier<StructureType<ddraig.net.entropica.worldgen.structure.biome50.AstralGroveGeodeRootSanctumStructure>> ASTRAL_GROVE_GEODE_ROOT_SANCTUM =
+            STRUCTURE_TYPES.register("astral_grove_geode_root_sanctum",
+                    () -> () -> ddraig.net.entropica.worldgen.structure.biome50.AstralGroveGeodeRootSanctumStructure.CODEC);
+
+    public static final RegistrySupplier<StructurePieceType> ASTRAL_GROVE_GEODE_ROOT_SANCTUM_PIECE =
+            STRUCTURE_PIECES.register("astral_grove_geode_root_sanctum_piece",
+                    () -> ddraig.net.entropica.worldgen.structure.biome50.AstralGroveGeodeRootSanctumPiece::new);
+
     private ModStructures() {}
 
     public static void register() {
         STRUCTURE_TYPES.register();
         STRUCTURE_PIECES.register();
+        STRUCTURE_PROCESSORS.register();
     }
 }

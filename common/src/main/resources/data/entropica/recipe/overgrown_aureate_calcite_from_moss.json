@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MC",
+    "CM"
+  ],
+  "key": {
+    "M": "entropica:vitae_moss",
+    "C": "entropica:aureate_calcite"
+  },
+  "result": {
+    "id": "entropica:overgrown_aureate_calcite",
+    "count": 4
+  }
+}

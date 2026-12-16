@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "MTM",
+    " F "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "M": "entropica:vitae_moss",
+    "T": "entropica:weeping_amber_tear",
+    "F": "entropica:fossilized_amber_inclusion"
+  },
+  "result": {
+    "id": "entropica:amber_tear_charm",
+    "count": 1
+  }
+}

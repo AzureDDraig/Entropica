@@ -73,7 +73,7 @@ public class BorealHeatherMossMosaicFeature extends Feature<NoneFeatureConfigura
         }
 
         int placed = 0;
-        for (int i = 0; i < 24; i++) {
+        for (int i = 0; i < 6; i++) {
             int dx = random.nextInt(9) - 4;
             int dz = random.nextInt(9) - 4;
             int wx = cx + dx;
@@ -101,7 +101,7 @@ public class BorealHeatherMossMosaicFeature extends Feature<NoneFeatureConfigura
                 chosen = fern;
             }
 
-            if (Biome23FeatureHelper.tryPlaceHeathFlora(level, centerChunk, cursor, wx, gy + 1, wz, chosen)) {
+            if (Biome23FeatureHelper.tryPlaceHeathFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, chosen)) {
                 placed++;
             }
         }

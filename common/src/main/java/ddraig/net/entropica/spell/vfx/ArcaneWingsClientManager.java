@@ -115,6 +115,9 @@ public final class ArcaneWingsClientManager {
             CLIENT_WINGS.clear();
             return;
         }
+        if (SpellWorldVfxManager.isClientPaused()) {
+            return;
+        }
         Iterator<Map.Entry<Integer, WingInstance>> it = CLIENT_WINGS.entrySet().iterator();
         while (it.hasNext()) {
             WingInstance inst = it.next().getValue();

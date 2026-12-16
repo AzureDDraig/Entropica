@@ -1,9 +1,3 @@
 {
-  "layers": {
-    "humanoid": [
-      {
-        "texture": "entropica:gale_anchor_crampons"
-      }
-    ]
-  }
+  "layers": {}
 }

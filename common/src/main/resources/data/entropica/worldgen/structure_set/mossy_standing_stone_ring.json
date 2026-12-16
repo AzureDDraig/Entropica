@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:mossy_standing_stone_ring",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 14,
+    "salt": 37043704
+  }
+}

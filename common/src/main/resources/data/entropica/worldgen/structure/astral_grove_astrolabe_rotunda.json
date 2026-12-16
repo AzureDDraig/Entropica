@@ -1,0 +1,7 @@
+{
+  "type": "entropica:astral_grove_astrolabe_rotunda",
+  "biomes": "#entropica:has_structure/astral_grove_astrolabe_rotunda",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

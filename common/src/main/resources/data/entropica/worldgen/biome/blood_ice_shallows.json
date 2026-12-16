@@ -100,12 +100,6 @@
     "axolotls": [],
     "creature": [
       {
-        "type": "entropica:grot",
-        "weight": 12,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
         "type": "entropica:vapor_bellows_crab",
         "weight": 8,
         "minCount": 2,
@@ -155,6 +149,12 @@
         "weight": 8,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "entropica:grot",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "underground_water_creature": [

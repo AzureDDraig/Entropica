@@ -77,7 +77,7 @@ public class ZephyrGlassFissureMosaicFeature extends Feature<NoneFeatureConfigur
                             level, centerChunk, cursor, x, gy, z, cobbledDeep, soil, 2);
                 }
 
-                float density = (float) (0.62D * (1.0D - dist / (radius + 1.0D)));
+                float density = (dx == 0 && dz == 0) ? 1.0F : (float) (0.16D * (1.0D - dist / (radius + 1.0D)));
                 if (random.nextFloat() < density) {
                     int pick = random.nextInt(20);
                     BlockState flora;
@@ -92,13 +92,13 @@ public class ZephyrGlassFissureMosaicFeature extends Feature<NoneFeatureConfigur
                     } else {
                         flora = shieldBramble;
                     }
-                    if (Biome26FeatureHelper.tryPlaceRiftFlora(level, centerChunk, cursor, x, gy + 1, z, flora, true)) {
+                    if (Biome26FeatureHelper.tryPlaceRiftFloraDirect(level, centerChunk, cursor, x, gy + 1, z, flora, true)) {
                         placedFlora++;
                     }
                 }
             }
         }
 
-        return placedFlora >= 2;
+        return placedFlora >= 1;
     }
 }

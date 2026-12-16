@@ -371,6 +371,12 @@ public final class Biome19FeatureHelper {
         return Integer.MIN_VALUE;
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static void tryPlaceCarpetOrSnow(
             WorldGenLevel level,
             ChunkPos centerChunk,
@@ -380,6 +386,9 @@ public final class Biome19FeatureHelper {
             int z,
             BlockState coverState
     ) {
+        if (!coverState.is(Blocks.SNOW) && !sparseGarnishPass(x, groundY, z)) {
+            return;
+        }
         if (!canWrite(level, centerChunk, x, groundY + 1, z)) {
             return;
         }
@@ -397,6 +406,22 @@ public final class Biome19FeatureHelper {
     }
 
     public static void tryPlaceFlora(
+            WorldGenLevel level,
+            ChunkPos centerChunk,
+            BlockPos.MutableBlockPos cursor,
+            int x,
+            int y,
+            int z,
+            ResourceLocation floraId,
+            Block fallback
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return;
+        }
+        tryPlaceFloraDirect(level, centerChunk, cursor, x, y, z, floraId, fallback);
+    }
+
+    public static void tryPlaceFloraDirect(
             WorldGenLevel level,
             ChunkPos centerChunk,
             BlockPos.MutableBlockPos cursor,

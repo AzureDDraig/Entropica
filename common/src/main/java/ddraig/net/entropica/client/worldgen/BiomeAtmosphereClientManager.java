@@ -1,7 +1,9 @@
 package ddraig.net.entropica.client.worldgen;
 
 import ddraig.net.entropica.client.particle.TimedTintableParticleOption;
+import ddraig.net.entropica.config.EntropicaBiome;
 import ddraig.net.entropica.config.EntropicaConfig;
+import ddraig.net.entropica.registry.ModBlocks;
 import ddraig.net.entropica.registry.ModParticles;
 import ddraig.net.entropica.worldgen.biome.BiomeAtmosphereProfile;
 import ddraig.net.entropica.worldgen.biome.BiomeEclipseMode;
@@ -14,7 +16,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -24,13 +28,17 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
+import java.util.function.Supplier;
 
 /**
  * Smooth client-side atmosphere state interpolator and wind-drifted ambient particle emitter.
@@ -471,10 +479,13 @@ public final class BiomeAtmosphereClientManager {
         updateEclipseEffectsTick(level, center);
         updateSunVisibilityTick();
 
-        // 2. Spawn Wind-Drifted Ambient Biome Particles & Water-Surface Steam Columns
+        // 2. Spawn Wind-Drifted Ambient Biome Particles, Water-Surface Steam Columns & Shimmering Glade Surface/Canopy Motes
         if (EntropicaConfig.ENABLE_BIOME_ENVIRONMENTAL_EFFECTS.get()) {
             spawnWindDriftedParticles(level, camPos);
             spawnWaterSurfaceSteamColumns(level, camPos);
+            spawnShimmeringGladeSurfaceAndCanopyParticles(level, camPos);
+            spawnAmberGladeSurfaceAndCanopyParticles(level, camPos);
+            spawnDustSiltHeathHorizontalSandParticles(level, camPos);
         }
     }
 
@@ -1101,6 +1112,574 @@ public final class BiomeAtmosphereClientManager {
         }
     }
 
+    /**
+     * Dedicated block-surface turf and birch/aureate-pear canopy shimmer emitter for
+     * {@code 4.46 Shimmering Glade} ({@code entropica:shimmering_glade}).
+     *
+     * <p>Allows Row 1 {@code Option 0} golden-chartreuse {@link Blocks#GRASS_BLOCK} (plus interwoven
+     * {@code glass_sand}, {@code vitae_moss}, {@code overgrown_stone}, and {@code overgrown_aureate_calcite})
+     * and Row 2 {@code Option 0} golden {@link Blocks#BIRCH_LEAVES} / {@code aureate_pear_leaves} canopies
+     * to visibly shimmer with rising golden-pearlescent grass glints ({@code 0.05..0.35} blocks above turf)
+     * and slow downward-fluttering golden-cyan canopy motes within a {@code 16}-block radius.</p>
+     */
+    private static void spawnShimmeringGladeSurfaceAndCanopyParticles(ClientLevel level, Vec3 camPos) {
+        ResourceKey<Biome> gladeKey = EntropicaBiome.SHIMMERING_GLADE.resourceKey();
+        boolean nearShimmeringGlade = false;
+        for (int i = 0; i < BiomeTransitionMath.KERNEL_SAMPLE_COUNT; i++) {
+            BiomeAtmosphereProfile p = SAMPLE_PROFILES[i];
+            if (p != null && p.getBiome() == EntropicaBiome.SHIMMERING_GLADE) {
+                nearShimmeringGlade = true;
+                break;
+            }
+        }
+
+        int camBlockX = Mth.floor(camPos.x);
+        int camBlockY = Mth.floor(camPos.y);
+        int camBlockZ = Mth.floor(camPos.z);
+        BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
+        if (!nearShimmeringGlade) {
+            int[][] offsets = {{14, 0}, {-14, 0}, {0, 14}, {0, -14}};
+            for (int[] off : offsets) {
+                probePos.set(camBlockX + off[0], camBlockY, camBlockZ + off[1]);
+                if (level.getBiome(probePos).is(gladeKey)) {
+                    nearShimmeringGlade = true;
+                    break;
+                }
+            }
+            if (!nearShimmeringGlade) {
+                return;
+            }
+        }
+
+        RandomSource random = level.random;
+        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos adjPos = new BlockPos.MutableBlockPos();
+
+        // 1. Ground-Turf Shimmer Sparkles (0.05..0.35 blocks above exposed grass & glade substrates)
+        for (int i = 0; i < 10; i++) {
+            double radius = 16.0D * Math.sqrt(random.nextDouble());
+            double angle = random.nextDouble() * (Math.PI * 2.0D);
+            int bx = Mth.floor(camPos.x + Math.cos(angle) * radius);
+            int bz = Mth.floor(camPos.z + Math.sin(angle) * radius);
+            if (!level.hasChunk(bx >> 4, bz >> 4)) {
+                continue;
+            }
+
+            int turfY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1;
+            checkPos.set(bx, turfY, bz);
+            BlockState turfState = level.getBlockState(checkPos);
+            if (!isShimmeringGladeTurf(turfState) || Math.abs(turfY - camPos.y) > 16.0D) {
+                // Secondary local scan for turf beneath natural stone arches or leaning trunks
+                int startY = camBlockY + random.nextInt(9) - 2;
+                boolean found = false;
+                for (int step = 0; step < 6; step++) {
+                    int candidateY = startY - step;
+                    checkPos.set(bx, candidateY, bz);
+                    BlockState candidate = level.getBlockState(checkPos);
+                    if (isShimmeringGladeTurf(candidate)) {
+                        adjPos.set(bx, candidateY + 1, bz);
+                        if (level.getBlockState(adjPos).isAir()) {
+                            turfY = candidateY;
+                            turfState = candidate;
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                if (!found) {
+                    continue;
+                }
+            } else {
+                adjPos.set(bx, turfY + 1, bz);
+                if (!level.getBlockState(adjPos).isAir()) {
+                    continue;
+                }
+            }
+
+            checkPos.set(bx, turfY, bz);
+            if (!level.getBiome(checkPos).is(gladeKey)) {
+                continue;
+            }
+
+            VoxelShape shape = turfState.getShape(level, checkPos);
+            double topFaceOffset = shape.isEmpty() ? 1.0D : Mth.clamp(shape.max(Direction.Axis.Y), 0.5D, 1.0D);
+            double sx = bx + 0.12D + random.nextDouble() * 0.76D;
+            double sy = turfY + topFaceOffset + 0.05D + random.nextDouble() * 0.30D;
+            double sz = bz + 0.12D + random.nextDouble() * 0.76D;
+
+            int rollPalette = random.nextInt(20);
+            float r, g, b;
+            if (rollPalette < 9) {
+                // Warm champagne-gold (0xFDE68A)
+                r = 0.992F; g = 0.902F; b = 0.541F;
+            } else if (rollPalette < 15) {
+                // Pearlescent sunlit cream-gold (0xFFF7D6)
+                r = 1.000F; g = 0.969F; b = 0.839F;
+            } else {
+                // Prismatic Fata-Morgana mirage-cyan (0x67E8F9)
+                r = 0.404F; g = 0.910F; b = 0.976F;
+            }
+
+            int kind = random.nextInt(20);
+            if (kind < 16) {
+                double vx = (random.nextDouble() - 0.5D) * 0.005D;
+                double vy = 0.007D + random.nextDouble() * 0.011D;
+                double vz = (random.nextDouble() - 0.5D) * 0.005D;
+                level.addParticle(
+                        new TimedTintableParticleOption(
+                                ModParticles.TINTABLE_SPARKLE.get(),
+                                r, g, b,
+                                24 + random.nextInt(22),
+                                0.36F + random.nextFloat() * 0.26F,
+                                (float) (random.nextDouble() * Math.PI * 2.0D),
+                                0.035F,
+                                TimedTintableParticleOption.MODE_LINEAR,
+                                0.0F, 0.0F, 0.0F
+                        ),
+                        sx, sy, sz,
+                        vx, vy, vz
+                );
+            } else if (kind < 19) {
+                level.addParticle(
+                        ModParticles.SPECTRUM_SPARKLE.get(),
+                        sx, sy, sz,
+                        r, g, b
+                );
+            } else {
+                level.addParticle(
+                        ParticleTypes.END_ROD,
+                        sx, sy, sz,
+                        0.0D, 0.006D, 0.0D
+                );
+            }
+        }
+
+        // 2. Golden Birch & Aureate Pear Canopy Shimmer Motes (fluttering down from leaf boughs)
+        for (int i = 0; i < 12; i++) {
+            double radius = 16.0D * Math.sqrt(random.nextDouble());
+            double angle = random.nextDouble() * (Math.PI * 2.0D);
+            int bx = Mth.floor(camPos.x + Math.cos(angle) * radius);
+            int bz = Mth.floor(camPos.z + Math.sin(angle) * radius);
+            if (!level.hasChunk(bx >> 4, bz >> 4)) {
+                continue;
+            }
+
+            int topMotionY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz) - 1;
+            int groundNoLeavesY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1;
+            int foundLeafY = Integer.MIN_VALUE;
+
+            if (topMotionY > groundNoLeavesY && Math.abs(topMotionY - camPos.y) <= 20.0D) {
+                int span = topMotionY - groundNoLeavesY;
+                int startY = groundNoLeavesY + 1 + random.nextInt(span);
+                for (int step = 0; step < 6; step++) {
+                    int y = startY - step;
+                    if (y <= groundNoLeavesY) {
+                        break;
+                    }
+                    checkPos.set(bx, y, bz);
+                    if (isShimmeringGladeCanopyLeaf(level.getBlockState(checkPos))) {
+                        adjPos.set(bx, y - 1, bz);
+                        if (level.getBlockState(adjPos).isAir()) {
+                            foundLeafY = y;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                int probeY = camBlockY + 2 + random.nextInt(10);
+                checkPos.set(bx, probeY, bz);
+                if (isShimmeringGladeCanopyLeaf(level.getBlockState(checkPos))) {
+                    adjPos.set(bx, probeY - 1, bz);
+                    if (level.getBlockState(adjPos).isAir()) {
+                        foundLeafY = probeY;
+                    }
+                }
+            }
+
+            if (foundLeafY == Integer.MIN_VALUE) {
+                continue;
+            }
+            checkPos.set(bx, foundLeafY, bz);
+            if (!level.getBiome(checkPos).is(gladeKey)) {
+                continue;
+            }
+
+            double sx = bx + 0.10D + random.nextDouble() * 0.80D;
+            double sy = foundLeafY - 0.05D - random.nextDouble() * 0.15D;
+            double sz = bz + 0.10D + random.nextDouble() * 0.80D;
+
+            boolean cyanTint = random.nextInt(10) < 4;
+            float r = cyanTint ? 0.404F : 0.992F;
+            float g = cyanTint ? 0.910F : 0.875F;
+            float b = cyanTint ? 0.976F : 0.435F;
+
+            if (random.nextInt(10) < 7) {
+                double vx = (random.nextDouble() - 0.5D) * 0.011D;
+                double vy = -0.014D - random.nextDouble() * 0.014D;
+                double vz = (random.nextDouble() - 0.5D) * 0.011D;
+                level.addParticle(
+                        new TimedTintableParticleOption(
+                                ModParticles.TINTABLE_SPARKLE.get(),
+                                r, g, b,
+                                44 + random.nextInt(28),
+                                0.42F + random.nextFloat() * 0.28F,
+                                (float) (random.nextDouble() * Math.PI * 2.0D),
+                                0.032F,
+                                TimedTintableParticleOption.MODE_LINEAR,
+                                0.0F, 0.0F, 0.0F
+                        ),
+                        sx, sy, sz,
+                        vx, vy, vz
+                );
+            } else {
+                double vx = (random.nextDouble() - 0.5D) * 0.015D;
+                double vy = -0.017D - random.nextDouble() * 0.013D;
+                double vz = (random.nextDouble() - 0.5D) * 0.015D;
+                level.addParticle(
+                        new TimedTintableParticleOption(
+                                ModParticles.TINTABLE_LEAF.get(),
+                                r, g, b,
+                                54 + random.nextInt(30),
+                                0.48F + random.nextFloat() * 0.24F,
+                                (float) (random.nextDouble() * Math.PI * 2.0D),
+                                0.045F,
+                                TimedTintableParticleOption.MODE_LINEAR,
+                                0.0F, 0.0F, 0.0F
+                        ),
+                        sx, sy, sz,
+                        vx, vy, vz
+                );
+            }
+        }
+    }
+
+    private static boolean isShimmeringGladeTurf(BlockState state) {
+        if (state.is(Blocks.GRASS_BLOCK)) {
+            return true;
+        }
+        return matchesModBlock(state, () -> ModBlocks.GLASS_SAND.get())
+                || matchesModBlock(state, () -> ModBlocks.VITAE_MOSS.get())
+                || matchesModBlock(state, () -> ModBlocks.VITAE_MOSS_SLAB.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_STONE.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_STONE_SLAB.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_AUREATE_CALCITE.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_AUREATE_CALCITE_SLAB.get());
+    }
+
+    private static boolean isShimmeringGladeCanopyLeaf(BlockState state) {
+        if (state.is(Blocks.BIRCH_LEAVES)) {
+            return true;
+        }
+        return matchesModBlock(state, () -> ModBlocks.AUREATE_PEAR_LEAVES.get());
+    }
+
+    /**
+     * Dedicated ground-turf resin/spring-dew glint and Amber-Wood oak canopy resin-mote emitter
+     * for {@code 4.47 Amber Glade} ({@code entropica:amber_glade}, Row 1 &amp; Row 2 {@code Option 0}).
+     */
+    private static void spawnAmberGladeSurfaceAndCanopyParticles(ClientLevel level, Vec3 camPos) {
+        ResourceKey<Biome> gladeKey = EntropicaBiome.AMBER_GLADE.resourceKey();
+        boolean nearAmberGlade = false;
+        for (int i = 0; i < BiomeTransitionMath.KERNEL_SAMPLE_COUNT; i++) {
+            BiomeAtmosphereProfile p = SAMPLE_PROFILES[i];
+            if (p != null && p.getBiome() == EntropicaBiome.AMBER_GLADE) {
+                nearAmberGlade = true;
+                break;
+            }
+        }
+
+        int camBlockX = Mth.floor(camPos.x);
+        int camBlockY = Mth.floor(camPos.y);
+        int camBlockZ = Mth.floor(camPos.z);
+        BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
+        if (!nearAmberGlade) {
+            int[][] offsets = {{14, 0}, {-14, 0}, {0, 14}, {0, -14}};
+            for (int[] off : offsets) {
+                probePos.set(camBlockX + off[0], camBlockY, camBlockZ + off[1]);
+                if (level.getBiome(probePos).is(gladeKey)) {
+                    nearAmberGlade = true;
+                    break;
+                }
+            }
+            if (!nearAmberGlade) {
+                return;
+            }
+        }
+
+        RandomSource random = level.random;
+        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos adjPos = new BlockPos.MutableBlockPos();
+
+        // 1. Warm honey-amber resin & spring-dew motes drifting above emerald turf & Vitae Spring Stone
+        for (int i = 0; i < 7; i++) {
+            double radius = 16.0D * Math.sqrt(random.nextDouble());
+            double angle = random.nextDouble() * (Math.PI * 2.0D);
+            int bx = Mth.floor(camPos.x + Math.cos(angle) * radius);
+            int bz = Mth.floor(camPos.z + Math.sin(angle) * radius);
+            if (!level.hasChunk(bx >> 4, bz >> 4)) {
+                continue;
+            }
+            int turfY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1;
+            checkPos.set(bx, turfY, bz);
+            BlockState turfState = level.getBlockState(checkPos);
+            if (!isAmberGladeTurf(turfState) || Math.abs(turfY - camPos.y) > 16.0D) {
+                continue;
+            }
+            adjPos.set(bx, turfY + 1, bz);
+            if (!level.getBlockState(adjPos).isAir() || !level.getBiome(checkPos).is(gladeKey)) {
+                continue;
+            }
+
+            double sx = bx + 0.14D + random.nextDouble() * 0.72D;
+            double sy = turfY + 1.06D + random.nextDouble() * 0.32D;
+            double sz = bz + 0.14D + random.nextDouble() * 0.72D;
+
+            boolean dewTint = random.nextInt(10) < 3;
+            float r = dewTint ? 0.56F : 0.96F;
+            float g = dewTint ? 0.92F : 0.64F;
+            float b = dewTint ? 0.78F : 0.14F;
+
+            level.addParticle(
+                    new TimedTintableParticleOption(
+                            ModParticles.TINTABLE_SPARKLE.get(),
+                            r, g, b,
+                            28 + random.nextInt(22),
+                            0.34F + random.nextFloat() * 0.22F,
+                            (float) (random.nextDouble() * Math.PI * 2.0D),
+                            0.028F,
+                            TimedTintableParticleOption.MODE_LINEAR,
+                            0.0F, 0.0F, 0.0F
+                    ),
+                    sx, sy, sz,
+                    (random.nextDouble() - 0.5D) * 0.004D,
+                    0.006D + random.nextDouble() * 0.009D,
+                    (random.nextDouble() - 0.5D) * 0.004D
+            );
+        }
+
+        // 2. Floating honey-orange resin & leaf motes beneath Amber-Wood, Aureate Pear & Oak canopies
+        for (int i = 0; i < 9; i++) {
+            double radius = 16.0D * Math.sqrt(random.nextDouble());
+            double angle = random.nextDouble() * (Math.PI * 2.0D);
+            int bx = Mth.floor(camPos.x + Math.cos(angle) * radius);
+            int bz = Mth.floor(camPos.z + Math.sin(angle) * radius);
+            if (!level.hasChunk(bx >> 4, bz >> 4)) {
+                continue;
+            }
+            int topMotionY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz) - 1;
+            int groundNoLeavesY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1;
+            int foundLeafY = Integer.MIN_VALUE;
+            if (topMotionY > groundNoLeavesY && Math.abs(topMotionY - camPos.y) <= 20.0D) {
+                int span = topMotionY - groundNoLeavesY;
+                int startY = groundNoLeavesY + 1 + random.nextInt(span);
+                for (int step = 0; step < 6; step++) {
+                    int y = startY - step;
+                    if (y <= groundNoLeavesY) {
+                        break;
+                    }
+                    checkPos.set(bx, y, bz);
+                    if (isAmberGladeCanopyLeaf(level.getBlockState(checkPos))) {
+                        adjPos.set(bx, y - 1, bz);
+                        if (level.getBlockState(adjPos).isAir()) {
+                            foundLeafY = y;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (foundLeafY == Integer.MIN_VALUE) {
+                continue;
+            }
+            checkPos.set(bx, foundLeafY, bz);
+            if (!level.getBiome(checkPos).is(gladeKey)) {
+                continue;
+            }
+
+            double sx = bx + 0.12D + random.nextDouble() * 0.76D;
+            double sy = foundLeafY - 0.06D - random.nextDouble() * 0.14D;
+            double sz = bz + 0.12D + random.nextDouble() * 0.76D;
+
+            float r = 0.96F;
+            float g = 0.58F + random.nextFloat() * 0.22F;
+            float b = 0.11F + random.nextFloat() * 0.10F;
+
+            level.addParticle(
+                    new TimedTintableParticleOption(
+                            random.nextInt(10) < 7 ? ModParticles.TINTABLE_SPARKLE.get() : ModParticles.TINTABLE_LEAF.get(),
+                            r, g, b,
+                            46 + random.nextInt(28),
+                            0.40F + random.nextFloat() * 0.24F,
+                            (float) (random.nextDouble() * Math.PI * 2.0D),
+                            0.032F,
+                            TimedTintableParticleOption.MODE_LINEAR,
+                            0.0F, 0.0F, 0.0F
+                    ),
+                    sx, sy, sz,
+                    (random.nextDouble() - 0.5D) * 0.010D,
+                    -0.012D - random.nextDouble() * 0.012D,
+                    (random.nextDouble() - 0.5D) * 0.010D
+            );
+        }
+    }
+
+    private static boolean isAmberGladeTurf(BlockState state) {
+        if (state.is(Blocks.GRASS_BLOCK)) {
+            return true;
+        }
+        return matchesModBlock(state, () -> ModBlocks.VITAE_SPRING_STONE.get())
+                || matchesModBlock(state, () -> ModBlocks.VITAE_MOSS.get())
+                || matchesModBlock(state, () -> ModBlocks.VITAE_MOSS_SLAB.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_STONE.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_STONE_SLAB.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_AUREATE_CALCITE.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_AUREATE_CALCITE_SLAB.get());
+    }
+
+    private static boolean isAmberGladeCanopyLeaf(BlockState state) {
+        if (state.is(Blocks.OAK_LEAVES)) {
+            return true;
+        }
+        return matchesModBlock(state, () -> ModBlocks.AMBER_LEAVES.get())
+                || matchesModBlock(state, () -> ModBlocks.GLAZED_AMBER_LEAVES.get())
+                || matchesModBlock(state, () -> ModBlocks.AUREATE_PEAR_LEAVES.get());
+    }
+
+    /**
+     * Dedicated horizontal wind-blown fine sand &amp; grey-silt surface emitter for
+     * {@code 4.48 Dust-Silt Heath} ({@code entropica:dust_silt_heath}, Row 1 &amp; Row 2 {@code Option 0}).
+     */
+    private static void spawnDustSiltHeathHorizontalSandParticles(ClientLevel level, Vec3 camPos) {
+        ResourceKey<Biome> heathKey = EntropicaBiome.DUST_SILT_HEATH.resourceKey();
+        boolean nearHeath = false;
+        for (int i = 0; i < BiomeTransitionMath.KERNEL_SAMPLE_COUNT; i++) {
+            BiomeAtmosphereProfile p = SAMPLE_PROFILES[i];
+            if (p != null && p.getBiome() == EntropicaBiome.DUST_SILT_HEATH) {
+                nearHeath = true;
+                break;
+            }
+        }
+
+        int camBlockX = Mth.floor(camPos.x);
+        int camBlockY = Mth.floor(camPos.y);
+        int camBlockZ = Mth.floor(camPos.z);
+        BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
+        if (!nearHeath) {
+            int[][] offsets = {{14, 0}, {-14, 0}, {0, 14}, {0, -14}};
+            for (int[] off : offsets) {
+                probePos.set(camBlockX + off[0], camBlockY, camBlockZ + off[1]);
+                if (level.getBiome(probePos).is(heathKey)) {
+                    nearHeath = true;
+                    break;
+                }
+            }
+            if (!nearHeath) {
+                return;
+            }
+        }
+
+        RandomSource random = level.random;
+        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos adjPos = new BlockPos.MutableBlockPos();
+
+        // Horizontal fine sand & grey-silt grains blowing across dry mounds and pale olive turf
+        for (int i = 0; i < 9; i++) {
+            double radius = 17.0D * Math.sqrt(random.nextDouble());
+            double angle = random.nextDouble() * (Math.PI * 2.0D);
+            int bx = Mth.floor(camPos.x + Math.cos(angle) * radius);
+            int bz = Mth.floor(camPos.z + Math.sin(angle) * radius);
+            if (!level.hasChunk(bx >> 4, bz >> 4)) {
+                continue;
+            }
+            int turfY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1;
+            checkPos.set(bx, turfY, bz);
+            BlockState ground = level.getBlockState(checkPos);
+            if (!isDustSiltHeathSurface(ground) || Math.abs(turfY - camPos.y) > 16.0D) {
+                continue;
+            }
+            adjPos.set(bx, turfY + 1, bz);
+            if (!level.getBlockState(adjPos).isAir() || !level.getBiome(checkPos).is(heathKey)) {
+                continue;
+            }
+
+            double sx = bx + random.nextDouble();
+            double sy = turfY + 1.08D + random.nextDouble() * 0.72D;
+            double sz = bz + random.nextDouble();
+
+            boolean greySilt = random.nextInt(10) < 5;
+            float r = greySilt ? 0.68F : 0.78F;
+            float g = greySilt ? 0.66F : 0.72F;
+            float b = greySilt ? 0.61F : 0.56F;
+
+            level.addParticle(
+                    new TimedTintableParticleOption(
+                            ModParticles.TINTABLE_SPARKLE.get(),
+                            r, g, b,
+                            24 + random.nextInt(18),
+                            0.28F + random.nextFloat() * 0.20F,
+                            (float) (random.nextDouble() * Math.PI * 2.0D),
+                            0.045F,
+                            TimedTintableParticleOption.MODE_LINEAR,
+                            0.0F, 0.0F, 0.0F
+                    ),
+                    sx, sy, sz,
+                    0.075D + random.nextDouble() * 0.055D,
+                    (random.nextDouble() - 0.45D) * 0.008D,
+                    0.018D + (random.nextDouble() - 0.3D) * 0.022D
+            );
+        }
+    }
+
+    private static boolean isDustSiltHeathSurface(BlockState state) {
+        if (state.is(Blocks.GRASS_BLOCK)
+                || state.is(Blocks.COARSE_DIRT)
+                || state.is(Blocks.DIRT)
+                || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.STONE)) {
+            return true;
+        }
+        return matchesModBlock(state, () -> ModBlocks.GREY_SAND.get())
+                || matchesModBlock(state, () -> ModBlocks.WIND_SCOURED_LOESS.get())
+                || matchesModBlock(state, () -> ModBlocks.COARSE_GRAVEL.get())
+                || matchesModBlock(state, () -> ModBlocks.OVERGROWN_STONE.get());
+    }
+
+    private static boolean hasChargedDustWovenTalisman(Entity cameraEntity) {
+        if (!(cameraEntity instanceof net.minecraft.world.entity.player.Player player)) {
+            return false;
+        }
+        net.minecraft.world.entity.player.Inventory inv = player.getInventory();
+        for (int slot = 0; slot < 9; slot++) {
+            if (isChargedDustWovenTalismanStack(inv.getItem(slot))) {
+                return true;
+            }
+        }
+        return isChargedDustWovenTalismanStack(player.getOffhandItem());
+    }
+
+    private static boolean isChargedDustWovenTalismanStack(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        net.minecraft.resources.ResourceLocation id =
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id == null || !"entropica".equals(id.getNamespace()) || !"dust_woven_talisman".equals(id.getPath())) {
+            return false;
+        }
+        net.minecraft.world.item.component.CustomData data = stack.getOrDefault(
+                net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY);
+        return data.copyTag().getInt("StoredMateria").orElse(0) >= 5;
+    }
+
+    private static boolean matchesModBlock(BlockState state, Supplier<Block> supplier) {
+        try {
+            Block b = supplier.get();
+            return b != null && state.is(b);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     // =========================================================================
     // Pure Headless-Safe Fog Thickness Slider & Near-Translucent Clarity Math
     // =========================================================================
@@ -1212,6 +1791,7 @@ public final class BiomeAtmosphereClientManager {
         float weightedReliefCap = 0.0F;
         float clarityPresence = 0.0F;
         boolean customSkyEnabled = EntropicaConfig.ENABLE_BIOME_CUSTOM_SKY.get();
+        boolean hasDustTalismanClarity = hasChargedDustWovenTalisman(cameraEntity);
 
         for (int i = 0; i < BiomeTransitionMath.KERNEL_SAMPLE_COUNT; i++) {
             BiomeAtmosphereProfile p = SAMPLE_PROFILES[i];
@@ -1228,11 +1808,19 @@ public final class BiomeAtmosphereClientManager {
             if (p.hasCustomFogDistance()) {
                 float strength = p.getFogBlendStrength();
                 float cw = w * strength;
+                float profileFogStart = p.getFogStartBlocks();
+                float profileFogEnd = p.getFogEndBlocks();
+                if (hasDustTalismanClarity && (p.getBiome() == EntropicaBiome.DUST_SILT_HEATH
+                        || p.getBiome() == EntropicaBiome.DUST_SCOURED_ALPINE
+                        || p.getBiome() == EntropicaBiome.DUST_CRUSTED_BERGS)) {
+                    profileFogStart = Math.max(profileFogStart, 24.0F);
+                    profileFogEnd = Math.max(profileFogEnd, 112.0F);
+                }
                 rawFogPresence += w;
                 strengthWeighted += cw;
                 customWeightSum += cw;
-                weightedStart += cw * p.getFogStartBlocks();
-                weightedBaseEnd += cw * p.getFogEndBlocks();
+                weightedStart += cw * profileFogStart;
+                weightedBaseEnd += cw * profileFogEnd;
                 weightedReliefCap += cw * p.getLightHeldFogReliefBlocks();
             }
         }

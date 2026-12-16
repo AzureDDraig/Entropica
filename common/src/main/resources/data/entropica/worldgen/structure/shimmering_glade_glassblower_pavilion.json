@@ -1,0 +1,7 @@
+{
+  "type": "entropica:shimmering_glade_glassblower_pavilion",
+  "biomes": "#entropica:has_structure/shimmering_glade_glassblower_pavilion",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

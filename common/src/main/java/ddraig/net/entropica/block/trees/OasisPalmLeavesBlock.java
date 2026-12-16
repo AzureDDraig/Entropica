@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Glassified Steppes, Luminous Dunes, Vapor Dunes, Overgrowth Dunes, and Amber Mangroves.
  * Stays stable along long arching palm fronds without unexpected decay and drifts warm sunlit pollen motes.
  */
-public class OasisPalmLeavesBlock extends Block {
+public class OasisPalmLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<OasisPalmLeavesBlock> CODEC = simpleCodec(OasisPalmLeavesBlock::new);
 
     public OasisPalmLeavesBlock(Properties properties) {

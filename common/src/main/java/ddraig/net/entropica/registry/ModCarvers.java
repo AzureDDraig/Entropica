@@ -32,6 +32,15 @@ public final class ModCarvers {
     public static final RegistrySupplier<WorldCarver<CarverConfiguration>> ALPINE_CIRQUE_COL =
             CARVERS.register("alpine_cirque_col", AlpineCirqueColCarver::new);
 
+    public static final RegistrySupplier<WorldCarver<CarverConfiguration>> COLD_ABYSSAL_TRENCH =
+            CARVERS.register("cold_abyssal_trench", ddraig.net.entropica.worldgen.carver.ColdAbyssalTrenchCarver::new);
+
+    public static final RegistrySupplier<WorldCarver<CarverConfiguration>> VOID_SINKHOLE_SPIRE =
+            CARVERS.register("void_sinkhole_spire", ddraig.net.entropica.worldgen.carver.VoidSinkholeSpireCarver::new);
+
+    public static final RegistrySupplier<WorldCarver<CarverConfiguration>> SANGUINE_BONE_TENDRIL =
+            CARVERS.register("sanguine_bone_tendril", ddraig.net.entropica.worldgen.carver.SanguineBoneTendrilCarver::new);
+
     private ModCarvers() {}
 
     public static void register() {

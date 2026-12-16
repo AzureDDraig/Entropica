@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "entropica:moss_grown_relic",
+    "entropica:mirage_pollen",
+    "entropica:vitae_moss"
+  ],
+  "result": {
+    "id": "entropica:moss_grown_relic",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "StoredMateria": 100
+      }
+    }
+  }
+}

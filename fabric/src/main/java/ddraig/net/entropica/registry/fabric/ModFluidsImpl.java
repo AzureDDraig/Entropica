@@ -10,4 +10,12 @@ public class ModFluidsImpl {
     public static FlowingFluid getFlowing() {
         return ModFluidsFabric.FLOWING;
     }
+
+    public static FlowingFluid getLiquidStarlightSource() {
+        return LiquidStarlightFluidFabric.STILL;
+    }
+
+    public static FlowingFluid getLiquidStarlightFlowing() {
+        return LiquidStarlightFluidFabric.FLOWING;
+    }
 }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "YYY",
+    "BCB",
+    "STS"
+  ],
+  "key": {
+    "Y": "entropica:sepulcher_yew_planks",
+    "B": "minecraft:copper_ingot",
+    "C": "entropica:barrow_moss_fiber",
+    "S": "entropica:sepulcher_yew_log",
+    "T": "minecraft:tuff"
+  },
+  "result": {
+    "id": "entropica:sepulcher_lych_bell",
+    "count": 1
+  }
+}

@@ -49,4 +49,11 @@ public class ModDataComponents {
                     .persistent(CastingApparatusState.CODEC)
                     .networkSynchronized(CastingApparatusState.STREAM_CODEC)
                     .build());
+
+    // Component for Space Rings storing dynamic slot capacity (1-90), oversized stack limits, Sealed binding, & Eidolic modules
+    public static final RegistrySupplier<DataComponentType<ddraig.net.entropica.component.SpaceRingState>> SPACE_RING_STATE = COMPONENTS.register("space_ring_state",
+            () -> DataComponentType.<ddraig.net.entropica.component.SpaceRingState>builder()
+                    .persistent(ddraig.net.entropica.component.SpaceRingState.CODEC)
+                    .networkSynchronized(ddraig.net.entropica.component.SpaceRingState.STREAM_CODEC)
+                    .build());
 }

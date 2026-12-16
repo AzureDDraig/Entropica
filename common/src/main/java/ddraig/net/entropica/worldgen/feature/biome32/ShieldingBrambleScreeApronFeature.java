@@ -105,7 +105,7 @@ public class ShieldingBrambleScreeApronFeature extends Feature<NoneFeatureConfig
 
                 // 2. Drape top of the full-cube scree apron with entropica:shielding_bramble
                 boolean centralBrambleMat = (Math.abs(side) <= 1 && step >= 1 && step <= apronLength - 2);
-                if (random.nextFloat() < (centralBrambleMat ? 0.62F : 0.34F)) {
+                if (random.nextFloat() < (centralBrambleMat ? 0.16F : 0.08F)) {
                     if (DustScrubAegisFloraMosaicFeature.tryPlaceShieldingBramble(
                             level, centerChunk, cursor, x, topY + 1, z)) {
                         bramblesPlaced++;
@@ -118,13 +118,13 @@ public class ShieldingBrambleScreeApronFeature extends Feature<NoneFeatureConfig
         }
 
         // Guarantee deterministic shielding_bramble drape along spine if RNG was sparse
-        if (bramblesPlaced < 3) {
+        if (bramblesPlaced < 1) {
             for (int s = -1; s <= 1; s++) {
                 int bx = ox + dxStep * s;
                 int bz = oz + dzStep * s;
                 int bgy = DustScrubAegisFloraMosaicFeature.findGroundYNear(level, centerChunk, cursor, bx, baseGy + 2, bz, 3, 4);
-                if (bgy != Integer.MIN_VALUE
-                        && DustScrubAegisFloraMosaicFeature.tryPlaceShieldingBramble(
+                if (bramblesPlaced < 1 && bgy != Integer.MIN_VALUE
+                        && DustScrubAegisFloraMosaicFeature.tryPlaceShieldingBrambleDirect(
                                 level, centerChunk, cursor, bx, bgy + 1, bz)) {
                     bramblesPlaced++;
                 }

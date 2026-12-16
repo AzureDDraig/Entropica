@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * that shimmer gently (Light 2) in auroral groves and shimmering glades without unexpected
  * decay and drift alternating seafoam and coral maple motes below.
  */
-public class AuroralMapleLeavesBlock extends Block {
+public class AuroralMapleLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<AuroralMapleLeavesBlock> CODEC = simpleCodec(AuroralMapleLeavesBlock::new);
 
     public AuroralMapleLeavesBlock(Properties properties) {

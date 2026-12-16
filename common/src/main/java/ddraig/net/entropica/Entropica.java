@@ -116,6 +116,20 @@ public class Entropica {
             if (ModItems.ZEPHYR_RIBBON_VINE_ITEM.isBound()) {
                 net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ZEPHYR_RIBBON_VINE_ITEM.get(), 0.50F);
             }
+
+            // Biome 36 (3.36 Cold Abyssal Chasm Flora & Moss): Compostables
+            if (ModItems.ABYSSAL_CHASM_MOSS_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ABYSSAL_CHASM_MOSS_ITEM.get(), 0.65F);
+            }
+            if (ModItems.ABYSSAL_LICHEN_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ABYSSAL_LICHEN_ITEM.get(), 0.50F);
+            }
+            if (ModItems.HADAL_BELL_ANEMONE_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.HADAL_BELL_ANEMONE_ITEM.get(), 0.65F);
+            }
+            if (ModItems.ABYSS_RIME_TENDRIL_ITEM.isBound()) {
+                net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(ModItems.ABYSS_RIME_TENDRIL_ITEM.get(), 0.50F);
+            }
         });
 
         // --- Register Network Receiver and Commands ---
@@ -147,6 +161,14 @@ public class Entropica {
             }
         });
 
+        // --- Lingering Spell Zone Lifecycle (Materialize Pending Skyfalls on Stop & Prevent Cross-World Leaks) ---
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STARTING.register(
+                server -> ddraig.net.entropica.spell.engine.SpellLingeringZoneManager.clearAllZones()
+        );
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPING.register(
+                ddraig.net.entropica.spell.engine.SpellLingeringZoneManager::flushAndClearAllZones
+        );
+
         // --- Graviton Soles Player Tick, Fall Damage Immunity & Barrier CCD ---
         dev.architectury.event.events.common.TickEvent.PLAYER_POST.register(player -> {
             ddraig.net.entropica.item.biome11.StormKiteGliderItem.tickPlayerGliding(player);
@@ -175,6 +197,7 @@ public class Entropica {
                 ddraig.net.entropica.worldgen.structure.FrostVeiledRunicSpireStructure.tickSpireHypothermiaHazard(serverPlayer);
                 ddraig.net.entropica.worldgen.structure.AuroralWellspringStructure.tickWellspringThermalEffects(serverPlayer);
                 ddraig.net.entropica.worldgen.structure.AegisShieldingMonolithStructure.tickMonolithFieldEffects(serverPlayer);
+                ddraig.net.entropica.item.SpaceRingItem.tickPlayerSpaceRings(serverPlayer);
             }
         });
 

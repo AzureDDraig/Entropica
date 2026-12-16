@@ -19,8 +19,14 @@ public class StationaryBrassTelescopeBlockEntity extends BlockEntity {
     private float prevYaw = 0.0f;
     private float prevPitch = 25.0f;
 
+    private static net.minecraft.world.level.block.entity.BlockEntityType<?> resolveType() {
+        var opt = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("entropica", "stationary_brass_telescope"));
+        return opt.isPresent() ? opt.get() : ModBlockEntities.STATIONARY_BRASS_TELESCOPE_BE.get();
+    }
+
     public StationaryBrassTelescopeBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.STATIONARY_BRASS_TELESCOPE_BE.get(), pos, state);
+        super(resolveType(), pos, state);
     }
 
     public float getYaw() {

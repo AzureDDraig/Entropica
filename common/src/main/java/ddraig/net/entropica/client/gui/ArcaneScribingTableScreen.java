@@ -290,8 +290,8 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
     }
 
     private float resolveEffectiveFlowDelaySeconds() {
-        if (this.trigger == SpellTriggerType.ON_TIMER) {
-            return (this.flowDelaySeconds >= 0.5F && this.flowDelaySeconds <= 3.0F) ? this.flowDelaySeconds : 1.5F;
+        if (this.trigger.usesShortDelayDial()) {
+            return SpellTriggerType.clampTacticalDelaySeconds(this.flowDelaySeconds);
         }
         if (this.trigger == SpellTriggerType.SELF_TIMED) {
             return (this.flowDelaySeconds == 30.0F || this.flowDelaySeconds == 60.0F || this.flowDelaySeconds == 120.0F)
@@ -301,17 +301,30 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
         return 0.0F;
     }
 
-    private void cycleFlowTimerInterval() {
-        if (this.trigger == SpellTriggerType.ON_TIMER) {
-            float cur = resolveEffectiveFlowDelaySeconds();
-            float next = cur + 0.5F;
-            this.flowDelaySeconds = next > 3.01F ? 0.5F : Math.round(next * 2.0F) / 2.0F;
-            playClickSound(1.25F);
+    private void adjustFlowTimerInterval(int directionSign, boolean coarseStep) {
+        if (this.trigger.usesShortDelayDial()) {
+            float step = (coarseStep ? 2.5F : 0.5F) * (directionSign >= 0 ? 1.0F : -1.0F);
+            float next = resolveEffectiveFlowDelaySeconds() + step;
+            if (next > SpellTriggerType.MAX_TACTICAL_DELAY_SECONDS + 0.01F) {
+                next = SpellTriggerType.MIN_TACTICAL_DELAY_SECONDS;
+            } else if (next < SpellTriggerType.MIN_TACTICAL_DELAY_SECONDS - 0.01F) {
+                next = SpellTriggerType.MAX_TACTICAL_DELAY_SECONDS;
+            }
+            this.flowDelaySeconds = Math.round(next * 2.0F) / 2.0F;
+            playClickSound(directionSign >= 0 ? 1.25F : 1.05F);
         } else if (this.trigger == SpellTriggerType.SELF_TIMED) {
             float cur = resolveEffectiveFlowDelaySeconds();
-            this.flowDelaySeconds = cur < 45.0F ? 60.0F : (cur < 90.0F ? 120.0F : 30.0F);
-            playClickSound(1.25F);
+            if (directionSign >= 0) {
+                this.flowDelaySeconds = cur < 45.0F ? 60.0F : (cur < 90.0F ? 120.0F : 30.0F);
+            } else {
+                this.flowDelaySeconds = cur < 45.0F ? 120.0F : (cur < 90.0F ? 30.0F : 60.0F);
+            }
+            playClickSound(directionSign >= 0 ? 1.25F : 1.05F);
         }
+    }
+
+    private void cycleFlowTimerInterval() {
+        adjustFlowTimerInterval(1, false);
     }
 
     private boolean canSelectVoidWarp() {
@@ -1006,7 +1019,9 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
                 String castMode = SpellFlowModifier.getCastCountTitle(slotCount);
                 String targetMode = this.trigger.isSelfCentered()
                         ? "centered on yourself"
-                        : "at each payload's point of contact";
+                        : (this.trigger == SpellTriggerType.DELAYED_LAUNCH
+                                ? "from your anchored delayed-launch seal"
+                                : "at each payload's point of contact");
                 this.pendingTooltip = List.of(
                         Component.literal("§6Spell Slot " + ROMAN[i] + " §8• §d" + castMode),
                         Component.literal(enabledTab
@@ -1024,7 +1039,7 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
         // --- Compartment B (dy + 52 .. dy + 89): Ring Focus Pills + High-Res Materia Vials & Shards ---
         boolean hasTimerDial = this.trigger.hasTimerDial();
         String flowLabel = hasTimerDial
-                ? (this.trigger == SpellTriggerType.ON_TIMER
+                ? (this.trigger.usesShortDelayDial()
                         ? String.format("%.1fs", resolveEffectiveFlowDelaySeconds())
                         : String.format("%.0fs", resolveEffectiveFlowDelaySeconds()))
                 : "Flow";
@@ -1041,9 +1056,13 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
                     g, this.font, pillLabels[r], px + 13.0F, py + 2.5F, 0.68F, sel ? 0xFF111827 : 0xFFF1F5F9, !sel
             );
             if (hov && r == 0 && hasTimerDial) {
+                String tuneHint = this.trigger.usesShortDelayDial()
+                        ? "§7Right-click or scroll here (Shift for ±2.5s) to tune 0.5s–15.0s!"
+                        : "§7Right-click or scroll here to tune 30s/60s/120s!";
                 this.pendingTooltip = List.of(
                         Component.literal("§6Flow Focus §8• §eTrigger Timer: " + flowLabel),
-                        Component.literal("§7Left-click to focus Flow Ring • Right-click here or on the Outer Trigger Ring to tune timer!")
+                        Component.literal(tuneHint),
+                        Component.literal("§8• Left-click focuses Flow Ring (or steps timer when already focused; Ctrl steps back)")
                 );
             }
         }
@@ -1361,13 +1380,13 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
         float primIconSize = getWheelRingOptionCount(4) > 10 ? 6.2F : 6.8F;
         renderRingSymbols(g, cx, cy, 4, getWheelBandMidRadius(4), primIconSize, primRgb, mouseX, mouseY);
 
-        // Crisp Timer Badge beside the 12 o'clock Trigger Rune when Timed Fuse or Self-Timed is aligned!
+        // Crisp Timer Badge beside the 12 o'clock Trigger Rune when Timed Fuse, Delayed Launch, or Self-Timed is aligned!
         if (this.trigger.hasTimerDial()) {
-            String badge = this.trigger == SpellTriggerType.ON_TIMER
+            String badge = this.trigger.usesShortDelayDial()
                     ? String.format("%.1fs", resolveEffectiveFlowDelaySeconds())
                     : String.format("%.0fs", resolveEffectiveFlowDelaySeconds());
-            ArcaneScribingGlyphRenderer.drawBeveledBox(g, cx + 8.5F, cy - 46.5F, 18.0F, 8.0F, 0xEE180A30, 0xFFFDE047, 0x55FFFFFF);
-            ArcaneScribingGlyphRenderer.drawScaledCenteredString(g, this.font, badge, cx + 17.5F, cy - 44.6F, 0.56F, 0xFF67E8F9, false);
+            ArcaneScribingGlyphRenderer.drawBeveledBox(g, cx + 8.5F, cy - 46.5F, 19.0F, 8.0F, 0xEE180A30, 0xFFFDE047, 0x55FFFFFF);
+            ArcaneScribingGlyphRenderer.drawScaledCenteredString(g, this.font, badge, cx + 18.0F, cy - 44.6F, 0.56F, 0xFF67E8F9, false);
         }
 
         // Crisp Transposition Badge when Primary Blink is toggled into Position Swap mode!
@@ -1498,7 +1517,7 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
             SpellAssembly built = buildDraftAssembly();
             SpellCostBreakdown cost = SpellFuelCalculator.calculateCastCost(built, null, 0.0F, EssenceType.REGULAR);
             String trigSummary = formatResearchAwareName(SpellResearchManager.nodeId(this.trigger), this.trigger.getDisplayName());
-            if (this.trigger == SpellTriggerType.ON_TIMER) {
+            if (this.trigger.usesShortDelayDial()) {
                 trigSummary += String.format(" (%.1fs)", resolveEffectiveFlowDelaySeconds());
             } else if (this.trigger == SpellTriggerType.SELF_TIMED) {
                 trigSummary += String.format(" (%.0fs)", resolveEffectiveFlowDelaySeconds());
@@ -1685,19 +1704,25 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
         String trigDesc = switch (tr) {
             case ON_ENTITY_HIT -> "Detonates full spell power on living targets; accidental block misses splash at 75% potency.";
             case ON_BLOCK_COLLISION -> "Detonates at 100% full potency on walls, floors & world blocks (passes cleanly past mobs).";
-            case ON_TIMER -> String.format("Detonates or splits mid-air after %.1fs (Right-click aligned rune or Flow tab to tune 0.5s–3.0s • 25%%/75%% Fuel).",
+            case ON_TIMER -> String.format("Detonates or splits mid-air after %.1fs (Right-click or scroll Flow pill, Shift ±2.5s, to tune 0.5s–15.0s • 25%%/75%% Fuel).",
                     this.trigger == SpellTriggerType.ON_TIMER ? resolveEffectiveFlowDelaySeconds() : 1.5F);
+            case DELAYED_LAUNCH -> String.format("Anchors a poised seal at your cast spot & aim direction, launching after %.1fs (Tune 0.5s–15.0s • 25%%/75%% Fuel).",
+                    this.trigger == SpellTriggerType.DELAYED_LAUNCH ? resolveEffectiveFlowDelaySeconds() : 1.5F);
             case ON_PROXIMITY -> "Drifts as a sensor orb and detonates when a target enters within 3.0m (25%/75% Dynamic Fuel).";
             case ON_RELEASE -> "Hold right-click to compress your spell (up to +15% power), firing the instant you release!";
             case ON_DEATH -> "Marks a struck foe for 3.0s: if slain, its corpse blooms with all slotted spells (25%/75% Fuel)!";
             case SELF -> "Casts all slotted spells (Single–Octuple) immediately centered on yourself.";
-            case SELF_TIMED -> String.format("Contingency aura: fires centered on yourself after %.0fs (Right-click to cycle 30s / 60s / 120s).",
+            case SELF_TIMED -> String.format("Contingency aura: fires centered on yourself after %.0fs (Right-click or scroll Flow pill to tune 30s / 60s / 120s).",
                     this.trigger == SpellTriggerType.SELF_TIMED ? resolveEffectiveFlowDelaySeconds() : 30.0F);
         };
         lines.add(Component.literal("§7• " + trigDesc));
         lines.add(Component.literal("§b• Pairs freely with any Flow Modifier & Single–Octuple Cast!"));
         lines.add(Component.literal("§8• " + (isCurrent
-                ? (tr.hasTimerDial() ? "Aligned! Right-click rune to tune timer interval." : "Aligned under the 12 o'clock Needle!")
+                ? (tr.hasTimerDial()
+                        ? (tr.usesShortDelayDial()
+                                ? "Aligned! Right-click rune (Shift ±2.5s, Ctrl -0.5s) or scroll Flow pill to tune."
+                                : "Aligned! Right-click rune or scroll Flow pill to tune timer interval.")
+                        : "Aligned under the 12 o'clock Needle!")
                 : "Click or drag Outermost Ring to align")));
         return lines;
     }
@@ -1790,7 +1815,9 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
             case PROJECTILE -> this.travelDistance.isPointBlankZero()
                     ? "Discharges immediately at point-blank muzzle origin (0m travel)"
                     : ("Fires an aimed arcane bolt up to " + this.travelDistance.shortLabel() + " toward your target");
-            case BEAM -> String.format("Hold Right-Click to channel a %.1fm beam from your hand (5x/s + 3s Burst Finisher)", beamReach);
+            case BEAM -> this.trigger == SpellTriggerType.DELAYED_LAUNCH
+                    ? String.format("Fires a %.1fm instant arcane beam from your anchored delayed-launch seal", beamReach)
+                    : String.format("Hold Right-Click to channel a %.1fm beam from your hand (5x/s + 3s Burst Finisher)", beamReach);
             case RADIAL_BURST -> String.format("Detonates a %.1fm expanding nova ring around impact/caster",
                     SpellDeliveryForm.getCombatRadiusBlocks(SpellDeliveryForm.RADIAL_BURST, this.potencyTier) * prof.radiusMultiplier());
             case TOUCH_STRIKE -> "Primes your weapon/hand (30s) — discharges on your next melee hit (+50% cleave splash)";
@@ -2024,7 +2051,7 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
             playWoodenSlideSound(1.1F);
             return true;
         }
-        if (this.leftDrawerOpen > 0.7F && handleOpenLeftDrawerClick(mx, my, btn, x, y)) {
+        if (this.leftDrawerOpen > 0.7F && handleOpenLeftDrawerClick(mx, my, btn, event.hasShiftDown(), event.hasControlDown(), x, y)) {
             return true;
         }
 
@@ -2070,7 +2097,7 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
                     return true;
                 }
                 if (wheelRing == 1 && btn == 1 && this.trigger.hasTimerDial()) {
-                    cycleFlowTimerInterval();
+                    adjustFlowTimerInterval(event.hasControlDown() ? -1 : 1, event.hasShiftDown());
                     return true;
                 }
                 if (wheelRing == 4 && btn == 1 && currentSub().primaryEffect == SpellCoreEffect.BLINK) {
@@ -2118,7 +2145,7 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
         return super.mouseClicked(event, doubleClick);
     }
 
-    private boolean handleOpenLeftDrawerClick(double mx, double my, int btn, int x, int y) {
+    private boolean handleOpenLeftDrawerClick(double mx, double my, int btn, boolean shiftDown, boolean ctrlDown, int x, int y) {
         int dx = x - 38 + Math.round((1.0F - this.leftDrawerOpen) * 124.0F);
         int dy = y + 25;
         if (!isInside(mx, my, dx, dy, 124, 124)) return false;
@@ -2162,12 +2189,13 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
                 return true;
             }
         }
-        // Ring Focus Pills (Right-click Flow pill to cycle Timer / Self-Timed interval!)
+        // Ring Focus Pills (Right-click or re-click focused Flow pill to tune Timer / Self-Timed interval!)
         for (int r = 0; r < 4; r++) {
             if (isInside(mx, my, dx + 6 + r * 28, dy + 52, 26, 11)) {
+                boolean wasFocused = (this.focusedRing == r);
                 this.focusedRing = r;
-                if (r == 0 && btn == 1 && this.trigger.hasTimerDial()) {
-                    cycleFlowTimerInterval();
+                if (r == 0 && this.trigger.hasTimerDial() && (btn == 1 || (btn == 0 && wasFocused))) {
+                    adjustFlowTimerInterval(ctrlDown ? -1 : 1, shiftDown);
                 } else if (r == 2 && btn == 1 && currentSub().primaryEffect == SpellCoreEffect.BLINK) {
                     currentSub().primarySubMode = "swap".equalsIgnoreCase(currentSub().primarySubMode) ? "default" : "swap";
                     playRingTickSound(1.4F);
@@ -2408,13 +2436,19 @@ public class ArcaneScribingTableScreen extends AbstractContainerScreen<ArcaneScr
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Scroll Roman Tabs (Single I .. Octuple VIII) or Materia Vials page when hovering open Left Drawer
+        // Scroll Roman Tabs (Single I .. Octuple VIII), Flow Timer Pill, or Materia Vials page when hovering open Left Drawer
         if (this.leftDrawerOpen > 0.7F) {
             int dx = x - 38 + Math.round((1.0F - this.leftDrawerOpen) * 124.0F);
+            int dy = y + 25;
             if (isInside(mouseX, mouseY, dx + 4, y + 57, 116, 15)) {
                 this.subSpellCount = Mth.clamp(this.subSpellCount - delta, 1, 8);
                 this.activeSubSlot = Math.clamp(this.activeSubSlot, 0, this.subSpellCount - 1);
                 playPageTurnSound();
+                return true;
+            }
+            if (this.trigger.hasTimerDial() && isInside(mouseX, mouseY, dx + 6, dy + 52, 26, 11)) {
+                boolean shiftDown = this.minecraft != null && this.minecraft.hasShiftDown();
+                adjustFlowTimerInterval(scrollY > 0 ? 1 : -1, shiftDown);
                 return true;
             }
             if (isInside(mouseX, mouseY, dx, y + 75, 124, 38) && this.availableMateria.size() > MATERIA_PER_PAGE) {

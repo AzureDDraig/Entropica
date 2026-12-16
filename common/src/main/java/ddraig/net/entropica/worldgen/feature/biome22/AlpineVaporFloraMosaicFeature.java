@@ -68,7 +68,7 @@ public class AlpineVaporFloraMosaicFeature extends Feature<NoneFeatureConfigurat
         }
 
         int placed = 0;
-        for (int i = 0; i < 22; i++) {
+        for (int i = 0; i < 6; i++) {
             int dx = random.nextInt(9) - 4;
             int dz = random.nextInt(9) - 4;
             int wx = cx + dx;
@@ -80,22 +80,22 @@ public class AlpineVaporFloraMosaicFeature extends Feature<NoneFeatureConfigurat
 
             float roll = random.nextFloat();
             if (roll < 0.28F) {
-                Biome22FeatureHelper.tryPlaceAlpineFlora(level, centerChunk, cursor, wx, gy + 1, wz, mistBell);
+                Biome22FeatureHelper.tryPlaceAlpineFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, mistBell);
                 placed++;
             } else if (roll < 0.54F) {
-                Biome22FeatureHelper.tryPlaceAlpineFlora(level, centerChunk, cursor, wx, gy + 1, wz, fern);
+                Biome22FeatureHelper.tryPlaceAlpineFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, fern);
                 placed++;
             } else if (roll < 0.70F) {
                 Biome22FeatureHelper.tryClingVaporLichen(level, centerChunk, cursor, wx, gy + 1, wz, Direction.DOWN);
                 placed++;
             } else if (roll < 0.80F) {
-                Biome22FeatureHelper.tryPlaceAlpineFlora(level, centerChunk, cursor, wx, gy + 1, wz, buttercup);
+                Biome22FeatureHelper.tryPlaceAlpineFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, buttercup);
                 placed++;
             } else if (roll < 0.92F) {
-                Biome22FeatureHelper.tryPlaceAlpineFlora(level, centerChunk, cursor, wx, gy + 1, wz, shortGrass);
+                Biome22FeatureHelper.tryPlaceAlpineFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, shortGrass);
                 placed++;
             } else {
-                Biome22FeatureHelper.tryPlaceAlpineFlora(level, centerChunk, cursor, wx, gy + 1, wz, mossCarpet);
+                Biome22FeatureHelper.tryPlaceAlpineFloraDirect(level, centerChunk, cursor, wx, gy + 1, wz, mossCarpet);
                 placed++;
             }
         }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:blighted_bark_mulch"
+  ],
+  "result": {
+    "id": "entropica:blighted_bark_flakes",
+    "count": 4
+  }
+}

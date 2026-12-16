@@ -47,7 +47,7 @@ public class WindBlownDustScrubBlock extends VegetationBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.move(state.getOffset(pos));
     }
 
     @Override
@@ -62,18 +62,23 @@ public class WindBlownDustScrubBlock extends VegetationBlock {
                 || floor.is(Blocks.SNOW)) {
             return false;
         }
-        if ((ModBlocks.GREY_SAND.isBound() && floor.is(ModBlocks.GREY_SAND.get()))
-                || (ModBlocks.DUST_CRUSTED_ICE.isBound() && floor.is(ModBlocks.DUST_CRUSTED_ICE.get()))
-                || floor.is(Blocks.SAND)
+        if (floor.is(Blocks.SAND)
                 || floor.is(Blocks.RED_SAND)
                 || floor.is(Blocks.COARSE_DIRT)
+                || floor.is(Blocks.GRASS_BLOCK)
+                || floor.is(Blocks.DIRT)
+                || floor.is(Blocks.GRAVEL)
                 || floor.is(Blocks.TERRACOTTA)) {
             return true;
         }
         ResourceLocation key = BuiltInRegistries.BLOCK.getKey(floor.getBlock());
         if (key != null && "entropica".equals(key.getNamespace())) {
             String path = key.getPath();
-            if ("grey_sand".equals(path) || "dust_crusted_ice".equals(path)) {
+            if ("grey_sand".equals(path)
+                    || "dust_crusted_ice".equals(path)
+                    || "wind_scoured_loess".equals(path)
+                    || "coarse_gravel".equals(path)
+                    || "abrasive_grit_drift".equals(path)) {
                 return true;
             }
         }

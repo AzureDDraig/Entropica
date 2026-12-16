@@ -83,7 +83,8 @@ public class StarDewBeardMossPlantBlock extends GrowingPlantBodyBlock implements
         if (aboveState.is(this) || aboveState.is(this.getHeadBlock())) {
             return true;
         }
-        return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN) || aboveState.is(BlockTags.LEAVES);
+        return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN)
+                || ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper.isImplementedEntropicaHostLeaves(aboveState);
     }
 
     @Override

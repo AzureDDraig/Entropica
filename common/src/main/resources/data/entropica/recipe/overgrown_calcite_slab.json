@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "entropica:overgrown_calcite"
+  },
+  "result": {
+    "id": "entropica:overgrown_calcite_slab",
+    "count": 6
+  }
+}

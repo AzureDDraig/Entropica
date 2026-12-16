@@ -79,7 +79,7 @@ public class GoldenLichenCliffCurtainFeature extends Feature<NoneFeatureConfigur
                                     random.nextFloat() < 0.72F ? aureate : calcite);
                         }
 
-                        if (random.nextFloat() < 0.56F) {
+                        if (random.nextFloat() < 0.24F) {
                             boolean golden = random.nextFloat() < 0.80F;
                             if (Biome27FeatureHelper.tryAttachLichen(
                                     level, centerChunk, cursor, x, y, z, wallDir, golden)) {
@@ -91,6 +91,6 @@ public class GoldenLichenCliffCurtainFeature extends Feature<NoneFeatureConfigur
             }
         }
 
-        return placed >= 4;
+        return placed >= 1;
     }
 }

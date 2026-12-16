@@ -2083,16 +2083,11 @@ public final class FrozenSpellMutationHandler implements MateriaPartMutationHand
 
     private static boolean canPlaceMonumentIceAt(ServerLevel level, BlockPos pos) {
         BlockState cur = level.getBlockState(pos);
-        if (!cur.isAir() && SpellExecutionEngine.isProtectedBlockOrContainer(level, pos, cur)) {
+        if (SpellWorldVfxManager.isUnbreakableOrBlockEntity(level, pos, cur)) {
             return false;
         }
-        return cur.isAir()
-                || cur.canBeReplaced()
-                || cur.is(Blocks.WATER)
-                || cur.is(Blocks.SNOW)
-                || cur.is(Blocks.PACKED_ICE)
-                || cur.is(Blocks.ICE)
-                || cur.is(Blocks.FROSTED_ICE);
+        return SpellWorldVfxManager.canReplaceForSkyfallMaterialization(level, pos, cur, false)
+                || cur.is(Blocks.OBSIDIAN);
     }
 
     private static void restoreOriginalPitTerrainAndEjectEntities(

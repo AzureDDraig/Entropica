@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/deep_sea_slate"
+      },
+      {
+        "model": "entropica:block/deep_sea_slate",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_sea_slate",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_sea_slate",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_1"
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_2"
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_3"
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_sea_slate_3",
+        "y": 270
+      }
+    ]
+  }
+}

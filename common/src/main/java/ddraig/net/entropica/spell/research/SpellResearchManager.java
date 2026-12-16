@@ -44,6 +44,7 @@ public final class SpellResearchManager {
     private static final Set<String> STARTER_NODES = Set.of(
             nodeId(SpellTriggerType.ON_ENTITY_HIT),
             nodeId(SpellTriggerType.ON_BLOCK_COLLISION),
+            nodeId(SpellTriggerType.DELAYED_LAUNCH),
             nodeId(SpellTriggerType.ON_RELEASE),
             nodeId(SpellTriggerType.SELF),
             nodeId(SpellFlowModifier.SINGLE),

@@ -417,13 +417,12 @@ public class VisInteractionManager {
         for (EssenceType root : List.of(
                 EssenceType.AIR, EssenceType.WATER, EssenceType.NATURE, EssenceType.EARTH,
                 EssenceType.FROZEN, EssenceType.NETHER, EssenceType.RADIANT, EssenceType.UMBRAL,
-                EssenceType.UNDEAD, EssenceType.VOID)) {
+                EssenceType.UNDEAD, EssenceType.VOID, EssenceType.LIGHTNING)) {
             directParentsMap.put(root, List.of());
         }
 
         // Tier 1 & Tier 2 Elemental, Vital & Ethereal Fusions
         setParents(EssenceType.ARID, EssenceType.AIR, EssenceType.EARTH);
-        setParents(EssenceType.LIGHTNING, EssenceType.AIR, EssenceType.ARID);
         setParents(EssenceType.MAGMA, EssenceType.EARTH, EssenceType.NETHER);
         setParents(EssenceType.STORM, EssenceType.AIR, EssenceType.WATER);
         setParents(EssenceType.GLACIAL, EssenceType.WATER, EssenceType.FROZEN);
@@ -553,7 +552,7 @@ public class VisInteractionManager {
         addBaseRule(EssenceType.VOID, List.of(EssenceType.AIR), List.of(EssenceType.EARTH));
         addBaseRule(EssenceType.NETHER, List.of(EssenceType.FROZEN), List.of(EssenceType.WATER));
         addBaseRule(EssenceType.FROZEN, List.of(EssenceType.WATER), List.of(EssenceType.NETHER, EssenceType.UNDEAD));
-        addBaseRule(EssenceType.WATER, List.of(EssenceType.NETHER, EssenceType.ARID), List.of(EssenceType.FROZEN, EssenceType.ARID, EssenceType.NATURE));
+        addBaseRule(EssenceType.WATER, List.of(EssenceType.NETHER, EssenceType.ARID, EssenceType.LIGHTNING), List.of(EssenceType.FROZEN, EssenceType.ARID, EssenceType.NATURE));
         addBaseRule(EssenceType.NATURE, List.of(EssenceType.WATER, EssenceType.EARTH), List.of(EssenceType.NETHER, EssenceType.FROZEN, EssenceType.UMBRAL));
         addBaseRule(EssenceType.UMBRAL, List.of(EssenceType.RADIANT), List.of(EssenceType.VOID));
         addBaseRule(EssenceType.RADIANT, List.of(EssenceType.UNDEAD), List.of(EssenceType.UMBRAL));
@@ -625,8 +624,8 @@ public class VisInteractionManager {
         // ==========================================
         // 3. TIER 2 FUSIONS
         // ==========================================
-        addBaseRule(EssenceType.LIGHTNING, List.of(EssenceType.EARTH, EssenceType.WATER), List.of(EssenceType.VOID, EssenceType.WATER));
-        addRule("lightning_arid_dom", List.of(EssenceType.WATER, EssenceType.VOID), List.of(EssenceType.VOID, EssenceType.WATER, EssenceType.NATURE));
+        addBaseRule(EssenceType.LIGHTNING, List.of(EssenceType.EARTH, EssenceType.WATER), List.of(EssenceType.VOID)); // Mutually volatile with Water (+1 both ways)
+        addRule("lightning_arid_dom", List.of(EssenceType.WATER, EssenceType.VOID), List.of(EssenceType.VOID, EssenceType.NATURE));
 
         addBaseRule(EssenceType.STORM, List.of(EssenceType.EARTH, EssenceType.GLACIAL), List.of(EssenceType.NATURE));
         addRule("storm_air_dom", List.of(EssenceType.EARTH), List.of(EssenceType.NATURE, EssenceType.VOID));

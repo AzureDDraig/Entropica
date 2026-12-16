@@ -102,7 +102,7 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
 
     @Override
     public int getRange() {
-        return 8;
+        return 2;
     }
 
     @Override
@@ -176,11 +176,16 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
         }
 
         if (context != null && context.randomState() != null) {
-            // Deduplicate across NoiseBasedChunkGenerator.applyCarvers's 17x17 neighbor loop while allowing ANY
+            ChunkPos cpos = chunk.getPos();
+            if (Math.abs(originChunkPos.x - cpos.x) > 2 || Math.abs(originChunkPos.z - cpos.z) > 2) {
+                return false;
+            }
+
+            // Deduplicate across NoiseBasedChunkGenerator.applyCarvers's neighbor loop while allowing ANY
             // neighboring Void-Cracked Alpine chunk to trigger carving & Void Stone wrapping for ALL fissures
             // reaching the target chunk.
             PerThreadCarveStamp stamp = LAST_CARVE_STAMP.get();
-            long targetLong = chunk.getPos().toLong();
+            long targetLong = cpos.toLong();
             int ctxHash = System.identityHashCode(context);
             int chkHash = System.identityHashCode(chunk);
             if (stamp.lastChunkLong == targetLong
@@ -193,15 +198,16 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
             stamp.lastChunkHash = chkHash;
 
             long worldSeed = VoidFissureLocator.resolveCanonicalSeed(context.randomState(), 0L);
+            int contextId = System.identityHashCode(context.randomState());
             Climate.Sampler sampler = context.randomState().sampler();
             List<VoidFissureLocator.FissureSpec> reaching = VoidFissureLocator.findFissuresReachingChunk(
-                    worldSeed, sampler, chunk.getPos().x, chunk.getPos().z, baseProbability);
+                    worldSeed, sampler, cpos.x, cpos.z, baseProbability);
             if (reaching.isEmpty()) {
                 return false;
             }
             boolean carvedAny = false;
             for (VoidFissureLocator.FissureSpec spec : reaching) {
-                if (carveFissureSpec(spec, chunk, biomeGetter, carvingMask)) {
+                if (carveFissureSpec(spec, worldSeed, contextId, chunk, biomeGetter, true, carvingMask)) {
                     carvedAny = true;
                 }
             }
@@ -218,7 +224,7 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
         double botHalf = 2.4D + VoidFissureLocator.unitDouble(VoidFissureLocator.mix64(seed ^ 0x3333L)) * 1.0D;
         VoidFissureLocator.FissureSpec spec = new VoidFissureLocator.FissureSpec(
                 originChunkPos.x, originChunkPos.z, cx, cz, yaw, halfLen, rimHalf, botHalf, seed);
-        return carveFissureSpec(spec, chunk, biomeGetter, carvingMask);
+        return carveFissureSpec(spec, seed, 0, chunk, biomeGetter, false, carvingMask);
     }
 
     /**
@@ -229,6 +235,18 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
             VoidFissureLocator.FissureSpec spec,
             ChunkAccess chunk,
             @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            @Nullable CarvingMask carvingMask
+    ) {
+        return carveFissureSpec(spec, 0L, 0, chunk, biomeGetter, false, carvingMask);
+    }
+
+    private boolean carveFissureSpec(
+            VoidFissureLocator.FissureSpec spec,
+            long worldSeed,
+            int contextId,
+            ChunkAccess chunk,
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            boolean hasLiveChunkBiomes,
             @Nullable CarvingMask carvingMask
     ) {
         ChunkPos targetPos = chunk.getPos();
@@ -251,7 +269,6 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
         BlockState voidCrystalBlock = resolveBlock(VOID_CRYSTAL_BLOCK_ID, Blocks.AMETHYST_BLOCK).defaultBlockState();
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos biomePos = new BlockPos.MutableBlockPos();
         boolean carvedAny = false;
 
         int baseX = targetPos.getMinBlockX();
@@ -299,14 +316,16 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
                     hmY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, lx, lz);
                 } catch (Throwable ignored) {
                 }
-                int scanStartY = Math.min(maxY, Math.max(hmY + 2, 268));
+                int scanStartY = (hmY > minY + 32) ? Math.min(maxY, hmY + 3) : Math.min(maxY, 268);
                 int topY = findColumnTopSolidY(chunk, cursor, wx, wz, minY, scanStartY);
                 if (topY <= lowestCarveY + 2) {
                     continue;
                 }
 
-                boolean isAlpineCol = isVoidCrackedAlpineColumn(biomeGetter, biomePos, wx, topY, wz);
-                if (!isAlpineCol && !isNeighborVoidCrackedAlpine(biomeGetter, biomePos, wx, topY, wz)) {
+                boolean isAlpineCol = isVoidCrackedAlpineColumn(
+                        biomeGetter, chunk, hasLiveChunkBiomes, worldSeed, contextId, wx, topY, wz);
+                if (!isAlpineCol && !isNeighborVoidCrackedAlpine(
+                        biomeGetter, chunk, targetPos, hasLiveChunkBiomes, worldSeed, contextId, wx, topY, wz)) {
                     continue;
                 }
 
@@ -441,28 +460,29 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
 
     private static boolean isVoidCrackedAlpineColumn(
             @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
-            BlockPos.MutableBlockPos pos,
+            ChunkAccess chunk,
+            boolean hasLiveChunkBiomes,
+            long worldSeed,
+            int contextId,
             int wx,
             int topY,
             int wz
     ) {
+        if (hasLiveChunkBiomes) {
+            int qx = wx >> 2;
+            int qz = wz >> 2;
+            return matchesVoidCrackedAlpine(chunk.getNoiseBiome(qx, topY >> 2, qz))
+                    || matchesVoidCrackedAlpine(chunk.getNoiseBiome(qx, Math.max(0, topY - 12) >> 2, qz))
+                    || matchesVoidCrackedAlpine(chunk.getNoiseBiome(qx, Math.max(0, topY - 28) >> 2, qz))
+                    || matchesVoidCrackedAlpine(chunk.getNoiseBiome(qx, 0, qz));
+        }
         if (biomeGetter == null) {
             return true;
         }
-        pos.set(wx, topY, wz);
-        if (matchesVoidCrackedAlpine(biomeGetter.apply(pos))) {
-            return true;
-        }
-        pos.set(wx, Math.max(0, topY - 12), wz);
-        if (matchesVoidCrackedAlpine(biomeGetter.apply(pos))) {
-            return true;
-        }
-        pos.set(wx, Math.max(0, topY - 28), wz);
-        if (matchesVoidCrackedAlpine(biomeGetter.apply(pos))) {
-            return true;
-        }
-        pos.set(wx, 0, wz);
-        return matchesVoidCrackedAlpine(biomeGetter.apply(pos));
+        return matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx, topY, wz)))
+                || matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx, Math.max(0, topY - 12), wz)))
+                || matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx, Math.max(0, topY - 28), wz)))
+                || matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx, 0, wz)));
     }
 
     /**
@@ -471,23 +491,47 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
      */
     private static boolean isNeighborVoidCrackedAlpine(
             @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
-            BlockPos.MutableBlockPos pos,
+            ChunkAccess chunk,
+            ChunkPos targetPos,
+            boolean hasLiveChunkBiomes,
+            long worldSeed,
+            int contextId,
             int wx,
             int topY,
             int wz
     ) {
+        int probeY = Math.max(0, topY - 8);
+        if (hasLiveChunkBiomes) {
+            return isPointVoidCrackedAlpineLive(biomeGetter, chunk, targetPos, worldSeed, contextId, wx + 6, probeY, wz)
+                    || isPointVoidCrackedAlpineLive(biomeGetter, chunk, targetPos, worldSeed, contextId, wx - 6, probeY, wz)
+                    || isPointVoidCrackedAlpineLive(biomeGetter, chunk, targetPos, worldSeed, contextId, wx, probeY, wz + 6)
+                    || isPointVoidCrackedAlpineLive(biomeGetter, chunk, targetPos, worldSeed, contextId, wx, probeY, wz - 6);
+        }
         if (biomeGetter == null) {
             return true;
         }
-        int probeY = Math.max(0, topY - 8);
-        pos.set(wx + 6, probeY, wz);
-        if (matchesVoidCrackedAlpine(biomeGetter.apply(pos))) return true;
-        pos.set(wx - 6, probeY, wz);
-        if (matchesVoidCrackedAlpine(biomeGetter.apply(pos))) return true;
-        pos.set(wx, probeY, wz + 6);
-        if (matchesVoidCrackedAlpine(biomeGetter.apply(pos))) return true;
-        pos.set(wx, probeY, wz - 6);
-        return matchesVoidCrackedAlpine(biomeGetter.apply(pos));
+        return matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx + 6, probeY, wz)))
+                || matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx - 6, probeY, wz)))
+                || matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx, probeY, wz + 6)))
+                || matchesVoidCrackedAlpine(biomeGetter.apply(new BlockPos(wx, probeY, wz - 6)));
+    }
+
+    private static boolean isPointVoidCrackedAlpineLive(
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            ChunkAccess chunk,
+            ChunkPos targetPos,
+            long worldSeed,
+            int contextId,
+            int px,
+            int py,
+            int pz
+    ) {
+        if ((px >> 4) == targetPos.x && (pz >> 4) == targetPos.z) {
+            return matchesVoidCrackedAlpine(chunk.getNoiseBiome(px >> 2, py >> 2, pz >> 2));
+        }
+        String path = AlpinePeakLandformLocator.sampleCachedEntropicaBiomePath(
+                worldSeed, contextId, biomeGetter, px >> 2, py >> 2, pz >> 2);
+        return "void_cracked_alpine".equals(path);
     }
 
     private static boolean matchesVoidCrackedAlpine(@Nullable Holder<Biome> holder) {
@@ -501,7 +545,7 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
         return keyOpt.isPresent() && "void_cracked_alpine".equals(keyOpt.get().location().getPath());
     }
 
-    private static boolean isProtectedStructureBlock(BlockState state) {
+    public static boolean isProtectedStructureBlock(BlockState state) {
         if (state.is(Blocks.SPAWNER) || state.is(Blocks.CHEST) || state.is(Blocks.TRAPPED_CHEST)) {
             return true;
         }
@@ -509,10 +553,15 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
         return "obsidian_bricks".equals(path)
                 || "void_stone_pillar".equals(path)
                 || "chiseled_void_stone".equals(path)
-                || "void_gravity_trap".equals(path);
+                || "void_gravity_trap".equals(path)
+                || "horizon_phase_waystone".equals(path)
+                || "eclipse_ebony_chest".equals(path)
+                || "spatial_phase_anchor".equals(path)
+                || "void_glass".equals(path)
+                || "overgrowth_glass".equals(path);
     }
 
-    private static boolean isReplaceableStrataHost(BlockState state) {
+    public static boolean isReplaceableStrataHost(BlockState state) {
         if (state.isAir()) {
             return false;
         }
@@ -554,6 +603,7 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
                 || "coarse_gravel".equals(path)
                 || "void_sand".equals(path)
                 || "void_sand_turf".equals(path)
+                || "null_clover_turf".equals(path)
                 || "cloud_bank_block".equals(path);
     }
 
@@ -562,7 +612,7 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
      * {@code 86%} {@code void_stone} + {@code 14%} {@code fissured_void_rock} so the entire 360&deg; fissure rim
      * reads unmistakably as solid dark {@code Void Stone} veined with glowing abyssal cracks.
      */
-    private static BlockState pickSurfaceRimVoidStone(
+    public static BlockState pickSurfaceRimVoidStone(
             long fissureSeed,
             int wx,
             int y,
@@ -581,7 +631,7 @@ public class VoidBedrockFissureCarver extends WorldCarver<CarverConfiguration> {
      * {@code 76%} {@code void_stone}, {@code 14%} {@code fissured_void_rock}, {@code 6%} {@code obsidian},
      * {@code 3%} {@code crying_obsidian}, {@code 1%} {@code void_crystal_block}.
      */
-    private static BlockState pickVoidRiftStrata(
+    public static BlockState pickVoidRiftStrata(
             long fissureSeed,
             int wx,
             int y,

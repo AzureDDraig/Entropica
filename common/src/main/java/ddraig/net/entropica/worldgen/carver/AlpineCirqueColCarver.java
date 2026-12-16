@@ -51,9 +51,7 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
     public static final float DEFAULT_PROBABILITY = AlpinePeakLandformLocator.DEFAULT_COL_PROBABILITY;
 
     private static final int CIRQUE_MEADOW_MAX_Y = 136;
-    private static final int BIOME_PROBE_Y = 136;
-    private static final int[] KERNEL_WEIGHTS_1D = {1, 2, 3, 2, 1};
-    private static final double KERNEL_WEIGHT_SUM = 81.0D;
+    private static final int BIOME_PROBE_Y = 144;
 
     private static final ResourceLocation COARSE_GRAVEL_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "coarse_gravel");
@@ -95,7 +93,7 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
 
     @Override
     public int getRange() {
-        return 8;
+        return 2;
     }
 
     @Override
@@ -119,8 +117,13 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
         }
 
         if (context != null && context.randomState() != null) {
+            ChunkPos cpos = chunk.getPos();
+            if (Math.abs(originChunkPos.x - cpos.x) > 2 || Math.abs(originChunkPos.z - cpos.z) > 2) {
+                return false;
+            }
+
             PerThreadCarveStamp stamp = LAST_CARVE_STAMP.get();
-            long targetLong = chunk.getPos().toLong();
+            long targetLong = cpos.toLong();
             int ctxHash = System.identityHashCode(context);
             int chkHash = System.identityHashCode(chunk);
             if (stamp.lastChunkLong == targetLong
@@ -135,18 +138,19 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
             RandomState rs = context.randomState();
             long worldSeed = AlpinePeakLandformLocator.resolveCanonicalSeed(rs, 0L);
             List<AlpinePeakLandformLocator.CirqueColSpec> cols = AlpinePeakLandformLocator.findColsReachingChunk(
-                    worldSeed, chunk.getPos().x, chunk.getPos().z, config.probability);
+                    worldSeed, cpos.x, cpos.z, config.probability);
             if (cols.isEmpty()) {
                 return false;
             }
-            return carveColsInChunk(cols, chunk, biomeGetter, carvingMask);
+            return carveColsInChunk(
+                    cols, worldSeed, System.identityHashCode(rs), chunk, biomeGetter, true, carvingMask);
         }
 
         // Headless test synthesis when CarvingContext is null
         long seed = random != null ? random.nextLong() : (originChunkPos.toLong() ^ 0x35C120CE02L);
         AlpinePeakLandformLocator.CirqueColSpec synthetic = AlpinePeakLandformLocator.createSyntheticCol(
                 originChunkPos.x, originChunkPos.z, seed);
-        return carveColsInChunk(List.of(synthetic), chunk, biomeGetter, carvingMask);
+        return carveColsInChunk(List.of(synthetic), seed, 0, chunk, biomeGetter, false, carvingMask);
     }
 
     public boolean carveColsInChunk(
@@ -155,9 +159,29 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
             @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
             @Nullable CarvingMask carvingMask
     ) {
+        return carveColsInChunk(cols, 0L, 0, chunk, biomeGetter, false, carvingMask);
+    }
+
+    private boolean carveColsInChunk(
+            List<AlpinePeakLandformLocator.CirqueColSpec> cols,
+            long worldSeed,
+            int contextId,
+            ChunkAccess chunk,
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            boolean hasLiveChunkBiomes,
+            @Nullable CarvingMask carvingMask
+    ) {
         if (cols == null || cols.isEmpty()) {
             return false;
         }
+
+        double[][] cornerWeights = AlpinePeakLandformLocator.getOrBuildChunkBiomeFeatherGrid(
+                worldSeed, contextId, chunk, biomeGetter, hasLiveChunkBiomes,
+                AlpinePeakLandformLocator.CIRQUE_COL_BIOMES, BIOME_PROBE_Y);
+        if (cornerWeights == null) {
+            return false;
+        }
+        boolean fullChunkBiome = (cornerWeights == AlpinePeakLandformLocator.FULL_BIOME_WEIGHT_SENTINEL);
 
         ChunkPos cpos = chunk.getPos();
         int minY = chunk.getMinY();
@@ -167,7 +191,6 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos biomePos = new BlockPos.MutableBlockPos();
 
         // Phase 1: Snapshot pre-carve column tops and evaluate CirqueColSpec profiles across all 16x16 columns
         // so neighboring column checks and breached fluid pocket seals are 100% order-independent.
@@ -184,22 +207,25 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
                 int wz = baseZ + lz;
                 int idx = (lx << 4) | lz;
 
+                double biomeBlend = fullChunkBiome
+                        ? 1.0D
+                        : AlpinePeakLandformLocator.sampleBiomeFeatherWeight(cornerWeights, lx, lz);
+                if (biomeBlend <= 0.002D) {
+                    safeFloorGrid[idx] = Integer.MAX_VALUE;
+                    continue;
+                }
+
                 int hmY = minY;
                 try {
                     hmY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, lx, lz);
                 } catch (Throwable ignored) {
                 }
-                int scanStartY = Math.min(maxY, Math.max(hmY + 4, 260));
+                int scanStartY = (hmY > minY + 32) ? Math.min(maxY, hmY + 4) : Math.min(maxY, 260);
                 int rawTopY = findColumnTopSolidY(chunk, cursor, wx, wz, minY, scanStartY);
                 rawTopGrid[idx] = rawTopY;
                 safeFloorGrid[idx] = rawTopY;
 
                 if (rawTopY < 104) {
-                    continue;
-                }
-
-                double biomeBlend = computeBiomeCarveBlend(biomeGetter, chunk, biomePos, wx, rawTopY, wz);
-                if (biomeBlend <= 0.001D) {
                     continue;
                 }
 
@@ -245,7 +271,8 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
 
         boolean carvedAny = false;
 
-        // Phase 2: Carve open cirque/col air columns, seal breached fluid pockets, and dress floors & couloir walls
+        // Phase 2: Carve open cirque/col air columns bottom-up (single Heightmap.update scan at y == clearTopY),
+        // seal breached fluid pockets, and dress floors & couloir walls
         for (int lx = 0; lx < 16; lx++) {
             int wx = baseX + lx;
             for (int lz = 0; lz < 16; lz++) {
@@ -261,8 +288,8 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
                 AlpinePeakLandformLocator.ColColumnSample sample = sampleGrid[idx];
                 long colSeed = sample.colSeed();
 
-                // 1. Carve safeFloorY + 1 .. clearTopY to AIR and seal any adjacent fluid pockets
-                for (int y = clearTopY; y > safeFloorY; y--) {
+                // 1. Carve safeFloorY + 1 .. clearTopY bottom-up to AIR and seal any adjacent fluid pockets
+                for (int y = safeFloorY + 1; y <= clearTopY; y++) {
                     cursor.set(wx, y, wz);
                     BlockState prev = chunk.getBlockState(cursor);
                     if (prev.is(Blocks.BEDROCK) || isProtectedBlock(prev)) {
@@ -536,82 +563,6 @@ public class AlpineCirqueColCarver extends WorldCarver<CarverConfiguration> {
             lowest = Math.min(lowest, safeFloorGrid[(lx << 4) | (lz + 1)]);
         }
         return lowest;
-    }
-
-    private static double computeBiomeCarveBlend(
-            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
-            ChunkAccess chunk,
-            BlockPos.MutableBlockPos biomePos,
-            int wx,
-            int wy,
-            int wz
-    ) {
-        if (biomeGetter == null) {
-            Holder<Biome> h = null;
-            try {
-                h = chunk.getNoiseBiome(wx >> 2, wy >> 2, wz >> 2);
-            } catch (Throwable ignored) {
-            }
-            String path = AlpinePeakLandformLocator.extractEntropicaBiomePath(h);
-            if (path != null) {
-                return AlpinePeakLandformLocator.CIRQUE_COL_BIOMES.contains(path) ? 1.0D : 0.0D;
-            }
-            // Headless mock-chunk fallback when biomeGetter is null and default biome is vanilla plains
-            return 1.0D;
-        }
-
-        boolean centerMatch = isCirqueColBiomeAt(biomeGetter, biomePos, wx, wy, wz);
-        boolean eastMatch = isCirqueColBiomeAt(biomeGetter, biomePos, wx + 8, BIOME_PROBE_Y, wz);
-        boolean westMatch = isCirqueColBiomeAt(biomeGetter, biomePos, wx - 8, BIOME_PROBE_Y, wz);
-        boolean southMatch = isCirqueColBiomeAt(biomeGetter, biomePos, wx, BIOME_PROBE_Y, wz + 8);
-        boolean northMatch = isCirqueColBiomeAt(biomeGetter, biomePos, wx, BIOME_PROBE_Y, wz - 8);
-
-        if (centerMatch && eastMatch && westMatch && southMatch && northMatch) {
-            return 1.0D;
-        }
-        if (!centerMatch && !eastMatch && !westMatch && !southMatch && !northMatch) {
-            boolean ne = isCirqueColBiomeAt(biomeGetter, biomePos, wx + 8, BIOME_PROBE_Y, wz - 8);
-            boolean nw = isCirqueColBiomeAt(biomeGetter, biomePos, wx - 8, BIOME_PROBE_Y, wz - 8);
-            boolean se = isCirqueColBiomeAt(biomeGetter, biomePos, wx + 8, BIOME_PROBE_Y, wz + 8);
-            boolean sw = isCirqueColBiomeAt(biomeGetter, biomePos, wx - 8, BIOME_PROBE_Y, wz + 8);
-            if (!ne && !nw && !se && !sw) {
-                return 0.0D;
-            }
-        }
-
-        // Smooth world-coordinate C^2 border blend across zoomed biome transitions (zero chunk-border steps)
-        int weightedHits = 0;
-        for (int oz = -2; oz <= 2; oz++) {
-            int wzWeight = KERNEL_WEIGHTS_1D[oz + 2];
-            int pz = wz + (oz << 2);
-            for (int ox = -2; ox <= 2; ox++) {
-                int px = wx + (ox << 2);
-                if (isCirqueColBiomeAt(biomeGetter, biomePos, px, BIOME_PROBE_Y, pz)) {
-                    weightedHits += KERNEL_WEIGHTS_1D[ox + 2] * wzWeight;
-                }
-            }
-        }
-        if (weightedHits <= 0) {
-            return 0.0D;
-        }
-        double t = Mth.clamp(weightedHits / KERNEL_WEIGHT_SUM, 0.0D, 1.0D);
-        return t * t * t * (t * (t * 6.0D - 15.0D) + 10.0D);
-    }
-
-    private static boolean isCirqueColBiomeAt(
-            Function<BlockPos, Holder<Biome>> biomeGetter,
-            BlockPos.MutableBlockPos biomePos,
-            int wx,
-            int wy,
-            int wz
-    ) {
-        try {
-            biomePos.set(wx, wy, wz);
-            String path = AlpinePeakLandformLocator.extractEntropicaBiomePath(biomeGetter.apply(biomePos));
-            return path != null && AlpinePeakLandformLocator.CIRQUE_COL_BIOMES.contains(path);
-        } catch (Throwable ignored) {
-            return false;
-        }
     }
 
     private static int findColumnTopSolidY(

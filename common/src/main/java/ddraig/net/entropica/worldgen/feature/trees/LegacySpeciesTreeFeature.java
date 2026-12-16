@@ -78,17 +78,24 @@ public class LegacySpeciesTreeFeature extends Feature<NoneFeatureConfiguration> 
             return false;
         }
 
-        // Verify soil below and headroom above
+        // Verify soil below, zero overhead worldgen tree stacking, and headroom above
         int span = mega ? 1 : 0;
+        boolean isSaplingGrowth = level instanceof net.minecraft.server.level.ServerLevel;
+        net.minecraft.world.level.ChunkPos centerChunk = new net.minecraft.world.level.ChunkPos(origin);
+        BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
         for (int dx = 0; dx <= span; dx++) {
             for (int dz = 0; dz <= span; dz++) {
                 BlockState below = level.getBlockState(new BlockPos(ox + dx, oy - 1, oz + dz));
                 if (!isValidSoil(below)) {
                     return false;
                 }
+                if (!isSaplingGrowth
+                        && PonderosaSpireAmberPineFeature.hasWorldgenTreeConflictOverhead(level, centerChunk, scratch, ox + dx, oy - 1, oz + dz)) {
+                    return false;
+                }
                 for (int y = 0; y <= height; y++) {
                     BlockState cur = level.getBlockState(new BlockPos(ox + dx, oy + y, oz + dz));
-                    if (!isTreeReplaceable(cur)) {
+                    if (!isTreeReplaceable(cur) || (!isSaplingGrowth && PonderosaSpireAmberPineFeature.isTreeOrStructureBlock(cur))) {
                         return false;
                     }
                 }
@@ -161,10 +168,11 @@ public class LegacySpeciesTreeFeature extends Feature<NoneFeatureConfiguration> 
                         double d2 = cx * cx + cz * cz;
                         if (d2 >= (r - 1) * (r - 1) && d2 <= r * r + 1.5D && random.nextFloat() < 0.55F) {
                             int vLen = 1 + random.nextInt(3);
+                            BlockState vineState = vineBlock.defaultBlockState();
                             for (int v = 1; v <= vLen; v++) {
                                 BlockPos vp = new BlockPos(ox + dx, rimY - v, oz + dz);
-                                if (level.getBlockState(vp).isAir()) {
-                                    level.setBlock(vp, vineBlock.defaultBlockState(), 3);
+                                if (level.getBlockState(vp).isAir() && vineState.canSurvive(level, vp)) {
+                                    level.setBlock(vp, vineState, 3);
                                 } else {
                                     break;
                                 }
@@ -193,6 +201,9 @@ public class LegacySpeciesTreeFeature extends Feature<NoneFeatureConfiguration> 
                     }
                 }
             }
+        } else {
+            ddraig.net.entropica.block.trees.EchoFruitingLeavesHelper.tryPlaceRareWorldgenEchoFruit(
+                    level, new BlockPos(ox, oy + height - 2, oz), random, mega ? 20 : 32);
         }
 
         return true;
@@ -259,7 +270,8 @@ public class LegacySpeciesTreeFeature extends Feature<NoneFeatureConfiguration> 
                 || state.is(Blocks.FARMLAND)
                 || state.is(Blocks.MUD)
                 || state.is(Blocks.CLAY)
-                || CandelabraSoulfireAshFeature.isVolcanicOrSoil(state);
+                || CandelabraSoulfireAshFeature.isVolcanicOrSoil(state)
+                || PonderosaSpireAmberPineFeature.isSoilOrRockBase(state);
     }
 
     private static boolean isTreeReplaceable(BlockState state) {

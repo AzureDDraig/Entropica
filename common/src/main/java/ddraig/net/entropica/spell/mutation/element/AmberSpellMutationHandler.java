@@ -911,11 +911,11 @@ public final class AmberSpellMutationHandler implements MateriaPartMutationHandl
         BlockPos dep = BlockPos.containing(departurePos);
         boolean placedFeet = false;
         boolean placedHead = false;
-        if (level.getBlockState(dep).isAir() && !SpellExecutionEngine.isProtectedBlockOrContainer(level, dep, level.getBlockState(dep))) {
+        if (level.getBlockState(dep).isAir() && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, dep, level.getBlockState(dep))) {
             level.setBlockAndUpdate(dep, Blocks.HONEY_BLOCK.defaultBlockState());
             placedFeet = true;
         }
-        if (level.getBlockState(dep.above()).isAir() && !SpellExecutionEngine.isProtectedBlockOrContainer(level, dep.above(), level.getBlockState(dep.above()))) {
+        if (level.getBlockState(dep.above()).isAir() && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, dep.above(), level.getBlockState(dep.above()))) {
             level.setBlockAndUpdate(dep.above(), Blocks.ORANGE_STAINED_GLASS.defaultBlockState());
             placedHead = true;
         }

@@ -57,17 +57,20 @@ public class WeepingBoughBarrowPineFeature extends Feature<NoneFeatureConfigurat
         int groundY;
         if (isSaplingGrowth) {
             groundY = origin.getY() - 1;
+            if (!PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, 2, true)) {
+                return false;
+            }
         } else {
-            int g00 = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-            int g10 = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx + 1, origin.getY(), tz);
-            int g01 = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz + 1);
-            int g11 = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx + 1, origin.getY(), tz + 1);
+            int g00 = PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz);
+            int g10 = PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx + 1, origin.getY(), tz);
+            int g01 = PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz + 1);
+            int g11 = PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx + 1, origin.getY(), tz + 1);
             if (g00 == Integer.MIN_VALUE || g10 == Integer.MIN_VALUE || g01 == Integer.MIN_VALUE || g11 == Integer.MIN_VALUE) {
                 return false;
             }
             int minG = Math.min(Math.min(g00, g10), Math.min(g01, g11));
             int maxG = Math.max(Math.max(g00, g10), Math.max(g01, g11));
-            if (maxG - minG > 3) {
+            if (maxG - minG > 2) {
                 return false;
             }
             groundY = minG;

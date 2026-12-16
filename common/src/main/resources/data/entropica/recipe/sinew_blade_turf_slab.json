@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "entropica:sinew_blade_turf"
+  },
+  "result": {
+    "id": "entropica:sinew_blade_turf_slab",
+    "count": 6
+  }
+}

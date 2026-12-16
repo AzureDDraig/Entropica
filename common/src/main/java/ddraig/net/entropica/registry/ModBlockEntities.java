@@ -364,7 +364,9 @@ public class ModBlockEntities {
                             ModBlocks.LAGOON_BANYAN_CHEST.get(),
                             ModBlocks.OASIS_PALM_CHEST.get(),
                             ModBlocks.CANYON_MESQUITE_CHEST.get(),
-                            ModBlocks.SOULFIRE_ASH_CHEST.get()
+                            ModBlocks.SOULFIRE_ASH_CHEST.get(),
+                            ModBlocks.ASTRAL_WOOD_CHEST.get(),
+                            ModBlocks.CONSTELLATION_WOOD_CHEST.get()
                     ));
 
     // --- WOODEN BARRELS ---
@@ -396,7 +398,9 @@ public class ModBlockEntities {
                             ModBlocks.LAGOON_BANYAN_BARREL.get(),
                             ModBlocks.OASIS_PALM_BARREL.get(),
                             ModBlocks.CANYON_MESQUITE_BARREL.get(),
-                            ModBlocks.SOULFIRE_ASH_BARREL.get()
+                            ModBlocks.SOULFIRE_ASH_BARREL.get(),
+                            ModBlocks.ASTRAL_WOOD_BARREL.get(),
+                            ModBlocks.CONSTELLATION_WOOD_BARREL.get()
                     ));
 
     // --- ASTRONOMY WORKSTATIONS ---
@@ -576,5 +580,54 @@ public class ModBlockEntities {
                             ModBlocks.AUTOCAST_PEDESTAL_MARBLE.get(),
                             ModBlocks.AUTOCAST_PEDESTAL_QUARTZ.get(),
                             ModBlocks.AUTOCAST_PEDESTAL_ASTRAL_SLATE.get()
+                    ));
+
+    // --- BIOME 42: HORIZON PHASE-WAYSTONE (4-NODE LINKED SANCTUARY PEDESTAL) ---
+    public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.HorizonPhaseWaystoneBlockEntity>> HORIZON_PHASE_WAYSTONE_BE =
+            BLOCK_ENTITIES.register("horizon_phase_waystone", () ->
+                    BlockEntityHelper.create(ddraig.net.entropica.block.entity.HorizonPhaseWaystoneBlockEntity::new,
+                            ModBlocks.HORIZON_PHASE_WAYSTONE.get()
+                    ));
+
+    // --- BIOME 43: MATERIA-POWERED 3D VITAE CORE SANCTUARY ---
+    public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.VitaeCoreBlockEntity>> VITAE_CORE_BE =
+            BLOCK_ENTITIES.register("vitae_core", () ->
+                    BlockEntityHelper.create(ddraig.net.entropica.block.entity.VitaeCoreBlockEntity::new,
+                            ModBlocks.VITAE_CORE.get()
+                    ));
+
+    // --- BIOME 44: STORM CAPACITOR STORM-MATERIA ACCUMULATOR ---
+    public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.StormCapacitorBlockEntity>> STORM_CAPACITOR_BE =
+            BLOCK_ENTITIES.register("storm_capacitor", () ->
+                    BlockEntityHelper.create(ddraig.net.entropica.block.entity.StormCapacitorBlockEntity::new,
+                            ModBlocks.STORM_CAPACITOR.get()
+                    ));
+
+    // --- BIOME 46: MIRAGE SUN-CATCHER MIRAGE-MATERIA CONDENSER ---
+    public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.MirageSunCatcherBlockEntity>> MIRAGE_SUN_CATCHER_BE =
+            BLOCK_ENTITIES.register("mirage_sun_catcher", () ->
+                    BlockEntityHelper.create(ddraig.net.entropica.block.entity.MirageSunCatcherBlockEntity::new,
+                            ModBlocks.MIRAGE_SUN_CATCHER.get()
+                    ));
+
+    // --- BIOME 47: AMBER SAP-CONDENSER OVERGROWTH-LOCKED OASIS-MATERIA CONDENSER ---
+    public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.AmberSapCondenserBlockEntity>> AMBER_SAP_CONDENSER_BE =
+            BLOCK_ENTITIES.register("amber_sap_condenser", () ->
+                    BlockEntityHelper.create(ddraig.net.entropica.block.entity.AmberSapCondenserBlockEntity::new,
+                            ModBlocks.AMBER_SAP_CONDENSER.get()
+                    ));
+
+    // --- BIOME 49: SANGUINE SAP-PRESS BLOOD-LOCKED BLOOD-MATERIA PRESS ---
+    public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.SanguineSapPressBlockEntity>> SANGUINE_SAP_PRESS_BE =
+            BLOCK_ENTITIES.register("sanguine_sap_press", () ->
+                    BlockEntityHelper.create(ddraig.net.entropica.block.entity.SanguineSapPressBlockEntity::new,
+                            ModBlocks.SANGUINE_SAP_PRESS.get()
+                    ));
+
+    // --- BIOME 50: STAR-DEW CONDENSER ASTRAL-LOCKED ASTRAL-MATERIA CONDENSER ---
+    public static final RegistrySupplier<BlockEntityType<ddraig.net.entropica.block.entity.StarDewCondenserBlockEntity>> STAR_DEW_CONDENSER_BE =
+            BLOCK_ENTITIES.register("star_dew_condenser", () ->
+                    BlockEntityHelper.create(ddraig.net.entropica.block.entity.StarDewCondenserBlockEntity::new,
+                            ModBlocks.STAR_DEW_CONDENSER.get()
                     ));
 }

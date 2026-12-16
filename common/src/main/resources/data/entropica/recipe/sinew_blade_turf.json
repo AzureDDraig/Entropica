@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dirt",
+    "minecraft:dirt",
+    "entropica:crimson_ridge_moss",
+    "entropica:sanguine_petal"
+  ],
+  "result": {
+    "id": "entropica:sinew_blade_turf",
+    "count": 2
+  }
+}

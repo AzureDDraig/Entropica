@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:shimmering_glade_glassblower_pavilion",
+      "weight": 4
+    },
+    {
+      "structure": "entropica:shimmering_glade_mirror_spring_well",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 7,
+    "salt": 46046046
+  }
+}

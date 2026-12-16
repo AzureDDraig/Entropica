@@ -890,7 +890,7 @@ public final class VitaeSpellMutationHandler implements MateriaPartMutationHandl
             }
 
             if (level.getBlockState(pos.above()).isAir()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, pos.above(), level.getBlockState(pos.above()))
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pos.above(), level.getBlockState(pos.above()))
                     && Blocks.ROSE_BUSH.defaultBlockState().canSurvive(level, pos)) {
                 level.removeBlock(pos, false);
                 DoublePlantBlock.placeAt(level, Blocks.ROSE_BUSH.defaultBlockState(), pos, Block.UPDATE_ALL);
@@ -1036,7 +1036,7 @@ public final class VitaeSpellMutationHandler implements MateriaPartMutationHandl
             BlockPos surf = findGroundSurfaceNear(level, sample);
             BlockPos up = surf.above();
             if (!level.getBlockState(up).isAir()
-                    || SpellExecutionEngine.isProtectedBlockOrContainer(level, up, level.getBlockState(up))) {
+                    || SpellExecutionEngine.isUnbreakableOrBlockEntity(level, up, level.getBlockState(up))) {
                 continue;
             }
             if (level.random.nextFloat() < 0.25F

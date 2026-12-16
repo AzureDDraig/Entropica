@@ -354,6 +354,9 @@ public abstract class AbstractOvisEntity extends PathfinderMob {
         return ddraig.net.entropica.api.EssenceType.GLACIAL;
     }
 
+    protected void onChargeImpact(LivingEntity target) {
+    }
+
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(serverLevel, damageSource, recentlyHit);
@@ -411,6 +414,7 @@ public abstract class AbstractOvisEntity extends PathfinderMob {
 
             if (ovis.distanceToSqr(target) <= 3.0D) {
                 target.hurt(ovis.damageSources().mobAttack(ovis), 8.0F);
+                ovis.onChargeImpact(target);
                 Vec3 kb = target.position().subtract(ovis.position()).normalize().scale(1.2D);
                 target.setDeltaMovement(kb.x, 0.35D, kb.z);
                 this.stop();

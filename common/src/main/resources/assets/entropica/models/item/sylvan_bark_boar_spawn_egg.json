@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "entropica:item/sylvan_bark_boar_spawn_egg"
+  }
+}

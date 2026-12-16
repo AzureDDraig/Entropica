@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "entropica:block/magnetic_iron_sand"
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_1"
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_1",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_1",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_1",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_2"
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_2",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_2",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_2",
+        "y": 270
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_3"
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_3",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_3",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/magnetic_iron_sand_3",
+        "y": 270
+      }
+    ]
+  }
+}

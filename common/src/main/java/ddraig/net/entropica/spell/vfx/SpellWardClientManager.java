@@ -254,6 +254,9 @@ public final class SpellWardClientManager {
             CLIENT_WARDS.clear();
             return;
         }
+        if (SpellWorldVfxManager.isClientPaused()) {
+            return;
+        }
         Iterator<Map.Entry<Integer, WardInstance>> it = CLIENT_WARDS.entrySet().iterator();
         while (it.hasNext()) {
             WardInstance inst = it.next().getValue();

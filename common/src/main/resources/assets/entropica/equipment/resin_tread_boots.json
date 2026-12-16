@@ -1,9 +1,3 @@
 {
-  "layers": {
-    "humanoid": [
-      {
-        "texture": "entropica:resin_tread_boots"
-      }
-    ]
-  }
+  "layers": {}
 }

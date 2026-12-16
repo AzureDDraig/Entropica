@@ -194,6 +194,27 @@ public class ModNetwork {
 
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
+                OpenSpaceRingPayload.TYPE,
+                OpenSpaceRingPayload.STREAM_CODEC,
+                ModNetwork::handleOpenSpaceRing
+        );
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                SpaceRingActionPayload.TYPE,
+                SpaceRingActionPayload.STREAM_CODEC,
+                ModNetwork::handleSpaceRingAction
+        );
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.S2C,
+                SpaceRingSyncPayload.TYPE,
+                SpaceRingSyncPayload.STREAM_CODEC,
+                ModNetwork::handleSpaceRingSync
+        );
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
                 UpdateAutocastPedestalPayload.TYPE,
                 UpdateAutocastPedestalPayload.STREAM_CODEC,
                 ModNetwork::handleUpdateAutocastPedestal
@@ -690,6 +711,37 @@ public class ModNetwork {
 
             if (changed) {
                 codexData.saveToPlayerEntity(player);
+            }
+        });
+    }
+
+    public static void handleOpenSpaceRing(final OpenSpaceRingPayload data, final NetworkManager.PacketContext context) {
+        context.queue(() -> {
+            Player player = context.getPlayer();
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                ddraig.net.entropica.item.SpaceRingItem.openPreferredOrTargetRing(sp, data.targetLocation());
+            }
+        });
+    }
+
+    public static void handleSpaceRingAction(final SpaceRingActionPayload data, final NetworkManager.PacketContext context) {
+        context.queue(() -> {
+            Player player = context.getPlayer();
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp
+                    && sp.containerMenu instanceof ddraig.net.entropica.inventory.SpaceRingMenu ringMenu
+                    && ringMenu.containerId == data.containerId()) {
+                ringMenu.handleAction(sp, data);
+            }
+        });
+    }
+
+    public static void handleSpaceRingSync(final SpaceRingSyncPayload data, final NetworkManager.PacketContext context) {
+        context.queue(() -> {
+            Player player = context.getPlayer();
+            if (player != null
+                    && player.containerMenu instanceof ddraig.net.entropica.inventory.SpaceRingMenu ringMenu
+                    && ringMenu.containerId == data.containerId()) {
+                ringMenu.applyClientSync(data);
             }
         });
     }

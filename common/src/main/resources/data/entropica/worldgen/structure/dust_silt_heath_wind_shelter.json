@@ -1,0 +1,7 @@
+{
+  "type": "entropica:dust_silt_heath_wind_shelter",
+  "biomes": "#entropica:has_structure/dust_silt_heath_wind_shelter",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

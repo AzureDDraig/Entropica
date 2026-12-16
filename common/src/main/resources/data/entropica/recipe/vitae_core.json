@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CGC",
+    "CSC",
+    "VGV"
+  ],
+  "key": {
+    "C": "entropica:aureate_calcite",
+    "G": "minecraft:gold_ingot",
+    "S": "entropica:solar_pollen_ampoule",
+    "V": "entropica:vitae_spring_stone"
+  },
+  "result": {
+    "id": "entropica:vitae_core",
+    "count": 1
+  }
+}

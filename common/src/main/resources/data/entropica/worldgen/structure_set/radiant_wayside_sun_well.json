@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:radiant_wayside_sun_well",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 17,
+    "separation": 6,
+    "salt": 43044304
+  }
+}

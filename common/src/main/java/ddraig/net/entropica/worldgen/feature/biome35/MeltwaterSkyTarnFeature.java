@@ -90,14 +90,14 @@ public class MeltwaterSkyTarnFeature extends Feature<NoneFeatureConfiguration> {
                     BlockState sub = (rim == grass) ? dirt : diorite;
                     AuraAlpineFeatureHelper.fillFoundationDown(level, center, cursor, x, waterY, z, sub, rim, 5);
                     AuraAlpineFeatureHelper.safeSetBlock(level, center, cursor, x, waterY + 1, z, air);
-                    if (rim != zephyrIce && random.nextFloat() < 0.42F) {
+                    if (rim != zephyrIce && random.nextFloat() < 0.09F) {
                         String bankFlora = switch (random.nextInt(4)) {
                             case 0 -> "aura_drift_sedge";
                             case 1 -> "zephyr_glass_grass";
                             case 2 -> "aura_wind_bell";
                             default -> "alpine_edelweiss";
                         };
-                        AuraAlpineFeatureHelper.tryPlaceFlora(level, center, cursor, x, waterY + 1, z, bankFlora);
+                        AuraAlpineFeatureHelper.tryPlaceFloraDirect(level, center, cursor, x, waterY + 1, z, bankFlora);
                     }
                 }
             }

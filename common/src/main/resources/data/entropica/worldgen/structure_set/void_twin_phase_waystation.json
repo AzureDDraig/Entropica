@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:void_twin_phase_waystation",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 19,
+    "separation": 7,
+    "salt": 42034203
+  }
+}

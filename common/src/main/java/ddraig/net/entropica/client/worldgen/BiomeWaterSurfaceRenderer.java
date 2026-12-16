@@ -1366,18 +1366,24 @@ public final class BiomeWaterSurfaceRenderer {
 
                 ABOVE_POS.set(wx, waterY + 1, wz);
                 PROBE_POS.set(wx, waterY, wz);
+                boolean intrinsicStarlightFluid = isLiquidStarlightCell(cachedChunk, PROBE_POS);
                 int skyLight = Math.max(
                         level.getBrightness(LightLayer.SKY, ABOVE_POS),
                         level.getBrightness(LightLayer.SKY, PROBE_POS)
                 );
-                if (skyLight < 4) {
+                if (!intrinsicStarlightFluid && skyLight < 4) {
                     continue;
                 }
 
                 GRID_HAS_WATER[cellIdx] = true;
                 GRID_WATER_Y[cellIdx] = (short) waterY;
-                GRID_SKY_EXPOSURE[cellIdx] = BiomeTransitionMath.smoothstep(3.5F, 10.5F, (float) skyLight);
-                sampleBiomeOptics3x3Tap(level, wx, waterY + 1, wz, cellIdx);
+                if (intrinsicStarlightFluid) {
+                    GRID_SKY_EXPOSURE[cellIdx] = 1.0F;
+                    applyIntrinsicLiquidStarlightOptics(cellIdx);
+                } else {
+                    GRID_SKY_EXPOSURE[cellIdx] = BiomeTransitionMath.smoothstep(3.5F, 10.5F, (float) skyLight);
+                    sampleBiomeOptics3x3Tap(level, wx, waterY + 1, wz, cellIdx);
+                }
             }
         }
 
@@ -1473,10 +1479,54 @@ public final class BiomeWaterSurfaceRenderer {
         return Integer.MIN_VALUE;
     }
 
+    private static boolean isLiquidStarlightCell(LevelChunk chunk, BlockPos pos) {
+        FluidState fluid = chunk.getFluidState(pos);
+        if (!fluid.isEmpty()) {
+            ResourceLocation fKey = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getType());
+            if (fKey != null && "entropica".equals(fKey.getNamespace())
+                    && ("liquid_starlight".equals(fKey.getPath()) || "flowing_liquid_starlight".equals(fKey.getPath()))) {
+                return true;
+            }
+        }
+        BlockState state = chunk.getBlockState(pos);
+        ResourceLocation bKey = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return bKey != null && "entropica".equals(bKey.getNamespace()) && "liquid_starlight_block".equals(bKey.getPath());
+    }
+
+    public static boolean isIntrinsicStarlightParallaxFluidId(ResourceLocation fluidOrBlockId) {
+        if (fluidOrBlockId == null || !"entropica".equals(fluidOrBlockId.getNamespace())) {
+            return false;
+        }
+        String path = fluidOrBlockId.getPath();
+        return "liquid_starlight".equals(path)
+                || "flowing_liquid_starlight".equals(path)
+                || "liquid_starlight_block".equals(path);
+    }
+
+    private static void applyIntrinsicLiquidStarlightOptics(int cellIdx) {
+        GRID_PRIMARY_MODE[cellIdx] = (byte) WaterOpticalMode.STARLIGHT_PARALLAX.ordinal();
+        GRID_PRIMARY_WEIGHT[cellIdx] = 1.0F;
+        // Royal cosmic violet (#9333EA) + luminous starlight cyan (#67E8F9), enhanced parallax depth 1.32F
+        GRID_PRIM_R[cellIdx] = (0x93) / 255.0F;
+        GRID_PRIM_G[cellIdx] = (0x33) / 255.0F;
+        GRID_PRIM_B[cellIdx] = (0xEA) / 255.0F;
+        GRID_SEC_R[cellIdx] = (0x67) / 255.0F;
+        GRID_SEC_G[cellIdx] = (0xE8) / 255.0F;
+        GRID_SEC_B[cellIdx] = (0xF9) / 255.0F;
+        GRID_DEPTH_SCALE[cellIdx] = 1.32F;
+        GRID_SECONDARY_MODE[cellIdx] = 0;
+        GRID_SECONDARY_WEIGHT[cellIdx] = 0.0F;
+    }
+
     private static boolean isExposedStillTopWater(BlockGetter level, LevelChunk chunk, int wx, int wy, int wz) {
         PROBE_POS.set(wx, wy, wz);
         FluidState fluid = chunk.getFluidState(PROBE_POS);
-        if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) {
+        boolean isLiquidStarlight = isLiquidStarlightCell(chunk, PROBE_POS);
+        if (isLiquidStarlight) {
+            if (!fluid.isEmpty() && !fluid.isSource() && fluid.getAmount() < 6) {
+                return false;
+            }
+        } else if (!fluid.is(FluidTags.WATER) || !fluid.isSource()) {
             return false;
         }
         BlockState waterBlockState = chunk.getBlockState(PROBE_POS);

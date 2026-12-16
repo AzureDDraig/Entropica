@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:void_grasslands_null_observatory",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 9,
+    "salt": 42014201
+  }
+}

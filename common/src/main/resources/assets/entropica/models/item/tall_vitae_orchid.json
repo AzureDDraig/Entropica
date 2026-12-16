@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/tall_vitae_orchid_top"
-  }
+  "parent": "entropica:block/tall_vitae_orchid_top"
 }

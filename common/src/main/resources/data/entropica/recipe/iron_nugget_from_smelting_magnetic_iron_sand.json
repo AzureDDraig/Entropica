@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "entropica:magnetic_iron_sand",
+  "result": {
+    "id": "minecraft:iron_nugget"
+  },
+  "experience": 0.15,
+  "cookingtime": 200
+}

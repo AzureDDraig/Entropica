@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      { "model": "entropica:block/blighted_bark_mulch" },
+      { "model": "entropica:block/blighted_bark_mulch", "y": 90 },
+      { "model": "entropica:block/blighted_bark_mulch", "y": 180 },
+      { "model": "entropica:block/blighted_bark_mulch", "y": 270 },
+      { "model": "entropica:block/blighted_bark_mulch_1" },
+      { "model": "entropica:block/blighted_bark_mulch_1", "y": 90 },
+      { "model": "entropica:block/blighted_bark_mulch_1", "y": 180 },
+      { "model": "entropica:block/blighted_bark_mulch_1", "y": 270 },
+      { "model": "entropica:block/blighted_bark_mulch_2" },
+      { "model": "entropica:block/blighted_bark_mulch_2", "y": 90 },
+      { "model": "entropica:block/blighted_bark_mulch_2", "y": 180 },
+      { "model": "entropica:block/blighted_bark_mulch_2", "y": 270 },
+      { "model": "entropica:block/blighted_bark_mulch_3" },
+      { "model": "entropica:block/blighted_bark_mulch_3", "y": 90 },
+      { "model": "entropica:block/blighted_bark_mulch_3", "y": 180 },
+      { "model": "entropica:block/blighted_bark_mulch_3", "y": 270 }
+    ]
+  }
+}

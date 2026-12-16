@@ -77,7 +77,7 @@ public class ShieldingBrambleScreeWebFeature extends Feature<NoneFeatureConfigur
                     continue;
                 }
 
-                if (distRib <= 0.78D) {
+                if (distRib <= 0.78D && ((t == 0 && w == 0) || random.nextFloat() < 0.24F)) {
                     if (bramble.canSurvive(level, cursor)) {
                         Biome20FeatureHelper.safeSetBlock(level, centerChunk, cursor, wx, gy + 1, wz, bramble);
                         placed++;

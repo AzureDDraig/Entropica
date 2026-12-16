@@ -25,6 +25,8 @@
     "entropica:void_blight_mangrove_planks",
     "entropica:amber_planks",
     "entropica:materia_echo_planks",
-    "entropica:spore_wood_planks"
+    "entropica:spore_wood_planks",
+    "entropica:astral_wood_planks",
+    "entropica:constellation_wood_planks"
   ]
 }

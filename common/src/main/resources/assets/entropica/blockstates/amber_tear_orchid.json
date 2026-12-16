@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "has_nectar=true": {
+      "model": "entropica:block/amber_tear_orchid"
+    },
+    "has_nectar=false": {
+      "model": "entropica:block/amber_tear_orchid_harvested"
+    }
+  }
+}

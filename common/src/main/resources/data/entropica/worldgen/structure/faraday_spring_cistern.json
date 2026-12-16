@@ -1,0 +1,7 @@
+{
+  "type": "entropica:faraday_spring_cistern",
+  "biomes": "#entropica:has_structure/faraday_spring_cistern",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

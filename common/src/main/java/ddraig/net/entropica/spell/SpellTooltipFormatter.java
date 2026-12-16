@@ -79,8 +79,8 @@ public final class SpellTooltipFormatter {
                 ? " (" + flow.getCarrierPayloadCount() + " Payloads)"
                 : "";
         String triggerLabel = trigger.getDisplayName();
-        if (trigger == SpellTriggerType.ON_TIMER) {
-            float sec = spell.flowPart().delaySeconds() >= 0.5F ? spell.flowPart().delaySeconds() : 1.5F;
+        if (trigger.usesShortDelayDial()) {
+            float sec = SpellTriggerType.clampTacticalDelaySeconds(spell.flowPart().delaySeconds());
             triggerLabel += String.format(" (%.1fs)", sec);
         } else if (trigger == SpellTriggerType.SELF_TIMED) {
             float sec = spell.flowPart().delaySeconds() >= 5.0F ? spell.flowPart().delaySeconds() : 30.0F;

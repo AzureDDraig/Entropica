@@ -97,6 +97,8 @@ public final class SpellCombatReactionEngine {
     private static final String TAG_ARMOR_SHRED_UNTIL = "SpellArmorShredUntil";
     private static final String TAG_ATTR_SHRED_UNTIL = "SpellAttrShredUntil";
     private static final String TAG_ATTR_OFFENSE_SHRED_UNTIL = "SpellAttrOffenseShredUntil";
+    private static final String TAG_UNDERLYING_MOVE_SAP_UNTIL = "SpellUnderlyingMoveSapUntil";
+    private static final String TAG_UNDERLYING_MOVE_SAP_FRAC = "SpellUnderlyingMoveSapFrac";
     private static final String TAG_ATTR_DEF_BUFF_UNTIL = "SpellAttrDefBuffUntil";
 
     public static final String TAG_HEX_TYPE = "SpellHexType";
@@ -377,11 +379,30 @@ public final class SpellCombatReactionEngine {
         if (speedReductionFraction <= 0.0D) return;
         CompoundTag data = EntityHelper.getPersistentData(target);
         long now = level.getGameTime();
+        if (now > data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
+            refreshPostStasisMovementSpeedSap(level, target);
+        }
+        long requestedUntil = now + Math.max(15L, durationTicks);
         data.putLong(TAG_ATTR_OFFENSE_SHRED_UNTIL,
-                Math.max(now + Math.max(15L, durationTicks), data.getLong(TAG_ATTR_OFFENSE_SHRED_UNTIL).orElse(0L)));
+                Math.max(requestedUntil, data.getLong(TAG_ATTR_OFFENSE_SHRED_UNTIL).orElse(0L)));
+
+        double requestedClamped = Math.clamp(speedReductionFraction, 0.05D, 0.90D);
+        if (requestedClamped < 0.89D
+                || now > data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
+            long prevUnderUntil = data.getLong(TAG_UNDERLYING_MOVE_SAP_UNTIL).orElse(0L);
+            double prevUnderFrac = data.getDouble(TAG_UNDERLYING_MOVE_SAP_FRAC).orElse(0.0D);
+            if (now > prevUnderUntil) {
+                data.putDouble(TAG_UNDERLYING_MOVE_SAP_FRAC, requestedClamped);
+                data.putLong(TAG_UNDERLYING_MOVE_SAP_UNTIL, requestedUntil);
+            } else if (requestedClamped >= prevUnderFrac) {
+                data.putDouble(TAG_UNDERLYING_MOVE_SAP_FRAC, requestedClamped);
+                data.putLong(TAG_UNDERLYING_MOVE_SAP_UNTIL, Math.max(requestedUntil, prevUnderUntil));
+            }
+        }
+
         AttributeInstance moveSpd = target.getAttribute(Attributes.MOVEMENT_SPEED);
         if (moveSpd != null) {
-            double clamped = Math.clamp(speedReductionFraction, 0.05D, 0.90D);
+            double clamped = requestedClamped;
             AttributeModifier existing = moveSpd.getModifier(MOD_MOVE_SPEED_SHRED_PCT);
             if (existing != null && Math.abs(existing.amount()) > clamped) {
                 clamped = Math.abs(existing.amount());
@@ -392,6 +413,58 @@ public final class SpellCombatReactionEngine {
                     -clamped,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
             ));
+        }
+    }
+
+    /**
+     * Restores any active underlying non-stasis movement speed sap (or active Glacial/Frozen Hex slow) immediately
+     * when {@link SpellLingeringZoneManager#TAG_FROZEN_STASIS_UNTIL} ends, preventing a short {@code 0.90D} freeze-stasis
+     * lock (such as <i>Permafrost Cryo-Shroud</i>'s {@code 0.5s} stutter or <i>Absolute-Zero Cryo-Hex</i>'s {@code 2.0s}
+     * encasement) from overwriting a longer {@code -40%} or {@code -50%} movement slow for its remaining duration.
+     */
+    public static void refreshPostStasisMovementSpeedSap(ServerLevel level, LivingEntity target) {
+        if (level == null || target == null) return;
+        AttributeInstance moveSpd = target.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (moveSpd == null) return;
+        AttributeModifier existing = moveSpd.getModifier(MOD_MOVE_SPEED_SHRED_PCT);
+        if (existing == null || Math.abs(existing.amount()) < 0.89D) {
+            return;
+        }
+
+        CompoundTag data = EntityHelper.getPersistentData(target);
+        long now = level.getGameTime();
+        if (now <= data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
+            return;
+        }
+
+        double hexSap = 0.0D;
+        if (hasActiveMutatedHex(data, now, EssenceType.GLACIAL)) {
+            hexSap = Math.max(hexSap, Math.min(0.85D, 0.50D * getHexStackMultiplier(target)));
+        } else if (hasActiveMutatedHex(data, now, EssenceType.FROZEN)) {
+            hexSap = Math.max(hexSap, 0.60D);
+        }
+        double underlyingSap = now <= data.getLong(TAG_UNDERLYING_MOVE_SAP_UNTIL).orElse(0L)
+                ? data.getDouble(TAG_UNDERLYING_MOVE_SAP_FRAC).orElse(0.0D)
+                : 0.0D;
+        double restoreFrac = Math.clamp(Math.max(hexSap, underlyingSap), 0.0D, 0.90D);
+
+        moveSpd.removeModifier(MOD_MOVE_SPEED_SHRED_PCT);
+        if (restoreFrac >= 0.05D) {
+            moveSpd.addTransientModifier(new AttributeModifier(
+                    MOD_MOVE_SPEED_SHRED_PCT,
+                    -restoreFrac,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+            ));
+        } else {
+            data.remove(TAG_UNDERLYING_MOVE_SAP_UNTIL);
+            data.remove(TAG_UNDERLYING_MOVE_SAP_FRAC);
+            AttributeInstance dmg = target.getAttribute(Attributes.ATTACK_DAMAGE);
+            AttributeInstance atkSpd = target.getAttribute(Attributes.ATTACK_SPEED);
+            boolean hasAttackDebuff = (dmg != null && dmg.getModifier(MOD_ATTACK_DAMAGE_SHRED_PCT) != null)
+                    || (atkSpd != null && atkSpd.getModifier(MOD_ATTACK_SPEED_SHRED_PCT) != null);
+            if (!hasAttackDebuff) {
+                data.remove(TAG_ATTR_OFFENSE_SHRED_UNTIL);
+            }
         }
     }
 
@@ -538,6 +611,8 @@ public final class SpellCombatReactionEngine {
             moveSpd.removeModifier(MOD_MOVE_SPEED_SHRED_PCT);
         }
         data.remove(TAG_ATTR_OFFENSE_SHRED_UNTIL);
+        data.remove(TAG_UNDERLYING_MOVE_SAP_UNTIL);
+        data.remove(TAG_UNDERLYING_MOVE_SAP_FRAC);
     }
 
     private static void clearDefenseBuffModifiers(LivingEntity target, CompoundTag data) {
@@ -640,6 +715,9 @@ public final class SpellCombatReactionEngine {
                         || ddraig.net.entropica.spell.mutation.element.WaterSpellMutationHandler.isTrueNetherOrFireEntity(target)))
                     ? 0.6F
                     : 0.0F;
+        } else if (flowMateria == EssenceType.GLACIAL) {
+            // Section 6.16 Permafrost Creep (A12): SpellFlowModifier.SLOW_HEAVY already supplies the single +0.40F Advantage score!
+            flowBonusAdv = 0.0F;
         } else {
             flowBonusAdv = (flowHandler != null
                     && ddraig.net.entropica.spell.mutation.SpellMutationRegistry.isHandlerFlowMutationApplicable(
@@ -871,6 +949,36 @@ public final class SpellCombatReactionEngine {
                     true
             );
             effectMateria = resolveConvertedAridFormAttackMateria(
+                    effectMateria,
+                    resolvedSlot.formPart().form(),
+                    activeFormMat,
+                    true
+            );
+            effectMateria = resolveConvertedLightningFormAttackMateria(
+                    effectMateria,
+                    resolvedSlot.formPart().form(),
+                    activeFormMat,
+                    true
+            );
+            effectMateria = resolveConvertedMagmaFormAttackMateria(
+                    effectMateria,
+                    resolvedSlot.formPart().form(),
+                    activeFormMat,
+                    true
+            );
+            effectMateria = resolveConvertedStormFormAttackMateria(
+                    effectMateria,
+                    resolvedSlot.formPart().form(),
+                    activeFormMat,
+                    true
+            );
+            effectMateria = resolveConvertedGlacialFormAttackMateria(
+                    effectMateria,
+                    resolvedSlot.formPart().form(),
+                    activeFormMat,
+                    true
+            );
+            effectMateria = resolveConvertedOvergrowthFormAttackMateria(
                     effectMateria,
                     resolvedSlot.formPart().form(),
                     activeFormMat,
@@ -1183,8 +1291,8 @@ public final class SpellCombatReactionEngine {
             damage *= 1.25F; // +25% damage vulnerability puddle (#45 Miasma & #46 Genesis)!
         }
         // Note: TAG_EARTH_DEFENSE_UNTIL, TAG_FROZEN_SPIKES_UNTIL, TAG_NETHER_SHROUD_UNTIL, TAG_RADIANT_SHROUD_UNTIL, TAG_UMBRAL_SHROUD_UNTIL,
-        // TAG_UNDEAD_SHROUD_UNTIL, TAG_VOID_SHROUD_UNTIL, and TAG_ARID_SHROUD_UNTIL already register EARTH, FROZEN, NETHER, RADIANT, UMBRAL,
-        // UNDEAD, VOID, and ARID in resolveEntityAffinities(target), so Materia advantage scoring already applies exact 0.50x / 1.50x without double-counting!
+        // TAG_UNDEAD_SHROUD_UNTIL, TAG_VOID_SHROUD_UNTIL, TAG_ARID_SHROUD_UNTIL, and TAG_LIGHTNING_SHROUD_UNTIL already register EARTH, FROZEN,
+        // NETHER, RADIANT, UMBRAL, UNDEAD, VOID, ARID, and LIGHTNING in resolveEntityAffinities(target), so Materia advantage scoring already applies exact 0.50x / 1.50x without double-counting!
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L)
                 && MateriaFamilyTier.isFrozenLineage(effectMateria)) {
             target.setTicksFrozen(0);
@@ -1192,14 +1300,6 @@ public final class SpellCombatReactionEngine {
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL).orElse(0L)
                 && MateriaFamilyTier.isFrozenLineage(effectMateria)) {
             target.setTicksFrozen(0);
-        }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL).orElse(0L)) {
-            // Section 6.13 Static Shroud: registers defense as Lightning (+1 vs Earth -> 0.50x, -1 vs Void & Water -> 1.50x)!
-            if (MateriaFamilyTier.isEarthLineage(effectMateria)) {
-                damage *= 0.50F;
-            } else if (MateriaFamilyTier.isVoidLineage(effectMateria) || isWaterLine(effectMateria)) {
-                damage *= 1.50F;
-            }
         }
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)) {
             // Section 6.14 Igneous Armor Mantle: registers defense as Magma (+1 vs Frozen & Nature -> 0.50x, -1 vs Air & Water -> 1.50x)!
@@ -1212,23 +1312,31 @@ public final class SpellCombatReactionEngine {
         }
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L)) {
             // Section 6.15 Squall-Rider Shroud: registers defense as Storm (+1 vs Earth & Glacial -> 0.50x, -1 vs Nature & Void -> 1.50x)!
-            if (MateriaFamilyTier.isEarthLineage(effectMateria) || MateriaFamilyTier.isFrozenLineage(effectMateria)) {
+            if ((MateriaFamilyTier.isEarthLineage(effectMateria) || MateriaFamilyTier.isFrozenLineage(effectMateria))
+                    && !(effectMateria == EssenceType.GLACIAL && defenderAffinities.contains(EssenceType.STORM))) {
                 damage *= 0.50F;
             } else if (isNatureLine(effectMateria) || MateriaFamilyTier.isVoidLineage(effectMateria)) {
                 damage *= 1.50F;
             }
         }
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)) {
-            // Section 6.16 Permafrost Cryo-Shroud: registers defense as Glacial (+1 vs Arid & Frostbite immunity -> 0.50x, -1 vs Storm, Nature & Undead -> 1.50x)!
-            if (effectMateria == EssenceType.ARID || effectMateria == EssenceType.FROZEN) {
-                damage *= 0.50F;
+            // Section 6.16 Permafrost Cryo-Shroud: TAG_GLACIAL_SHROUD_UNTIL already registers GLACIAL in defenderAffinities;
+            // enforce frostbite immunity here and only apply fallback shroud multipliers if GLACIAL was not already in defenderAffinities!
+            if (MateriaFamilyTier.isFrozenLineage(effectMateria)) {
                 target.setTicksFrozen(0);
-            } else if (effectMateria == EssenceType.STORM || isNatureLine(effectMateria) || isNecroticLine(effectMateria)) {
-                damage *= 1.50F;
+            }
+            if (!defenderAffinities.contains(EssenceType.GLACIAL)) {
+                if (effectMateria == EssenceType.ARID || effectMateria == EssenceType.FROZEN) {
+                    damage *= 0.50F;
+                } else if (effectMateria == EssenceType.STORM || isNatureLine(effectMateria) || isNecroticLine(effectMateria)) {
+                    damage *= 1.50F;
+                }
             }
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)) {
-            // Section 6.17 Earth-Root Bastion: registers defense as Overgrowth (+1 vs Water, Earth & Void -> 0.50x, -1 vs Nether, Frozen, Umbral & Air -> 1.50x)!
+        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)
+                && !defenderAffinities.contains(EssenceType.OVERGROWTH)) {
+            // Section 6.17 Earth-Root Bastion: TAG_OVERGROWTH_BASTION_UNTIL already registers OVERGROWTH in defenderAffinities;
+            // only apply fallback bastion multipliers if OVERGROWTH was not already in defenderAffinities!
             if (isWaterLine(effectMateria) || MateriaFamilyTier.isEarthLineage(effectMateria) || MateriaFamilyTier.isVoidLineage(effectMateria)) {
                 damage *= 0.50F;
             } else if (MateriaFamilyTier.isNetherLineage(effectMateria) || MateriaFamilyTier.isFrozenLineage(effectMateria)
@@ -1976,7 +2084,9 @@ public final class SpellCombatReactionEngine {
                     || hasActiveMutatedHex(EntityHelper.getPersistentData(target), level.getGameTime(), EssenceType.WATER);
             int freezeGain = (45 + tier * 10) * (tripleFreeze ? 3 : 1);
             target.setTicksFrozen(Math.min(target.getTicksRequiredToFreeze() + 120, target.getTicksFrozen() + freezeGain));
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40 + tier * 10, Math.min(3, tier / 3)));
+            if (type != EssenceType.GLACIAL) {
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40 + tier * 10, Math.min(3, tier / 3)));
+            }
         } else if (type == EssenceType.BLIGHT || type == EssenceType.MIASMA || type == EssenceType.SPORE) {
             target.addEffect(new MobEffectInstance(MobEffects.POISON, 50 + tier * 10, Math.min(2, tier / 4)));
         } else if (type == EssenceType.UMBRAL || type == EssenceType.PENUMBRA || type == EssenceType.OBLIVION) {
@@ -2021,14 +2131,16 @@ public final class SpellCombatReactionEngine {
                     || now <= data.getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)
                     || hasActiveMutatedHex(data, now, EssenceType.NETHER);
             boolean targetSoaked = SpellLingeringZoneManager.isEntityWetOrSoaked(target)
-                    || hasActiveMutatedHex(data, now, EssenceType.WATER);
+                    || hasActiveMutatedHex(data, now, EssenceType.WATER)
+                    || hasActiveMutatedHex(data, now, EssenceType.STORM);
             boolean targetSundered = now <= data.getLong(TAG_ARMOR_SHRED_UNTIL).orElse(0L)
                     || hasActiveMutatedHex(data, now, EssenceType.EARTH);
 
             if (MateriaFamilyTier.isNetherLineage(incoming)
                     && (now <= data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)
                         || target.getTicksFrozen() >= 40
-                        || hasActiveMutatedHex(data, now, EssenceType.FROZEN))) {
+                        || hasActiveMutatedHex(data, now, EssenceType.FROZEN)
+                        || hasActiveMutatedHex(data, now, EssenceType.GLACIAL))) {
                 previous = EssenceType.FROZEN;
             } else if (MateriaFamilyTier.isFrozenLineage(incoming) && targetBurning) {
                 previous = EssenceType.NETHER;
@@ -2050,6 +2162,7 @@ public final class SpellCombatReactionEngine {
                 previous = EssenceType.RADIANT;
             } else if (isNecroticLine(incoming)
                     && (hasActiveMutatedHex(data, now, EssenceType.NATURE)
+                        || hasActiveMutatedHex(data, now, EssenceType.OVERGROWTH)
                         || hasActiveMutatedHex(data, now, EssenceType.SPORE)
                         || target.hasEffect(MobEffects.POISON))) {
                 previous = EssenceType.NATURE;
@@ -2082,7 +2195,10 @@ public final class SpellCombatReactionEngine {
                 SpellLingeringZoneManager.clearFrozenStasisAndShatter(level, target, data, hitOrig);
             }
             // Section 6.7 Hellfire Sear Hex is NEVER counter-cleansed by Frozen-lineage magic (only Water, Restoration, or caster defeat)!
-            if (hasActiveMutatedHex(data, now, EssenceType.FROZEN)) {
+            if (hasActiveMutatedHex(data, now, EssenceType.FROZEN)
+                    || (isStormHexFireHeatCleanse(incoming)
+                        && (hasActiveMutatedHex(data, now, EssenceType.GLACIAL)
+                            || hasActiveMutatedHex(data, now, EssenceType.OVERGROWTH)))) {
                 clearHexData(target, data);
             }
             if (!hasActiveMutatedHex(data, now, EssenceType.NETHER)) {
@@ -2208,7 +2324,12 @@ public final class SpellCombatReactionEngine {
             data.remove(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL);
         data.remove(SpellLingeringZoneManager.TAG_SOULFIRE_BURN_UNTIL);
             data.remove(SpellLingeringZoneManager.TAG_SOAKED_UNTIL);
-            if (hasActiveMutatedHex(data, now, EssenceType.WATER) || hasActiveMutatedHex(data, now, EssenceType.NETHER)) {
+            if (hasActiveMutatedHex(data, now, EssenceType.WATER)
+                    || (isStormHexFireHeatCleanse(incoming)
+                        && (hasActiveMutatedHex(data, now, EssenceType.STORM)
+                            || hasActiveMutatedHex(data, now, EssenceType.GLACIAL)
+                            || hasActiveMutatedHex(data, now, EssenceType.OVERGROWTH)))
+                    || hasActiveMutatedHex(data, now, EssenceType.NETHER)) {
                 clearHexData(target, data);
             }
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0));
@@ -2258,6 +2379,9 @@ public final class SpellCombatReactionEngine {
         // 6. Molten Slag (Earth + Nether — Guide Sec 1.2B: sunder + burning merge into clinging molten lava melting innate armor for combat!)
         else if ((MateriaFamilyTier.isEarthLineage(previous) && MateriaFamilyTier.isNetherLineage(incoming))
                 || (MateriaFamilyTier.isNetherLineage(previous) && MateriaFamilyTier.isEarthLineage(incoming))) {
+            if (isStormHexFireHeatCleanse(incoming) && hasActiveMutatedHex(data, now, EssenceType.OVERGROWTH)) {
+                clearHexData(target, data);
+            }
             target.igniteForSeconds(6);
             data.putLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL, Math.max(now + 120L,
                     data.getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)));
@@ -2454,8 +2578,8 @@ public final class SpellCombatReactionEngine {
 
         long durationTicks;
         if (isBoss) {
-            // Section 2.5.1 / 5.6 Boss Tenacity Cap: 30s (600t) active window (or 15s / 300t active tenacity on Dragon/Wither
-            // for non-Tier-5+ Hexes). Post-expiry 10.0s (200t) boss immunity is stamped ONLY when the Hex expires or is cleansed!
+            // Section 2.5.1 / 5.6 Boss Tenacity Cap: canonical 30.0s (600t) active window across all bosses
+            // (including EnderDragon & WitherBoss). Post-expiry 10.0s (200t) boss immunity is stamped ONLY when the Hex expires or is cleansed!
             durationTicks = resolveBossHexDurationCapTicks(target, resolved);
         } else {
             // Section 5.6 Indefinite Persistence on standard mobs and players until purified, counter-cleansed, or caster death!
@@ -2671,30 +2795,73 @@ public final class SpellCombatReactionEngine {
             level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
                     target.getX(), target.getY(0.75D), target.getZ(), 12, 0.28D, 0.38D, 0.28D, 0.04D);
         } else if (mutated && resolved == EssenceType.LIGHTNING) {
-            // Section 6.13 Galvanic Overcharge Hex: immediately cut movement & attack speed by 40% and disable shield blocking!
+            // Section 6.13 Galvanic Overcharge Hex: immediate 0s-delay exact 40% movement & attack speed sap + shield block interruption!
             applyTimedMovementSpeedSap(target, level, 0.40D, 45L);
             applyTimedAttackDebuff(target, level, 0.0D, 0.40D, 45L);
-            if (target instanceof Player p && p.isBlocking()) {
-                ItemStack shield = p.getUseItem();
-                p.stopUsingItem();
-                if (!shield.isEmpty()) {
-                    p.getCooldowns().addCooldown(shield, 100);
-                }
-            }
+            interruptAndDisableShieldBlocking(target);
         } else if (mutated && resolved == EssenceType.MAGMA) {
             // Section 6.14 Molten Slag Encasement Hex: immediately encase in unquenchable fire (even underwater),
-            // shred 40% Armor Toughness, and cut movement speed by 30%!
+            // shred 3.0 * mult flat Armor and 40% Armor Toughness, lock natural health regeneration, and cut movement speed by 30%!
             float mult = getHexStackMultiplier(target);
+            target.removeEffect(MobEffects.REGENERATION);
             target.igniteForSeconds(4);
             data.putLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL, now + 45L);
+            applyTimedAttributeShred(target, level, 3.0D * mult, 0.0D, 45L);
             applyPercentageArmorShred(target, level, 0.0D, Math.min(0.85D, 0.40D * mult), 45L);
             applyTimedMovementSpeedSap(target, level, Math.min(0.75D, 0.30D * mult), 45L);
         } else if (mutated && resolved == EssenceType.STORM) {
-            // Section 6.15 Waterlogged Hypoxia Hex: immediately soak victim, drain air bubbles, and cut attack speed by 40%!
+            // Section 6.15 Waterlogged Hypoxia Hex: immediately soak victim, drain air bubbles, deal initial land-drowning tick, and cut attack speed by 40%!
             float mult = getHexStackMultiplier(target);
-            target.clearFire();
+            if (now > data.getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                target.clearFire();
+            }
             SpellLingeringZoneManager.applySoaked(target, 60);
             applyTimedAttackDebuff(target, level, 0.0D, Math.min(0.85D, 0.40D * mult), 45L);
+            if (!target.isInWater()) {
+                target.setAirSupply(Math.max(-20, target.getAirSupply() - Math.round(30.0F * mult)));
+                float initDrownDmg = (1.6F + potencyTier * 0.55F) * mult;
+                boolean prevReentrant = REENTRANT_GUST_HURT.get();
+                REENTRANT_GUST_HURT.set(true);
+                try {
+                    target.hurtServer(level, level.damageSources().drown(), initDrownDmg);
+                } finally {
+                    REENTRANT_GUST_HURT.set(prevReentrant);
+                }
+                level.sendParticles(ParticleTypes.SPLASH, target.getX(), target.getY(0.85D), target.getZ(),
+                        6, 0.25D, 0.3D, 0.25D, 0.05D);
+            }
+        } else if (mutated && resolved == EssenceType.GLACIAL) {
+            // Section 6.16 Absolute-Zero Cryo-Hex (A15): immediate 0s-delay deep Freezing, sprint cancel,
+            // exact 50% movement slow, and 40% Armor Toughness shred (0 flat Armor shred, 0 Slowness potion compounding)!
+            float initMult = getHexStackMultiplier(target);
+            if (now > data.getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)) {
+                target.clearFire();
+            }
+            target.setSprinting(false);
+            target.setTicksFrozen(target.getTicksRequiredToFreeze() + 55);
+            data.putBoolean("SpellCryoHexWasGrounded", target.onGround());
+            applyTimedMovementSpeedSap(target, level, Math.min(0.85D, 0.50D * initMult), 45L);
+            applyPercentageArmorShred(target, level, 0.0D, Math.min(0.80D, 0.40D * initMult), 45L);
+        } else if (mutated && resolved == EssenceType.OVERGROWTH) {
+            // Section 6.17 Strangling Phyto-Bramble Hex (A16): immediate 0s-delay setup stamping Arcane Silence,
+            // shredding 35% * mult Armor Toughness (0 flat Armor shred, 0 Slowness potion compounding), and seeding foot coordinates!
+            float initMult = getHexStackMultiplier(target);
+            SpellLingeringZoneManager.applyArcaneSilence(target, 45);
+            if (target.isUsingItem()) {
+                target.stopUsingItem();
+            }
+            if (target instanceof Mob mob) {
+                mob.setAggressive(false);
+            }
+            applyPercentageArmorShred(target, level, 0.0D, Math.min(0.85D, 0.35D * initMult), 45L);
+            data.putDouble("SpellOvergrowthHexLastX", target.getX());
+            data.putDouble("SpellOvergrowthHexLastZ", target.getZ());
+            level.sendParticles(
+                    TimedTintableParticleOption.linear(ModParticles.TINTABLE_LEAF.get(), 0x1A5923, 26, 0.95F, 0.05F),
+                    target.getX(), target.getY(0.65D), target.getZ(), 6, 0.28D, 0.35D, 0.28D, 0.02D
+            );
+            level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR,
+                    target.getX(), target.getY(0.8D), target.getZ(), 4, 0.25D, 0.30D, 0.25D, 0.02D);
         } else if (mutated && resolved == EssenceType.DUST) {
             // Section 6.18 Choking Powder Smother Hex: immediately blind, silence spellcasting & mob abilities, and apply Armor Erosion!
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, true, true));
@@ -3120,7 +3287,13 @@ public final class SpellCombatReactionEngine {
         }
         data.remove("VaporHexDissolveSteps");
         data.remove("NullRHexMeltSteps");
-        data.remove("SpellSilencedUntil");
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_UNTIL);
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_X);
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Y);
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Z);
+        data.remove("SpellOvergrowthHexLastX");
+        data.remove("SpellOvergrowthHexLastZ");
+        data.remove("SpellOvergrowthHexBrambleNextTick");
         data.remove(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL);
         data.remove(SpellLingeringZoneManager.TAG_SOULFIRE_BURN_UNTIL);
         data.remove(SpellLingeringZoneManager.TAG_VOID_ANCHOR_X);
@@ -3131,9 +3304,14 @@ public final class SpellCombatReactionEngine {
         data.remove(SpellLingeringZoneManager.TAG_VOID_LAST_POS_Z);
         data.remove("SpellVoidLastRubberbandTick");
         data.remove(TAG_AIR_HYPOXIA_MELEE_CD_UNTIL);
+        data.remove("SpellCryoHexWasGrounded");
+        data.remove("SpellCryoHexLockCooldownUntil");
         removeHexMaxHealthCutModifier(target);
         clearShredModifiers(target, data);
         clearOffenseShredModifiers(target, data);
+        if ("FROZEN".equals(replacedHexType) || "GLACIAL".equals(replacedHexType) || "TAIGA".equals(replacedHexType)) {
+            target.setTicksFrozen(0);
+        }
         if ("UMBRAL".equals(replacedHexType)) {
             target.removeEffect(MobEffects.BLINDNESS);
             target.removeEffect(MobEffects.DARKNESS);
@@ -3241,11 +3419,11 @@ public final class SpellCombatReactionEngine {
                     || isModWeightless;
             case WATER -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.MINING_FATIGUE)
                     || effect.equals(MobEffects.WEAKNESS);
-            case NATURE, OVERGROWTH -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.POISON)
+            case NATURE -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.POISON)
                     || effect.equals(MobEffects.WEAKNESS) || isModAnchor;
             case EARTH -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.MINING_FATIGUE)
                     || isModCrush || isModAnchor;
-            case FROZEN, GLACIAL, TAIGA -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.MINING_FATIGUE)
+            case FROZEN, TAIGA -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.MINING_FATIGUE)
                     || effect.equals(MobEffects.WEAKNESS);
             case NETHER, PYRE -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.WEAKNESS)
                     || effect.equals(MobEffects.HUNGER);
@@ -3261,10 +3439,12 @@ public final class SpellCombatReactionEngine {
                     || isModVoidTear || isModCrush || isModAnchor;
             case ARID, OASIS -> effect.equals(MobEffects.HUNGER) || effect.equals(MobEffects.SLOWNESS)
                     || effect.equals(MobEffects.WEAKNESS) || effect.equals(MobEffects.MINING_FATIGUE) || effect.equals(MobEffects.NAUSEA);
-            case LIGHTNING, STATIC -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.WEAKNESS) || isModParalyzed;
-            case MAGMA -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.WEAKNESS) || effect.equals(MobEffects.MINING_FATIGUE);
-            case STORM -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.WEAKNESS)
-                    || effect.equals(MobEffects.BLINDNESS) || isModParalyzed;
+            case LIGHTNING -> isModParalyzed;
+            case STATIC -> effect.equals(MobEffects.SLOWNESS) || effect.equals(MobEffects.WEAKNESS) || isModParalyzed;
+            case MAGMA -> false;
+            case STORM -> false;
+            case GLACIAL -> false;
+            case OVERGROWTH -> false;
             case DUST -> effect.equals(MobEffects.BLINDNESS) || effect.equals(MobEffects.SLOWNESS)
                     || effect.equals(MobEffects.WEAKNESS) || isModErosion;
             case SPORE -> effect.equals(MobEffects.NAUSEA) || effect.equals(MobEffects.POISON)
@@ -3359,21 +3539,12 @@ public final class SpellCombatReactionEngine {
                     target.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 45, Math.max(1, amp), true, false));
                 }
             }
-            case WATER, STORM -> {
+            case WATER -> {
                 if (!target.hasEffect(MobEffects.SLOWNESS)) {
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, amp, true, true));
                 }
             }
-            case GLACIAL -> {
-                if (!target.hasEffect(MobEffects.SLOWNESS)) {
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, Math.min(3, 1 + amp), true, true));
-                }
-            }
-            case OVERGROWTH -> {
-                if (!target.hasEffect(MobEffects.SLOWNESS)) {
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, Math.min(3, 1 + amp), true, true));
-                }
-            }
+            case GLACIAL -> target.setSprinting(false);
             case NETHER -> {
                 if (!target.hasEffect(MobEffects.WEAKNESS)) {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 45, amp, true, true));
@@ -3423,6 +3594,7 @@ public final class SpellCombatReactionEngine {
                 target.addEffect(new MobEffectInstance(MobEffects.HUNGER, 65, 2, true, true));
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 65, aridSlowAmp, true, true));
             }
+            case MAGMA -> target.removeEffect(MobEffects.REGENERATION);
             case CHIMERA -> {
                 if (!target.hasEffect(MobEffects.POISON)) {
                     target.addEffect(new MobEffectInstance(MobEffects.POISON, 50, amp, true, true));
@@ -3484,7 +3656,7 @@ public final class SpellCombatReactionEngine {
         }
     }
 
-    private static boolean isRegenLockingHex(EssenceType type) {
+    public static boolean isRegenLockingHex(@Nullable EssenceType type) {
         return type == EssenceType.NETHER
                 || type == EssenceType.RADIANT
                 || type == EssenceType.UNDEAD
@@ -3554,15 +3726,15 @@ public final class SpellCombatReactionEngine {
 
         boolean counterMatched = switch (hexStr) {
             case "WATER" -> MateriaFamilyTier.isNetherLineage(incomingElement);
-            case "STORM" -> MateriaFamilyTier.isNetherLineage(incomingElement)
-                    || incomingElement == EssenceType.ARID
-                    || incomingElement == EssenceType.VAPOR
-                    || incomingElement == EssenceType.DAWN;
+            case "STORM" -> isStormHexFireHeatCleanse(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.15: cleansed strictly via Fire/Heat reactions, Restoration/Vitae magic, or caster defeat (never non-fire ARID)!
+            case "GLACIAL" -> isStormHexFireHeatCleanse(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.16: thawed strictly via Fire/Heat reactions, Restoration/Vitae magic, or caster defeat (never dry non-fire ARID)!
+            case "OVERGROWTH" -> isStormHexFireHeatCleanse(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.17: burned away strictly via Fire/Heat reactions, Restoration/Vitae magic, or caster defeat (never dry non-fire ARID)!
             case "NETHER" -> isWaterLine(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.7: cleansed strictly via Water-lineage magic, Restoration magic, or caster defeat!
             case "ARID" -> isAridHexWaterLineCleanse(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.12: cleansed strictly via Water-lineage magic, Restoration/Vitae magic, or caster defeat (never non-Water FROZEN)!
-            case "MAGMA", "OASIS", "PYRE" -> isWaterLine(incomingElement) || MateriaFamilyTier.isFrozenLineage(incomingElement);
+            case "MAGMA" -> isMagmaHexWaterCleanse(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.14: cleansed strictly via pure Water magic, Restoration/Vitae magic, or caster defeat!
+            case "OASIS", "PYRE" -> isWaterLine(incomingElement) || MateriaFamilyTier.isFrozenLineage(incomingElement);
             case "SOULFIRE" -> isWaterLine(incomingElement); // Section 6.29: quenched strictly via Water/Restoration magic or caster defeat!
-            case "FROZEN", "GLACIAL", "NATURE", "OVERGROWTH", "SPORE", "TAIGA", "AMBER", "TERMINUS" -> MateriaFamilyTier.isNetherLineage(incomingElement);
+            case "FROZEN", "NATURE", "SPORE", "TAIGA", "AMBER", "TERMINUS" -> MateriaFamilyTier.isNetherLineage(incomingElement);
             case "AURORA", "RIME" -> MateriaFamilyTier.isNetherLineage(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.36 & 6.42: Vitae magic or Pyre/Nether fire!
             case "VAPOR" -> MateriaFamilyTier.isFrozenLineage(incomingElement);
             case "DUST" -> isWaterLine(incomingElement) || (isAirLine(incomingElement) && incomingElement != EssenceType.DUST);
@@ -3590,7 +3762,7 @@ public final class SpellCombatReactionEngine {
             case "APOTHEOSIS" -> incomingElement == EssenceType.ESCHATON || incomingElement == EssenceType.VOID || isUmbralLine(incomingElement);
             case "ENTROPICA" -> false; // Sec 6.59: immune to elemental counter-weaknesses; cleansed ONLY by Restoration!
             case "VOID" -> incomingElement == EssenceType.VITAE; // Section 6.11: cleansed strictly via Restoration/Vitae/Dispel magic or caster defeat (NOT Earth)!
-            case "LIGHTNING" -> MateriaFamilyTier.isEarthLineage(incomingElement) || isNatureLine(incomingElement);
+            case "LIGHTNING" -> isLightningHexEarthGroundingCleanse(incomingElement) || incomingElement == EssenceType.VITAE; // Section 6.13: cleansed strictly via Earth/Grounding-lineage magic, Restoration/Vitae magic, or caster defeat (never pure NATURE / OVERGROWTH / SPORE)!
             case "STATIC" -> incomingElement == EssenceType.VITAE || MateriaFamilyTier.isEarthLineage(incomingElement) || isNatureLine(incomingElement); // Section 6.44: Vitae magic or Earth/Nature grounding!
             case "SYLVAN" -> incomingElement == EssenceType.VITAE || MateriaFamilyTier.isNetherLineage(incomingElement) || incomingElement == EssenceType.PYRE; // Section 6.45: Vitae magic or Nether/Pyre thermal incineration!
             default -> false;
@@ -3605,6 +3777,15 @@ public final class SpellCombatReactionEngine {
                     srv.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY(0.8D), target.getZ(),
                             14, 0.35D, 0.4D, 0.35D, 0.05D);
                     srv.playSound(null, target.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.65F, 1.35F);
+                } else if ("GLACIAL".equals(hexStr) || "FROZEN".equals(hexStr) || "TAIGA".equals(hexStr)) {
+                    target.setTicksFrozen(0);
+                    srv.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY(0.8D), target.getZ(),
+                            14, 0.35D, 0.4D, 0.35D, 0.05D);
+                    srv.playSound(null, target.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.65F, 1.35F);
+                } else if (("OVERGROWTH".equals(hexStr) || "NATURE".equals(hexStr)) && isStormHexFireHeatCleanse(incomingElement)) {
+                    srv.sendParticles(ParticleTypes.SMOKE, target.getX(), target.getY(0.85D), target.getZ(),
+                            14, 0.35D, 0.4D, 0.35D, 0.04D);
+                    srv.playSound(null, target.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.65F, 1.25F);
                 } else if (isRadiantLine(incomingElement)) {
                     srv.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY(0.85D), target.getZ(),
                             14, 0.35D, 0.40D, 0.35D, 0.06D);
@@ -3640,7 +3821,13 @@ public final class SpellCombatReactionEngine {
         data.remove(TAG_HEX_MAX_ALLOWED_HP);
         data.remove("VaporHexDissolveSteps");
         data.remove("NullRHexMeltSteps");
-        data.remove("SpellSilencedUntil");
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_UNTIL);
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_X);
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Y);
+        data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Z);
+        data.remove("SpellOvergrowthHexLastX");
+        data.remove("SpellOvergrowthHexLastZ");
+        data.remove("SpellOvergrowthHexBrambleNextTick");
         data.remove(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL);
         data.remove(SpellLingeringZoneManager.TAG_SOULFIRE_BURN_UNTIL);
         data.remove(SpellLingeringZoneManager.TAG_VOID_ANCHOR_X);
@@ -3651,9 +3838,19 @@ public final class SpellCombatReactionEngine {
         data.remove(SpellLingeringZoneManager.TAG_VOID_LAST_POS_Z);
         data.remove("SpellVoidLastRubberbandTick");
         data.remove(TAG_AIR_HYPOXIA_MELEE_CD_UNTIL);
+        data.remove("SpellCryoHexWasGrounded");
+        data.remove("SpellCryoHexLockCooldownUntil");
         removeHexMaxHealthCutModifier(target);
         clearShredModifiers(target, data);
         clearOffenseShredModifiers(target, data);
+        if ("FROZEN".equals(oldHexType) || "GLACIAL".equals(oldHexType) || "TAIGA".equals(oldHexType)) {
+            target.setTicksFrozen(0);
+            if ("GLACIAL".equals(oldHexType)
+                    && target.level() instanceof ServerLevel srv
+                    && srv.getGameTime() <= data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
+                SpellLingeringZoneManager.clearFrozenStasisAndShatter(srv, target, data, null);
+            }
+        }
         if ("UMBRAL".equals(oldHexType)) {
             target.removeEffect(MobEffects.BLINDNESS);
             target.removeEffect(MobEffects.DARKNESS);
@@ -3671,7 +3868,13 @@ public final class SpellCombatReactionEngine {
             removeHexMaxHealthCutModifier(target);
             clearShredModifiers(target, data);
             clearOffenseShredModifiers(target, data);
-            data.remove("SpellSilencedUntil");
+            data.remove(SpellLingeringZoneManager.TAG_SILENCED_UNTIL);
+            data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_X);
+            data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Y);
+            data.remove(SpellLingeringZoneManager.TAG_SILENCED_ANCHOR_Z);
+            data.remove("SpellOvergrowthHexLastX");
+            data.remove("SpellOvergrowthHexLastZ");
+            data.remove("SpellOvergrowthHexBrambleNextTick");
             data.remove(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL);
             data.remove(SpellLingeringZoneManager.TAG_SOULFIRE_BURN_UNTIL);
         }
@@ -3740,6 +3943,8 @@ public final class SpellCombatReactionEngine {
             long offenseShredUntil = data.getLong(TAG_ATTR_OFFENSE_SHRED_UNTIL).orElse(0L);
             if (offenseShredUntil > 0L && now > offenseShredUntil) {
                 clearOffenseShredModifiers(living, data);
+            } else if (now > data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
+                refreshPostStasisMovementSpeedSap(level, living);
             }
             long buffUntil = data.getLong(TAG_ATTR_DEF_BUFF_UNTIL).orElse(0L);
             if (buffUntil > 0L && now > buffUntil) {
@@ -3814,19 +4019,24 @@ public final class SpellCombatReactionEngine {
                 }
                 applyTimedAttributeShred(living, level, resolveSunScorchedHexArmorMelt(rStack), 0.0D, 45L);
             } else if (hexMutated && hexType == EssenceType.GLACIAL) {
+                float gMult = getHexStackMultiplier(living);
                 living.setSprinting(false);
-                applyTimedMovementSpeedSap(living, level, Math.min(0.85D, 0.50D * getHexStackMultiplier(living)), 35L);
-            } else if (hexMutated && (hexType == EssenceType.NATURE || hexType == EssenceType.OVERGROWTH)) {
+                living.setTicksFrozen(Math.max(living.getTicksFrozen(), living.getTicksRequiredToFreeze() + 55));
+                applyTimedMovementSpeedSap(living, level, Math.min(0.85D, 0.50D * gMult), 45L);
+                applyPercentageArmorShred(living, level, 0.0D, Math.min(0.80D, 0.40D * gMult), 45L);
+            } else if (hexMutated && hexType == EssenceType.NATURE) {
                 SpellLingeringZoneManager.applyArcaneSilence(living, 35);
-                if (hexType == EssenceType.NATURE) {
-                    int nStack = Math.clamp(data.getInt(TAG_HEX_STACK).orElse(1), 1, 3);
-                    double nShred = switch (nStack) {
-                        case 1 -> 0.20D;
-                        case 2 -> 0.35D;
-                        default -> 0.50D;
-                    };
-                    applyPercentageArmorShred(living, level, 0.0D, nShred, 45L);
-                }
+                int nStack = Math.clamp(data.getInt(TAG_HEX_STACK).orElse(1), 1, 3);
+                double nShred = switch (nStack) {
+                    case 1 -> 0.20D;
+                    case 2 -> 0.35D;
+                    default -> 0.50D;
+                };
+                applyPercentageArmorShred(living, level, 0.0D, nShred, 45L);
+            } else if (hexMutated && hexType == EssenceType.OVERGROWTH) {
+                float oMult = getHexStackMultiplier(living);
+                SpellLingeringZoneManager.applyArcaneSilence(living, 25);
+                applyPercentageArmorShred(living, level, 0.0D, Math.min(0.85D, 0.35D * oMult), 45L);
             }
             if (hexMutated && hexType == EssenceType.UNDEAD) {
                 int uStack = Math.clamp(data.getInt(TAG_HEX_STACK).orElse(1), 1, 3);
@@ -3842,6 +4052,27 @@ public final class SpellCombatReactionEngine {
                 }
                 living.addEffect(new MobEffectInstance(MobEffects.HUNGER, 65, 2, true, true));
                 living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 65, resolveDesiccationHexSlownessAmplifier(aStack), true, true));
+            }
+            if (hexMutated && hexType == EssenceType.LIGHTNING) {
+                applyTimedMovementSpeedSap(living, level, 0.40D, 45L);
+                applyTimedAttackDebuff(living, level, 0.0D, 0.40D, 45L);
+                interruptAndDisableShieldBlocking(living);
+            }
+            if (hexMutated && hexType == EssenceType.MAGMA) {
+                float mMult = getHexStackMultiplier(living);
+                if (living.hasEffect(MobEffects.REGENERATION)) {
+                    living.removeEffect(MobEffects.REGENERATION);
+                }
+                living.igniteForSeconds(4);
+                data.putLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL,
+                        Math.max(now + 45L, data.getLong(SpellLingeringZoneManager.TAG_UNQUENCHABLE_FIRE_UNTIL).orElse(0L)));
+                applyTimedAttributeShred(living, level, 3.0D * mMult, 0.0D, 45L);
+                applyPercentageArmorShred(living, level, 0.0D, Math.min(0.85D, 0.40D * mMult), 45L);
+                applyTimedMovementSpeedSap(living, level, Math.min(0.75D, 0.30D * mMult), 45L);
+            }
+            if (hexMutated && hexType == EssenceType.STORM) {
+                float sMult = getHexStackMultiplier(living);
+                applyTimedAttackDebuff(living, level, 0.0D, Math.min(0.85D, 0.40D * sMult), 45L);
             }
             if (hexMutated && isRegenLockingHex(hexType) && data.contains(TAG_HEX_MAX_ALLOWED_HP)) {
                 float allowed = data.getFloat(TAG_HEX_MAX_ALLOWED_HP).orElse(living.getMaxHealth());
@@ -4345,9 +4576,10 @@ public final class SpellCombatReactionEngine {
                 }
             }
 
-            // Section 6.3 Waterlogged Drowning Hex: fire/heat reactions immediately evaporate & cleanse the soaking curse!
+            // Section 6.3 Waterlogged Drowning Hex & Section 6.15 Waterlogged Hypoxia Hex:
+            // fire/heat reactions immediately evaporate & cleanse the soaking curse!
             long hexAppliedTick = data.getLong(TAG_HEX_APPLIED_TICK).orElse(0L);
-            if (hexType == EssenceType.WATER
+            if ((hexType == EssenceType.WATER || hexType == EssenceType.STORM)
                     && (now - hexAppliedTick > 2L)
                     && (living.isInLava() || living.isOnFire())) {
                 clearHexData(living, data);
@@ -4371,6 +4603,7 @@ public final class SpellCombatReactionEngine {
             // Section 6.6 Permafrost Stasis Hex, Section 6.16 Absolute-Zero Cryo-Hex & Section 6.20 Petrifying Frost-Sap Hex:
             // fire/lava reactions immediately thaw & cleanse the deep cryogenic curse!
             if ((hexType == EssenceType.FROZEN || hexType == EssenceType.GLACIAL || hexType == EssenceType.TAIGA)
+                    && (now - hexAppliedTick > 2L)
                     && (living.isInLava() || living.isOnFire())) {
                 clearHexData(living, data);
                 living.setTicksFrozen(0);
@@ -4399,8 +4632,8 @@ public final class SpellCombatReactionEngine {
                 continue;
             }
             if (hexMutated && (hexType == EssenceType.EARTH || hexType == EssenceType.FROZEN
-                    || hexType == EssenceType.NATURE || hexType == EssenceType.UMBRAL
-                    || hexType == EssenceType.VOID || hexType == EssenceType.ARID)) {
+                    || hexType == EssenceType.NATURE || hexType == EssenceType.OVERGROWTH
+                    || hexType == EssenceType.UMBRAL || hexType == EssenceType.VOID || hexType == EssenceType.ARID)) {
                 continue;
             }
 
@@ -4412,7 +4645,9 @@ public final class SpellCombatReactionEngine {
             level.sendParticles(ParticleTypes.WITCH, living.getX(), living.getY(0.7), living.getZ(),
                     5, 0.25, 0.35, 0.25, 0.02);
 
-            if (hexMutated && MateriaFamilyTier.isFrozenLineage(hexType) && hexType != EssenceType.FROZEN) {
+            if (hexMutated && MateriaFamilyTier.isFrozenLineage(hexType)
+                    && hexType != EssenceType.FROZEN
+                    && hexType != EssenceType.GLACIAL) {
                 living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1, true, false));
             } else if (hexMutated && (MateriaFamilyTier.isVoidLineage(hexType) || isUmbralLine(hexType))) {
                 living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, true, false));
@@ -4598,12 +4833,12 @@ public final class SpellCombatReactionEngine {
                 net.minecraft.core.BlockPos sp = deceased.blockPosition().immutable();
                 List<net.minecraft.core.BlockPos> effigyBlocks = new ArrayList<>(2);
                 if (level.getBlockState(sp).isAir()
-                        && !SpellExecutionEngine.isProtectedBlockOrContainer(level, sp, level.getBlockState(sp))) {
+                        && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, sp, level.getBlockState(sp))) {
                     level.setBlockAndUpdate(sp, net.minecraft.world.level.block.Blocks.HONEY_BLOCK.defaultBlockState());
                     effigyBlocks.add(sp);
                 }
                 if (level.getBlockState(sp.above()).isAir()
-                        && !SpellExecutionEngine.isProtectedBlockOrContainer(level, sp.above(), level.getBlockState(sp.above()))) {
+                        && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, sp.above(), level.getBlockState(sp.above()))) {
                     level.setBlockAndUpdate(sp.above(), net.minecraft.world.level.block.Blocks.ORANGE_STAINED_GLASS.defaultBlockState());
                     effigyBlocks.add(sp.above());
                 }
@@ -4668,11 +4903,11 @@ public final class SpellCombatReactionEngine {
                 if (!isBossEntity(level, deceased)) {
                     net.minecraft.core.BlockPos sp = deceased.blockPosition();
                     if (level.getBlockState(sp).isAir()
-                            && !SpellExecutionEngine.isProtectedBlockOrContainer(level, sp, level.getBlockState(sp))) {
+                            && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, sp, level.getBlockState(sp))) {
                         level.setBlockAndUpdate(sp, net.minecraft.world.level.block.Blocks.ORANGE_STAINED_GLASS.defaultBlockState());
                     }
                     if (level.getBlockState(sp.above()).isAir()
-                            && !SpellExecutionEngine.isProtectedBlockOrContainer(level, sp.above(), level.getBlockState(sp.above()))) {
+                            && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, sp.above(), level.getBlockState(sp.above()))) {
                         level.setBlockAndUpdate(sp.above(), net.minecraft.world.level.block.Blocks.ORANGE_STAINED_GLASS.defaultBlockState());
                     }
                     level.playSound(null, sp, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 0.85F);
@@ -4734,7 +4969,7 @@ public final class SpellCombatReactionEngine {
             for (net.minecraft.core.BlockPos cand : List.of(dp, dp.north(), dp.south(), dp.east(), dp.west())) {
                 if (level.getBlockState(cand).isAir()
                         && level.getBlockState(cand.below()).isSolidRender()
-                        && !SpellExecutionEngine.isProtectedBlockOrContainer(level, cand, level.getBlockState(cand))) {
+                        && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, cand, level.getBlockState(cand))) {
                     level.setBlockAndUpdate(cand, net.minecraft.world.level.block.Blocks.WITHER_ROSE.defaultBlockState());
                     if (++plantedRoses >= 3) break;
                 }
@@ -5611,8 +5846,11 @@ public final class SpellCombatReactionEngine {
                         SpellLingeringZoneManager.TAG_BLIGHT_CORPSE_SNARE_UNTIL, level.getGameTime() + 100L);
             }
             if (magmaVolcanicConversion) {
-                EntityHelper.getPersistentData(entity).putLong(
-                        SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, level.getGameTime() + 100L);
+                SpellAssembly prePrimedAsm = resolveHeldActiveSpellAssembly(meleeAttacker);
+                if (prePrimedAsm == null || !prePrimedAsm.prefix().enforcesZeroEntityHarm()) {
+                    EntityHelper.getPersistentData(entity).putLong(
+                            SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, level.getGameTime() + 100L);
+                }
             }
             if (sporeInfestationConversion) {
                 CompoundTag spData = EntityHelper.getPersistentData(entity);
@@ -5723,35 +5961,160 @@ public final class SpellCombatReactionEngine {
                     }
                     return EventResult.interruptFalse();
                 }
-                // Section 6.13 Overcharge Discharge Strike: converts the physical melee strike into pure Lightning Materia damage!
-                if (lightningOverchargeConversion && !SpellExecutionEngine.hasPrimedLightningOverchargeStrike(meleeAttacker) && entity.isAlive()) {
-                    hurtWithLightningMateriaAdvantage(level, entity, meleeAttacker, amount, true, false);
-                    return EventResult.interruptFalse();
+                // Section 6.13 Overcharge Discharge Strike: converts the physical melee strike into pure Lightning Materia damage,
+                // stuns for 1.0s (20t), arcs secondary sparks within 3.0m, and grants +45% attack speed for 15.0s (300t)!
+                if (lightningOverchargeConversion && !SpellExecutionEngine.hasPrimedLightningOverchargeStrike(meleeAttacker)) {
+                    SpellAssembly primedAsm = resolveHeldActiveSpellAssembly(meleeAttacker);
+                    boolean zeroHarm = primedAsm != null && primedAsm.prefix().enforcesZeroEntityHarm();
+                    float primedFlawMult = primedAsm != null ? primedAsm.flawProfile().getPotencyMultiplier() : 1.0F;
+                    boolean primedWardSafe = primedAsm != null && primedAsm.hasWardFriendlyFireSafeguard();
+                    if (!zeroHarm) {
+                        if (entity.isAlive()) {
+                            hurtWithLightningMateriaAdvantage(level, entity, meleeAttacker, amount, true, false);
+                        }
+                        ddraig.net.entropica.spell.mutation.element.LightningSpellMutationHandler.applyOverchargeStrikeEffects(
+                                level, meleeAttacker, entity, primedSpellOrWeaponTier, primedFlawMult, primedWardSafe
+                        );
+                        return EventResult.interruptFalse();
+                    }
                 }
                 // Section 6.14 Volcanic Slag Cleave: converts the physical melee strike into pure Magma Materia damage
-                // (+1 vs Frozen & Nature, -1 vs Air & Water) and auto-smelts drops if slain!
-                if (magmaVolcanicConversion && !SpellExecutionEngine.hasPrimedMagmaVolcanicCleaveStrike(meleeAttacker) && entity.isAlive()) {
-                    hurtWithMagmaMateriaAdvantage(level, entity, meleeAttacker, amount, true, false);
-                    if (!entity.isAlive()) {
-                        ddraig.net.entropica.spell.mutation.element.NetherSpellMutationHandler
-                                .autoSmeltDroppedItems(level, entity.getBoundingBox().inflate(2.5D));
+                // (+1 vs Frozen & Nature, -1 vs Air & Water), coats primary & cleaved foes in 6.0s unquenchable fire +
+                // 30% Armor Toughness shred for 4.0s (80t), and auto-smelts slain mob drops & loose floor items within 2.5m!
+                if (magmaVolcanicConversion && !SpellExecutionEngine.hasPrimedMagmaVolcanicCleaveStrike(meleeAttacker)) {
+                    SpellAssembly primedAsm = resolveHeldActiveSpellAssembly(meleeAttacker);
+                    boolean primedZeroHarm = primedAsm != null && primedAsm.prefix().enforcesZeroEntityHarm();
+                    float primedFlawMult = primedAsm != null ? primedAsm.flawProfile().getPotencyMultiplier() : 1.0F;
+                    boolean primedWardSafe = primedAsm != null && primedAsm.hasWardFriendlyFireSafeguard();
+                    if (!primedZeroHarm) {
+                        long strikeNow = level.getGameTime();
+                        EntityHelper.getPersistentData(entity).putLong(
+                                SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, strikeNow + 100L);
+                        if (entity.isAlive()) {
+                            hurtWithMagmaMateriaAdvantage(level, entity, meleeAttacker, amount, true, true);
+                        }
+                        ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler.applyVolcanicSlagStrikeEffects(
+                                level, meleeAttacker, entity, primedSpellOrWeaponTier, primedFlawMult, primedWardSafe, false
+                        );
+                        for (LivingEntity cleaveFoe : level.getEntitiesOfClass(
+                                LivingEntity.class, entity.getBoundingBox().inflate(2.6D), LivingEntity::isAlive)) {
+                            if (cleaveFoe == meleeAttacker || cleaveFoe == entity) continue;
+                            if (isProtectedFromOffensiveSpell(cleaveFoe, meleeAttacker, primedWardSafe)) continue;
+                            EntityHelper.getPersistentData(cleaveFoe).putLong(
+                                    SpellLingeringZoneManager.TAG_NETHER_AUTO_SMELT_UNTIL, strikeNow + 100L);
+                            ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler.applyVolcanicSlagStrikeEffects(
+                                    level, meleeAttacker, cleaveFoe, primedSpellOrWeaponTier, primedFlawMult, primedWardSafe, false
+                            );
+                        }
+                        return EventResult.interruptFalse();
                     }
-                    return EventResult.interruptFalse();
                 }
-                // Section 6.15 Squall Cleave: converts the physical melee strike into pure Storm Materia damage (+1 vs Earth & Glacial, -1 vs Nature)!
-                if (stormSquallConversion && !SpellExecutionEngine.hasPrimedStormSquallCleaveStrike(meleeAttacker) && entity.isAlive()) {
-                    hurtWithStormMateriaAdvantage(level, entity, meleeAttacker, amount, true, false);
-                    return EventResult.interruptFalse();
+                // Section 6.15 Squall Cleave: converts the physical melee strike into pure Storm Materia damage
+                // (+1 vs Earth & Glacial, -1 vs Nature), hurls the primary victim 6m back & 4m airborne while soaking them
+                // (50% cleave splash on nearby foes within 2.6m), and deflects incoming hostile projectiles during the swing!
+                if (stormSquallConversion && !SpellExecutionEngine.hasPrimedStormSquallCleaveStrike(meleeAttacker)) {
+                    SpellAssembly primedAsm = resolveHeldActiveSpellAssembly(meleeAttacker);
+                    boolean primedZeroHarm = primedAsm != null && primedAsm.prefix().enforcesZeroEntityHarm();
+                    boolean primedWardSafe = primedAsm != null && primedAsm.hasWardFriendlyFireSafeguard();
+                    if (!primedZeroHarm) {
+                        if (entity.isAlive()) {
+                            hurtWithStormMateriaAdvantage(level, entity, meleeAttacker, amount, true, true);
+                        }
+                        Vec3 look = meleeAttacker.getLookAngle();
+                        Vec3 horiz = new Vec3(look.x, 0.0D, look.z);
+                        Vec3 pushDir = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : look.normalize();
+                        ddraig.net.entropica.spell.mutation.element.StormSpellMutationHandler.applySquallCleaveToTarget(
+                                level, meleeAttacker, entity, pushDir, primedWardSafe, 1.0F
+                        );
+                        for (LivingEntity cleaveFoe : level.getEntitiesOfClass(
+                                LivingEntity.class, entity.getBoundingBox().inflate(2.6D), LivingEntity::isAlive)) {
+                            if (cleaveFoe == meleeAttacker || cleaveFoe == entity) continue;
+                            if (isProtectedFromOffensiveSpell(cleaveFoe, meleeAttacker, primedWardSafe)) continue;
+                            if (cleaveFoe instanceof SpellEidolonEntity eid && eid.isFriendlyTo(meleeAttacker)) continue;
+                            ddraig.net.entropica.spell.mutation.element.StormSpellMutationHandler.applySquallCleaveToTarget(
+                                    level, meleeAttacker, cleaveFoe, pushDir, primedWardSafe, 0.50F
+                            );
+                        }
+                        ddraig.net.entropica.spell.mutation.element.StormSpellMutationHandler.deflectIncomingHostileProjectilesOnSwing(
+                                level, meleeAttacker, look.normalize(), primedSpellOrWeaponTier
+                        );
+                        ddraig.net.entropica.spell.mutation.element.StormSpellMutationHandler.registerSwingArrowDeflectionWindow(
+                                level, meleeAttacker
+                        );
+                        return EventResult.interruptFalse();
+                    }
                 }
-                // Section 6.16 Brittle Frost Strike: converts the physical melee strike into pure Glacial Materia damage!
-                if (glacialBrittleConversion && !SpellExecutionEngine.hasPrimedGlacialBrittleFrostStrike(meleeAttacker) && entity.isAlive()) {
-                    hurtWithGlacialMateriaAdvantage(level, entity, meleeAttacker, amount, glacialPermafrostCreep, true, false);
-                    return EventResult.interruptFalse();
+                // Section 6.16 Brittle Frost Strike: converts the physical melee strike into pure Glacial Materia damage
+                // (+1 vs Arid, -1 vs Nature & Undead; Nether neutralized under Water dominance), shreds 30% Armor Toughness
+                // + 2.0 flat Armor & inflicts exact 60% slow for 5.0s on the primary target (50% cleave splash within 2.6m)!
+                if (glacialBrittleConversion && !SpellExecutionEngine.hasPrimedGlacialBrittleFrostStrike(meleeAttacker)) {
+                    SpellAssembly primedAsm = resolveHeldActiveSpellAssembly(meleeAttacker);
+                    boolean primedZeroHarm = primedAsm != null && primedAsm.prefix().enforcesZeroEntityHarm();
+                    boolean primedWardSafe = primedAsm != null && primedAsm.hasWardFriendlyFireSafeguard();
+                    if (!primedZeroHarm) {
+                        long strikeNow = level.getGameTime();
+                        boolean primaryAlreadyBrittleStruck =
+                                EntityHelper.getPersistentData(entity).getLong(TAG_ATTR_SHRED_UNTIL).orElse(0L) >= strikeNow + 98L;
+                        if (entity.isAlive()) {
+                            hurtWithGlacialMateriaAdvantage(level, entity, meleeAttacker, amount, glacialPermafrostCreep, true, true);
+                        }
+                        if (entity.isAlive() && !primaryAlreadyBrittleStruck) {
+                            ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.applyBrittleFrostStrikeToTarget(
+                                    level, meleeAttacker, entity, 1.0F, false
+                            );
+                        }
+                        for (LivingEntity cleaveFoe : level.getEntitiesOfClass(
+                                LivingEntity.class, entity.getBoundingBox().inflate(2.6D), LivingEntity::isAlive)) {
+                            if (cleaveFoe == meleeAttacker || cleaveFoe == entity) continue;
+                            if (isProtectedFromOffensiveSpell(cleaveFoe, meleeAttacker, primedWardSafe)) continue;
+                            if (cleaveFoe instanceof SpellEidolonEntity eid && eid.isFriendlyTo(meleeAttacker)) continue;
+                            if (EntityHelper.getPersistentData(cleaveFoe).getLong(TAG_ATTR_SHRED_UNTIL).orElse(0L) < strikeNow + 48L) {
+                                ddraig.net.entropica.spell.mutation.element.GlacialSpellMutationHandler.applyBrittleFrostStrikeToTarget(
+                                        level, meleeAttacker, cleaveFoe, 0.50F, false
+                                );
+                            }
+                        }
+                        return EventResult.interruptFalse();
+                    }
                 }
-                // Section 6.17 Botanical Ground Slam: converts the physical melee strike into pure Overgrowth Materia damage!
-                if (overgrowthBotanicalConversion && !SpellExecutionEngine.hasPrimedOvergrowthBotanicalSlamStrike(meleeAttacker) && entity.isAlive()) {
-                    hurtWithOvergrowthMateriaAdvantage(level, entity, meleeAttacker, amount, true, false);
-                    return EventResult.interruptFalse();
+                // Section 6.17 Botanical Ground Slam: converts the physical melee strike into pure Overgrowth Materia damage
+                // (+1 vs Water, Earth & Void under Earth dominance; -1 vs Nether, Frozen, Umbral & Air), knocking the primary
+                // target flat (1.4s Paralyzed + 2.25s Briar-Stone Root) with 50% cleave splash within 2.6m!
+                if (overgrowthBotanicalConversion && !SpellExecutionEngine.hasPrimedOvergrowthBotanicalSlamStrike(meleeAttacker)) {
+                    SpellAssembly primedAsm = resolveHeldActiveSpellAssembly(meleeAttacker);
+                    boolean primedZeroHarm = primedAsm != null && primedAsm.prefix().enforcesZeroEntityHarm();
+                    boolean primedWardSafe = primedAsm != null && primedAsm.hasWardFriendlyFireSafeguard();
+                    if (!primedZeroHarm) {
+                        long strikeNow = level.getGameTime();
+                        long primaryExpectedRootUntil = strikeNow + (isBossEntity(level, entity) ? 18L : 43L);
+                        boolean primaryAlreadySlammed =
+                                EntityHelper.getPersistentData(entity).getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BRIAR_ROOT_UNTIL).orElse(0L)
+                                        >= primaryExpectedRootUntil;
+                        if (entity.isAlive()) {
+                            hurtWithOvergrowthMateriaAdvantage(level, entity, meleeAttacker, amount, true, true);
+                        }
+                        if (entity.isAlive() && !primaryAlreadySlammed) {
+                            ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.applyBotanicalGroundSlamToTarget(
+                                    level, meleeAttacker, entity, 1.0F, primedSpellOrWeaponTier
+                            );
+                        }
+                        for (LivingEntity cleaveFoe : level.getEntitiesOfClass(
+                                LivingEntity.class, entity.getBoundingBox().inflate(2.6D), LivingEntity::isAlive)) {
+                            if (cleaveFoe == meleeAttacker || cleaveFoe == entity) continue;
+                            if (!ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.isValidOvergrowthHostileTarget(
+                                    cleaveFoe, meleeAttacker, primedWardSafe)) {
+                                continue;
+                            }
+                            long cleaveExpectedRootUntil = strikeNow + (isBossEntity(level, cleaveFoe) ? 18L : 21L);
+                            if (EntityHelper.getPersistentData(cleaveFoe).getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BRIAR_ROOT_UNTIL).orElse(0L)
+                                    < cleaveExpectedRootUntil) {
+                                ddraig.net.entropica.spell.mutation.element.OvergrowthSpellMutationHandler.applyBotanicalGroundSlamToTarget(
+                                        level, meleeAttacker, cleaveFoe, 0.50F, primedSpellOrWeaponTier
+                                );
+                            }
+                        }
+                        return EventResult.interruptFalse();
+                    }
                 }
                 // Section 6.18 Choking Smother Strike: converts the physical melee strike into pure Dust Materia damage!
                 if (dustSmotherConversion && !SpellExecutionEngine.hasPrimedDustSmotherStrike(meleeAttacker) && entity.isAlive()) {
@@ -6875,14 +7238,12 @@ public final class SpellCombatReactionEngine {
             }
         }
 
-        // Lightning Static Shroud (#12): absorb lightning strikes into 100% full Materia fuel restoration, shock melee attackers (0.5s stun),
-        // and apply Lightning defensive affinity (+1 vs Earth -> 0.50x, -1 vs Void & Water -> 1.50x)!
+        // Lightning Static Shroud (#12): absorb lightning strikes into 100% full Materia fuel restoration (0 extra HP healing),
+        // shock melee attackers (0.5s stun only, 0 retaliation damage), and apply Lightning defensive affinity (+1 vs Earth -> 0.50x, -1 vs Void & Water -> 1.50x)!
         if (now <= data.getLong(SpellLingeringZoneManager.TAG_LIGHTNING_SHROUD_UNTIL).orElse(0L)) {
             syncEntityBarrierState(level, entity, hitFlare, hitOrigin);
             if (source.is(DamageTypeTags.IS_LIGHTNING)) {
                 entity.clearFire();
-                notifyMagicalHeal(entity, 6.0F);
-                entity.heal(6.0F);
                 if (entity instanceof Player player) {
                     int filled = SpellFuelService.restoreAllPlayerOrbisCellsToFull(player, EssenceType.LIGHTNING);
                     player.displayClientMessage(
@@ -6895,29 +7256,48 @@ public final class SpellCombatReactionEngine {
                         36, 0.48D, 0.68D, 0.48D, 0.14D);
                 return EventResult.interruptFalse();
             }
-            if (!REENTRANT_GUST_HURT.get() && source.getDirectEntity() instanceof LivingEntity attacker && attacker != entity) {
+            if (!REENTRANT_GUST_HURT.get()
+                    && source.getDirectEntity() instanceof LivingEntity attacker
+                    && attacker != entity
+                    && !source.is(DamageTypeTags.IS_PROJECTILE)) {
                 attacker.addEffect(new MobEffectInstance(
                         BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), 10, 0));
                 SpellWorldVfxManager.broadcastChainArc(
                         level, entity.getBoundingBox().getCenter(), attacker.getBoundingBox().getCenter(),
                         EssenceType.LIGHTNING, null, 2
                 );
-                REENTRANT_GUST_HURT.set(true);
-                try {
-                    hurtWithLightningMateriaAdvantage(level, attacker, entity, 2.5F, false, true);
-                } finally {
-                    REENTRANT_GUST_HURT.set(false);
-                }
             }
-            if (!REENTRANT_GUST_HURT.get() && !source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
+            if (!REENTRANT_GUST_HURT.get()
+                    && !IN_ADVANTAGE_HURT.get()
+                    && !REENTRANT_ELEMENTAL_REACTION.get()
+                    && !source.is(DamageTypeTags.WITCH_RESISTANT_TO)
+                    && !source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
+                    && !source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
                 Entity atkEnt = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
                 float shroudMult = 1.0F;
-                if (atkEnt instanceof LivingEntity atkLiv && atkLiv != entity) {
+                if (source.is(DamageTypeTags.IS_DROWNING)) {
+                    shroudMult = 1.50F;
+                } else if (source.is(net.minecraft.world.damagesource.DamageTypes.STALAGMITE)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.FALLING_STALACTITE)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.FALLING_BLOCK)) {
+                    shroudMult = 0.50F;
+                } else if (atkEnt instanceof LivingEntity atkLiv && atkLiv != entity) {
                     Set<EssenceType> atkAffs = resolveEntityAffinities(atkLiv);
-                    if (atkAffs.contains(EssenceType.EARTH)) {
-                        shroudMult = 0.50F;
-                    } else if (atkAffs.contains(EssenceType.VOID) || atkAffs.contains(EssenceType.WATER)) {
-                        shroudMult = 1.50F;
+                    int lineageAdv = 0;
+                    for (EssenceType atkAff : atkAffs) {
+                        lineageAdv += calculateSpellElementalAdvantageScore(atkAff, EnumSet.of(EssenceType.LIGHTNING));
+                    }
+                    if (lineageAdv > 0) {
+                        shroudMult = 1.0F + (0.50F * lineageAdv);
+                    } else if (lineageAdv < 0) {
+                        shroudMult = (float) Math.pow(0.5D, -lineageAdv);
+                    } else if (!source.is(DamageTypeTags.IS_PROJECTILE)) {
+                        float weapScore = resolveHeldWeaponAdvantageScore(atkLiv, entity);
+                        if (weapScore > 0.0F) {
+                            shroudMult = 1.0F + (0.50F * weapScore);
+                        } else if (weapScore < 0.0F) {
+                            shroudMult = (float) Math.pow(0.5D, -weapScore);
+                        }
                     }
                 }
                 if (shroudMult != 1.0F) {
@@ -6933,15 +7313,18 @@ public final class SpellCombatReactionEngine {
             }
         }
 
-        // Frozen Solid Ice Block Stasis & Permafrost Stasis Hex (#5): fire reactions immediately thaw/shatter; blunt/physical hits deal +50% shatter damage!
-        if (source.is(DamageTypeTags.IS_FIRE) && now <= data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
+        // Frozen Solid Ice Block Stasis & Permafrost / Glacial Cryo-Hex (#5 & #15): fire/lava/hot-floor reactions immediately thaw/shatter; blunt/physical hits deal +50% shatter damage!
+        boolean incomingFireOrThermalDamage = source.is(DamageTypeTags.IS_FIRE)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.LAVA)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR);
+        if (incomingFireOrThermalDamage && now <= data.getLong(SpellLingeringZoneManager.TAG_FROZEN_STASIS_UNTIL).orElse(0L)) {
             SpellLingeringZoneManager.clearFrozenStasisAndShatter(level, entity, data, hitOrigin);
             level.sendParticles(ParticleTypes.CLOUD, entity.getX(), entity.getY(0.85D), entity.getZ(),
                     18, 0.4D, 0.45D, 0.4D, 0.06D);
             level.playSound(null, entity.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.80F, 1.35F);
         }
         if ((hasActiveMutatedHex(data, now, EssenceType.NATURE) || hasActiveMutatedHex(data, now, EssenceType.OVERGROWTH))
-                && source.is(DamageTypeTags.IS_FIRE)) {
+                && incomingFireOrThermalDamage) {
             clearHexData(entity, data);
             data.remove("SpellSilencedUntil");
             level.sendParticles(ParticleTypes.SMOKE, entity.getX(), entity.getY(0.85D), entity.getZ(),
@@ -6951,7 +7334,7 @@ public final class SpellCombatReactionEngine {
         if ((hasActiveMutatedHex(data, now, EssenceType.FROZEN)
                 || hasActiveMutatedHex(data, now, EssenceType.GLACIAL)
                 || hasActiveMutatedHex(data, now, EssenceType.TAIGA))
-                && source.is(DamageTypeTags.IS_FIRE)) {
+                && incomingFireOrThermalDamage) {
             clearHexData(entity, data);
             entity.setTicksFrozen(0);
             level.sendParticles(ParticleTypes.CLOUD, entity.getX(), entity.getY(0.85D), entity.getZ(),
@@ -7198,8 +7581,10 @@ public final class SpellCombatReactionEngine {
             }
         }
 
-        // Water Waterlogged Drowning Hex (#2): fire/heat damage evaporates & cleanses the soaking curse!
-        if (source.is(DamageTypeTags.IS_FIRE) && hasActiveMutatedHex(data, now, EssenceType.WATER)) {
+        // Water Waterlogged Drowning Hex (#2) & Storm Waterlogged Hypoxia Hex (#14): fire/heat damage evaporates & cleanses the soaking curse!
+        if (source.is(DamageTypeTags.IS_FIRE)
+                && (hasActiveMutatedHex(data, now, EssenceType.WATER)
+                    || hasActiveMutatedHex(data, now, EssenceType.STORM))) {
             clearHexData(entity, data);
             level.sendParticles(ParticleTypes.CLOUD, entity.getX(), entity.getY(0.8D), entity.getZ(),
                     14, 0.35D, 0.4D, 0.35D, 0.05D);
@@ -7223,7 +7608,7 @@ public final class SpellCombatReactionEngine {
         }
 
         // Magma Igneous Armor Mantle (#13): registers defense as Magma (+1 vs Frozen & Nature -> 0.50x, -1 vs Air & Water -> 1.50x),
-        // grants 100% fire/lava/hot-floor immunity, flares 3D obsidian/pumice plates, & ignites melee attackers!
+        // grants 100% fire/lava/hot-floor immunity, & flares 3D obsidian/pumice plates!
         if (!REENTRANT_GUST_HURT.get() && now <= data.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)) {
             if (source.is(DamageTypeTags.IS_FIRE)
                     || source.is(net.minecraft.world.damagesource.DamageTypes.LAVA)
@@ -7232,11 +7617,6 @@ public final class SpellCombatReactionEngine {
                 return EventResult.interruptFalse();
             }
             syncEntityBarrierState(level, entity, hitFlare, hitOrigin);
-            if (source.getDirectEntity() instanceof LivingEntity attacker && attacker != entity && !source.is(DamageTypeTags.IS_PROJECTILE)) {
-                attacker.igniteForSeconds(4);
-                level.sendParticles(ParticleTypes.LAVA, attacker.getX(), attacker.getY(0.7D), attacker.getZ(),
-                        5, 0.20D, 0.25D, 0.20D, 0.04D);
-            }
             if (!source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
                 Entity atkEnt = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
                 float magmaWardMult = 1.0F;
@@ -7325,19 +7705,20 @@ public final class SpellCombatReactionEngine {
             if (source.getDirectEntity() instanceof LivingEntity attacker
                     && attacker != entity
                     && !source.is(DamageTypeTags.IS_PROJECTILE)) {
-                applyTimedMovementSpeedSap(attacker, level, 0.40D, 80L); // True 40% Slowness!
-                attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 2));
+                applyTimedMovementSpeedSap(attacker, level, 0.40D, 80L); // Exact 40% slow (0.60x speed, 0 stacked Slowness)!
                 REENTRANT_GUST_HURT.set(true);
                 try {
-                    // 0.5s (10-tick) Solid Freeze Stutter on any mob/attacker striking the caster in melee!
+                    // 0.5s (10-tick, 0 skid) Solid Freeze Stutter on any mob/attacker striking the caster in melee!
                     ddraig.net.entropica.spell.mutation.element.FrozenSpellMutationHandler.applyIceStasis(
-                            level, entity, attacker, 10, null, null
+                            level, entity, attacker, 10, 0, null, null
                     );
                 } finally {
                     REENTRANT_GUST_HURT.set(false);
                 }
             }
-            if (!source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
+            if (!IN_ADVANTAGE_HURT.get()
+                    && !REENTRANT_ELEMENTAL_REACTION.get()
+                    && !source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
                 Entity atkEnt = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
                 float glacialWardMult = 1.0F;
                 if (atkEnt instanceof LivingEntity atkLiv && atkLiv != entity) {
@@ -7346,6 +7727,13 @@ public final class SpellCombatReactionEngine {
                         glacialWardMult = 0.50F;
                     } else if (atkAffs.contains(EssenceType.STORM) || atkAffs.contains(EssenceType.NATURE) || atkAffs.contains(EssenceType.UNDEAD)) {
                         glacialWardMult = 1.50F;
+                    } else if (!source.is(DamageTypeTags.IS_PROJECTILE)) {
+                        float weapScore = resolveHeldWeaponAdvantageScore(atkLiv, entity);
+                        if (weapScore > 0.0F) {
+                            glacialWardMult = 1.0F + (0.50F * weapScore);
+                        } else if (weapScore < 0.0F) {
+                            glacialWardMult = (float) Math.pow(0.5D, -weapScore);
+                        }
                     }
                 }
                 if (glacialWardMult != 1.0F) {
@@ -7363,19 +7751,47 @@ public final class SpellCombatReactionEngine {
         // Overgrowth Earth-Root Bastion (#16): 3D bastion hit-flare & Overgrowth defense (+1 vs Water/Earth/Void -> 0.50x, -1 vs Nether/Frozen/Umbral/Air -> 1.50x)!
         if (!REENTRANT_GUST_HURT.get() && now <= data.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)) {
             syncEntityBarrierState(level, entity, hitFlare, hitOrigin);
-            if (!source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
+            if (!IN_ADVANTAGE_HURT.get()
+                    && !REENTRANT_ELEMENTAL_REACTION.get()
+                    && !source.is(DamageTypeTags.WITCH_RESISTANT_TO)
+                    && !source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
+                    && !source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
                 Entity atkEnt = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
+                Entity directEnt = source.getDirectEntity();
                 float overgrowthWardMult = 1.0F;
-                if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FREEZING)) {
+                if (source.is(DamageTypeTags.IS_FIRE)
+                        || source.is(DamageTypeTags.IS_FREEZING)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)
+                        || (directEnt != null && (directEnt.getType() == EntityType.WIND_CHARGE
+                            || directEnt.getType() == EntityType.BREEZE_WIND_CHARGE))) {
                     overgrowthWardMult = 1.50F;
+                } else if (source.is(DamageTypeTags.IS_DROWNING)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.STALAGMITE)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.FALLING_STALACTITE)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.FALLING_BLOCK)) {
+                    overgrowthWardMult = 0.50F;
                 } else if (atkEnt instanceof LivingEntity atkLiv && atkLiv != entity) {
                     Set<EssenceType> atkAffs = resolveEntityAffinities(atkLiv);
-                    if (atkAffs.contains(EssenceType.WATER) || atkAffs.contains(EssenceType.EARTH) || atkAffs.contains(EssenceType.VOID)) {
+                    boolean hasResist = atkAffs.contains(EssenceType.WATER)
+                            || atkAffs.contains(EssenceType.EARTH)
+                            || atkAffs.contains(EssenceType.VOID);
+                    boolean hasWeak = atkAffs.contains(EssenceType.NETHER)
+                            || atkAffs.contains(EssenceType.MAGMA)
+                            || atkAffs.contains(EssenceType.FROZEN)
+                            || atkAffs.contains(EssenceType.UMBRAL)
+                            || atkAffs.contains(EssenceType.AIR)
+                            || atkAffs.contains(EssenceType.STORM);
+                    if (hasResist && !hasWeak) {
                         overgrowthWardMult = 0.50F;
-                    } else if (atkAffs.contains(EssenceType.NETHER) || atkAffs.contains(EssenceType.MAGMA)
-                            || atkAffs.contains(EssenceType.FROZEN) || atkAffs.contains(EssenceType.UMBRAL)
-                            || atkAffs.contains(EssenceType.AIR) || atkAffs.contains(EssenceType.STORM)) {
+                    } else if (hasWeak && !hasResist) {
                         overgrowthWardMult = 1.50F;
+                    } else if (!hasResist && !hasWeak && !source.is(DamageTypeTags.IS_PROJECTILE)) {
+                        float weapScore = resolveHeldWeaponAdvantageScore(atkLiv, entity);
+                        if (weapScore > 0.0F) {
+                            overgrowthWardMult = 1.0F + (0.50F * weapScore);
+                        } else if (weapScore < 0.0F) {
+                            overgrowthWardMult = (float) Math.pow(0.5D, -weapScore);
+                        }
                     }
                 }
                 if (overgrowthWardMult != 1.0F) {
@@ -7996,12 +8412,9 @@ public final class SpellCombatReactionEngine {
             attacker.hasImpulse = true;
             level.sendParticles(ParticleTypes.END_ROD, attacker.getX(), attacker.getY(0.9D), attacker.getZ(), 12, 0.3D, 0.3D, 0.3D, 0.06D);
         }
-        // Null_R Antimatter Annihilation Hex (#30): permanently disables shield blocking!
-        if (entity instanceof Player hexedShieldPlayer && hasActiveMutatedHex(data, now, EssenceType.NULL_R)) {
-            if (hexedShieldPlayer.isBlocking() && !hexedShieldPlayer.getUseItem().isEmpty()) {
-                hexedShieldPlayer.getCooldowns().addCooldown(hexedShieldPlayer.getUseItem(), 100);
-                hexedShieldPlayer.stopUsingItem();
-            }
+        // Null_R Antimatter Annihilation Hex (#30) & Lightning Galvanic Overcharge Hex (#12): permanently disable shield blocking!
+        if (hasActiveMutatedHex(data, now, EssenceType.LIGHTNING) || hasActiveMutatedHex(data, now, EssenceType.NULL_R)) {
+            interruptAndDisableShieldBlocking(entity);
         }
 
         // Null_U Abyssal Zero-Acoustic Veil / Orbit (#31): blind & silence melee attackers for 3s (or pull inward + orb discharge on orbit)!
@@ -9403,6 +9816,46 @@ public final class SpellCombatReactionEngine {
         return safeFallback;
     }
 
+    @Nullable
+    private static SpellAssembly resolveHeldActiveSpellAssembly(@Nullable LivingEntity attacker) {
+        if (attacker == null) {
+            return null;
+        }
+        for (ItemStack held : List.of(attacker.getMainHandItem(), attacker.getOffhandItem())) {
+            if (held.isEmpty()) continue;
+            CastingApparatusState app = held.get(ModDataComponents.CASTING_APPARATUS_STATE.get());
+            if (app != null && app.getActiveSpell().isPresent()) {
+                return app.getActiveSpell().get();
+            }
+            SpellAssembly asm = held.get(ModDataComponents.SPELL_ASSEMBLY.get());
+            if (asm != null) {
+                return asm;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Continuously interrupts and disables shield blocking on both {@link Player}s ({@code stopUsingItem()} + {@code 100t}
+     * shield cooldown) and non-player {@link LivingEntity}s under active shield-disabling Hexes (such as
+     * Section 6.13 <i>Galvanic Overcharge Hex</i>).
+     */
+    public static void interruptAndDisableShieldBlocking(LivingEntity target) {
+        if (target instanceof Player p) {
+            if (p.isBlocking() || (p.isUsingItem() && p.getUseItem().is(Items.SHIELD))) {
+                ItemStack shield = p.getUseItem();
+                p.stopUsingItem();
+                if (!shield.isEmpty() && shield.is(Items.SHIELD)) {
+                    p.getCooldowns().addCooldown(shield, 100);
+                } else {
+                    p.getCooldowns().addCooldown(new ItemStack(Items.SHIELD), 100);
+                }
+            }
+        } else if (target.isBlocking() || (target.isUsingItem() && target.getUseItem().is(Items.SHIELD))) {
+            target.stopUsingItem();
+        }
+    }
+
     private static EventResult interceptApexEschatonSingularityDamage(
             ServerLevel level,
             LivingEntity entity,
@@ -9921,7 +10374,8 @@ public final class SpellCombatReactionEngine {
 
     /**
      * Converts a Touch/Strike spell hit's attacking Materia cleanly to {@code EARTH}, {@code FROZEN}, {@code NETHER},
-     * {@code RADIANT}, {@code UMBRAL}, or {@code UNDEAD} when the Touch form is mutated with one of those elements
+     * {@code RADIANT}, {@code UMBRAL}, {@code UNDEAD}, {@code VOID}, {@code ARID}, {@code LIGHTNING}, {@code MAGMA},
+     * {@code STORM}, {@code GLACIAL}, or {@code OVERGROWTH} when the Touch form is mutated with one of those elements
      * (without stacking a second element's advantage).
      */
     @Nullable
@@ -9937,8 +10391,155 @@ public final class SpellCombatReactionEngine {
                 || touchFormMateria == EssenceType.UMBRAL
                 || touchFormMateria == EssenceType.UNDEAD
                 || touchFormMateria == EssenceType.VOID
-                || touchFormMateria == EssenceType.ARID)) {
+                || touchFormMateria == EssenceType.ARID
+                || touchFormMateria == EssenceType.LIGHTNING
+                || touchFormMateria == EssenceType.MAGMA
+                || touchFormMateria == EssenceType.STORM
+                || touchFormMateria == EssenceType.GLACIAL
+                || touchFormMateria == EssenceType.OVERGROWTH)) {
             return touchFormMateria;
+        }
+        return baseEffectMateria;
+    }
+
+    /**
+     * Section 6.17 Overgrowth Form Materia Conversion: converts an attacking {@code HARM} effect's Materia cleanly to
+     * {@link EssenceType#OVERGROWTH} when delivered via a mutated Overgrowth {@code PROJECTILE}, {@code BEAM},
+     * {@code RADIAL_BURST}, {@code TOUCH_STRIKE}, {@code GLYPH}, {@code CONE}, or {@code SKYFALL}.
+     */
+    @Nullable
+    public static EssenceType resolveConvertedOvergrowthFormAttackMateria(
+            @Nullable EssenceType baseEffectMateria,
+            @Nullable ddraig.net.entropica.spell.SpellDeliveryForm form,
+            @Nullable EssenceType formMateria,
+            boolean formMutated
+    ) {
+        if (formMutated && formMateria == EssenceType.OVERGROWTH
+                && (form == ddraig.net.entropica.spell.SpellDeliveryForm.PROJECTILE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.BEAM
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.RADIAL_BURST
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.TOUCH_STRIKE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.GLYPH
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.CONE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.SKYFALL)) {
+            return EssenceType.OVERGROWTH;
+        }
+        return baseEffectMateria;
+    }
+
+    /**
+     * Section 6.16 Glacial Form Materia Conversion: converts an attacking {@code HARM} effect's Materia cleanly to
+     * {@link EssenceType#GLACIAL} when delivered via a mutated Glacial {@code PROJECTILE}, {@code BEAM},
+     * {@code RADIAL_BURST}, {@code TOUCH_STRIKE}, {@code GLYPH}, {@code CONE}, or {@code SKYFALL}.
+     */
+    @Nullable
+    public static EssenceType resolveConvertedGlacialFormAttackMateria(
+            @Nullable EssenceType baseEffectMateria,
+            @Nullable ddraig.net.entropica.spell.SpellDeliveryForm form,
+            @Nullable EssenceType formMateria,
+            boolean formMutated
+    ) {
+        if (formMutated && formMateria == EssenceType.GLACIAL
+                && (form == ddraig.net.entropica.spell.SpellDeliveryForm.PROJECTILE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.BEAM
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.RADIAL_BURST
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.TOUCH_STRIKE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.GLYPH
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.CONE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.SKYFALL)) {
+            return EssenceType.GLACIAL;
+        }
+        return baseEffectMateria;
+    }
+
+    /**
+     * Section 6.15 Storm Form Materia Conversion: converts an attacking {@code HARM} effect's Materia cleanly to
+     * {@link EssenceType#STORM} when delivered via a mutated Storm {@code PROJECTILE}, {@code BEAM},
+     * {@code RADIAL_BURST}, {@code TOUCH_STRIKE}, {@code GLYPH}, {@code CONE}, or {@code SKYFALL}.
+     */
+    @Nullable
+    public static EssenceType resolveConvertedStormFormAttackMateria(
+            @Nullable EssenceType baseEffectMateria,
+            @Nullable ddraig.net.entropica.spell.SpellDeliveryForm form,
+            @Nullable EssenceType formMateria,
+            boolean formMutated
+    ) {
+        if (formMutated && formMateria == EssenceType.STORM
+                && (form == ddraig.net.entropica.spell.SpellDeliveryForm.PROJECTILE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.BEAM
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.RADIAL_BURST
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.TOUCH_STRIKE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.GLYPH
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.CONE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.SKYFALL)) {
+            return EssenceType.STORM;
+        }
+        return baseEffectMateria;
+    }
+
+    /**
+     * Returns {@code true} strictly when {@code incoming} is a fiery or thermal-heat Materia eligible to
+     * counter-cleanse Section 6.15 <i>Waterlogged Hypoxia Hex</i> ({@code NETHER}, {@code MAGMA}, {@code PYRE},
+     * {@code SOULFIRE}, {@code VAPOR}, {@code DAWN}, {@code RADIANT_FIRE}, {@code CATACLYSM}, {@code IGNIS},
+     * {@code FERVOR}, {@code HEAT}) — explicitly returning {@code false} for dry non-fire {@code ARID},
+     * {@code DUST}, {@code MIRAGE}, {@code EARTH}, {@code AIR}, {@code FROZEN}, {@code GLACIAL}, {@code WATER},
+     * {@code NATURE}, etc.
+     */
+    public static boolean isStormHexFireHeatCleanse(@Nullable EssenceType incoming) {
+        if (incoming == null) {
+            return false;
+        }
+        return switch (incoming) {
+            case NETHER, MAGMA, PYRE, SOULFIRE, VAPOR, DAWN, RADIANT_FIRE, CATACLYSM, IGNIS, FERVOR, HEAT -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Section 6.14 Magma Form Materia Conversion: converts an attacking {@code HARM} effect's Materia cleanly to
+     * {@link EssenceType#MAGMA} when delivered via a mutated Magma {@code PROJECTILE}, {@code BEAM},
+     * {@code RADIAL_BURST}, {@code TOUCH_STRIKE}, {@code GLYPH}, {@code CONE}, or {@code SKYFALL}.
+     */
+    @Nullable
+    public static EssenceType resolveConvertedMagmaFormAttackMateria(
+            @Nullable EssenceType baseEffectMateria,
+            @Nullable ddraig.net.entropica.spell.SpellDeliveryForm form,
+            @Nullable EssenceType formMateria,
+            boolean formMutated
+    ) {
+        if (formMutated && formMateria == EssenceType.MAGMA
+                && (form == ddraig.net.entropica.spell.SpellDeliveryForm.PROJECTILE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.BEAM
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.RADIAL_BURST
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.TOUCH_STRIKE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.GLYPH
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.CONE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.SKYFALL)) {
+            return EssenceType.MAGMA;
+        }
+        return baseEffectMateria;
+    }
+
+    /**
+     * Section 6.13 Lightning Form Materia Conversion: converts an attacking {@code HARM} effect's Materia cleanly to
+     * {@link EssenceType#LIGHTNING} when delivered via a mutated Lightning {@code PROJECTILE}, {@code BEAM},
+     * {@code RADIAL_BURST}, {@code TOUCH_STRIKE}, {@code CONE}, or {@code SKYFALL}.
+     */
+    @Nullable
+    public static EssenceType resolveConvertedLightningFormAttackMateria(
+            @Nullable EssenceType baseEffectMateria,
+            @Nullable ddraig.net.entropica.spell.SpellDeliveryForm form,
+            @Nullable EssenceType formMateria,
+            boolean formMutated
+    ) {
+        if (formMutated && formMateria == EssenceType.LIGHTNING
+                && (form == ddraig.net.entropica.spell.SpellDeliveryForm.PROJECTILE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.BEAM
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.RADIAL_BURST
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.TOUCH_STRIKE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.CONE
+                || form == ddraig.net.entropica.spell.SpellDeliveryForm.SKYFALL)) {
+            return EssenceType.LIGHTNING;
         }
         return baseEffectMateria;
     }
@@ -10028,6 +10629,31 @@ public final class SpellCombatReactionEngine {
                 || incomingElement == EssenceType.RIME
                 || incomingElement == EssenceType.UMBRAL_WATER
                 || incomingElement == EssenceType.OASIS;
+    }
+
+    /**
+     * Returns {@code true} if {@code incomingElement} is a true Earth / Grounding-lineage element eligible to
+     * counter-cleanse Section 6.13 <i>Galvanic Overcharge Hex</i> (strictly excluding pure botanical/fungal
+     * {@code NATURE}, {@code OVERGROWTH}, {@code SPORE}, {@code OASIS}, and {@code SYLVAN}).
+     */
+    public static boolean isLightningHexEarthGroundingCleanse(@Nullable EssenceType incomingElement) {
+        if (incomingElement == null) {
+            return false;
+        }
+        return switch (incomingElement) {
+            case EARTH, ARID, MAGMA, DUST, AMBER, AEGIS, BARROW, PYRE, AETHER, CATACLYSM, ENTROPICA, GRAVITY, DENSITY -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Returns {@code true} strictly when {@code incoming} is pure {@link EssenceType#WATER} Materia eligible to
+     * counter-cleanse Section 6.14 <i>Molten Slag Encasement Hex</i> (explicitly returning {@code false} for
+     * {@code FROZEN}, {@code GLACIAL}, {@code TAIGA}, {@code AURORA}, {@code RIME}, {@code TERMINUS}, {@code STORM},
+     * {@code VAPOR}, {@code ABYSS}, {@code SPRING}, {@code MIASMA}, {@code NATURE}, {@code EARTH}, etc.).
+     */
+    public static boolean isMagmaHexWaterCleanse(@Nullable EssenceType incoming) {
+        return incoming == EssenceType.WATER;
     }
 
     /**
@@ -11360,13 +11986,8 @@ public final class SpellCombatReactionEngine {
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VULNERABLE_25_UNTIL).orElse(0L)) {
             damage *= 1.25F;
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_WATER_SHROUD_UNTIL).orElse(0L)) {
-            damage *= 1.25F; // Mutually volatile clash vs Oceanic Shroud!
-        }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VOID_ZERO_G_UNTIL).orElse(0L)
-                && !defenderAffs.contains(EssenceType.VOID)) {
-            damage *= 0.67F; // Weak against Void!
-        }
+        // Note: TAG_WATER_SHROUD_UNTIL and TAG_VOID_SHROUD_UNTIL (TAG_VOID_ZERO_G_UNTIL) already register WATER and VOID
+        // in resolveEntityAffinities(target), applying canonical +1 (1.50x) and -1 (0.50x) advantage without double-counting!
 
         float materiaResist = getTargetMateriaResistance(target, EssenceType.LIGHTNING);
         if (materiaResist != 0.0F) {
@@ -11546,12 +12167,16 @@ public final class SpellCombatReactionEngine {
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VULNERABLE_25_UNTIL).orElse(0L)) {
             damage *= 1.25F;
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_EARTH_DEFENSE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)) {
+        if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_EARTH_DEFENSE_UNTIL).orElse(0L)
+                && !defenderAffs.contains(EssenceType.EARTH))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)
+                && !defenderAffs.contains(EssenceType.GLACIAL))) {
             damage *= 1.50F; // Strong against Earth & Glacial shrouds!
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)
+        if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L)
+                && !defenderAffs.contains(EssenceType.NATURE))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)
+                    && !defenderAffs.contains(EssenceType.OVERGROWTH))
                 || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VOID_ZERO_G_UNTIL).orElse(0L)
                     && !defenderAffs.contains(EssenceType.VOID))) {
             damage *= 0.50F; // Weak against Nature & Void shrouds!
@@ -11600,9 +12225,9 @@ public final class SpellCombatReactionEngine {
      * <ul>
      *     <li>Strong against <b>NETHER (+1)</b>, <b>ARID (+1)</b>, and <b>NATURE (+1)</b> |
      *         Weak against <b>NATURE (-1)</b>, <b>NETHER (-1)</b>, and <b>UNDEAD (-1)</b>
-     *         (Dominance: {@code glacial_water_dom} -> Strong vs Arid, Weak vs Nature &amp; Undead; Nether neutralized,
-     *         computed automatically by {@code VisInteractionManager})</li>
-     *     <li>Optional <i>Permafrost Creep</i> ({@code +0.4} Materia Advantage score &amp; Slow/Heavy bonus)</li>
+     *         (Dominance: {@code glacial_water_dom} -&gt; Strong vs Arid, Weak vs Nature &amp; Undead; Nether neutralized,
+     *         computed automatically by the elemental interaction manager)</li>
+     *     <li>Optional <i>Permafrost Creep</i> ({@code +0.4} single Materia Advantage score when invoked directly)</li>
      *     <li>Tier 1 Elemental Fusion lineage traits: {@code 10%} physical armor bypass &amp; {@code 1} base armor shred point</li>
      *     <li>Stacks held weapon Materia Advantage when {@code includeHeldWeaponSynergy == true}</li>
      *     <li>Triggers Elemental Reactions ({@code Thermal Shock}, {@code Flash-Freeze}, {@code Superconduct})
@@ -11644,12 +12269,12 @@ public final class SpellCombatReactionEngine {
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VULNERABLE_25_UNTIL).orElse(0L)) {
             damage *= 1.25F;
         }
-        // Note: TAG_ARID_SHROUD_UNTIL already registers ARID in resolveEntityAffinities(target), applying exact 1.50x without double-counting!
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)) {
+        // Note: TAG_ARID_SHROUD_UNTIL, TAG_UNDEAD_SHROUD_UNTIL, and TAG_STORM_SHROUD_UNTIL already register ARID, UNDEAD, and STORM in resolveEntityAffinities(target)!
+        if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.NATURE))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.OVERGROWTH))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.UNDEAD))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.STORM))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.MAGMA))) {
             damage *= 0.50F; // Weak against Nature, Undead, Storm & Magma shrouds!
         }
 
@@ -11697,7 +12322,7 @@ public final class SpellCombatReactionEngine {
      *     <li>Strong against <b>WATER (+1)</b> and <b>EARTH (+1)</b> |
      *         Weak against <b>NETHER (-1)</b>, <b>FROZEN (-1)</b>, <b>UMBRAL (-1)</b>, and <b>AIR (-1)</b>
      *         (Dominance: {@code overgrowth_earth_dom} -&gt; Strong vs Void, Weak vs Nether, Frozen, Umbral &amp; Air,
-     *         computed automatically by {@code VisInteractionManager})</li>
+     *         computed automatically by the elemental interaction manager)</li>
      *     <li>Tier 1 Elemental Fusion lineage traits: {@code 10%} physical armor bypass &amp; {@code 1} base armor shred point</li>
      *     <li>Stacks held weapon Materia Advantage when {@code includeHeldWeaponSynergy == true}</li>
      *     <li>Triggers Elemental Reactions and Hex Counter-Cleansing</li>
@@ -11743,13 +12368,14 @@ public final class SpellCombatReactionEngine {
                 || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VOID_ZERO_G_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.VOID))) {
             damage *= 1.50F; // Strong against Water, Earth & Void shrouds!
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_AIR_GUST_SHIELD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_AIR_SLIPSTREAM_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L)) {
+        if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.NETHER))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.MAGMA))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.FROZEN))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.UMBRAL))
+                || ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_AIR_GUST_SHIELD_UNTIL).orElse(0L)
+                    || now <= targetData.getLong(SpellLingeringZoneManager.TAG_AIR_SLIPSTREAM_UNTIL).orElse(0L))
+                    && !defenderAffs.contains(EssenceType.AIR))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_STORM_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.STORM))) {
             damage *= 0.50F; // Weak against Nether, Frozen, Umbral & Air shrouds!
         }
 
@@ -11772,7 +12398,7 @@ public final class SpellCombatReactionEngine {
         DamageSource magicSrc = caster != null
                 ? level.damageSources().indirectMagic(caster, caster)
                 : level.damageSources().magic();
-        boolean hurt = hurtWithPureMateria(level, target, magicSrc, finalDamage);
+        boolean hurt = hurtWithAdvantageTracked(level, target, magicSrc, finalDamage);
         if (hurt) {
             if (targetData.contains(TAG_HEX_MAX_ALLOWED_HP)) {
                 float prevCeil = targetData.getFloat(TAG_HEX_MAX_ALLOWED_HP).orElse(target.getMaxHealth());
@@ -11935,7 +12561,7 @@ public final class SpellCombatReactionEngine {
         } else if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.NETHER))
                 || now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)
                 || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.FROZEN))
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.GLACIAL))
                 || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VOID_ZERO_G_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.VOID))) {
             damage *= 0.50F; // Weak against Nether, Frozen & Void shrouds!
         }
@@ -12025,9 +12651,9 @@ public final class SpellCombatReactionEngine {
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VULNERABLE_25_UNTIL).orElse(0L)) {
             damage *= 1.25F;
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_WATER_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)) {
+        if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_WATER_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.WATER))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.NATURE))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.OVERGROWTH))) {
             damage *= 1.50F; // Strong against Water & Nature shrouds!
         } else if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L)
                 || now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)
@@ -12215,14 +12841,15 @@ public final class SpellCombatReactionEngine {
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VULNERABLE_25_UNTIL).orElse(0L)) {
             damage *= 1.25F;
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL).orElse(0L)) {
+        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UNDEAD_SHROUD_UNTIL).orElse(0L)
+                && !defenderAffs.contains(EssenceType.UNDEAD)) {
             damage *= 1.50F; // Strong against Undead shrouds!
-        } else if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_TAIGA_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L)) {
+        } else if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.NETHER))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.MAGMA))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.FROZEN))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.GLACIAL))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_TAIGA_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.TAIGA))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.UMBRAL))) {
             damage *= 0.50F; // Weak against Nether, Frozen & Umbral shrouds!
         }
 
@@ -12310,15 +12937,15 @@ public final class SpellCombatReactionEngine {
         if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_VULNERABLE_25_UNTIL).orElse(0L)) {
             damage *= 1.25F;
         }
-        if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_TAIGA_SHROUD_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_SPORE_MANTLE_UNTIL).orElse(0L)) {
+        if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.FROZEN))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.GLACIAL))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_TAIGA_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.TAIGA))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_NATURE_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.NATURE))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_OVERGROWTH_BASTION_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.OVERGROWTH))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_SPORE_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.SPORE))) {
             damage *= 1.50F; // Strong against Frozen & Nature shrouds!
-        } else if (now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L)) {
+        } else if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.MAGMA))
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.UMBRAL))) {
             damage *= 0.50F; // Weak against Magma & Umbral shrouds (Radiant & Nether already applied via defenderAffs)!
         }
 
@@ -12505,7 +13132,7 @@ public final class SpellCombatReactionEngine {
         } else if ((now <= targetData.getLong(SpellLingeringZoneManager.TAG_NETHER_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.NETHER))
                 || now <= targetData.getLong(SpellLingeringZoneManager.TAG_MAGMA_MANTLE_UNTIL).orElse(0L)
                 || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_FROZEN_SPIKES_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.FROZEN))
-                || now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L)
+                || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_GLACIAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.GLACIAL))
                 || (now <= targetData.getLong(SpellLingeringZoneManager.TAG_UMBRAL_SHROUD_UNTIL).orElse(0L) && !defenderAffs.contains(EssenceType.UMBRAL))) {
             damage *= 0.50F; // Weak against Nether, Frozen & Umbral shrouds!
         }

@@ -20,4 +20,10 @@ public class ModEnchantments {
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "augment_slot_expansion")
     );
 
+    // Unique Space Ring enchantment (Tiers 1-10) that binds to the first opener and locks against lower-tier Materia
+    public static final ResourceKey<Enchantment> SEALED = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "sealed")
+    );
+
 }

@@ -1,9 +1,3 @@
 {
-  "layers": {
-    "humanoid": [
-      {
-        "texture": "entropica:star_strider_boots"
-      }
-    ]
-  }
+  "layers": {}
 }

@@ -123,6 +123,8 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
     private net.minecraft.core.Direction anchoredFace = net.minecraft.core.Direction.UP;
     private int delayedFuseTicks = 0;
     private boolean dynamicFeeCharged = false;
+    @Nullable
+    private Vec3 explicitLaunchOrigin = null;
     private boolean airCorkscrewFlight = false;
     private Vec3 corkscrewOffset = Vec3.ZERO;
     private boolean grotBolt = false;
@@ -399,8 +401,27 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
             this.maxFlightTicks = Math.max(this.maxFlightTicks, resolveCanonicalOrbitDurationTicks(this.spell.getEffectiveTier()));
         }
         if (this.delayedFuseTicks > 0) {
-            this.maxFlightTicks = Math.max(this.maxFlightTicks, this.delayedFuseTicks + 10);
+            this.maxFlightTicks = Math.max(this.maxFlightTicks, this.delayedFuseTicks + 12);
         }
+    }
+
+    public void setExplicitLaunchOrigin(@Nullable Vec3 origin) {
+        this.explicitLaunchOrigin = origin;
+        if (origin != null) {
+            this.originX = origin.x;
+            this.originY = origin.y;
+            this.originZ = origin.z;
+            this.originInitialized = true;
+            this.dynamicFeeCharged = true;
+        }
+    }
+
+    public boolean hasExplicitLaunchOrigin() {
+        return this.explicitLaunchOrigin != null;
+    }
+
+    public @Nullable Vec3 getExplicitLaunchOrigin() {
+        return this.explicitLaunchOrigin;
     }
 
     public void setWallPhasing(boolean wallPhasing) {
@@ -468,8 +489,7 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
             this.setNoGravity(true);
         }
         if (trigger == SpellTriggerType.ON_TIMER) {
-            float sec = this.spell.flowPart().delaySeconds() >= 0.5F ? this.spell.flowPart().delaySeconds() : 1.5F;
-            this.delayedFuseTicks = Math.clamp(Math.round(sec * 20.0F), 10, 80);
+            this.delayedFuseTicks = SpellTriggerType.resolveTacticalDelayTicks(this.spell.flowPart().delaySeconds());
         }
         recalculateTravelDistanceAndLifetime();
     }
@@ -645,7 +665,8 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
             this.entityData.set(DATA_ACCENT_COLOR, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveVibrantAccentRgb(sentryBoltMateria, null, gt));
             this.entityData.set(DATA_ARCHETYPE, ddraig.net.entropica.spell.vfx.SpellParticleHelper.resolveProjectileArchetype(
                     sentryBoltMateria, sentryBoltMateria == EssenceType.NULL_R || sentryBoltMateria == EssenceType.NULL_U, false));
-            if (sentryBoltMateria == EssenceType.FROZEN
+            if (sentryBoltMateria == EssenceType.LIGHTNING
+                    || sentryBoltMateria == EssenceType.FROZEN
                     || sentryBoltMateria == EssenceType.GLACIAL
                     || sentryBoltMateria == EssenceType.OVERGROWTH
                     || sentryBoltMateria == EssenceType.NULL_R
@@ -876,6 +897,19 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 this.originInitialized = true;
             }
             if (this.cruiseSpeed <= 0.001D && !this.sporeOrbitalActive && !this.anchoredForDelayedBloom) {
+                if (!this.grotBolt
+                        && this.sentryBoltMateria == null
+                        && this.spell.flowPart().flow() == SpellFlowModifier.CHAIN_LEAP
+                        && this.spell.flowPart().mutationEnabled()
+                        && this.spell.flowPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria) == EssenceType.LIGHTNING) {
+                    this.setNoGravity(true);
+                    Vec3 initVel = this.getDeltaMovement();
+                    double initSpeed = initVel.length();
+                    if (initSpeed > 1.0E-4D) {
+                        double chainJumpSpeed = Math.min(3.55D, Math.max(2.85D, initSpeed * 1.75D));
+                        this.setDeltaMovement(initVel.scale(chainJumpSpeed / initSpeed));
+                    }
+                }
                 this.cruiseSpeed = this.getDeltaMovement().length();
             }
             if (this.isNoGravity() && !this.sporeOrbitalActive && !this.anchoredForDelayedBloom && !this.isInWater() && this.cruiseSpeed > 0.05D) {
@@ -1126,18 +1160,21 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         }
 
         Vec3 centerlinePos = this.airCorkscrewFlight ? this.position().subtract(this.corkscrewOffset) : this.position();
+        double effectiveMaxTravelDist = (this.spell.flowPart().trigger() == SpellTriggerType.ON_TIMER && this.delayedFuseTicks > 0)
+                ? Math.max(this.maxTravelDistance, this.delayedFuseTicks * 3.0D)
+                : this.maxTravelDistance;
         boolean reachedDistanceCap = !this.sporeOrbitalActive
                 && !this.anchoredForDelayedBloom
                 && this.originInitialized
-                && centerlinePos.distanceToSqr(this.originX, this.originY, this.originZ) >= (this.maxTravelDistance * this.maxTravelDistance);
+                && centerlinePos.distanceToSqr(this.originX, this.originY, this.originZ) >= (effectiveMaxTravelDist * effectiveMaxTravelDist);
         if (reachedDistanceCap || this.tickCount >= this.maxFlightTicks) {
             if (this.level() instanceof ServerLevel serverLevel) {
                 if (reachedDistanceCap) {
                     Vec3 fromOrigin = centerlinePos.subtract(this.originX, this.originY, this.originZ);
                     double d = fromOrigin.length();
-                    if (d > this.maxTravelDistance && d > 1.0E-4D) {
+                    if (d > effectiveMaxTravelDist && d > 1.0E-4D) {
                         Vec3 clamped = new Vec3(this.originX, this.originY, this.originZ)
-                                .add(fromOrigin.scale(this.maxTravelDistance / d));
+                                .add(fromOrigin.scale(effectiveMaxTravelDist / d));
                         this.setPos(clamped.x, clamped.y, clamped.z);
                     }
                 }
@@ -1145,7 +1182,9 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 LivingEntity caster = this.getOwner() instanceof LivingEntity l ? l : null;
                 ddraig.net.entropica.spell.mutation.element.VoidSpellMutationHandler.markProjectileMaxRangeCollapse(this);
                 if (this.carrierPayload) {
-                    if (!this.sporeOrbitalActive && SpellExecutionEngine.shouldDetonateCarrierAtMaxDistance(this.spell)) {
+                    if (!this.sporeOrbitalActive
+                            && (SpellExecutionEngine.shouldDetonateCarrierAtMaxDistance(this.spell)
+                            || (this.hasExplicitLaunchOrigin() && SpellExecutionEngine.hasBeamFormSlot(this.spell)))) {
                         Vec3 dir = this.getDeltaMovement().lengthSqr() > 1.0E-4D ? this.getDeltaMovement().normalize() : new Vec3(0.0D, 1.0D, 0.0D);
                         triggerCarrierContactAndDiscard(
                                 serverLevel, caster, this.position(), null, this.blockPosition(), net.minecraft.core.Direction.UP, dir
@@ -1272,18 +1311,34 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
             this.originZ = this.getZ();
             this.originInitialized = true;
         }
-        Vec3 anchorBase = caster != null
-                ? caster.position()
-                : new Vec3(this.originX, this.originY - 0.60D, this.originZ);
-        double anchorCenterX = anchorBase.x;
-        double anchorCenterY = caster != null ? caster.getY(0.60D) : this.originY;
-        double anchorCenterZ = anchorBase.z;
-        net.minecraft.world.phys.AABB anchorBox = caster != null
-                ? caster.getBoundingBox()
-                : new net.minecraft.world.phys.AABB(
-                        anchorCenterX - 0.5D, anchorBase.y, anchorCenterZ - 0.5D,
-                        anchorCenterX + 0.5D, anchorBase.y + 1.8D, anchorCenterZ + 0.5D
-                );
+        Vec3 anchorBase;
+        double anchorCenterX;
+        double anchorCenterY;
+        double anchorCenterZ;
+        net.minecraft.world.phys.AABB anchorBox;
+        if (this.explicitLaunchOrigin != null) {
+            anchorBase = new Vec3(this.explicitLaunchOrigin.x, this.explicitLaunchOrigin.y - 1.20D, this.explicitLaunchOrigin.z);
+            anchorCenterX = this.explicitLaunchOrigin.x;
+            anchorCenterY = this.explicitLaunchOrigin.y - 0.18D;
+            anchorCenterZ = this.explicitLaunchOrigin.z;
+            anchorBox = new net.minecraft.world.phys.AABB(
+                    anchorCenterX - 0.5D, anchorBase.y, anchorCenterZ - 0.5D,
+                    anchorCenterX + 0.5D, anchorBase.y + 1.8D, anchorCenterZ + 0.5D
+            );
+        } else {
+            anchorBase = caster != null
+                    ? caster.position()
+                    : new Vec3(this.originX, this.originY - 0.60D, this.originZ);
+            anchorCenterX = anchorBase.x;
+            anchorCenterY = caster != null ? caster.getY(0.60D) : this.originY;
+            anchorCenterZ = anchorBase.z;
+            anchorBox = caster != null
+                    ? caster.getBoundingBox()
+                    : new net.minecraft.world.phys.AABB(
+                            anchorCenterX - 0.5D, anchorBase.y, anchorCenterZ - 0.5D,
+                            anchorCenterX + 0.5D, anchorBase.y + 1.8D, anchorCenterZ + 0.5D
+                    );
+        }
 
         EssenceType flowMateria = this.spell.flowPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
         boolean flowMutated = this.spell.flowPart().mutationEnabled();
@@ -1294,7 +1349,7 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         }
 
         // Keep caster's orbital passive tag synchronized for the full persistent orbital duration!
-        if (caster != null && flowMutated && this.tickCount % 20 == 0) {
+        if (caster != null && this.explicitLaunchOrigin == null && flowMutated && this.tickCount % 20 == 0) {
             refreshCasterOrbitPassiveTag(caster, flowMateria, level.getGameTime() + 28L);
         }
 
@@ -1472,14 +1527,7 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                                 level, meleeFoe, caster, 1.80F + oTier * 0.50F, false, true
                         );
                     }
-                    case FROZEN, GLACIAL -> {
-                        SpellCombatReactionEngine.applyTimedMovementSpeedSap(meleeFoe, level, 0.60D, 50L);
-                        if (flowMateria == EssenceType.GLACIAL) {
-                            meleeFoe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 3));
-                            int addFreeze = SpellLingeringZoneManager.isEntityWetOrSoaked(meleeFoe) ? 135 : 45;
-                            meleeFoe.setTicksFrozen(Math.min(meleeFoe.getTicksRequiredToFreeze() + 60, meleeFoe.getTicksFrozen() + addFreeze));
-                        }
-                    }
+                    case FROZEN -> SpellCombatReactionEngine.applyTimedMovementSpeedSap(meleeFoe, level, 0.60D, 50L);
                     case SPRING -> {
                         int oTier = Math.max(1, this.spell.getEffectiveTier());
                         float smiteMult = meleeFoe.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD) ? 1.50F : 1.0F;
@@ -1823,12 +1871,8 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                         SpellCombatReactionEngine.hurtWithGlacialMateriaAdvantage(
                                 level, foe, caster, 2.5F + sTier * 0.72F, false, false, true
                         );
-                        boolean tripleFreeze = SpellLingeringZoneManager.isEntityWetOrSoaked(foe)
-                                || SpellCombatReactionEngine.hasActiveMutatedHexPublic(foe, EssenceType.WATER);
-                        int addFreeze = tripleFreeze ? 60 * 3 : 60;
-                        foe.setTicksFrozen(Math.min(foe.getTicksRequiredToFreeze() + 60, foe.getTicksFrozen() + addFreeze));
+                        // Exact 60% movement slow for 3.0s (60t) without compounding Slowness IV or powder-snow speed modifiers!
                         SpellCombatReactionEngine.applyTimedMovementSpeedSap(foe, level, 0.60D, 60L);
-                        foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 3));
                     } else {
                         SpellCombatReactionEngine.hurtWithFrozenMateriaAdvantage(
                                 level, foe, caster, 2.2F + sTier * 0.65F, false, true
@@ -1981,11 +2025,12 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                         18, 0.30D, 0.25D, 0.30D, 0.12D);
                 level.playSound(null, BlockPos.containing(impactPos), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.55F, 1.65F);
                 if (directHit instanceof LivingEntity foe
+                        && !(foe instanceof ddraig.net.entropica.entity.SpellEidolonEntity eid
+                                && caster != null && (eid.isOwnedBy(caster) || eid.isFriendlyTo(caster)))
                         && (caster == null || !SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, true))) {
                     SpellCombatReactionEngine.hurtWithLightningMateriaAdvantage(
                             level, foe, caster, 2.4F + sTier * 0.72F, false, true
                     );
-                    foe.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModEffects.PARALYZED.get()), 20, 0));
                 }
             }
             case VITAE -> {
@@ -2007,42 +2052,23 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
                 }
             }
             case MAGMA -> {
-                // Section 6.14 Volcanic Magma Mortar Sentry boulder splatter: 3D molten splash, 6s fire, pure Magma Materia damage & 1-block magma crust!
+                // Section 6.14 Volcanic Magma Mortar Sentry boulder splatter: 3D molten splash, 6s fire, pure Magma Materia damage & 1-block ground-top magma crust!
                 int sTier = this.spell.getEffectiveTier();
                 ddraig.net.entropica.spell.vfx.SpellWorldVfxManager.broadcastProjectileImpact(
                         level, impactPos, new Vec3(0.0D, 1.0D, 0.0D), EssenceType.MAGMA, EssenceType.EARTH, 1.45F, sTier
                 );
                 level.sendParticles(ParticleTypes.LAVA, impactPos.x, impactPos.y + 0.3D, impactPos.z, 18, 0.6D, 0.35D, 0.6D, 0.08D);
-                ddraig.net.entropica.spell.mutation.element.NetherSpellMutationHandler.autoSmeltDroppedItems(
-                        level, this.getBoundingBox().inflate(2.5D));
                 for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(2.6D))) {
                     if (foe == caster || !foe.isAlive() || SpellCombatReactionEngine.isProtectedFromOffensiveSpell(foe, caster, true)) continue;
                     foe.igniteForSeconds(6);
-                    SpellCombatReactionEngine.hurtWithMagmaMateriaAdvantage(
-                            level, foe, caster, 2.8F + sTier * 0.75F, false, true
-                    );
+                    if (this.spell == null || !this.spell.prefix().enforcesZeroEntityHarm()) {
+                        SpellCombatReactionEngine.hurtWithMagmaMateriaAdvantage(
+                                level, foe, caster, 2.8F + sTier * 0.75F, false, true
+                        );
+                    }
                 }
-                BlockPos hitGround = BlockPos.containing(impactPos).below();
-                if (!level.getBlockState(hitGround).isSolidRender() && level.getBlockState(BlockPos.containing(impactPos)).is(Blocks.WATER)) {
-                    hitGround = BlockPos.containing(impactPos);
-                }
-                var orig = level.getBlockState(hitGround);
-                if ((orig.isSolidRender() || orig.is(Blocks.WATER))
-                        && !orig.is(Blocks.MAGMA_BLOCK)
-                        && !SpellExecutionEngine.isProtectedBlockOrContainer(level, hitGround, orig)) {
-                    level.setBlockAndUpdate(hitGround, Blocks.MAGMA_BLOCK.defaultBlockState());
-                    BlockPos savedPos = hitGround.immutable();
-                    SpellLingeringZoneManager.registerZone(level, new SpellLingeringZoneManager.ActiveSpellZone(
-                            caster, Vec3.atCenterOf(savedPos), 1.0D, 80, level.getGameTime(), null, null, EssenceType.MAGMA, 1.0F,
-                            (lvl, z, el) -> {
-                                if (el >= z.maxDurationTicks) {
-                                    if (lvl.getBlockState(savedPos).is(Blocks.MAGMA_BLOCK)) lvl.setBlockAndUpdate(savedPos, orig);
-                                    return false;
-                                }
-                                return true;
-                            }
-                    ));
-                }
+                ddraig.net.entropica.spell.mutation.element.MagmaSpellMutationHandler
+                        .placeTemporaryGroundTopMagmaCrust(level, caster, BlockPos.containing(impactPos), 80);
             }
             case STORM -> {
                 // Section 6.15 Tempest-Squall Spire Sentry pressurized water/wind slug: heavy 5m pushback, soaking & Storm Materia damage!
@@ -2656,6 +2682,10 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         }
         this.flowSplitTriggered = true;
         EssenceType flowMateria = this.spell.flowPart().resolveEffectiveMateria(this.spell.materiaSpecific(), this.fallbackMateria);
+        if (flowMateria == EssenceType.MAGMA) {
+            // Section 6.14 Pyroclastic Split Flow: volcanic pop erupts strictly at actual split points, never on projectile impact/expiry!
+            return;
+        }
         MateriaPartMutationHandler flowHandler = SpellMutationHandlerRegistry.resolveActive(flowMateria, this.spell.flowPart().mutationEnabled());
         if (flowHandler != null && SpellMutationRegistry.isHandlerFlowMutationApplicable(flowMateria, this.spell.flowPart().flow())) {
             flowHandler.onProjectileImpactOrExpireFromFlow(serverLevel, this, caster, splitOrigin, this.spell, slot);
@@ -3561,6 +3591,9 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         output.store("OriginX", Codec.DOUBLE, this.originX);
         output.store("OriginY", Codec.DOUBLE, this.originY);
         output.store("OriginZ", Codec.DOUBLE, this.originZ);
+        if (this.explicitLaunchOrigin != null) {
+            output.store("ExplicitLaunchOrigin", Vec3.CODEC, this.explicitLaunchOrigin);
+        }
         output.store("MaxTravelDistance", Codec.DOUBLE, this.maxTravelDistance);
         output.store("CruiseSpeed", Codec.DOUBLE, this.cruiseSpeed);
         output.store("GrotBolt", Codec.BOOL, this.grotBolt);
@@ -3596,6 +3629,7 @@ public class SpellProjectileEntity extends ThrowableItemProjectile {
         this.originX = input.read("OriginX", Codec.DOUBLE).orElse(0.0D);
         this.originY = input.read("OriginY", Codec.DOUBLE).orElse(0.0D);
         this.originZ = input.read("OriginZ", Codec.DOUBLE).orElse(0.0D);
+        this.explicitLaunchOrigin = input.read("ExplicitLaunchOrigin", Vec3.CODEC).orElse(null);
         this.maxTravelDistance = input.read("MaxTravelDistance", Codec.DOUBLE).orElse(16.0D);
         this.cruiseSpeed = input.read("CruiseSpeed", Codec.DOUBLE).orElse(0.0D);
         this.grotBolt = input.read("GrotBolt", Codec.BOOL).orElse(false);

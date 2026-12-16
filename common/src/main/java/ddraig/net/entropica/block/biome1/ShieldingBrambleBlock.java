@@ -50,12 +50,17 @@ public class ShieldingBrambleBlock extends Block {
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
+        if (belowState.isAir()
+                || !belowState.getFluidState().isEmpty()
+                || belowState.is(Blocks.SNOW)
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isLeavesBlock(belowState)) {
+            return false;
+        }
         return belowState.isFaceSturdy(level, belowPos, Direction.UP)
-                || belowState.is(BlockTags.ICE)
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isAnyIce(belowState)
                 || belowState.is(Blocks.SNOW_BLOCK)
                 || belowState.is(Blocks.POWDER_SNOW)
                 || belowState.is(Blocks.GRAVEL)
-                || belowState.is(this)
                 || (ModBlocks.RUNIC_BLUE_ICE.isBound() && belowState.is(ModBlocks.RUNIC_BLUE_ICE.get()))
                 || (ModBlocks.COARSE_GRAVEL.isBound() && belowState.is(ModBlocks.COARSE_GRAVEL.get()))
                 || (ModBlocks.QUARTZ_RUBBLE.isBound() && belowState.is(ModBlocks.QUARTZ_RUBBLE.get()))

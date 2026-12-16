@@ -55,14 +55,12 @@ public class TieredArchAureatePearFeature extends Feature<NoneFeatureConfigurati
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int groundY;
-        if (isSaplingGrowth) {
-            groundY = origin.getY() - 1;
-        } else {
-            groundY = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-            if (groundY == Integer.MIN_VALUE) {
-                return false;
-            }
+        int groundY = isSaplingGrowth
+                ? origin.getY() - 1
+                : PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz);
+        if (groundY == Integer.MIN_VALUE
+                || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, this.mega ? 2 : 1, true)) {
+            return false;
         }
 
         int totalHeight = this.mega ? (13 + random.nextInt(4)) : (9 + random.nextInt(3));

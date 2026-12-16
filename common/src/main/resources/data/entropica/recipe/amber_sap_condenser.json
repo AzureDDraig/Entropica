@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CMC",
+    "AGA",
+    "CSC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "M": "entropica:vitae_moss",
+    "A": "entropica:amber_log",
+    "G": "entropica:oasis_glass",
+    "S": "entropica:vitae_spring_stone"
+  },
+  "result": {
+    "id": "entropica:amber_sap_condenser",
+    "count": 1
+  }
+}

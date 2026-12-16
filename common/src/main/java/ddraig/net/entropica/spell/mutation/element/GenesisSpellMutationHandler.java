@@ -1037,7 +1037,7 @@ public final class GenesisSpellMutationHandler implements MateriaPartMutationHan
             };
             level.setBlockAndUpdate(pos, out);
             if (level.getBlockState(pos.above()).isAir()
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, pos.above(), level.getBlockState(pos.above()))
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, pos.above(), level.getBlockState(pos.above()))
                     && level.random.nextBoolean()) {
                 level.setBlockAndUpdate(pos.above(), Blocks.FLOWERING_AZALEA.defaultBlockState());
             }

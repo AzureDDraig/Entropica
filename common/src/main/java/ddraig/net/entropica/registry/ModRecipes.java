@@ -69,6 +69,14 @@ public class ModRecipes {
     public static final RegistrySupplier<RecipeSerializer<GlassRedyeRecipe>> GLASS_REDYE_SERIALIZER =
             SERIALIZERS.register("glass_redye", GlassRedyeRecipe.Serializer::new);
 
+    // --- Overgrown Deepslate Strain-Preserving Slab Crafting & Recrafting ---
+    public static final RegistrySupplier<RecipeSerializer<ddraig.net.entropica.recipe.OvergrownDeepslateSlabRecipe>> OVERGROWN_DEEPSLATE_SLAB_SERIALIZER =
+            SERIALIZERS.register("overgrown_deepslate_slab_crafting", ddraig.net.entropica.recipe.OvergrownDeepslateSlabRecipe.Serializer::new);
+
+    // --- Dynamic Materia-Scaling Space Ring Crafting & Upgrading ---
+    public static final RegistrySupplier<RecipeSerializer<ddraig.net.entropica.recipe.SpaceRingCraftingRecipe>> SPACE_RING_CRAFTING_SERIALIZER =
+            SERIALIZERS.register("space_ring_crafting", ddraig.net.entropica.recipe.SpaceRingCraftingRecipe.Serializer::new);
+
     public static void register() {
         SERIALIZERS.register();
         TYPES.register();

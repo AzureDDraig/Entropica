@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * to Whispering Groves, Windswept Canopies, Static Steppes, and Storm-Swept Plains. Stays stable
  * on long wind-streaming boughs without unexpected decay and drifts breezy ash-leaf motes sideways.
  */
-public class ZephyrAshLeavesBlock extends Block {
+public class ZephyrAshLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<ZephyrAshLeavesBlock> CODEC = simpleCodec(ZephyrAshLeavesBlock::new);
 
     public ZephyrAshLeavesBlock(Properties properties) {

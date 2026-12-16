@@ -1096,7 +1096,7 @@ public final class RimeSpellMutationHandler implements MateriaPartMutationHandle
             BlockState cur = level.getBlockState(p);
             if (cur.isAir()
                     && Blocks.SNOW.defaultBlockState().canSurvive(level, p)
-                    && !SpellExecutionEngine.isProtectedBlockOrContainer(level, p, cur)) {
+                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, p, cur)) {
                 placed.put(p.immutable(), cur);
                 level.setBlockAndUpdate(p, Blocks.SNOW.defaultBlockState());
             }

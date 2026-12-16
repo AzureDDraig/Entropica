@@ -150,7 +150,13 @@
       },
       {
         "type": "entropica:void_rift_shade",
-        "weight": 16,
+        "weight": 13,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "entropica:red_void_shade",
+        "weight": 1,
         "minCount": 1,
         "maxCount": 3
       },

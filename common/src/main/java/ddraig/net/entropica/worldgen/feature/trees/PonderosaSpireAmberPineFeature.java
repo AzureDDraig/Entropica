@@ -9,8 +9,19 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.IceBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -47,28 +58,214 @@ public class PonderosaSpireAmberPineFeature extends Feature<NoneFeatureConfigura
             }
         } catch (Throwable ignored) {
         }
-        return ModBlocks.AMBER_PINE_SAPLING.isBound() && state.is(ModBlocks.AMBER_PINE_SAPLING.get());
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        return path.endsWith("_sapling") || path.endsWith("_leaves");
     }
 
-    static boolean isSoilOrRockBase(BlockState state) {
-        if (state.isAir() || !state.getFluidState().isEmpty()) {
+    public static boolean isLeavesOrCapBlock(BlockState state) {
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        Block b = state.getBlock();
+        if (b instanceof LeavesBlock || b instanceof HugeMushroomBlock) {
+            return true;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath();
+        if (path.endsWith("_leaves") || path.endsWith("_cap") || path.endsWith("_cap_block")
+                || path.contains("mushroom_block") || path.contains("fungal_cap") || path.contains("wart_block")) {
+            return true;
+        }
+        try {
+            return state.is(BlockTags.LEAVES);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean isTreeTrunkBlock(BlockState state) {
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_stem")
+                || path.endsWith("_hyphae") || path.endsWith("_bark") || path.endsWith("_mangrove_root")) {
+            return true;
+        }
+        try {
+            return state.is(BlockTags.LOGS);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean isTreeOrStructureBlock(BlockState state) {
+        if (state == null || state.isAir()) {
+            return false;
+        }
+        if (isLeavesOrCapBlock(state) || isTreeTrunkBlock(state)) {
+            return true;
+        }
+        Block b = state.getBlock();
+        if (b instanceof BaseEntityBlock || b instanceof SlabBlock || b instanceof StairBlock
+                || b instanceof WallBlock || b instanceof FenceBlock || b instanceof FenceGateBlock
+                || b instanceof IceBlock || b instanceof SnowLayerBlock) {
+            return true;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath();
+        return path.contains("planks")
+                || path.contains("glass")
+                || path.contains("cobblestone")
+                || path.startsWith("polished_")
+                || path.startsWith("chiseled_")
+                || path.startsWith("cut_")
+                || path.endsWith("_pillar")
+                || path.contains("lantern")
+                || path.contains("shroomlight");
+    }
+
+    public static boolean isNaturalSoilOnly(BlockState state) {
+        if (state == null || state.isAir() || !state.getFluidState().isEmpty() || isTreeOrStructureBlock(state)) {
             return false;
         }
         if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT)
                 || state.is(Blocks.PODZOL) || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.MOSS_BLOCK)
-                || state.is(Blocks.MUD) || state.is(Blocks.MYCELIUM)) {
+                || state.is(Blocks.MUD) || state.is(Blocks.MYCELIUM) || state.is(Blocks.CLAY)
+                || state.is(Blocks.FARMLAND) || state.is(Blocks.SAND) || state.is(Blocks.RED_SAND)
+                || state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK)) {
+            return true;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (path.endsWith("_turf")
+                || path.endsWith("_moss")
+                || path.endsWith("_loam")
+                || path.endsWith("_mulch")
+                || path.endsWith("_peat")
+                || path.endsWith("_soil")
+                || path.endsWith("_silt")
+                || path.endsWith("_sand")
+                || path.startsWith("overgrown_")
+                || path.endsWith("_overgrown_stone")) {
             return true;
         }
         try {
-            if (state.is(BlockTags.DIRT)) {
+            if (state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.NYLIUM)) {
                 return true;
             }
         } catch (Throwable ignored) {
         }
-        return state.isSolid();
+        return false;
+    }
+
+    public static boolean isSoilOrRockBase(BlockState state) {
+        if (isNaturalSoilOnly(state)) {
+            return true;
+        }
+        if (state == null || state.isAir() || !state.getFluidState().isEmpty() || isTreeOrStructureBlock(state)) {
+            return false;
+        }
+        if (state.is(Blocks.STONE) || state.is(Blocks.ANDESITE) || state.is(Blocks.DIORITE)
+                || state.is(Blocks.GRANITE) || state.is(Blocks.TUFF) || state.is(Blocks.CALCITE)
+                || state.is(Blocks.DEEPSLATE) || state.is(Blocks.BASALT) || state.is(Blocks.SMOOTH_BASALT)
+                || state.is(Blocks.BLACKSTONE) || state.is(Blocks.TERRACOTTA) || state.is(Blocks.SANDSTONE)
+                || state.is(Blocks.RED_SANDSTONE)) {
+            return true;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if ("blood_stone".equals(path)
+                || "void_stone".equals(path)
+                || "barrow_stone".equals(path)
+                || "aureate_calcite".equals(path)
+                || "vitae_spring_stone".equals(path)
+                || "deep_sea_slate".equals(path)
+                || "fulgurite_block".equals(path)
+                || path.endsWith("_terracotta")) {
+            return true;
+        }
+        try {
+            if (state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.TERRACOTTA)) {
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    public static boolean isStrictSurfaceAboveGround(BlockState above, boolean isSaplingGrowth) {
+        if (above.isAir() || above.is(Blocks.SNOW)) {
+            return true;
+        }
+        if (!above.getFluidState().isEmpty()) {
+            return false;
+        }
+        if (!isSaplingGrowth && isTreeOrStructureBlock(above)) {
+            return false;
+        }
+        return isReplaceableForTree(above);
+    }
+
+    public static boolean hasWorldgenTreeConflictOverhead(
+            WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor, int x, int groundY, int z
+    ) {
+        if (level instanceof ServerLevel) {
+            return false;
+        }
+        int maxCheckY = Math.min(level.getMaxY() - 2, groundY + 26);
+        for (int cy = groundY + 1; cy <= maxCheckY; cy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    int px = x + dx;
+                    int pz = z + dz;
+                    if (!canWrite(level, center, px, cy, pz)) {
+                        continue;
+                    }
+                    cursor.set(px, cy, pz);
+                    BlockState st = level.getBlockState(cursor);
+                    if (st.isAir()) {
+                        continue;
+                    }
+                    // Reject any existing trunk/branch/mushroom-cap/structure within 2 blocks horizontally!
+                    boolean craftedOrStructure = !isSoilOrRockBase(st) && !isReplaceableForTree(st);
+                    if (isTreeTrunkBlock(st) || (st.getBlock() instanceof HugeMushroomBlock) || craftedOrStructure || (!isLeavesOrCapBlock(st) && isTreeOrStructureBlock(st))) {
+                        return true;
+                    }
+                    // Reject any existing leaf/mushroom canopy directly overhead or within 1 block of the trunk!
+                    if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && isLeavesOrCapBlock(st)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     static int findGroundY(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor, int x, int refY, int z) {
+        return findGroundYInternal(level, center, cursor, x, refY, z, false);
+    }
+
+    static int findSoilGroundY(WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor, int x, int refY, int z) {
+        return findGroundYInternal(level, center, cursor, x, refY, z, true);
+    }
+
+    private static int findGroundYInternal(
+            WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor, int x, int refY, int z, boolean soilOnly
+    ) {
+        boolean isSapling = level instanceof ServerLevel;
+        if (!isSapling) {
+            if (canWrite(level, center, x, refY, z)) {
+                cursor.set(x, refY, z);
+                BlockState atRef = level.getBlockState(cursor);
+                if (isTreeOrStructureBlock(atRef) && !isLeavesOrCapBlock(atRef)) {
+                    return Integer.MIN_VALUE;
+                }
+            }
+            if (canWrite(level, center, x, refY - 1, z)) {
+                cursor.set(x, refY - 1, z);
+                BlockState belowRef = level.getBlockState(cursor);
+                if (isTreeOrStructureBlock(belowRef)) {
+                    return Integer.MIN_VALUE;
+                }
+            }
+        }
         for (int dy = 3; dy >= -4; dy--) {
             int y = refY + dy;
             if (!canWrite(level, center, x, y + 1, z)) {
@@ -78,11 +275,71 @@ public class PonderosaSpireAmberPineFeature extends Feature<NoneFeatureConfigura
             BlockState ground = level.getBlockState(cursor);
             cursor.set(x, y + 1, z);
             BlockState above = level.getBlockState(cursor);
-            if (isSoilOrRockBase(ground) && isReplaceableForTree(above)) {
-                return y;
+            boolean validGround = soilOnly ? isNaturalSoilOnly(ground) : isSoilOrRockBase(ground);
+            if (validGround && isStrictSurfaceAboveGround(above, isSapling)) {
+                if (!hasWorldgenTreeConflictOverhead(level, center, cursor, x, y, z)) {
+                    return y;
+                }
+                return Integer.MIN_VALUE;
             }
         }
         return Integer.MIN_VALUE;
+    }
+
+    static boolean verifyAndAnchorFootprintGround(
+            WorldGenLevel level, ChunkPos center, BlockPos.MutableBlockPos cursor,
+            int tx, int groundY, int tz, int trunkSpan, boolean soilOnly
+    ) {
+        if (level instanceof ServerLevel) {
+            for (int dx = 0; dx < trunkSpan; dx++) {
+                for (int dz = 0; dz < trunkSpan; dz++) {
+                    cursor.set(tx + dx, groundY, tz + dz);
+                    BlockState g = level.getBlockState(cursor);
+                    if (!(soilOnly ? isNaturalSoilOnly(g) : isSoilOrRockBase(g))) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        cursor.set(tx, groundY, tz);
+        BlockState fillBase = level.getBlockState(cursor);
+        for (int dx = 0; dx < trunkSpan; dx++) {
+            for (int dz = 0; dz < trunkSpan; dz++) {
+                int px = tx + dx;
+                int pz = tz + dz;
+                if (!canWrite(level, center, px, groundY, pz)) {
+                    return false;
+                }
+                cursor.set(px, groundY, pz);
+                BlockState g = level.getBlockState(cursor);
+                boolean okAtY = soilOnly ? isNaturalSoilOnly(g) : isSoilOrRockBase(g);
+                if (!okAtY) {
+                    // Allow 1-block gentle natural hillside step if groundY is air/grass and groundY-1 is valid natural ground
+                    if (!isStrictSurfaceAboveGround(g, false) || !canWrite(level, center, px, groundY - 1, pz)) {
+                        return false;
+                    }
+                    cursor.set(px, groundY - 1, pz);
+                    BlockState below = level.getBlockState(cursor);
+                    if (!(soilOnly ? isNaturalSoilOnly(below) : isSoilOrRockBase(below))) {
+                        return false;
+                    }
+                }
+                if (hasWorldgenTreeConflictOverhead(level, center, cursor, px, groundY, pz)) {
+                    return false;
+                }
+            }
+        }
+        // Fill 1-block slope gaps under 2x2 trunks so no corner floats over air!
+        for (int dx = 0; dx < trunkSpan; dx++) {
+            for (int dz = 0; dz < trunkSpan; dz++) {
+                cursor.set(tx + dx, groundY, tz + dz);
+                if (isStrictSurfaceAboveGround(level.getBlockState(cursor), false)) {
+                    level.setBlock(cursor, fillBase, 2);
+                }
+            }
+        }
+        return true;
     }
 
     @Override

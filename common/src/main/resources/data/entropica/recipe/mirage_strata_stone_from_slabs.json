@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "entropica:mirage_strata_slab",
+    "entropica:mirage_strata_slab"
+  ],
+  "result": {
+    "id": "entropica:mirage_strata_stone",
+    "count": 1
+  }
+}

@@ -1139,7 +1139,7 @@ public final class EntropicaSpellMutationHandler implements MateriaPartMutationH
                     int zTier = zone.spell != null ? zone.spell.getEffectiveTier() : tier;
 
                     if (elapsed == 20 || elapsed == 260 || elapsed == 500) {
-                        weavePrimordialGenesisAndDissolutionLoom(srv, BlockPos.containing(zone.center), 20, 26);
+                        weavePrimordialGenesisAndDissolutionLoom(srv, BlockPos.containing(zone.center), 20, 26, lanceTargets);
                     }
 
                     if (starfall) {
@@ -1415,6 +1415,16 @@ public final class EntropicaSpellMutationHandler implements MateriaPartMutationH
             int radius,
             int maxOperations
     ) {
+        weavePrimordialGenesisAndDissolutionLoom(level, center, radius, maxOperations, null);
+    }
+
+    private static void weavePrimordialGenesisAndDissolutionLoom(
+            ServerLevel level,
+            BlockPos center,
+            int radius,
+            int maxOperations,
+            @Nullable BlockPos[] protectedTargets
+    ) {
         int r = Math.clamp(radius, 1, 20);
         int rSq = r * r;
         int ops = 0;
@@ -1425,10 +1435,24 @@ public final class EntropicaSpellMutationHandler implements MateriaPartMutationH
             if (bs.isAir() || !bs.getFluidState().isEmpty()) continue;
             if (bs.getDestroySpeed(level, p) < 0.0F) continue;
             if (SpellExecutionEngine.isProtectedBlockOrContainer(level, p, bs)) continue;
-            if (loomTransmuteSingleBlock(level, p, bs, 0.25F)) {
+            boolean protectSupport = isSkyfallTargetSupportColumn(p, protectedTargets);
+            if (loomTransmuteSingleBlock(level, p, bs, 0.25F, !protectSupport)) {
                 ops++;
             }
         }
+    }
+
+    private static boolean isSkyfallTargetSupportColumn(BlockPos pos, @Nullable BlockPos[] targets) {
+        if (targets == null) return false;
+        for (BlockPos target : targets) {
+            if (target != null
+                    && pos.getX() == target.getX()
+                    && pos.getZ() == target.getZ()
+                    && pos.getY() < target.getY()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean loomTransmuteSingleBlock(
@@ -1436,6 +1460,16 @@ public final class EntropicaSpellMutationHandler implements MateriaPartMutationH
             BlockPos pos,
             BlockState state,
             float orbChance
+    ) {
+        return loomTransmuteSingleBlock(level, pos, state, orbChance, true);
+    }
+
+    private static boolean loomTransmuteSingleBlock(
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state,
+            float orbChance,
+            boolean allowDissolve
     ) {
         if (state.isAir() || !state.getFluidState().isEmpty()) {
             return false;
@@ -1445,8 +1479,8 @@ public final class EntropicaSpellMutationHandler implements MateriaPartMutationH
         }
 
         // 1. Dissolution Loom: break down placed low-tier cobblestone, dirt, and gravel into collectible Essence Orbs!
-        if (state.is(Blocks.COBBLESTONE) || state.is(Blocks.MOSSY_COBBLESTONE)
-                || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.GRAVEL)) {
+        if (allowDissolve && (state.is(Blocks.COBBLESTONE) || state.is(Blocks.MOSSY_COBBLESTONE)
+                || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.GRAVEL))) {
             level.removeBlock(pos, false);
             if (level.random.nextFloat() < orbChance) {
                 SpellLingeringZoneManager.spawnTypedEssenceOrb(level, Vec3.atCenterOf(pos), EssenceType.ENTROPICA, 2);

@@ -51,14 +51,21 @@ public class GraveMossBlock extends Block {
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
         if (belowState.isAir()
+                || !belowState.getFluidState().isEmpty()
                 || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isIceOrSnowLayer(belowState)
-                || belowState.is(BlockTags.LEAVES)) {
+                || ddraig.net.entropica.block.EntropicaFloraGroundHelper.isLeavesBlock(belowState)) {
             return false;
         }
-        return belowState.isFaceSturdy(level, belowPos, Direction.UP)
+        if (belowState.isFaceSturdy(level, belowPos, Direction.UP)
                 || belowState.is(Blocks.SNOW_BLOCK)
-                || belowState.is(BlockTags.DIRT)
-                || (ModBlocks.NECROTIC_SOIL.isBound() && belowState.is(ModBlocks.NECROTIC_SOIL.get()));
+                || (ModBlocks.NECROTIC_SOIL.isBound() && belowState.is(ModBlocks.NECROTIC_SOIL.get()))) {
+            return true;
+        }
+        try {
+            return belowState.is(BlockTags.DIRT);
+        } catch (IllegalStateException ignored) {
+            return false;
+        }
     }
 
     @Override

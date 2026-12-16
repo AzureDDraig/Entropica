@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -22,15 +23,25 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
+import java.util.Map;
 
 public class SporeCannonPuffballBlock extends EntropicaFlowerBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+    private static final Map<Direction, VoxelShape> SHAPES = DirectionalFloraShapes.byFacing(2.5D, 11.0D);
 
     public SporeCannonPuffballBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.UP;
+        return SHAPES.getOrDefault(facing, SHAPES.get(Direction.UP));
     }
 
     @Override
@@ -41,7 +52,8 @@ public class SporeCannonPuffballBlock extends EntropicaFlowerBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
-        return this.defaultBlockState().setValue(FACING, face);
+        BlockState candidate = this.defaultBlockState().setValue(FACING, face);
+        return candidate.canSurvive(context.getLevel(), context.getClickedPos()) ? candidate : null;
     }
 
     @Override
@@ -49,7 +61,18 @@ public class SporeCannonPuffballBlock extends EntropicaFlowerBlock {
         Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.UP;
         BlockPos supportPos = pos.relative(facing.getOpposite());
         BlockState supportState = level.getBlockState(supportPos);
-        return !supportState.isAir();
+        return EntropicaFloraGroundHelper.isValidDirectionalFloraSupport(supportState, level, supportPos, facing);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess,
+                                     BlockPos pos, Direction direction, BlockPos neighborPos,
+                                     BlockState neighborState, RandomSource random) {
+        Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.UP;
+        if (direction == facing.getOpposite() && !this.canSurvive(state, level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override

@@ -160,7 +160,7 @@ public class MirageBlossomTaigaCushionFeature extends Feature<NoneFeatureConfigu
 
         // Pass 2: Dot the cushion with Shimmering Mirage Blossom, Shimmerpetal, Silver Wintergreen,
         // Silver Needle Carpet, and green Fern
-        int attempts = 16 + random.nextInt(9);
+        int attempts = 4 + random.nextInt(3);
         int floraPlaced = 0;
         for (int i = 0; i < attempts; i++) {
             int dx = random.nextInt(radius * 2 + 1) - radius;
@@ -179,17 +179,17 @@ public class MirageBlossomTaigaCushionFeature extends Feature<NoneFeatureConfigu
             float roll = random.nextFloat();
             boolean placed;
             if (roll < 0.24F) {
-                placed = tryPlaceAlpineFlora(level, centerChunk, cursor, random, x, py, z, mirageBlossom, true);
+                placed = tryPlaceAlpineFloraDirect(level, centerChunk, cursor, random, x, py, z, mirageBlossom, true);
             } else if (roll < 0.42F) {
-                placed = tryPlaceAlpineFlora(level, centerChunk, cursor, random, x, py, z, shimmerpetalState, true);
+                placed = tryPlaceAlpineFloraDirect(level, centerChunk, cursor, random, x, py, z, shimmerpetalState, true);
             } else if (roll < 0.62F) {
-                placed = tryPlaceAlpineFlora(level, centerChunk, cursor, random, x, py, z, wintergreen, true);
+                placed = tryPlaceAlpineFloraDirect(level, centerChunk, cursor, random, x, py, z, wintergreen, true);
             } else if (roll < 0.80F) {
-                placed = tryPlaceAlpineFlora(level, centerChunk, cursor, random, x, py, z, fern, true);
+                placed = tryPlaceAlpineFloraDirect(level, centerChunk, cursor, random, x, py, z, fern, true);
             } else if (roll < 0.95F || gy > 152) {
-                placed = tryPlaceNeedleCarpet(level, centerChunk, cursor, x, py, z, needleCarpet);
+                placed = tryPlaceNeedleCarpetDirect(level, centerChunk, cursor, x, py, z, needleCarpet);
             } else {
-                placed = tryPlaceAlpineFlora(
+                placed = tryPlaceAlpineFloraDirect(
                         level, centerChunk, cursor, random, x, py, z, sweetBerryBush(random), true);
             }
 
@@ -198,7 +198,7 @@ public class MirageBlossomTaigaCushionFeature extends Feature<NoneFeatureConfigu
             }
         }
 
-        return floraPlaced >= 2;
+        return soilCells >= 4;
     }
 
     // =========================================================================
@@ -539,7 +539,23 @@ public class MirageBlossomTaigaCushionFeature extends Feature<NoneFeatureConfigu
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     static boolean tryPlaceNeedleCarpet(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, BlockState carpetState
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceNeedleCarpetDirect(level, centerChunk, cursor, x, y, z, carpetState);
+    }
+
+    static boolean tryPlaceNeedleCarpetDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, BlockState carpetState
     ) {
@@ -572,6 +588,16 @@ public class MirageBlossomTaigaCushionFeature extends Feature<NoneFeatureConfigu
     }
 
     static boolean tryPlaceAlpineFlora(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
+            int x, int y, int z, BlockState floraState, boolean allowSoilPocket
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceAlpineFloraDirect(level, centerChunk, cursor, random, x, y, z, floraState, allowSoilPocket);
+    }
+
+    static boolean tryPlaceAlpineFloraDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor, RandomSource random,
             int x, int y, int z, BlockState floraState, boolean allowSoilPocket
     ) {

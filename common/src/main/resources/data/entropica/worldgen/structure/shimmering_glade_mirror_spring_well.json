@@ -1,0 +1,7 @@
+{
+  "type": "entropica:shimmering_glade_mirror_spring_well",
+  "biomes": "#entropica:has_structure/shimmering_glade_mirror_spring_well",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

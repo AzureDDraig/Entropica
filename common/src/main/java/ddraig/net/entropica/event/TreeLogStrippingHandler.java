@@ -113,14 +113,28 @@ public class TreeLogStrippingHandler {
             strippedState = ModBlocks.STRIPPED_SANGUINE_PINE_LOG.get().defaultBlockState();
         } else if (state.is(ModBlocks.SANGUINE_PINE_WOOD.get())) {
             strippedState = ModBlocks.STRIPPED_SANGUINE_PINE_WOOD.get().defaultBlockState();
+        } else if (state.is(ModBlocks.ASTRAL_WOOD_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_ASTRAL_WOOD_LOG.get().defaultBlockState();
+            dropItem = ModItems.ASTRAL_WILLOW_FIBRE.get();
+        } else if (state.is(ModBlocks.ASTRAL_WOOD_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_ASTRAL_WOOD_WOOD.get().defaultBlockState();
+            dropItem = ModItems.ASTRAL_WILLOW_FIBRE.get();
+        } else if (state.is(ModBlocks.CONSTELLATION_WOOD_LOG.get())) {
+            strippedState = ModBlocks.STRIPPED_CONSTELLATION_WOOD_LOG.get().defaultBlockState();
+            dropItem = ModItems.ASTRAL_WILLOW_FIBRE.get();
+        } else if (state.is(ModBlocks.CONSTELLATION_WOOD_WOOD.get())) {
+            strippedState = ModBlocks.STRIPPED_CONSTELLATION_WOOD_WOOD.get().defaultBlockState();
+            dropItem = ModItems.ASTRAL_WILLOW_FIBRE.get();
         } else if (state.is(ModBlocks.AUREATE_PEAR_LOG.get())) {
             strippedState = ModBlocks.STRIPPED_AUREATE_PEAR_LOG.get().defaultBlockState();
         } else if (state.is(ModBlocks.AUREATE_PEAR_WOOD.get())) {
             strippedState = ModBlocks.STRIPPED_AUREATE_PEAR_WOOD.get().defaultBlockState();
         } else if (state.is(ModBlocks.BLIGHT_THORN_LOG.get())) {
             strippedState = ModBlocks.STRIPPED_BLIGHT_THORN_LOG.get().defaultBlockState();
+            dropItem = ModItems.BLIGHTED_BARK_FLAKES.get();
         } else if (state.is(ModBlocks.BLIGHT_THORN_WOOD.get())) {
             strippedState = ModBlocks.STRIPPED_BLIGHT_THORN_WOOD.get().defaultBlockState();
+            dropItem = ModItems.BLIGHTED_BARK_FLAKES.get();
         } else if (state.is(ModBlocks.SEPULCHER_YEW_LOG.get())) {
             strippedState = ModBlocks.STRIPPED_SEPULCHER_YEW_LOG.get().defaultBlockState();
         } else if (state.is(ModBlocks.SEPULCHER_YEW_WOOD.get())) {

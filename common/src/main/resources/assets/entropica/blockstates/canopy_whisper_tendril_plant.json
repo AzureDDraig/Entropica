@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "berries": "false"
+      },
+      "apply": {
+        "model": "entropica:block/canopy_whisper_tendril_plant"
+      }
+    },
+    {
+      "when": {
+        "berries": "true"
+      },
+      "apply": {
+        "model": "entropica:block/canopy_whisper_tendril_plant_lit"
+      }
+    }
+  ]
+}

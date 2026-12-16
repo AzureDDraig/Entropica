@@ -1,0 +1,7 @@
+{
+  "type": "entropica:hadal_bathysphere_dungeon",
+  "biomes": "#entropica:has_structure/hadal_bathysphere_dungeon",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

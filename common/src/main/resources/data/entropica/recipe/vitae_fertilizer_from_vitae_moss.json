@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:vitae_moss",
+    "entropica:vitae_moss",
+    "minecraft:bone_meal",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "entropica:vitae_fertilizer",
+    "count": 4
+  }
+}

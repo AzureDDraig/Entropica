@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "C C",
+    "BLB",
+    "M M"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "entropica:barrow_stone_bricks",
+    "L": "minecraft:leather_boots",
+    "M": "entropica:barrow_moss_fiber"
+  },
+  "result": {
+    "id": "entropica:barrow_tread_boots",
+    "count": 1
+  }
+}

@@ -21,29 +21,8 @@ public class CodexCraftingLockHandler {
     private static boolean initialized = false;
 
     public static void register() {
-        PlayerEvent.CRAFT_ITEM.register((player, stack, container) -> {
-            if (player == null || stack.isEmpty()) return;
-
-            if (!Boolean.TRUE.equals(EntropicaConfig.REQUIRE_RESEARCH_TO_CRAFT.get())) {
-                return;
-            }
-
-            CodexNode node = getRequiredNodeForStack(stack);
-            if (node != null) {
-                CodexPlayerData data = CodexPlayerData.getForPlayer(player);
-                boolean isLocked = data.isNodeLocked(node.id)
-                        || node.requiredTier > data.getResearchTierLevel()
-                        || (node.prerequisiteId != null && data.isNodeLocked(node.prerequisiteId));
-
-                if (isLocked) {
-                    stack.setCount(0);
-                    player.displayClientMessage(
-                            Component.literal("§cCrafting Locked: Requires research node '" + node.title + "' in Entropic Codex!"),
-                            true
-                    );
-                }
-            }
-        });
+        // Research progression applies strictly to Spellcrafting (SpellResearchManager),
+        // never locking or consuming normal item crafting recipes.
     }
 
     private static synchronized void ensureMappingsInitialized() {
@@ -56,6 +35,8 @@ public class CodexCraftingLockHandler {
             if (ModItems.ARCANITE_INGOT.isBound()) ITEM_TO_NODE_MAP.put(ModItems.ARCANITE_INGOT.get(), "materials_arcanite");
             if (ModItems.ARCANITE_WIRE.isBound()) ITEM_TO_NODE_MAP.put(ModItems.ARCANITE_WIRE.get(), "materials_arcanite");
             if (ModItems.ARCANITE_PLATE.isBound()) ITEM_TO_NODE_MAP.put(ModItems.ARCANITE_PLATE.get(), "materials_arcanite");
+            if (ModItems.ARCANITE_RING_BAND.isBound()) ITEM_TO_NODE_MAP.put(ModItems.ARCANITE_RING_BAND.get(), "magic_space_ring");
+            if (ModItems.SPACE_RING.isBound()) ITEM_TO_NODE_MAP.put(ModItems.SPACE_RING.get(), "magic_space_ring");
             if (ModItems.VISCANITE_INGOT.isBound()) ITEM_TO_NODE_MAP.put(ModItems.VISCANITE_INGOT.get(), "materials_viscanite");
             if (ModItems.RESONITE_INGOT.isBound()) ITEM_TO_NODE_MAP.put(ModItems.RESONITE_INGOT.get(), "materials_viscanite");
             if (ModItems.EIDOLON_PATHMARKER.isBound()) ITEM_TO_NODE_MAP.put(ModItems.EIDOLON_PATHMARKER.get(), "workstations_lathe");

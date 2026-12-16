@@ -1,0 +1,7 @@
+{
+  "type": "entropica:radiant_fields_sun_cistern",
+  "biomes": "#entropica:has_structure/radiant_fields_sun_cistern",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

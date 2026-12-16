@@ -10,7 +10,7 @@
     "category": "neutral",
     "subtitle": "Veil Fox chirps",
     "sounds": [
-      "entropica:entity/veil_fox/ambient"
+      "entropica:entity/veil_fox/chirp"
     ]
   },
   "veil_fox_hurt": {
@@ -25,6 +25,13 @@
     "subtitle": "Veil Fox dies",
     "sounds": [
       "entropica:entity/veil_fox/death"
+    ]
+  },
+  "veil_fox_chorus": {
+    "category": "neutral",
+    "subtitle": "Veil Fox sings",
+    "sounds": [
+      "entropica:entity/veil_fox/chorus"
     ]
   }
 }

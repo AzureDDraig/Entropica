@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "entropica:overgrown_deepslate",
+  "result": {
+    "id": "entropica:overgrown_deepslate_slab",
+    "count": 2
+  }
+}

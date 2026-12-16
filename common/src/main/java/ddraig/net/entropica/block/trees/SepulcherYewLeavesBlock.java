@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import ddraig.net.entropica.block.trees.EchoFruitingLeavesBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * yew aril berries. Stays stable on long hanging weeping curtains without unexpected
  * decay and gently drifts dark yew needles and occasional crimson berry motes below.
  */
-public class SepulcherYewLeavesBlock extends Block {
+public class SepulcherYewLeavesBlock extends EchoFruitingLeavesBlock {
     public static final MapCodec<SepulcherYewLeavesBlock> CODEC = simpleCodec(SepulcherYewLeavesBlock::new);
 
     public SepulcherYewLeavesBlock(Properties properties) {

@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:item/dawn_fungal_shelf_cap"
-  }
+  "parent": "entropica:block/dawn_fungal_shelf_cap"
 }

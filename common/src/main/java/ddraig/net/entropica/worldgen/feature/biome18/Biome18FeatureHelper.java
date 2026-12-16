@@ -396,7 +396,25 @@ public final class Biome18FeatureHelper {
         if (rootOpt.isEmpty() || length <= 0) {
             return 0;
         }
+        if (topRootY + 1 >= level.getMaxY() || Math.abs(wx - rawOrigin.getX()) > 14 || Math.abs(wz - rawOrigin.getZ()) > 14) {
+            return 0;
+        }
+        cursor.set(wx, topRootY + 1, wz);
+        BlockState anchor = level.getBlockState(cursor);
+        if (anchor.isAir() || !anchor.getFluidState().isEmpty() || anchor.canBeReplaced()) {
+            return 0;
+        }
         BlockState rootState = rootOpt.get().defaultBlockState();
+        BlockPos topPos = new BlockPos(wx, topRootY, wz);
+        boolean ceilingOk;
+        try {
+            ceilingOk = rootState.canSurvive(level, topPos);
+        } catch (IllegalStateException | LinkageError ignored) {
+            ceilingOk = anchor.isFaceSturdy(level, topPos.above(), Direction.DOWN);
+        }
+        if (!ceilingOk) {
+            return 0;
+        }
         int placed = 0;
         for (int dy = 0; dy < length; dy++) {
             int ry = topRootY - dy;
@@ -420,6 +438,12 @@ public final class Biome18FeatureHelper {
         return placed;
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static void tryPlaceFlora(
             WorldGenLevel level,
             BlockPos rawOrigin,
@@ -430,6 +454,9 @@ public final class Biome18FeatureHelper {
             int wz,
             ResourceLocation floraId
     ) {
+        if (!sparseGarnishPass(wx, wy, wz)) {
+            return;
+        }
         Optional<Block> floraOpt = BuiltInRegistries.BLOCK.getOptional(floraId);
         if (floraOpt.isEmpty()) {
             return;
@@ -448,6 +475,16 @@ public final class Biome18FeatureHelper {
             return;
         }
         BlockState floraState = nonWaterlogged(floraOpt.get().defaultBlockState());
+        BlockPos targetPos = new BlockPos(wx, wy, wz);
+        boolean canSurvive;
+        try {
+            canSurvive = floraState.canSurvive(level, targetPos);
+        } catch (IllegalStateException | LinkageError ignored) {
+            canSurvive = true;
+        }
+        if (!canSurvive) {
+            return;
+        }
         safeSetBlock(level, rawOrigin, centerChunk, cursor, wx, wy, wz, floraState,
                 Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }

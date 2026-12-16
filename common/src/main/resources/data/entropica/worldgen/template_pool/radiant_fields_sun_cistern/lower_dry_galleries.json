@@ -1,0 +1,23 @@
+{
+  "fallback": "entropica:radiant_fields_sun_cistern/dead_end_pools_and_alcoves",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c09a_lower_dry_arch_corridor",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "entropica:radiant_fields_sun_cistern/c09b_lower_dry_dogleg_gallery",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

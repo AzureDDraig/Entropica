@@ -826,7 +826,7 @@ public final class PrismaticSpellMutationHandler implements MateriaPartMutationH
                             BlockState cur = srv.getBlockState(p);
                             if (cur.isAir()
                                     && !prismShell.containsKey(p)
-                                    && !SpellExecutionEngine.isProtectedBlockOrContainer(srv, p, cur)) {
+                                    && !SpellExecutionEngine.isUnbreakableOrBlockEntity(srv, p, cur)) {
                                 BlockPos imm = p.immutable();
                                 prismShell.put(imm, crystalState.getBlock());
                                 srv.setBlockAndUpdate(imm, crystalState);
@@ -1016,7 +1016,7 @@ public final class PrismaticSpellMutationHandler implements MateriaPartMutationH
                             for (int pIdx = 0; pIdx < prismCount; pIdx++) {
                                 BlockState pseudoState = resolvePrismCoreBlockState(pIdx);
                                 int colHeight = (pIdx % 2 == 0) ? 2 : 1;
-                                SpellWorldVfxManager.materializeSkyfallPseudoblockColumn(srv, prismTargets[pIdx], pseudoState, colHeight);
+                                SpellWorldVfxManager.materializeSkyfallPseudoblockColumn(srv, prismTargets[pIdx], pseudoState, colHeight, true);
                             }
                             AABB clean = new AABB(
                                     zone.center.x - zone.radius - 4.0D, zone.center.y - 4.0D, zone.center.z - zone.radius - 4.0D,
@@ -1319,18 +1319,28 @@ public final class PrismaticSpellMutationHandler implements MateriaPartMutationH
         BlockPos cursor = start;
         for (int up = 0; up < 6; up++) {
             BlockState s = level.getBlockState(cursor);
-            if (!s.isSolidRender() || isFoliageOrGlass(s)) {
+            if (s.isAir()
+                    || s.canBeReplaced()
+                    || s.is(Blocks.SNOW)
+                    || s.is(Blocks.POWDER_SNOW)
+                    || s.getCollisionShape(level, cursor).isEmpty()
+                    || isFoliageOrGlass(s)) {
                 break;
             }
             cursor = cursor.above();
         }
         for (int down = 0; down < 16; down++) {
-            BlockPos below = cursor.below();
-            BlockState bs = level.getBlockState(below);
-            if (bs.isSolidRender() && !isFoliageOrGlass(bs)) {
+            BlockPos belowPos = cursor.below();
+            BlockState below = level.getBlockState(belowPos);
+            if (!below.isAir()
+                    && !below.canBeReplaced()
+                    && !below.is(Blocks.SNOW)
+                    && !below.is(Blocks.POWDER_SNOW)
+                    && !below.getCollisionShape(level, belowPos).isEmpty()
+                    && !isFoliageOrGlass(below)) {
                 return cursor;
             }
-            cursor = below;
+            cursor = belowPos;
         }
         return SpellWorldVfxManager.findSkyfallSurfaceBase(level, start);
     }

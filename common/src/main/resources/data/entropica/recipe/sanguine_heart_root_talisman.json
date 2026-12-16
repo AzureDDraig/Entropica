@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "MHM",
+    "OPO"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "M": "entropica:vitae_moss",
+    "H": "entropica:sanguine_hematite_shard",
+    "O": "entropica:blood_root_iron_oak_log",
+    "P": "entropica:sanguine_petal"
+  },
+  "result": {
+    "id": "entropica:sanguine_heart_root_talisman",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "StoredMateria": 100
+      }
+    }
+  }
+}

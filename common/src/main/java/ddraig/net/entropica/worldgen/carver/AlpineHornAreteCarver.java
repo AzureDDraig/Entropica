@@ -50,7 +50,7 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
     private static final ResourceLocation ZEPHYR_ICE_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "zephyr_ice");
 
-    private static final double[][] FULL_BIOME_WEIGHT_SENTINEL = new double[0][0];
+    private static final int BIOME_PROBE_Y = 144;
 
     public static final Codec<CarverConfiguration> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(c -> c.probability),
@@ -87,7 +87,7 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
 
     @Override
     public int getRange() {
-        return 8;
+        return 2;
     }
 
     @Override
@@ -111,8 +111,13 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
         }
 
         if (context != null && context.randomState() != null) {
+            ChunkPos cpos = chunk.getPos();
+            if (Math.abs(originChunkPos.x - cpos.x) > 2 || Math.abs(originChunkPos.z - cpos.z) > 2) {
+                return false;
+            }
+
             PerThreadCarveStamp stamp = LAST_CARVE_STAMP.get();
-            long targetLong = chunk.getPos().toLong();
+            long targetLong = cpos.toLong();
             int ctxHash = System.identityHashCode(context);
             int chkHash = System.identityHashCode(chunk);
             if (stamp.lastChunkLong == targetLong
@@ -128,18 +133,19 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
             long worldSeed = AlpinePeakLandformLocator.resolveCanonicalSeed(rs, 0L);
             List<AlpinePeakLandformLocator.PeakMassifSpec> massifs =
                     AlpinePeakLandformLocator.findMassifsReachingChunk(
-                            worldSeed, chunk.getPos().x, chunk.getPos().z, config.probability);
+                            worldSeed, cpos.x, cpos.z, config.probability);
             if (massifs.isEmpty()) {
                 return false;
             }
-            return carveMassifsInChunk(massifs, chunk, biomeGetter, carvingMask);
+            return carveMassifsInChunk(
+                    massifs, worldSeed, System.identityHashCode(rs), chunk, biomeGetter, true, carvingMask);
         }
 
         // Headless unit-test synthesis when CarvingContext is null
         long seed = random != null ? random.nextLong() : (originChunkPos.toLong() ^ 0x35A1914E01L);
         AlpinePeakLandformLocator.PeakMassifSpec synthetic =
                 AlpinePeakLandformLocator.createSyntheticMassif(originChunkPos.x, originChunkPos.z, seed);
-        return carveMassifsInChunk(List.of(synthetic), chunk, biomeGetter, carvingMask);
+        return carveMassifsInChunk(List.of(synthetic), seed, 0, chunk, biomeGetter, false, carvingMask);
     }
 
     public boolean carveMassifsInChunk(
@@ -148,9 +154,29 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
             @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
             @Nullable CarvingMask carvingMask
     ) {
+        return carveMassifsInChunk(massifs, 0L, 0, chunk, biomeGetter, false, carvingMask);
+    }
+
+    private boolean carveMassifsInChunk(
+            List<AlpinePeakLandformLocator.PeakMassifSpec> massifs,
+            long worldSeed,
+            int contextId,
+            ChunkAccess chunk,
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            boolean hasLiveChunkBiomes,
+            @Nullable CarvingMask carvingMask
+    ) {
         if (massifs == null || massifs.isEmpty()) {
             return false;
         }
+
+        double[][] cornerWeights = AlpinePeakLandformLocator.getOrBuildChunkBiomeFeatherGrid(
+                worldSeed, contextId, chunk, biomeGetter, hasLiveChunkBiomes,
+                AlpinePeakLandformLocator.HORN_ARETE_BIOMES, BIOME_PROBE_Y);
+        if (cornerWeights == null) {
+            return false;
+        }
+        boolean fullChunkBiome = (cornerWeights == AlpinePeakLandformLocator.FULL_BIOME_WEIGHT_SENTINEL);
 
         ChunkPos cpos = chunk.getPos();
         int minY = chunk.getMinY();
@@ -158,13 +184,6 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
         int safeCeilingY = Math.max(96, maxY - 13);
         int baseX = cpos.getMinBlockX();
         int baseZ = cpos.getMinBlockZ();
-
-        BlockPos.MutableBlockPos biomePos = new BlockPos.MutableBlockPos();
-        double[][] cornerWeights = buildChunkBiomeFeatherGrid(biomeGetter, chunk, biomePos, baseX, baseZ);
-        if (cornerWeights == null) {
-            return false;
-        }
-        boolean fullChunkBiome = (cornerWeights == FULL_BIOME_WEIGHT_SENTINEL);
 
         BlockState air = Blocks.AIR.defaultBlockState();
         BlockState stone = Blocks.STONE.defaultBlockState();
@@ -189,7 +208,9 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
                 int wz = baseZ + lz;
                 double bz = wz + 0.5D;
 
-                double biomeWeight = fullChunkBiome ? 1.0D : sampleBiomeFeatherWeight(cornerWeights, lx, lz);
+                double biomeWeight = fullChunkBiome
+                        ? 1.0D
+                        : AlpinePeakLandformLocator.sampleBiomeFeatherWeight(cornerWeights, lx, lz);
                 if (biomeWeight <= 0.002D) {
                     continue;
                 }
@@ -199,7 +220,7 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
                     hmY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, lx, lz);
                 } catch (Throwable ignored) {
                 }
-                int scanStartY = Math.min(maxY, Math.max(hmY + 4, 272));
+                int scanStartY = (hmY > minY + 32) ? Math.min(maxY, hmY + 4) : Math.min(maxY, 272);
                 int rawTopY = findColumnTopSolidY(chunk, cursor, wx, wz, minY, scanStartY);
                 if (rawTopY <= 92) {
                     continue;
@@ -242,13 +263,16 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
                 int soilDepth = (patchN > 0.05D) ? 3 : 2;
 
                 if (targetTopY > rawTopY) {
-                    // 1. Upward horn & knife-edge arete sculpting: solid natural rock updating ProtoChunk heightmaps
+                    // 1. Upward horn & knife-edge arete sculpting: place targetTopY first so ProtoChunk heightmaps
+                    // jump straight to targetTopY + 1 in a single update, and skip getBlockState in known sky air
                     int buildStartY = Math.max(minY + 4, Math.min(rawTopY - 3, targetTopY - 6));
-                    for (int y = buildStartY; y <= targetTopY; y++) {
+                    for (int y = targetTopY; y >= buildStartY; y--) {
                         cursor.set(wx, y, wz);
-                        BlockState existing = chunk.getBlockState(cursor);
-                        if (existing.is(Blocks.BEDROCK) || AlpineGlacialValleyCarver.isProtectedBlock(existing)) {
-                            continue;
+                        if (y <= rawTopY + 1) {
+                            BlockState existing = chunk.getBlockState(cursor);
+                            if (existing.is(Blocks.BEDROCK) || AlpineGlacialValleyCarver.isProtectedBlock(existing)) {
+                                continue;
+                            }
                         }
                         int depthFromTop = targetTopY - y;
                         BlockState placed = pickHornStrataBlock(
@@ -262,7 +286,7 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
                         modifiedAny = true;
                     }
 
-                    if (targetTopY + 1 <= maxY) {
+                    if (targetTopY + 1 <= maxY && targetTopY + 1 <= rawTopY + 2) {
                         cursor.set(wx, targetTopY + 1, wz);
                         BlockState above = chunk.getBlockState(cursor);
                         if (above.is(Blocks.SNOW) || above.is(Blocks.POWDER_SNOW)) {
@@ -270,9 +294,10 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
                         }
                     }
                 } else {
-                    // 2. Concave cirque headwall undercutting between diverging arete ribs
+                    // 2. Concave cirque headwall undercutting between diverging arete ribs (bottom-up AIR carve
+                    // so Heightmap.update scans downward only once at y == rawTopY)
                     int carveBottomY = targetTopY + 1;
-                    for (int y = rawTopY; y >= carveBottomY; y--) {
+                    for (int y = carveBottomY; y <= rawTopY; y++) {
                         cursor.set(wx, y, wz);
                         BlockState prev = chunk.getBlockState(cursor);
                         if (prev.is(Blocks.BEDROCK) || AlpineGlacialValleyCarver.isProtectedBlock(prev)) {
@@ -469,129 +494,5 @@ public class AlpineHornAreteCarver extends WorldCarver<CarverConfiguration> {
             }
         }
         return minY;
-    }
-
-    /**
-     * Builds a world-aligned {@code 6x6} quart-lattice feather table for {@code chunk} by smoothing a
-     * {@code 12x12} quart neighborhood ({@code -16..+32} blocks around the chunk). Because lattice nodes
-     * sit at global quart centers {@code (q * 4 + 2)}, adjacent chunks evaluate the exact same global
-     * spline surface across {@code lx = 15 -> 0} with zero clamping and zero biome-border cliff walls.
-     */
-    @Nullable
-    private static double[][] buildChunkBiomeFeatherGrid(
-            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
-            ChunkAccess chunk,
-            BlockPos.MutableBlockPos biomePos,
-            int baseX,
-            int baseZ
-    ) {
-        int baseQuartX = baseX >> 2;
-        int baseQuartZ = baseZ >> 2;
-        boolean[][] mask = new boolean[12][12];
-        boolean anyMatch = false;
-        boolean allMatch = true;
-
-        for (int gx = 0; gx < 12; gx++) {
-            int qx = baseQuartX + gx - 4;
-            int sampleX = (qx << 2) + 2;
-            for (int gz = 0; gz < 12; gz++) {
-                int qz = baseQuartZ + gz - 4;
-                int sampleZ = (qz << 2) + 2;
-                boolean match = isHornBiomeAt(biomeGetter, chunk, biomePos, sampleX, 152, sampleZ);
-                mask[gx][gz] = match;
-                if (match) {
-                    anyMatch = true;
-                } else {
-                    allMatch = false;
-                }
-            }
-        }
-
-        if (!anyMatch) {
-            return null;
-        }
-        if (allMatch) {
-            return FULL_BIOME_WEIGHT_SENTINEL;
-        }
-
-        double[][] smoothed = new double[6][6];
-        for (int ix = 0; ix < 6; ix++) {
-            int centerGx = ix + 3;
-            for (int iz = 0; iz < 6; iz++) {
-                int centerGz = iz + 3;
-                double weightedSum = 0.0D;
-                double weightTotal = 0.0D;
-                for (int dx = -3; dx <= 3; dx++) {
-                    for (int dz = -3; dz <= 3; dz++) {
-                        double distNorm = Math.hypot(dx, dz) / 3.6D;
-                        if (distNorm >= 1.0D) {
-                            continue;
-                        }
-                        double s = 1.0D - smoothstep01(distNorm);
-                        double w = s * s;
-                        weightTotal += w;
-                        if (mask[centerGx + dx][centerGz + dz]) {
-                            weightedSum += w;
-                        }
-                    }
-                }
-                smoothed[ix][iz] = weightTotal > 0.0D ? (weightedSum / weightTotal) : 0.0D;
-            }
-        }
-        return smoothed;
-    }
-
-    private static double sampleBiomeFeatherWeight(double[][] cornerWeights, int lx, int lz) {
-        // Node ix in [0..5] sits at local coordinate (ix - 1) * 4 + 2 in {-2, 2, 6, 10, 14, 18}
-        double gx = (lx + 2) * 0.25D;
-        double gz = (lz + 2) * 0.25D;
-        int ix = Mth.clamp((int) gx, 0, 4);
-        int iz = Mth.clamp((int) gz, 0, 4);
-        double fx = smoothstep01(gx - ix);
-        double fz = smoothstep01(gz - iz);
-
-        double w0 = Mth.lerp(fx, cornerWeights[ix][iz], cornerWeights[ix + 1][iz]);
-        double w1 = Mth.lerp(fx, cornerWeights[ix][iz + 1], cornerWeights[ix + 1][iz + 1]);
-        double raw = Mth.lerp(fz, w0, w1);
-        return c2Smoothstep(raw);
-    }
-
-    private static boolean isHornBiomeAt(
-            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
-            ChunkAccess chunk,
-            BlockPos.MutableBlockPos biomePos,
-            int wx,
-            int wy,
-            int wz
-    ) {
-        Holder<Biome> h = null;
-        if (biomeGetter != null) {
-            try {
-                biomePos.set(wx, wy, wz);
-                h = biomeGetter.apply(biomePos);
-            } catch (Throwable ignored) {
-            }
-        }
-        if (h == null) {
-            try {
-                h = chunk.getNoiseBiome(wx >> 2, wy >> 2, wz >> 2);
-            } catch (Throwable ignored) {
-            }
-        }
-        String path = AlpinePeakLandformLocator.extractEntropicaBiomePath(h);
-        if (path != null && AlpinePeakLandformLocator.HORN_ARETE_BIOMES.contains(path)) {
-            return true;
-        }
-        return biomeGetter == null && path == null;
-    }
-
-    private static double smoothstep01(double t) {
-        double c = Mth.clamp(t, 0.0D, 1.0D);
-        return c * c * (3.0D - 2.0D * c);
-    }
-
-    private static double c2Smoothstep(double t) {
-        double c = Mth.clamp(t, 0.0D, 1.0D);
-        return c * c * c * (c * (c * 6.0D - 15.0D) + 10.0D);
     }
 }

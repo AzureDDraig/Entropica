@@ -98,7 +98,7 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
 
     @Override
     public int getRange() {
-        return 8;
+        return 2;
     }
 
     @Override
@@ -122,8 +122,13 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
         }
 
         if (context != null && context.randomState() != null) {
+            ChunkPos cpos = chunk.getPos();
+            if (Math.abs(originChunkPos.x - cpos.x) > 2 || Math.abs(originChunkPos.z - cpos.z) > 2) {
+                return false;
+            }
+
             PerThreadCarveStamp stamp = LAST_CARVE_STAMP.get();
-            long targetLong = chunk.getPos().toLong();
+            long targetLong = cpos.toLong();
             int ctxHash = System.identityHashCode(context);
             int chkHash = System.identityHashCode(chunk);
             if (stamp.lastChunkLong == targetLong
@@ -138,11 +143,11 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
             RandomState rs = context.randomState();
             long worldSeed = AlpineLandformLocator.resolveCanonicalSeed(rs, 0L);
             List<AlpineLandformLocator.WindPassSpec> passes = AlpineLandformLocator.findPassesReachingChunk(
-                    worldSeed, chunk.getPos().x, chunk.getPos().z, config.probability);
+                    worldSeed, cpos.x, cpos.z, config.probability);
             if (passes.isEmpty()) {
                 return false;
             }
-            return carvePassesInChunk(passes, chunk, biomeGetter, carvingMask);
+            return carvePassesInChunk(passes, chunk, biomeGetter, true, carvingMask);
         }
 
         // Headless test synthesis when CarvingContext is null
@@ -151,7 +156,7 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
                 originChunkPos.x, originChunkPos.z,
                 originChunkPos.getMiddleBlockX(), originChunkPos.getMiddleBlockZ(),
                 0.0F, 48.0D, 5.8D, 14.5D, 116.0D, 1, seed);
-        return carvePassesInChunk(List.of(synthetic), chunk, biomeGetter, carvingMask);
+        return carvePassesInChunk(List.of(synthetic), chunk, biomeGetter, false, carvingMask);
     }
 
     public boolean carvePassesInChunk(
@@ -160,6 +165,22 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
             @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
             @Nullable CarvingMask carvingMask
     ) {
+        return carvePassesInChunk(passes, chunk, biomeGetter, false, carvingMask);
+    }
+
+    private boolean carvePassesInChunk(
+            List<AlpineLandformLocator.WindPassSpec> passes,
+            ChunkAccess chunk,
+            @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
+            boolean hasLiveChunkBiomes,
+            @Nullable CarvingMask carvingMask
+    ) {
+        if (hasLiveChunkBiomes
+                && !AlpinePeakLandformLocator.hasAnyChunkNoiseBiomeMatch(
+                        chunk, AlpineLandformLocator.STORM_PASS_BIOMES, 32, 40)) {
+            return false;
+        }
+
         ChunkPos cpos = chunk.getPos();
         int minY = chunk.getMinY();
         int maxY = minY + chunk.getHeight() - 1;
@@ -191,7 +212,6 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
         BlockState basaltColumn = AlpineGlacialValleyCarver.resolveBlock(BASALT_COLUMN_ID, Blocks.BASALT).defaultBlockState();
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos biomePos = new BlockPos.MutableBlockPos();
         boolean carvedAny = false;
 
         for (int lx = 0; lx < 16; lx++) {
@@ -204,13 +224,13 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
                     hmY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, lx, lz);
                 } catch (Throwable ignored) {
                 }
-                int scanStartY = Math.min(maxY, Math.max(hmY + 2, 260));
+                int scanStartY = (hmY > minY + 32) ? Math.min(maxY, hmY + 3) : Math.min(maxY, 260);
                 int rawTopY = AlpineGlacialValleyCarver.findColumnTopSolidY(chunk, cursor, wx, wz, minY, scanStartY);
                 if (rawTopY < 104) {
                     continue;
                 }
 
-                String biomePath = resolvePassBiomePath(biomeGetter, chunk, biomePos, wx, rawTopY, wz);
+                String biomePath = resolvePassBiomePath(biomeGetter, chunk, hasLiveChunkBiomes, wx, rawTopY, wz);
                 if (biomePath == null) {
                     continue;
                 }
@@ -236,8 +256,8 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
                     continue;
                 }
 
-                // 1. Carve wind-scoured mountain pass & couloir gorge above safeFloorY
-                for (int y = rawTopY; y > safeFloorY; y--) {
+                // 1. Carve wind-scoured mountain pass & couloir gorge bottom-up above safeFloorY
+                for (int y = safeFloorY + 1; y <= rawTopY; y++) {
                     cursor.set(wx, y, wz);
                     BlockState prev = chunk.getBlockState(cursor);
                     if (prev.is(Blocks.BEDROCK) || AlpineGlacialValleyCarver.isProtectedBlock(prev)) {
@@ -466,18 +486,23 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
     private static String resolvePassBiomePath(
             @Nullable Function<BlockPos, Holder<Biome>> biomeGetter,
             ChunkAccess chunk,
-            BlockPos.MutableBlockPos biomePos,
+            boolean hasLiveChunkBiomes,
             int wx, int wy, int wz
     ) {
         Holder<Biome> h = null;
-        if (biomeGetter != null) {
+        if (hasLiveChunkBiomes) {
             try {
-                biomePos.set(wx, wy, wz);
-                h = biomeGetter.apply(biomePos);
+                h = chunk.getNoiseBiome(wx >> 2, wy >> 2, wz >> 2);
             } catch (Throwable ignored) {
             }
         }
-        if (h == null) {
+        if (h == null && biomeGetter != null) {
+            try {
+                h = biomeGetter.apply(new BlockPos(wx, wy, wz));
+            } catch (Throwable ignored) {
+            }
+        }
+        if (h == null && !hasLiveChunkBiomes) {
             try {
                 h = chunk.getNoiseBiome(wx >> 2, wy >> 2, wz >> 2);
             } catch (Throwable ignored) {
@@ -487,6 +512,6 @@ public class StormWindPassCarver extends WorldCarver<CarverConfiguration> {
         if (path != null && AlpineLandformLocator.STORM_PASS_BIOMES.contains(path)) {
             return path;
         }
-        return biomeGetter == null && path == null ? "storm_swept_ridges" : null;
+        return !hasLiveChunkBiomes && biomeGetter == null && path == null ? "storm_swept_ridges" : null;
     }
 }

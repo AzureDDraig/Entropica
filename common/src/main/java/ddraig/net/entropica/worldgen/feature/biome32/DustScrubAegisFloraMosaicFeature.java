@@ -155,7 +155,7 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
         }
 
         // Pass 2: Dot patchwork with wind_blown_dust_scrub, quartz_saxifrage, and occasional aegis_rose / aegis_spire_orchid
-        int attempts = 26 + random.nextInt(14);
+        int attempts = 5 + random.nextInt(3);
         int floraPlaced = 0;
         for (int i = 0; i < attempts; i++) {
             int dx = random.nextInt(radius * 2 + 1) - radius;
@@ -174,13 +174,13 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
             float roll = random.nextFloat();
             boolean placed;
             if (roll < 0.42F) {
-                placed = tryPlaceDustScrub(level, centerChunk, cursor, x, py, z, true);
+                placed = tryPlaceDustScrubDirect(level, centerChunk, cursor, x, py, z, true);
             } else if (roll < 0.78F) {
-                placed = tryPlaceSaxifrage(level, centerChunk, cursor, x, py, z);
+                placed = tryPlaceSaxifrageDirect(level, centerChunk, cursor, x, py, z);
             } else if (roll < 0.90F) {
-                placed = tryPlaceAegisFlower(level, centerChunk, cursor, x, py, z, aegisRose, true);
+                placed = tryPlaceAegisFlowerDirect(level, centerChunk, cursor, x, py, z, aegisRose, true);
             } else {
-                placed = tryPlaceAegisFlower(level, centerChunk, cursor, x, py, z, aegisOrchid, true);
+                placed = tryPlaceAegisFlowerDirect(level, centerChunk, cursor, x, py, z, aegisOrchid, true);
             }
 
             if (placed) {
@@ -189,10 +189,10 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
         }
 
         // Guarantee deterministic success on small/flat pads if random rolls clustered
-        if (floraPlaced < 4) {
+        if (floraPlaced < 2) {
             int[][] fallbackOffsets = {{0, 0}, {2, -1}, {-2, 1}, {1, 2}, {-1, -2}, {3, 1}};
             for (int[] off : fallbackOffsets) {
-                if (floraPlaced >= 4) {
+                if (floraPlaced >= 2) {
                     break;
                 }
                 int fx = ox + off[0];
@@ -200,8 +200,8 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
                 int fgy = findGroundYNear(level, centerChunk, cursor, fx, baseGy, fz, 2, 3);
                 if (fgy != Integer.MIN_VALUE) {
                     boolean ok = (floraPlaced % 2 == 0)
-                            ? tryPlaceDustScrub(level, centerChunk, cursor, fx, fgy + 1, fz, true)
-                            : tryPlaceSaxifrage(level, centerChunk, cursor, fx, fgy + 1, fz);
+                            ? tryPlaceDustScrubDirect(level, centerChunk, cursor, fx, fgy + 1, fz, true)
+                            : tryPlaceSaxifrageDirect(level, centerChunk, cursor, fx, fgy + 1, fz);
                     if (ok) {
                         floraPlaced++;
                     }
@@ -209,7 +209,7 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
             }
         }
 
-        return floraPlaced >= 3;
+        return soilCells >= 10 && floraPlaced >= 1;
     }
 
     // =========================================================================
@@ -623,7 +623,23 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
         return false;
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     static boolean tryPlaceDustScrub(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, boolean ensureSandPocket
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceDustScrubDirect(level, centerChunk, cursor, x, y, z, ensureSandPocket);
+    }
+
+    static boolean tryPlaceDustScrubDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, boolean ensureSandPocket
     ) {
@@ -664,6 +680,16 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z
     ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceSaxifrageDirect(level, centerChunk, cursor, x, y, z);
+    }
+
+    static boolean tryPlaceSaxifrageDirect(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z
+    ) {
         if (!isWithinWriteWindow(centerChunk, x, z) || y <= level.getMinY() + 1 || y >= level.getMaxY() - 1) {
             return false;
         }
@@ -690,6 +716,16 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
     }
 
     static boolean tryPlaceAegisFlower(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, BlockState flowerState, boolean ensureLoessPocket
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceAegisFlowerDirect(level, centerChunk, cursor, x, y, z, flowerState, ensureLoessPocket);
+    }
+
+    static boolean tryPlaceAegisFlowerDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, BlockState flowerState, boolean ensureLoessPocket
     ) {
@@ -726,6 +762,16 @@ public class DustScrubAegisFloraMosaicFeature extends Feature<NoneFeatureConfigu
     }
 
     static boolean tryPlaceShieldingBramble(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceShieldingBrambleDirect(level, centerChunk, cursor, x, y, z);
+    }
+
+    static boolean tryPlaceShieldingBrambleDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z
     ) {

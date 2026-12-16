@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "entropica:blighted_orchard_glasshouse",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 11,
+    "salt": 40034003
+  }
+}

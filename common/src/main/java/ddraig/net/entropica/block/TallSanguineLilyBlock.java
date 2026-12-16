@@ -21,14 +21,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Tall Sanguine Lily ({@code entropica:tall_sanguine_lily}) — mature 2-block stalked form
@@ -36,6 +41,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * with a 2-block-tall crimson star-lily stalk rising above water or shoreline soil!).
  */
 public class TallSanguineLilyBlock extends DoublePlantBlock implements BonemealableBlock {
+
+    protected static final VoxelShape PAD_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 1.5D, 15.0D);
+    protected static final VoxelShape LOWER_SHAPE = Shapes.or(PAD_SHAPE, Block.box(2.5D, 1.5D, 2.5D, 13.5D, 16.0D, 13.5D));
+    protected static final VoxelShape UPPER_SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 15.0D, 14.0D);
 
     private static final ResourceLocation CRIMSON_RIDGE_MOSS_ID =
             ResourceLocation.fromNamespaceAndPath(Entropica.MODID, "crimson_ridge_moss");
@@ -46,6 +55,16 @@ public class TallSanguineLilyBlock extends DoublePlantBlock implements Bonemeala
 
     public TallSanguineLilyBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? UPPER_SHAPE : LOWER_SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? Shapes.empty() : PAD_SHAPE;
     }
 
     @Override

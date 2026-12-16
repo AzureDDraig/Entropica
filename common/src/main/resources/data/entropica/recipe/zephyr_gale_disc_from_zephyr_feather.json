@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "entropica:zephyr_feather",
+    "minecraft:quartz",
+    "entropica:aegis_crystal_shard"
+  ],
+  "result": {
+    "id": "entropica:zephyr_gale_disc",
+    "count": 4
+  }
+}

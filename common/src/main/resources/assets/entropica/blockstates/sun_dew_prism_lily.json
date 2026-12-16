@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "has_dew=true": {
+      "model": "entropica:block/sun_dew_prism_lily"
+    },
+    "has_dew=false": {
+      "model": "entropica:block/sun_dew_prism_lily"
+    }
+  }
+}

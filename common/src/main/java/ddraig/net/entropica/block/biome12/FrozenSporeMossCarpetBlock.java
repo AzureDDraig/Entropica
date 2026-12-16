@@ -41,6 +41,8 @@ public class FrozenSporeMossCarpetBlock extends Block {
         BlockPos below = pos.below();
         BlockState bs = level.getBlockState(below);
         return !bs.isAir()
+                && bs.getFluidState().isEmpty()
+                && !EntropicaFloraGroundHelper.isLeavesBlock(bs)
                 && !EntropicaFloraGroundHelper.isIceOrSnowLayer(bs)
                 && (bs.isFaceSturdy(level, below, Direction.UP) || EntropicaFloraGroundHelper.isSolidSnowBlock(bs));
     }

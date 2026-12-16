@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CSC",
+    "FRF",
+    "CSC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "S": "entropica:charged_copper_scute",
+    "F": "entropica:charged_fulgurite",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "entropica:storm_capacitor",
+    "count": 1
+  }
+}

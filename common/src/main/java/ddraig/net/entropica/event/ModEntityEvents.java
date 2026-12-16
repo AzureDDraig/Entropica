@@ -45,8 +45,10 @@ import ddraig.net.entropica.registry.ModBlocks;
 import ddraig.net.entropica.registry.ModEntityTypes;
 import ddraig.net.entropica.registry.ModParticles;
 import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.BlockEvent;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.ExplosionEvent;
+import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.level.entity.SpawnPlacementsRegistry;
@@ -180,6 +182,12 @@ public class ModEntityEvents {
                 || "geyser_sinter".equals(path)
                 || "geyser_spout".equals(path)
                 || "rotten_peat".equals(path)
+                || "blighted_bark_mulch".equals(path)
+                || "barrow_heath_turf".equals(path)
+                || "null_clover_turf".equals(path)
+                || "gilded_vitae_turf".equals(path)
+                || "vitae_moss".equals(path)
+                || "overgrown_stone".equals(path)
                 || "fissured_void_rock".equals(path)
                 || "aureate_calcite".equals(path)
                 || "vitae_spring_stone".equals(path)
@@ -222,6 +230,10 @@ public class ModEntityEvents {
                 || "penumbra_bellwort".equals(path)
                 || "alpine_mist_bell".equals(path)
                 || "boreal_heather".equals(path)
+                || "blight_blossom_bell".equals(path)
+                || "cairn_bell_heather".equals(path)
+                || "sun_chalice_lily".equals(path)
+                || "golden_pollen_grass".equals(path)
                 || "null_field_bramble".equals(path)
                 || "void_stalker_orchid".equals(path)
                 || "tall_void_stalker_orchid".equals(path)
@@ -366,6 +378,8 @@ public class ModEntityEvents {
         EntityAttributeRegistry.register(ModEntityTypes.SPORE_DRIFTER, ddraig.net.entropica.entity.SporeDrifterEntity::createAttributes);
         EntityAttributeRegistry.register(ModEntityTypes.RIME_BACK_OVIS, ddraig.net.entropica.entity.ovis.RimeBackOvisEntity::createAttributes);
         EntityAttributeRegistry.register(ModEntityTypes.OVERGROWTH_OVIS, ddraig.net.entropica.entity.ovis.OvergrowthOvisEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.ROTTING_OVIS, ddraig.net.entropica.entity.ovis.RottingOvisEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.BLIGHTED_GROUNDSKEEPER, ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity::createAttributes);
         EntityAttributeRegistry.register(ModEntityTypes.RIME_SHEPHERD, ddraig.net.entropica.entity.RimeShepherdEntity::createAttributes);
         EntityAttributeRegistry.register(ModEntityTypes.BLOOM_CRAWLER, ddraig.net.entropica.entity.BloomCrawlerEntity::createAttributes);
         EntityAttributeRegistry.register(ModEntityTypes.AURORAFOWL, ddraig.net.entropica.entity.aurorafowl.AurorafowlEntity::createAttributes);
@@ -401,8 +415,40 @@ public class ModEntityEvents {
         EntityAttributeRegistry.register(ModEntityTypes.BARROW_HOUND, BarrowHoundEntity::createAttributes);
         EntityAttributeRegistry.register(ModEntityTypes.BARROW_CRYPT_GLOW_OWL, BarrowCryptGlowOwlEntity::createAttributes);
 
-        // Biome 9 (2.9 Null-Fringe Bay) Fauna 42
+        // Biome 9 (2.9 Null-Fringe Bay) Fauna 42 & Biome 42 Corrupted Red Void-Shade
         EntityAttributeRegistry.register(ModEntityTypes.VOID_RIFT_SHADE, VoidRiftShadeEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.RED_VOID_SHADE, ddraig.net.entropica.entity.void_rift_shade.RedVoidShadeEntity::createAttributes);
+
+        // Biome 43 (4.43 Radiant Fields) Sun-Cistern Hostile Guardians: Helio-Prism Sentinel & Sun-Scorched Root-Warden
+        EntityAttributeRegistry.register(ModEntityTypes.HELIO_PRISM_SENTINEL, ddraig.net.entropica.entity.helio_prism_sentinel.HelioPrismSentinelEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.SUN_ROOT_WARDEN, ddraig.net.entropica.entity.sun_root_warden.SunRootWardenEntity::createAttributes);
+
+        // Biome 44 (4.44 Storm-Swept Plains) Fauna 12 & Fauna 11: Storm-Charged Dragonfly & Aurora-Winged Zephyr
+        EntityAttributeRegistry.register(ModEntityTypes.STORM_CHARGED_DRAGONFLY, ddraig.net.entropica.entity.storm_charged_dragonfly.StormChargedDragonflyEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.AURORA_WINGED_ZEPHYR, ddraig.net.entropica.entity.aurora_winged_zephyr.AuroraWingedZephyrEntity::createAttributes);
+
+        // Biome 45 (4.45 Spore Orchard) Fauna 16 & Fauna 36: Fungal Mud-Sow & Peat Compost-Beast
+        EntityAttributeRegistry.register(ModEntityTypes.FUNGAL_MUD_SOW, ddraig.net.entropica.entity.fungal_mud_sow.FungalMudSowEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.PEAT_COMPOST_BEAST, ddraig.net.entropica.entity.peat_compost_beast.PeatCompostBeastEntity::createAttributes);
+
+        // Biome 46 (4.46 Shimmering Glade) Fauna 26, Fauna 10 & Fauna 27: Mossy-Log Owl, Mossy Bark-Chameleon & Sylvan Bark-Boar
+        EntityAttributeRegistry.register(ModEntityTypes.MOSSY_LOG_OWL, ddraig.net.entropica.entity.mossy_log_owl.MossyLogOwlEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.MOSSY_BARK_CHAMELEON, ddraig.net.entropica.entity.mossy_bark_chameleon.MossyBarkChameleonEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.SYLVAN_BARK_BOAR, ddraig.net.entropica.entity.sylvan_bark_boar.SylvanBarkBoarEntity::createAttributes);
+
+        // Biome 47 (4.47 Amber Glade) Fauna 29 & Fauna 28: Sylvan Bramble-Fox & Lichen-Back Badger
+        EntityAttributeRegistry.register(ModEntityTypes.SYLVAN_BRAMBLE_FOX, ddraig.net.entropica.entity.sylvan_bramble_fox.SylvanBrambleFoxEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.LICHEN_BACK_BADGER, ddraig.net.entropica.entity.lichen_back_badger.LichenBackBadgerEntity::createAttributes);
+
+        // Biome 48 (4.48 Dust-Silt Heath) Fauna 38: Silica Scarab
+        EntityAttributeRegistry.register(ModEntityTypes.SILICA_SCARAB, ddraig.net.entropica.entity.silica_scarab.SilicaScarabEntity::createAttributes);
+
+        // Biome 49 (4.49 Crimson Orchard) Fauna 35 & Fauna 24: Nighthaunt Feline & Moss-Core Ironroot Golem
+        EntityAttributeRegistry.register(ModEntityTypes.NIGHTHAUNT_FELINE, ddraig.net.entropica.entity.nighthaunt_feline.NighthauntFelineEntity::createAttributes);
+        EntityAttributeRegistry.register(ModEntityTypes.MOSS_CORE_IRONROOT_GOLEM, ddraig.net.entropica.entity.moss_core_ironroot_golem.MossCoreIronrootGolemEntity::createAttributes);
+
+        // Biome 50 (4.50 Astral Grove) Fauna 6: Astral Mirage Stalker
+        EntityAttributeRegistry.register(ModEntityTypes.ASTRAL_MIRAGE_STALKER, ddraig.net.entropica.entity.astral_mirage_stalker.AstralMirageStalkerEntity::createAttributes);
 
         // Biome 10 (2.10 Radiant Glaze-Plains) Crystalline Qilin (Glow Guardian)
         EntityAttributeRegistry.register(ModEntityTypes.CRYSTALLINE_QILIN, CrystallineQilinEntity::createAttributes);
@@ -483,6 +529,18 @@ public class ModEntityEvents {
                 ModEntityEvents::checkBlueGlacierSpawnRules
         );
         SpawnPlacementsRegistry.register(
+                ModEntityTypes.ROTTING_OVIS,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ModEntityEvents::checkBlueGlacierSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.BLIGHTED_GROUNDSKEEPER,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity::checkGroundskeeperSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
                 ModEntityTypes.GLACIAL_FROST_CORE,
                 GLACIAL_SURFACE_PLACEMENT,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -547,6 +605,24 @@ public class ModEntityEvents {
                 GLACIAL_SURFACE_PLACEMENT,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 VoidRiftShadeEntity::checkVoidRiftShadeSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.RED_VOID_SHADE,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.void_rift_shade.RedVoidShadeEntity::checkRedVoidShadeSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.HELIO_PRISM_SENTINEL,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.helio_prism_sentinel.HelioPrismSentinelEntity::checkHelioPrismSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.SUN_ROOT_WARDEN,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.sun_root_warden.SunRootWardenEntity::checkSunRootWardenSpawnRules
         );
         SpawnPlacementsRegistry.register(
                 ModEntityTypes.VOID_SEA_SERPENT,
@@ -800,6 +876,90 @@ public class ModEntityEvents {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ddraig.net.entropica.entity.void_root_maw_lizard.VoidRootMawLizardEntity::checkMawLizardSpawnRules
         );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.BLOOM_CRAWLER,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.BloomCrawlerEntity::checkBloomCrawlerSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.STORM_CHARGED_DRAGONFLY,
+                SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.storm_charged_dragonfly.StormChargedDragonflyEntity::checkStormDragonflySpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.AURORA_WINGED_ZEPHYR,
+                SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.aurora_winged_zephyr.AuroraWingedZephyrEntity::checkAuroraZephyrSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.FUNGAL_MUD_SOW,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.fungal_mud_sow.FungalMudSowEntity::checkFungalMudSowSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.PEAT_COMPOST_BEAST,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.peat_compost_beast.PeatCompostBeastEntity::checkPeatCompostBeastSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.MOSSY_LOG_OWL,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING,
+                ddraig.net.entropica.entity.mossy_log_owl.MossyLogOwlEntity::checkMossyLogOwlSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.MOSSY_BARK_CHAMELEON,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.mossy_bark_chameleon.MossyBarkChameleonEntity::checkMossyBarkChameleonSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.SYLVAN_BARK_BOAR,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.sylvan_bark_boar.SylvanBarkBoarEntity::checkSylvanBarkBoarSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.SYLVAN_BRAMBLE_FOX,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.sylvan_bramble_fox.SylvanBrambleFoxEntity::checkSylvanBrambleFoxSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.LICHEN_BACK_BADGER,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.lichen_back_badger.LichenBackBadgerEntity::checkLichenBackBadgerSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.SILICA_SCARAB,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.silica_scarab.SilicaScarabEntity::checkSilicaScarabSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.NIGHTHAUNT_FELINE,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.nighthaunt_feline.NighthauntFelineEntity::checkNighthauntFelineSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.MOSS_CORE_IRONROOT_GOLEM,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.moss_core_ironroot_golem.MossCoreIronrootGolemEntity::checkIronrootGolemSpawnRules
+        );
+        SpawnPlacementsRegistry.register(
+                ModEntityTypes.ASTRAL_MIRAGE_STALKER,
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ddraig.net.entropica.entity.astral_mirage_stalker.AstralMirageStalkerEntity::checkAstralMirageStalkerSpawnRules
+        );
 
         // Auroral Lantern 16-block Hostile Mob Spawn Suppression Ward
         EntityEvent.LIVING_CHECK_SPAWN.register((entity, world, x, y, z, spawnReason, spawner) -> {
@@ -919,6 +1079,33 @@ public class ModEntityEvents {
                 }
             }
             return EventResult.pass();
+        });
+
+        // Biome 40 (4.40 Blighted Orchard): Blighted Groundskeeper territorial response to chopping Blight-Thorn / Echo Fruit
+        BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
+            if (!level.isClientSide()
+                    && level instanceof ServerLevel serverLevel
+                    && player != null
+                    && !player.isCreative()
+                    && ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity.isOrchardProtectedBlock(state)) {
+                ddraig.net.entropica.entity.blighted_groundskeeper.BlightedGroundskeeperEntity.notifyOrchardDisturbance(serverLevel, pos, player);
+            }
+            return EventResult.pass();
+        });
+
+        // Biome 43 (4.43 Radiant Fields): Bottling Golden Pollen Ampoule from blossoming Aureate Pear Leaves with a Small Ampoule!
+        InteractionEvent.RIGHT_CLICK_BLOCK.register((player, hand, pos, direction) -> {
+            if (player == null) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            var level = player.level();
+            BlockState clicked = level.getBlockState(pos);
+            if ("aureate_pear_leaves".equals(BuiltInRegistries.BLOCK.getKey(clicked.getBlock()).getPath())) {
+                if (ddraig.net.entropica.block.biome43.GoldenPollenGrassBlock.tryBottlePollen(level, pos, player, hand)) {
+                    return net.minecraft.world.InteractionResult.SUCCESS;
+                }
+            }
+            return net.minecraft.world.InteractionResult.PASS;
         });
     }
 }

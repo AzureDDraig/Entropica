@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "entropica:sylvan_thorn_fur",
+    "entropica:sylvan_thorn_fur"
+  ],
+  "result": {
+    "id": "minecraft:leather",
+    "count": 2
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/glow_lichen",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "glow_lichen": "entropica:block/abyssal_lichen",
+    "particle": "entropica:block/abyssal_lichen"
+  }
+}

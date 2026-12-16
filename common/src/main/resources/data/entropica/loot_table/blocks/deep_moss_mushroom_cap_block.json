@@ -1,0 +1,81 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "entropica:deep_moss_mushroom_cap_block",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "entropica:deep_moss_mushroom_cap_block",
+              "properties": [
+                "moss_type"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "entropica:deep_moss_mushroom_cap_block",
+                    "properties": {
+                      "moss_type": "normal"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "entropica:deep_moss_mushroom",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "entropica:deep_moss_mushroom_cap_block",
+              "properties": [
+                "moss_type"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "entropica:deep_moss_mushroom_cap_block",
+                    "properties": {
+                      "moss_type": "normal"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "entropica:null_fringe_bay"
+    "entropica:null_fringe_bay",
+    "entropica:void_touched_grasslands"
   ]
 }

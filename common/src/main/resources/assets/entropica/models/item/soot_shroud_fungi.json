@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "entropica:block/soot_shroud_fungi"
-  }
+  "parent": "entropica:block/soot_shroud_fungi"
 }

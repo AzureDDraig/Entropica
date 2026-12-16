@@ -471,7 +471,28 @@ public final class Biome23FeatureHelper {
         }
     }
 
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static boolean tryPlaceHeathFlora(
+            WorldGenLevel level,
+            ChunkPos centerChunk,
+            BlockPos.MutableBlockPos cursor,
+            int x,
+            int y,
+            int z,
+            BlockState floraState
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceHeathFloraDirect(level, centerChunk, cursor, x, y, z, floraState);
+    }
+
+    public static boolean tryPlaceHeathFloraDirect(
             WorldGenLevel level,
             ChunkPos centerChunk,
             BlockPos.MutableBlockPos cursor,

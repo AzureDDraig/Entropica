@@ -342,13 +342,13 @@ public final class BarrowSpellMutationHandler implements MateriaPartMutationHand
         BlockPos base = victim.blockPosition();
         Map<BlockPos, BlockState> saved = new HashMap<>();
         BlockState curBase = level.getBlockState(base);
-        if (curBase.isAir() && !SpellExecutionEngine.isProtectedBlockOrContainer(level, base, curBase)) {
+        if (curBase.isAir() && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, base, curBase)) {
             saved.put(base.immutable(), curBase);
             level.setBlock(base, Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         BlockPos top = base.above();
         BlockState curTop = level.getBlockState(top);
-        if (curTop.isAir() && !SpellExecutionEngine.isProtectedBlockOrContainer(level, top, curTop)) {
+        if (curTop.isAir() && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, top, curTop)) {
             saved.put(top.immutable(), curTop);
             level.setBlock(top, Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
@@ -859,7 +859,7 @@ public final class BarrowSpellMutationHandler implements MateriaPartMutationHand
         BlockPos moundPos = BlockPos.containing(departurePos).immutable();
         BlockState prevState = level.getBlockState(moundPos);
         boolean placed = false;
-        if (prevState.isAir() && !SpellExecutionEngine.isProtectedBlockOrContainer(level, moundPos, prevState)) {
+        if (prevState.isAir() && !SpellExecutionEngine.isUnbreakableOrBlockEntity(level, moundPos, prevState)) {
             level.setBlockAndUpdate(moundPos, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
             placed = true;
         }

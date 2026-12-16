@@ -5,12 +5,15 @@ import ddraig.net.entropica.registry.ModItems;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -24,11 +27,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -58,6 +64,43 @@ public class BloomCrawlerEntity extends Animal {
                 .add(Attributes.MAX_HEALTH, 20.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.22D)
                 .add(Attributes.TEMPT_RANGE, 8.0D);
+    }
+
+    public static boolean checkBloomCrawlerSpawnRules(
+            EntityType<BloomCrawlerEntity> type,
+            LevelAccessor level,
+            EntitySpawnReason spawnReason,
+            BlockPos pos,
+            RandomSource random
+    ) {
+        if (EntitySpawnReason.isSpawner(spawnReason)
+                || spawnReason == EntitySpawnReason.SPAWN_ITEM_USE
+                || spawnReason == EntitySpawnReason.COMMAND) {
+            return true;
+        }
+        if (level.getRawBrightness(pos, 0) <= 8 || !level.canSeeSky(pos)) {
+            return false;
+        }
+        BlockState below = level.getBlockState(pos.below());
+        if (below.isAir() || below.getBlock() instanceof LeavesBlock || below.is(BlockTags.LEAVES) || below.is(BlockTags.LOGS)) {
+            return false;
+        }
+        String path = BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath();
+        boolean validTurf = below.is(BlockTags.ANIMALS_SPAWNABLE_ON)
+                || below.is(BlockTags.DIRT)
+                || below.is(Blocks.GRASS_BLOCK)
+                || below.is(Blocks.MOSS_BLOCK)
+                || path.endsWith("_turf")
+                || path.endsWith("_moss")
+                || path.endsWith("_mulch")
+                || path.startsWith("overgrown_");
+        if (!validTurf) {
+            return false;
+        }
+        // Strict local population cap so Bloom Crawlers stay an occasional meadow critter (max 2 within 56 blocks)
+        AABB densityBox = AABB.ofSize(Vec3.atCenterOf(pos), 112.0D, 32.0D, 112.0D);
+        List<BloomCrawlerEntity> nearby = level.getEntitiesOfClass(BloomCrawlerEntity.class, densityBox, Entity::isAlive);
+        return nearby.size() < 2;
     }
 
     @Override

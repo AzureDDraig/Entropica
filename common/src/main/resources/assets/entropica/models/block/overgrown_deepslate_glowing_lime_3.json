@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "entropica:block/overgrown_deepslate_glowing_lime_top_3",
+    "bottom": "minecraft:block/deepslate_top",
+    "side": "entropica:block/overgrown_deepslate_glowing_lime_side_3"
+  }
+}

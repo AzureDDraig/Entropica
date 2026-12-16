@@ -54,14 +54,12 @@ public class GrandUmbrellaVerdantParasolFeature extends Feature<NoneFeatureConfi
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int groundY;
-        if (isSaplingGrowth) {
-            groundY = origin.getY() - 1;
-        } else {
-            groundY = PonderosaSpireAmberPineFeature.findGroundY(level, center, cursor, tx, origin.getY(), tz);
-            if (groundY == Integer.MIN_VALUE) {
-                return false;
-            }
+        int groundY = isSaplingGrowth
+                ? origin.getY() - 1
+                : PonderosaSpireAmberPineFeature.findSoilGroundY(level, center, cursor, tx, origin.getY(), tz);
+        if (groundY == Integer.MIN_VALUE
+                || !PonderosaSpireAmberPineFeature.verifyAndAnchorFootprintGround(level, center, cursor, tx, groundY, tz, 2, true)) {
+            return false;
         }
 
         int height = 14 + random.nextInt(5); // 14..18

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:moss_block",
+    "entropica:void_fiber",
+    "entropica:phase_snap_bellflower"
+  ],
+  "result": {
+    "id": "entropica:pocket_glade_pod",
+    "count": 4
+  }
+}

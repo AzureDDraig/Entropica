@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "entropica:sanguine_heart_root_talisman",
+    "entropica:sanguine_hematite_shard",
+    "entropica:red_algae"
+  ],
+  "result": {
+    "id": "entropica:sanguine_heart_root_talisman",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "StoredMateria": 100
+      }
+    }
+  }
+}

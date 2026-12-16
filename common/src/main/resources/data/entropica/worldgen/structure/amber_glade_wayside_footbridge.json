@@ -1,0 +1,7 @@
+{
+  "type": "entropica:amber_glade_wayside_footbridge",
+  "biomes": "#entropica:has_structure/amber_glade_wayside_footbridge",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

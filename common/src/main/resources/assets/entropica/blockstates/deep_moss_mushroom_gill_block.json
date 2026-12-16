@@ -1,0 +1,191 @@
+{
+  "variants": {
+    "moss_type=normal": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_normal"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_normal",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_normal",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_normal",
+        "y": 270
+      }
+    ],
+    "moss_type=teal": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_teal"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_teal",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_teal",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_teal",
+        "y": 270
+      }
+    ],
+    "moss_type=yellow": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_yellow"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_yellow",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_yellow",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_yellow",
+        "y": 270
+      }
+    ],
+    "moss_type=red": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_red"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_red",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_red",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_red",
+        "y": 270
+      }
+    ],
+    "moss_type=blue": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_blue"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_blue",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_blue",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_blue",
+        "y": 270
+      }
+    ],
+    "moss_type=purple": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_purple"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_purple",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_purple",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_purple",
+        "y": 270
+      }
+    ],
+    "moss_type=glowing_orange": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_orange"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_orange",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_orange",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_orange",
+        "y": 270
+      }
+    ],
+    "moss_type=glowing_lime": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_lime"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_lime",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_lime",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_lime",
+        "y": 270
+      }
+    ],
+    "moss_type=glowing_blue": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_blue"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_blue",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_blue",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_blue",
+        "y": 270
+      }
+    ],
+    "moss_type=glowing_neon": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_neon"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_neon",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_neon",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_neon",
+        "y": 270
+      }
+    ],
+    "moss_type=glowing_argon": [
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_argon"
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_argon",
+        "y": 90
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_argon",
+        "y": 180
+      },
+      {
+        "model": "entropica:block/deep_moss_mushroom_gill_glowing_argon",
+        "y": 270
+      }
+    ]
+  }
+}

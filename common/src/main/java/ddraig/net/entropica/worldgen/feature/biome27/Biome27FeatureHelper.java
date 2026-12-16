@@ -480,7 +480,23 @@ public final class Biome27FeatureHelper {
      * Places a 1-tall crag flower or bramble at {@code (x, y, z)}, optionally tucking a natural
      * {@code Moss Block} pocket beneath if the plant requires dirt soil.
      */
+    private static boolean sparseGarnishPass(int x, int y, int z) {
+        long h = (x * 0x9E3779B97F4A7C15L) ^ (y * 0xBF58476D1CE4E5B9L) ^ (z * 0x94D049BB133111EBL);
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        return ((h >>> 56) & 0xFFL) < 52L;
+    }
+
     public static boolean tryPlaceSingleCragFlora(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, BlockState flora, boolean allowMossRootPocket
+    ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceSingleCragFloraDirect(level, centerChunk, cursor, x, y, z, flora, allowMossRootPocket);
+    }
+
+    public static boolean tryPlaceSingleCragFloraDirect(
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, BlockState flora, boolean allowMossRootPocket
     ) {
@@ -522,6 +538,16 @@ public final class Biome27FeatureHelper {
             WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
             int x, int y, int z, Block doublePlantBlock
     ) {
+        if (!sparseGarnishPass(x, y, z)) {
+            return false;
+        }
+        return tryPlaceDoubleCragFloraDirect(level, centerChunk, cursor, x, y, z, doublePlantBlock);
+    }
+
+    public static boolean tryPlaceDoubleCragFloraDirect(
+            WorldGenLevel level, ChunkPos centerChunk, BlockPos.MutableBlockPos cursor,
+            int x, int y, int z, Block doublePlantBlock
+    ) {
         if (!isWithinWriteWindow(centerChunk, x, z) || y <= level.getMinY() + 1 || y >= level.getMaxY() - 2) {
             return false;
         }
@@ -543,7 +569,7 @@ public final class Biome27FeatureHelper {
 
         BlockState base = doublePlantBlock.defaultBlockState();
         if (!base.hasProperty(DoublePlantBlock.HALF)) {
-            return tryPlaceSingleCragFlora(level, centerChunk, cursor, x, y, z, base, true);
+            return tryPlaceSingleCragFloraDirect(level, centerChunk, cursor, x, y, z, base, true);
         }
 
         BlockState lower = base.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
